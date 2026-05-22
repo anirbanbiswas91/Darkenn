@@ -1,0 +1,242 @@
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS } from "./config.js";
+import { createConfettiController } from "./confetti.js";
+import {
+  isBoardSolved,
+  toggleCellAndNeighbours,
+} from "./board.js";
+import { generateSolvablePuzzle } from "./puzzleGenerator.js";
+import { solveBoard } from "./solver.js";
+import { createInitialState } from "./state.js";
+import {
+  loadLocalStats,
+  saveLocalStats,
+  updateStatsAfterSolve,
+} from "./storage.js";
+import { createTimer } from "./timer.js";
+import {
+  bindModalHandlers,
+  hideWinModal,
+  renderBoard,
+  renderStats,
+  setStatusText,
+  showWinModal,
+} from "./ui.js";
+
+const state = createInitialState();
+const gameTimer = createTimer();
+const confetti = createConfettiController();
+
+const elements = {
+  gridSizeButtons: document.querySelectorAll("[data-grid-size]"),
+  difficultyButtons: document.querySelectorAll("[data-difficulty]"),
+  actionButtons: document.querySelectorAll("[data-action]"),
+};
+
+function renderGame() {
+  document.title = APP_NAME;
+  renderBoard(state, { onCellClick: handleCellClick });
+  renderStats(state);
+}
+
+function startNewPuzzle() {
+  confetti.reset();
+  hideWinModal();
+  const puzzle = generateSolvablePuzzle(state.gridSize, state.difficulty, DIFFICULTY_CONFIG);
+
+  state.board = puzzle.board;
+  state.initialBoard = [...state.board];
+  state.generatedMoveCount = puzzle.appliedMoves.length;
+  resetLifecycle();
+  updateSolutionInfo();
+  state.initialSolutionMoveCount = state.solutionMoveCount;
+}
+
+function resetCurrentPuzzle() {
+  confetti.reset();
+  hideWinModal();
+  state.board = [...state.initialBoard];
+  resetLifecycle();
+  updateSolutionInfo();
+  state.initialSolutionMoveCount = state.solutionMoveCount;
+}
+
+function resetLifecycle() {
+  gameTimer.reset();
+  state.moves = 0;
+  state.started = false;
+  state.solved = false;
+  state.hintIndex = null;
+  state.usedHint = false;
+  state.timerSeconds = gameTimer.getSeconds();
+}
+
+function handleCellClick(index) {
+  if (state.solved) return;
+
+  state.hintIndex = null;
+
+  if (!state.started) {
+    state.started = true;
+    startTimer();
+  }
+
+  state.board = toggleCellAndNeighbours(state.board, index, state.gridSize);
+  state.moves += 1;
+  state.solved = isBoardSolved(state.board);
+
+  if (state.solved) {
+    gameTimer.stop();
+    state.timerSeconds = gameTimer.getSeconds();
+    updateLocalStatsAfterSolve();
+    confetti.start();
+  }
+
+  updateSolutionInfo();
+  renderGame();
+
+  if (state.solved) {
+    showWinModal(state);
+  }
+}
+
+function updateSolutionInfo() {
+  if (isBoardSolved(state.board)) {
+    state.solutionMoves = [];
+    state.solutionMoveCount = 0;
+    return;
+  }
+
+  const result = solveBoard(state.board, state.gridSize);
+
+  state.solutionMoves = result?.moveIndexes ?? [];
+  state.solutionMoveCount = result?.moveCount ?? null;
+}
+
+function updateLocalStatsAfterSolve() {
+  const updatedStats = updateStatsAfterSolve(
+    {
+      bestMoves: state.bestMoves,
+      bestTimes: state.bestTimes,
+      totalSolved: state.totalSolved,
+    },
+    {
+      gridSize: state.gridSize,
+      difficulty: state.difficulty,
+      moves: state.moves,
+      timeSeconds: state.timerSeconds,
+      usedHint: state.usedHint,
+    },
+  );
+
+  applyLocalStats(updatedStats);
+  saveLocalStats(updatedStats);
+}
+
+function applyLocalStats(stats) {
+  state.bestMoves = { ...stats.bestMoves };
+  state.bestTimes = { ...stats.bestTimes };
+  state.totalSolved = stats.totalSolved;
+}
+
+function startTimer() {
+  gameTimer.start(() => {
+    state.timerSeconds = gameTimer.getSeconds();
+    renderStats(state);
+  });
+}
+
+function setGridSize(size) {
+  if (!GRID_SIZE_OPTIONS.includes(size)) return;
+
+  state.gridSize = size;
+  startNewPuzzle();
+  renderGame();
+}
+
+function setDifficulty(difficulty) {
+  if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty)) return;
+
+  state.difficulty = difficulty;
+  startNewPuzzle();
+  renderGame();
+}
+
+function handleAction(action) {
+  if (action === "new-puzzle") {
+    startNewPuzzle();
+    renderGame();
+    return;
+  }
+
+  if (action === "reset") {
+    resetCurrentPuzzle();
+    renderGame();
+    return;
+  }
+
+  if (action === "hint") {
+    showHint();
+  }
+}
+
+function showHint() {
+  if (state.solved) {
+    setStatusText("Already solved");
+    return;
+  }
+
+  if (state.solutionMoves.length === 0) {
+    setStatusText("No hint available");
+    return;
+  }
+
+  state.hintIndex = state.solutionMoves[0];
+  state.usedHint = true;
+  renderGame();
+  setStatusText("Hint shown");
+}
+
+function wireGridSizeButtons() {
+  elements.gridSizeButtons.forEach((button) => {
+    button.addEventListener("click", () => setGridSize(Number(button.dataset.gridSize)));
+  });
+}
+
+function wireDifficultyButtons() {
+  elements.difficultyButtons.forEach((button) => {
+    button.addEventListener("click", () => setDifficulty(button.dataset.difficulty));
+  });
+}
+
+function wireActionButtons() {
+  elements.actionButtons.forEach((button) => {
+    button.addEventListener("click", () => handleAction(button.dataset.action));
+  });
+}
+
+function wireModalButtons() {
+  bindModalHandlers({
+    onClose: () => {
+      confetti.reset();
+      hideWinModal();
+    },
+    onNewPuzzle: () => {
+      confetti.reset();
+      hideWinModal();
+      startNewPuzzle();
+      renderGame();
+    },
+  });
+}
+
+function init() {
+  applyLocalStats(loadLocalStats());
+  startNewPuzzle();
+  wireGridSizeButtons();
+  wireDifficultyButtons();
+  wireActionButtons();
+  wireModalButtons();
+  renderGame();
+}
+
+init();

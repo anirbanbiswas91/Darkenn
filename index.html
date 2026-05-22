@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Darkenn</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="decor decor-bamboo" aria-hidden="true"></div>
+  <div class="decor decor-mist-left" aria-hidden="true"></div>
+  <div class="decor decor-mist-right" aria-hidden="true"></div>
+  <div class="decor decor-stones-bottom-left" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="hero" aria-label="Darkenn">
+      <div class="hero-ornament" aria-hidden="true"></div>
+      <h1>Darkenn</h1>
+      <p class="subtitle">Turn every light off.</p>
+      <span class="hero-rule" aria-hidden="true"></span>
+    </header>
+
+    <section class="game-layout" aria-label="Darkenn game">
+      <aside class="control-panel panel-card" aria-label="Game controls">
+        <section class="panel-block panel-block--actions">
+          <h2><span class="section-icon leaf-icon" aria-hidden="true"></span>Controls</h2>
+          <div class="action-stack">
+            <button class="primary-button" type="button" data-action="new-puzzle">
+              <span class="button-icon" aria-hidden="true">+</span>
+              New Puzzle
+            </button>
+            <button class="ghost-button" type="button" data-action="reset">
+              <span class="button-icon" aria-hidden="true">&#8634;</span>
+              Reset
+            </button>
+            <button class="ghost-button" type="button" data-action="hint">
+              <span class="button-icon" aria-hidden="true">?</span>
+              Hint
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <h2><span class="section-icon grid-icon" aria-hidden="true"></span>Grid Size</h2>
+          <div class="option-grid" id="grid-size-options" aria-label="Grid size options">
+            <button class="option-button is-active" type="button" data-grid-size="3">3&times;3</button>
+            <button class="option-button" type="button" data-grid-size="4">4&times;4</button>
+            <button class="option-button" type="button" data-grid-size="5">5&times;5</button>
+            <button class="option-button" type="button" data-grid-size="6">6&times;6</button>
+            <button class="option-button" type="button" data-grid-size="7">7&times;7</button>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <h2><span class="section-icon bar-icon" aria-hidden="true"></span>Difficulty</h2>
+          <div class="option-grid option-grid--difficulty" id="difficulty-options" aria-label="Difficulty options">
+            <button class="option-button is-active" type="button" data-difficulty="easy">Easy</button>
+            <button class="option-button" type="button" data-difficulty="medium">Medium</button>
+            <button class="option-button" type="button" data-difficulty="hard">Hard</button>
+            <button class="option-button" type="button" data-difficulty="expert">Expert</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="board-zone" aria-label="Puzzle board">
+        <div class="board-meta visually-hidden" aria-label="Current board settings">
+          <span id="selected-grid-size">3&times;3</span>
+          <span id="selected-difficulty">Easy</span>
+        </div>
+
+        <div class="board-frame">
+          <div id="board" class="board-placeholder" aria-live="polite">
+            <span>Board ready</span>
+          </div>
+        </div>
+
+        <p class="board-caption">With each move, bring calm to the dark.</p>
+        <div class="decor-lotus" aria-hidden="true"></div>
+      </section>
+
+      <aside class="info-panel" aria-label="Game information">
+        <section class="info-card run-card">
+          <div class="card-heading">
+            <span class="card-icon play-icon" aria-hidden="true"></span>
+            <h2>Run</h2>
+          </div>
+          <strong id="run-status-value" class="run-status is-clean">Clean</strong>
+          <p>All lights are yours to quiet.</p>
+          <div class="decor-sprig" aria-hidden="true"></div>
+        </section>
+
+        <section class="info-card status-card">
+          <div class="card-heading">
+            <span class="card-icon sun-icon" aria-hidden="true"></span>
+            <h2>Status</h2>
+          </div>
+          <strong id="status-value" class="status-value is-ready">Ready</strong>
+          <p>Watch the room settle.</p>
+          <div class="decor-stones" aria-hidden="true"></div>
+        </section>
+
+        <section class="info-card stats-card" aria-label="Game stats">
+          <div class="card-heading">
+            <span class="card-icon stats-icon" aria-hidden="true"></span>
+            <h2>Stats</h2>
+          </div>
+          <span id="solution-moves-value" hidden>-</span>
+          <dl class="stats-list">
+            <div>
+              <dt>Moves</dt>
+              <dd id="moves-value">0</dd>
+            </div>
+            <div>
+              <dt>Timer</dt>
+              <dd id="timer-value">00:00</dd>
+            </div>
+            <div>
+              <dt>Lights On</dt>
+              <dd id="lights-on-value">0</dd>
+            </div>
+            <div class="stats-divider" aria-hidden="true"></div>
+            <div>
+              <dt>Best Moves</dt>
+              <dd id="best-moves-value">&mdash;</dd>
+            </div>
+            <div>
+              <dt>Best Time</dt>
+              <dd id="best-time-value">&mdash;</dd>
+            </div>
+            <div>
+              <dt>Total Solved</dt>
+              <dd id="total-solved-value">0</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer-band">
+    <span>Focus. Plan. Click. Darkenn.</span>
+    <span class="footer-ornament" aria-hidden="true"></span>
+  </footer>
+
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="modal-overlay" id="win-modal" aria-hidden="true">
+    <section class="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-modal-title">
+      <div class="modal-copy">
+        <p class="eyebrow">Puzzle complete</p>
+        <h2 id="win-modal-title">Board Darkened</h2>
+        <p>Every light is off.</p>
+      </div>
+
+      <div class="modal-stat-grid" aria-label="Completed run stats">
+        <div class="modal-stat">
+          <span>Grid size</span>
+          <strong id="modal-grid-size">-</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Difficulty</span>
+          <strong id="modal-difficulty">-</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Moves</span>
+          <strong id="modal-moves">0</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Minimum moves</span>
+          <strong id="modal-minimum-moves">-</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Time</span>
+          <strong id="modal-time">00:00</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Run type</span>
+          <strong id="modal-run-type">Clean</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="primary-button" type="button" id="modal-new-puzzle">New Puzzle</button>
+        <button class="ghost-button" type="button" id="modal-close">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
