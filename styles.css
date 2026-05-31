@@ -29,14 +29,17 @@
   --serif: Georgia, "Times New Roman", Times, serif;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --art-bamboo-top-left: url("./assets/theme-zen/art/bamboo-top-left.webp");
+  --art-bamboo-small-left: url("./assets/theme-zen/art/bamboo-small-left.webp");
   --art-mountain-mist-left: url("./assets/theme-zen/art/mountain-mist-left.webp");
   --art-mountain-mist-right: url("./assets/theme-zen/art/mountain-mist-right.webp");
-  --art-stones-bottom-left: url("./assets/theme-zen/art/stones-bottom-left.webp");
+  --art-shore-stones-bottom-left: url("./assets/theme-zen/art/shore-stones-bottom-left.webp");
+  --art-mist-bottom-left: url("./assets/theme-zen/art/mist-bottom-left.webp");
   --art-run-sprig: url("./assets/theme-zen/art/run-sprig.webp");
   --art-status-stones-water: url("./assets/theme-zen/art/status-stones-water.webp");
+  --art-stats-corner-grass: url("./assets/theme-zen/art/stats-corner-grass.webp");
   --art-lotus-ornament: url("./assets/theme-zen/art/lotus-ornament.webp");
   --art-brand-top-ring: url("./assets/theme-zen/art/brand-top-ring.webp");
-  --art-paper-grain: url("./assets/theme-zen/art/paper-grain.webp");
+  --art-paper-grain: url("./assets/theme-zen/art/paper-grain-overlay.webp");
 }
 
 * {
@@ -75,16 +78,13 @@ body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
-  opacity: 0.24;
-  background-image:
-    var(--art-paper-grain),
-    radial-gradient(circle at 18px 26px, rgba(96, 88, 74, 0.12) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 74px 90px, rgba(96, 88, 74, 0.08) 0 1px, transparent 1.5px);
+  background-image: var(--art-paper-grain);
   background-repeat: repeat;
-  background-size: 420px 420px, 140px 140px, 170px 170px;
+  background-size: 512px 512px;
+  opacity: 0.055;
   mix-blend-mode: multiply;
+  z-index: 1;
 }
 
 button {
@@ -110,7 +110,7 @@ button:focus-visible,
 
 .app-shell {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: min(1340px, calc(100% - 48px));
   min-height: calc(100vh - 92px);
   margin: 0 auto;
@@ -124,11 +124,11 @@ button:focus-visible,
 }
 
 .decor-bamboo {
-  top: -28px;
-  left: -30px;
-  width: min(34vw, 430px);
-  height: min(44vw, 540px);
-  opacity: 0.36;
+  top: -36px;
+  left: -42px;
+  width: min(38vw, 500px);
+  height: min(50vw, 640px);
+  opacity: 0.74;
   background-image:
     var(--art-bamboo-top-left),
     radial-gradient(ellipse at 12% 8%, rgba(73, 91, 69, 0.18), transparent 16rem);
@@ -137,16 +137,30 @@ button:focus-visible,
   background-size: contain, auto;
 }
 
-.decor-bamboo::before,
-.decor-bamboo::after {
+.decor-bamboo::before {
   content: none;
+}
+
+.decor-bamboo::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  bottom: 8%;
+  width: 42%;
+  height: 42%;
+  background-image: var(--art-bamboo-small-left);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: contain;
+  opacity: 0.72;
+  pointer-events: none;
 }
 
 .decor-mist-left,
 .decor-mist-right {
   top: 72px;
   height: min(32vw, 390px);
-  opacity: 0.54;
+  opacity: 0.28;
   background-repeat: no-repeat;
   background-size: contain;
 }
@@ -163,6 +177,7 @@ button:focus-visible,
 .decor-mist-right {
   right: 0;
   width: min(48vw, 660px);
+  opacity: 0.22;
   background-image:
     var(--art-mountain-mist-right),
     radial-gradient(ellipse at 92% 22%, rgba(91, 99, 92, 0.12), transparent 18rem);
@@ -172,15 +187,16 @@ button:focus-visible,
 .decor-stones-bottom-left {
   left: -18px;
   bottom: 58px;
-  width: min(28vw, 390px);
-  height: min(18vw, 250px);
-  opacity: 0.28;
+  width: min(34vw, 500px);
+  height: min(25vw, 360px);
+  opacity: 0.78;
   background-image:
-    var(--art-stones-bottom-left),
+    var(--art-shore-stones-bottom-left),
+    var(--art-mist-bottom-left),
     radial-gradient(ellipse at 18% 84%, rgba(41, 45, 42, 0.18), transparent 13rem);
   background-repeat: no-repeat;
-  background-position: left bottom, left bottom;
-  background-size: contain, auto;
+  background-position: left bottom, left top, left bottom;
+  background-size: contain, contain, auto;
 }
 
 .hero {
@@ -199,6 +215,7 @@ button:focus-visible,
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
+  opacity: 0.9;
 }
 
 .hero-ornament::before,
@@ -214,6 +231,7 @@ button:focus-visible,
   border-right-color: transparent;
   border-bottom-color: transparent;
   border-radius: 50%;
+  opacity: 0.22;
   transform: rotate(42deg);
 }
 
@@ -222,6 +240,7 @@ button:focus-visible,
   height: 7px;
   border-radius: 50%;
   background: var(--amber);
+  opacity: 0.55;
   transform: translate(42px, 31px);
 }
 
@@ -601,7 +620,7 @@ button:focus-visible,
   position: relative;
   width: 76px;
   height: 42px;
-  opacity: 0.58;
+  opacity: 0.68;
   background-image: var(--art-lotus-ornament);
   background-repeat: no-repeat;
   background-position: center;
@@ -616,6 +635,7 @@ button:focus-visible,
   border: 2px solid rgba(88, 108, 84, 0.58);
   border-top: 0;
   border-radius: 0 0 28px 28px;
+  opacity: 0.2;
 }
 
 .decor-lotus::before {
@@ -761,7 +781,8 @@ button:focus-visible,
   bottom: 16px;
   width: 132px;
   height: 150px;
-  opacity: 0.42;
+  z-index: 0;
+  opacity: 0.5;
   background-image:
     var(--art-run-sprig),
     radial-gradient(ellipse at 60% 60%, rgba(88, 108, 84, 0.12), transparent 5rem);
@@ -780,6 +801,7 @@ button:focus-visible,
   border-right: 2px solid rgba(88, 108, 84, 0.22);
   border-radius: 50%;
   transform: rotate(22deg);
+  opacity: 0.28;
 }
 
 .decor-stones {
@@ -788,7 +810,8 @@ button:focus-visible,
   bottom: 24px;
   width: 154px;
   height: 112px;
-  opacity: 0.48;
+  z-index: 0;
+  opacity: 0.58;
   background-image:
     var(--art-status-stones-water),
     radial-gradient(ellipse at 58% 78%, rgba(88, 108, 84, 0.16), transparent 5.5rem);
@@ -861,9 +884,26 @@ button:focus-visible,
   background: rgba(245, 239, 228, 0.18);
 }
 
+.decor-stats-grass {
+  position: absolute;
+  right: 10px;
+  bottom: -8px;
+  z-index: 0;
+  width: 170px;
+  height: 126px;
+  opacity: 0.26;
+  background-image:
+    var(--art-stats-corner-grass),
+    radial-gradient(ellipse at 82% 86%, rgba(245, 239, 228, 0.1), transparent 5rem);
+  background-repeat: no-repeat;
+  background-position: right bottom, right bottom;
+  background-size: contain, auto;
+  pointer-events: none;
+}
+
 .footer-band {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   min-height: 74px;
   place-items: center;
@@ -885,7 +925,7 @@ button:focus-visible,
   width: 86px;
   height: 42px;
   margin: 0;
-  opacity: 0.64;
+  opacity: 0.68;
   background-color: transparent;
   background-image: var(--art-lotus-ornament);
   background-repeat: no-repeat;
@@ -901,6 +941,7 @@ button:focus-visible,
   border: 2px solid rgba(244, 186, 98, 0.42);
   border-top: 0;
   border-radius: 0 0 28px 28px;
+  opacity: 0.22;
 }
 
 .footer-ornament::before {
@@ -1083,15 +1124,15 @@ button:focus-visible,
   }
 
   .decor-bamboo {
-    width: 180px;
-    height: 240px;
-    opacity: 0.22;
+    width: 250px;
+    height: 330px;
+    opacity: 0.44;
   }
 
   .decor-mist-left,
   .decor-mist-right {
     height: 250px;
-    opacity: 0.34;
+    opacity: 0.18;
   }
 
   .decor-mist-left {
@@ -1103,13 +1144,13 @@ button:focus-visible,
   }
 
   .decor-stones-bottom-left {
-    width: 230px;
-    height: 150px;
-    opacity: 0.16;
+    width: 270px;
+    height: 190px;
+    opacity: 0.32;
   }
 
   body::after {
-    opacity: 0.16;
+    opacity: 0.04;
   }
 }
 
@@ -1151,12 +1192,14 @@ button:focus-visible,
   }
 
   .decor-bamboo {
-    opacity: 0.12;
+    width: 185px;
+    height: 250px;
+    opacity: 0.2;
   }
 
   .decor-mist-left,
   .decor-mist-right {
-    opacity: 0.2;
+    opacity: 0.1;
   }
 
   .decor-stones-bottom-left {
@@ -1164,7 +1207,8 @@ button:focus-visible,
   }
 
   .decor-sprig,
-  .decor-stones {
+  .decor-stones,
+  .decor-stats-grass {
     opacity: 0.24;
   }
 
