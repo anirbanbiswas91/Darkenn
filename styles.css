@@ -28,6 +28,13 @@
   --radius-sm: 10px;
   --serif: Georgia, "Times New Roman", Times, serif;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --footer-height: 58px;
+  --app-top-space: clamp(12px, 1.4vw, 20px);
+  --app-bottom-space: clamp(26px, 3vw, 36px);
+  --hero-bottom-space: clamp(14px, 1.5vw, 22px);
+  --action-button-height: clamp(52px, 4.1vw, 60px);
+  --option-button-height: clamp(42px, 3vw, 50px);
+  --control-gap: clamp(10px, 1vw, 14px);
   --art-bamboo-top-left: url("./assets/theme-zen/art/bamboo-top-left.webp");
   --art-bamboo-small-left: url("./assets/theme-zen/art/bamboo-small-left.webp");
   --art-mountain-mist-left: url("./assets/theme-zen/art/mountain-mist-left.webp");
@@ -53,6 +60,7 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
+  padding-bottom: var(--footer-height);
   overflow-x: hidden;
   background:
     radial-gradient(circle at 50% 6%, rgba(255, 255, 255, 0.76), transparent 32rem),
@@ -112,9 +120,9 @@ button:focus-visible,
   position: relative;
   z-index: 2;
   width: min(1340px, calc(100% - 48px));
-  min-height: calc(100vh - 92px);
+  min-height: calc(100vh - var(--footer-height));
   margin: 0 auto;
-  padding: 28px 0 44px;
+  padding: var(--app-top-space) 0 var(--app-bottom-space);
 }
 
 .decor {
@@ -185,32 +193,32 @@ button:focus-visible,
 }
 
 .decor-stones-bottom-left {
-  left: -18px;
-  bottom: 58px;
-  width: min(34vw, 500px);
-  height: min(25vw, 360px);
-  opacity: 0.78;
+  left: clamp(-74px, -3.5vw, -34px);
+  bottom: calc(var(--footer-height) - 66px);
+  width: clamp(520px, 48vw, 740px);
+  height: clamp(370px, 36vw, 540px);
+  opacity: 0.9;
   background-image:
     var(--art-shore-stones-bottom-left),
     var(--art-mist-bottom-left),
     radial-gradient(ellipse at 18% 84%, rgba(41, 45, 42, 0.18), transparent 13rem);
   background-repeat: no-repeat;
-  background-position: left bottom, left top, left bottom;
+  background-position: left calc(100% + 18px), left top, left bottom;
   background-size: contain, contain, auto;
 }
 
 .hero {
   display: grid;
   justify-items: center;
-  gap: 10px;
-  margin-bottom: 44px;
+  gap: 7px;
+  margin-bottom: var(--hero-bottom-space);
   text-align: center;
 }
 
 .hero-ornament {
   position: relative;
-  width: 66px;
-  height: 54px;
+  width: clamp(66px, 6.3vw, 86px);
+  height: clamp(54px, 5.4vw, 72px);
   background-image: var(--art-brand-top-ring);
   background-repeat: no-repeat;
   background-position: center;
@@ -218,44 +226,28 @@ button:focus-visible,
   opacity: 0.9;
 }
 
-.hero-ornament::before,
-.hero-ornament::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-
 .hero-ornament::before {
-  inset: 7px 8px 7px 8px;
-  border: 4px solid rgba(87, 99, 86, 0.6);
-  border-right-color: transparent;
-  border-bottom-color: transparent;
-  border-radius: 50%;
-  opacity: 0.22;
-  transform: rotate(42deg);
+  content: none;
+  display: none;
 }
 
 .hero-ornament::after {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--amber);
-  opacity: 0.55;
-  transform: translate(42px, 31px);
+  content: none;
+  display: none;
 }
 
 .hero h1 {
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(3.2rem, 7vw, 5.9rem);
+  font-size: clamp(3rem, 6.2vw, 5.35rem);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 0.9;
 }
 
 .subtitle {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: #6f6b61;
   font-size: clamp(0.78rem, 1.5vw, 0.95rem);
   font-weight: 600;
@@ -263,12 +255,11 @@ button:focus-visible,
   text-transform: uppercase;
 }
 
-.hero-rule,
-.footer-ornament {
+.hero-rule {
   display: block;
   width: 44px;
   height: 2px;
-  margin-top: 8px;
+  margin-top: 6px;
   border-radius: 999px;
   background: var(--sage);
 }
@@ -293,14 +284,14 @@ button:focus-visible,
 
 .control-panel {
   display: grid;
-  gap: 22px;
-  padding: 26px 24px 28px;
+  gap: clamp(18px, 1.8vw, 22px);
+  padding: clamp(22px, 2.1vw, 28px) clamp(22px, 2vw, 26px) clamp(24px, 2.25vw, 30px);
 }
 
 .panel-block {
   display: grid;
-  gap: 18px;
-  padding-bottom: 24px;
+  gap: clamp(14px, 1.5vw, 18px);
+  padding-bottom: clamp(20px, 2vw, 24px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -363,13 +354,13 @@ button:focus-visible,
 .action-stack,
 .option-grid {
   display: grid;
-  gap: 14px;
+  gap: var(--control-gap);
 }
 
 .primary-button,
 .ghost-button,
 .option-button {
-  min-height: 50px;
+  min-height: var(--option-button-height);
   border: 1px solid rgba(168, 157, 138, 0.58);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -384,8 +375,10 @@ button:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: clamp(10px, 1.1vw, 14px);
   width: 100%;
+  height: var(--action-button-height);
+  padding: 0 clamp(18px, 2vw, 28px);
 }
 
 .primary-button {
@@ -428,8 +421,8 @@ button:focus-visible,
 
 .button-icon {
   display: inline-grid;
-  width: 26px;
-  height: 26px;
+  width: clamp(22px, 2vw, 28px);
+  height: clamp(22px, 2vw, 28px);
   place-items: center;
   border: 1px solid currentColor;
   border-radius: 999px;
@@ -451,10 +444,15 @@ button:focus-visible,
 }
 
 .option-button {
-  min-height: 48px;
-  padding: 0 10px;
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
+  min-width: 0;
+  min-height: var(--option-button-height);
+  padding: 0 clamp(6px, 0.85vw, 10px);
+  overflow: hidden;
+  font-size: clamp(0.74rem, 0.78vw, 0.82rem);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .option-button.is-active {
@@ -469,8 +467,9 @@ button:focus-visible,
 .board-zone {
   display: grid;
   justify-items: center;
-  gap: 18px;
+  gap: clamp(8px, 1vw, 12px);
   min-width: 0;
+  margin-top: clamp(12px, 1.4vw, 18px);
 }
 
 .board-meta {
@@ -494,7 +493,7 @@ button:focus-visible,
 }
 
 .board-frame {
-  width: min(100%, 590px);
+  width: min(100%, 560px);
   padding: clamp(18px, 3vw, 30px);
   border: 1px solid rgba(98, 105, 100, 0.7);
   border-radius: 20px;
@@ -607,7 +606,7 @@ button:focus-visible,
 }
 
 .board-caption {
-  margin: 10px 0 0;
+  margin: 2px 0 0;
   color: #969084;
   font-size: 0.76rem;
   font-weight: 600;
@@ -617,34 +616,22 @@ button:focus-visible,
 }
 
 .decor-lotus {
-  position: relative;
-  width: 76px;
-  height: 42px;
-  opacity: 0.68;
+  width: clamp(62px, 5vw, 80px);
+  height: clamp(28px, 2.85vw, 36px);
+  margin-top: -4px;
+  margin-bottom: clamp(14px, 1.5vw, 22px);
+  opacity: 0.9;
   background-image: var(--art-lotus-ornament);
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
+  pointer-events: none;
 }
 
 .decor-lotus::before,
 .decor-lotus::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border: 2px solid rgba(88, 108, 84, 0.58);
-  border-top: 0;
-  border-radius: 0 0 28px 28px;
-  opacity: 0.2;
-}
-
-.decor-lotus::before {
-  inset: 10px 25px 5px;
-}
-
-.decor-lotus::after {
-  inset: 5px 13px 8px;
-  transform: scaleX(0.86);
+  content: none;
+  display: none;
 }
 
 .info-panel {
@@ -655,8 +642,8 @@ button:focus-visible,
 .info-card {
   position: relative;
   overflow: hidden;
-  min-height: 166px;
-  padding: 26px 26px 24px;
+  min-height: clamp(156px, 12.6vw, 178px);
+  padding: clamp(22px, 2vw, 26px) clamp(22px, 2vw, 26px) clamp(22px, 1.9vw, 24px);
 }
 
 .info-card::before {
@@ -777,65 +764,55 @@ button:focus-visible,
 
 .decor-sprig {
   position: absolute;
-  right: 17px;
-  bottom: 16px;
-  width: 132px;
-  height: 150px;
+  right: clamp(6px, 1vw, 14px);
+  bottom: clamp(8px, 1vw, 16px);
+  width: clamp(190px, 60%, 260px);
+  aspect-ratio: 1426 / 1008;
   z-index: 0;
-  opacity: 0.5;
+  opacity: 0.68;
   background-image:
     var(--art-run-sprig),
     radial-gradient(ellipse at 60% 60%, rgba(88, 108, 84, 0.12), transparent 5rem);
   background-repeat: no-repeat;
-  background-position: center;
+  background-position: right bottom, right bottom;
   background-size: contain, auto;
 }
 
 .decor-sprig::before {
-  content: "";
-  position: absolute;
-  right: 24px;
-  bottom: 22px;
-  width: 56px;
-  height: 92px;
-  border-right: 2px solid rgba(88, 108, 84, 0.22);
-  border-radius: 50%;
-  transform: rotate(22deg);
-  opacity: 0.28;
+  content: none;
 }
 
 .decor-stones {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
-  width: 154px;
-  height: 112px;
+  right: clamp(8px, 1.15vw, 18px);
+  bottom: clamp(8px, 1vw, 16px);
+  width: clamp(186px, 58%, 250px);
+  aspect-ratio: 1426 / 1008;
   z-index: 0;
-  opacity: 0.58;
+  opacity: 0.74;
   background-image:
     var(--art-status-stones-water),
     radial-gradient(ellipse at 58% 78%, rgba(88, 108, 84, 0.16), transparent 5.5rem);
   background-repeat: no-repeat;
-  background-position: center;
+  background-position: right bottom, right bottom;
   background-size: contain, auto;
 }
 
 .stats-card {
   min-height: 360px;
-  color: #f5efe4;
-  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  border-color: var(--line);
   background:
-    radial-gradient(circle at 94% 94%, rgba(88, 108, 84, 0.2), transparent 8rem),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.04), transparent 42%),
-    var(--panel-deep);
+    radial-gradient(circle at 94% 94%, rgba(223, 230, 215, 0.36), transparent 8rem),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(249, 244, 235, 0.76)),
+    var(--panel);
   box-shadow:
-    0 23px 46px rgba(32, 38, 36, 0.2),
-    inset 0 1px 18px rgba(255, 255, 255, 0.04);
+    var(--shadow-panel);
 }
 
 .stats-card .card-heading h2,
 .stats-card .card-icon {
-  color: #f4efe5;
+  color: var(--ink);
 }
 
 .stats-list {
@@ -857,7 +834,7 @@ button:focus-visible,
   display: inline-flex;
   gap: 10px;
   align-items: center;
-  color: #f5efe4;
+  color: var(--ink);
   font-size: 1rem;
 }
 
@@ -866,14 +843,14 @@ button:focus-visible,
   width: 8px;
   height: 8px;
   flex: 0 0 auto;
-  border: 1px solid rgba(247, 223, 173, 0.72);
+  border: 1px solid rgba(88, 108, 84, 0.64);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(247, 223, 173, 0.05);
+  box-shadow: 0 0 0 3px rgba(88, 108, 84, 0.06);
 }
 
 .stats-list dd {
   margin: 0;
-  color: #f7dfad;
+  color: var(--sage-dark);
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
@@ -881,7 +858,7 @@ button:focus-visible,
 .stats-divider {
   height: 1px;
   margin: 6px 0;
-  background: rgba(245, 239, 228, 0.18);
+  background: var(--line);
 }
 
 .decor-stats-grass {
@@ -894,7 +871,7 @@ button:focus-visible,
   opacity: 0.26;
   background-image:
     var(--art-stats-corner-grass),
-    radial-gradient(ellipse at 82% 86%, rgba(245, 239, 228, 0.1), transparent 5rem);
+    radial-gradient(ellipse at 82% 86%, rgba(88, 108, 84, 0.12), transparent 5rem);
   background-repeat: no-repeat;
   background-position: right bottom, right bottom;
   background-size: contain, auto;
@@ -902,18 +879,23 @@ button:focus-visible,
 }
 
 .footer-band {
-  position: relative;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 3;
   display: grid;
-  min-height: 74px;
+  height: var(--footer-height);
+  min-height: 0;
   place-items: center;
-  gap: 10px;
-  padding: 18px 20px;
+  gap: 4px;
+  overflow: hidden;
+  padding: 10px 20px 8px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent),
     #1a2120;
   color: rgba(245, 239, 228, 0.68);
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.38em;
   text-align: center;
@@ -921,36 +903,20 @@ button:focus-visible,
 }
 
 .footer-ornament {
-  position: relative;
-  width: 86px;
-  height: 42px;
-  margin: 0;
-  opacity: 0.68;
-  background-color: transparent;
-  background-image: var(--art-lotus-ornament);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin: 1px 0 0;
+  border-radius: 999px;
+  opacity: 0.58;
+  background: rgba(244, 186, 98, 0.42);
+  pointer-events: none;
 }
 
 .footer-ornament::before,
 .footer-ornament::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border: 2px solid rgba(244, 186, 98, 0.42);
-  border-top: 0;
-  border-radius: 0 0 28px 28px;
-  opacity: 0.22;
-}
-
-.footer-ornament::before {
-  inset: 10px 30px 5px;
-}
-
-.footer-ornament::after {
-  inset: 5px 17px 8px;
-  transform: scaleX(0.86);
+  content: none;
+  display: none;
 }
 
 .confetti-canvas {
@@ -1072,6 +1038,13 @@ button:focus-visible,
 }
 
 @media (max-width: 1120px) {
+  :root {
+    --app-top-space: clamp(12px, 2vw, 18px);
+    --hero-bottom-space: clamp(22px, 3vw, 30px);
+    --action-button-height: clamp(52px, 5vw, 58px);
+    --option-button-height: clamp(42px, 4.1vw, 48px);
+  }
+
   .game-layout {
     grid-template-columns: minmax(240px, 0.8fr) minmax(340px, 1.2fr);
   }
@@ -1087,13 +1060,18 @@ button:focus-visible,
 }
 
 @media (max-width: 820px) {
+  :root {
+    --app-top-space: 16px;
+    --app-bottom-space: 30px;
+    --hero-bottom-space: 24px;
+  }
+
   .app-shell {
     width: min(100% - 28px, 1340px);
-    padding-top: 24px;
   }
 
   .hero {
-    margin-bottom: 30px;
+    gap: 6px;
   }
 
   .subtitle,
@@ -1113,6 +1091,7 @@ button:focus-visible,
 
   .board-zone {
     order: 1;
+    margin-top: 0;
   }
 
   .info-panel {
@@ -1144,9 +1123,11 @@ button:focus-visible,
   }
 
   .decor-stones-bottom-left {
-    width: 270px;
-    height: 190px;
-    opacity: 0.32;
+    left: -42px;
+    bottom: calc(var(--footer-height) - 36px);
+    width: 380px;
+    height: 280px;
+    opacity: 0.38;
   }
 
   body::after {
@@ -1155,8 +1136,25 @@ button:focus-visible,
 }
 
 @media (max-width: 560px) {
+  :root {
+    --app-top-space: 12px;
+    --hero-bottom-space: 20px;
+    --action-button-height: 52px;
+    --option-button-height: 44px;
+    --control-gap: 11px;
+  }
+
   .app-shell {
     width: min(100% - 20px, 1340px);
+  }
+
+  .hero-ornament {
+    width: 56px;
+    height: 46px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 15vw, 3.4rem);
   }
 
   .control-panel,
@@ -1209,7 +1207,7 @@ button:focus-visible,
   .decor-sprig,
   .decor-stones,
   .decor-stats-grass {
-    opacity: 0.24;
+    opacity: 0.28;
   }
 
   .modal-stat-grid {
