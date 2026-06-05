@@ -39,8 +39,9 @@
   --art-bamboo-small-left: url("./assets/theme-zen/art/bamboo-small-left.webp");
   --art-mountain-mist-left: url("./assets/theme-zen/art/mountain-mist-left.webp");
   --art-mountain-mist-right: url("./assets/theme-zen/art/mountain-mist-right.webp");
-  --art-shore-stones-bottom-left: url("./assets/theme-zen/art/shore-stones-bottom-left.webp");
+  --art-shore-stones-bottom-left: url("./assets/theme-zen/art/2shore-stones-bottom-left.webp");
   --art-mist-bottom-left: url("./assets/theme-zen/art/mist-bottom-left.webp");
+  --art-waterline-bottom-left: url("./assets/theme-zen/art/mist-bottom-left-o.webp");
   --art-run-sprig: url("./assets/theme-zen/art/run-sprig.webp");
   --art-status-stones-water: url("./assets/theme-zen/art/status-stones-water.webp");
   --art-stats-corner-grass: url("./assets/theme-zen/art/stats-corner-grass.webp");
@@ -166,46 +167,51 @@ button:focus-visible,
 
 .decor-mist-left,
 .decor-mist-right {
-  top: 72px;
-  height: min(32vw, 390px);
-  opacity: 0.28;
+  top: 0;
+  height: min(44vw, 560px);
+  opacity: 0.58;
   background-repeat: no-repeat;
   background-size: contain;
+  filter: blur(0.3px) saturate(0.88) contrast(1.06);
 }
 
 .decor-mist-left {
   left: 0;
-  width: min(46vw, 620px);
+  width: min(58vw, 800px);
+  opacity: 0.62;
   background-image:
     var(--art-mountain-mist-left),
-    radial-gradient(ellipse at 8% 70%, rgba(91, 99, 92, 0.14), transparent 18rem);
+    radial-gradient(ellipse at 8% 72%, rgba(91, 99, 92, 0.18), transparent 22rem);
   background-position: left bottom, left bottom;
 }
 
 .decor-mist-right {
   right: 0;
-  width: min(48vw, 660px);
-  opacity: 0.22;
+  width: min(60vw, 840px);
+  opacity: 0.52;
   background-image:
     var(--art-mountain-mist-right),
-    radial-gradient(ellipse at 92% 22%, rgba(91, 99, 92, 0.12), transparent 18rem);
+    radial-gradient(ellipse at 92% 26%, rgba(91, 99, 92, 0.14), transparent 22rem);
   background-position: right top, right top;
 }
 
 .decor-stones-bottom-left {
-  left: clamp(-74px, -3.5vw, -34px);
-  bottom: calc(var(--footer-height) - 66px);
-  width: clamp(520px, 48vw, 740px);
-  height: clamp(370px, 36vw, 540px);
-  opacity: 0.9;
+  left: clamp(-40px, -1.5vw, -10px);
+  bottom: var(--footer-height);
+  width: clamp(540px, 50vw, 760px);
+  height: clamp(420px, 40vw, 580px);
+  opacity: 0.95;
   background-image:
     var(--art-shore-stones-bottom-left),
+    var(--art-waterline-bottom-left),
     var(--art-mist-bottom-left),
-    radial-gradient(ellipse at 18% 84%, rgba(41, 45, 42, 0.18), transparent 13rem);
+    radial-gradient(ellipse at 18% 84%, rgba(41, 45, 42, 0.14), transparent 14rem);
   background-repeat: no-repeat;
-  background-position: left calc(100% + 18px), left top, left bottom;
-  background-size: contain, contain, auto;
+  /* stones flush at bottom so water reflection at base is fully visible */
+  background-position: left bottom, left bottom, left top, left bottom;
+  background-size: 82% auto, 100% auto, contain, auto;
 }
+
 
 .hero {
   display: grid;
@@ -273,13 +279,15 @@ button:focus-visible,
 
 .panel-card,
 .info-card {
-  border: 1px solid rgba(168, 157, 138, 0.46);
+  border: 1px solid rgba(168, 157, 138, 0.42);
   border-radius: var(--radius-lg);
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(249, 244, 235, 0.7)),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(250, 246, 238, 0.82) 55%, rgba(247, 242, 233, 0.8)),
     var(--panel);
-  box-shadow: var(--shadow-panel);
-  backdrop-filter: blur(10px);
+  box-shadow:
+    var(--shadow-panel),
+    0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  backdrop-filter: blur(12px);
 }
 
 .control-panel {
@@ -361,7 +369,7 @@ button:focus-visible,
 .ghost-button,
 .option-button {
   min-height: var(--option-button-height);
-  border: 1px solid rgba(168, 157, 138, 0.58);
+  border: 1px solid rgba(152, 146, 130, 0.4);
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-weight: 700;
@@ -382,17 +390,22 @@ button:focus-visible,
 }
 
 .primary-button {
-  border-color: rgba(64, 83, 63, 0.46);
-  background: linear-gradient(180deg, #657760, var(--sage-dark));
-  color: #fff9ed;
-  box-shadow: 0 15px 26px rgba(64, 83, 63, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border-color: rgba(64, 83, 63, 0.52);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 42%),
+    linear-gradient(180deg, #6c7e65, var(--sage-dark));
+  color: #fbf7ee;
+  box-shadow:
+    0 16px 30px rgba(64, 83, 63, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
 }
 
 .ghost-button,
 .option-button {
-  background: rgba(255, 252, 245, 0.62);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(252, 249, 242, 0.82));
   color: var(--ink);
-  box-shadow: 0 10px 18px rgba(65, 58, 45, 0.065), inset 0 1px 0 rgba(255, 255, 255, 0.56);
+  box-shadow: 0 8px 16px rgba(65, 58, 45, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .primary-button:hover,
@@ -498,15 +511,18 @@ button:focus-visible,
   border: 1px solid rgba(98, 105, 100, 0.7);
   border-radius: 20px;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.1), transparent 22%),
-    radial-gradient(circle at 52% 42%, rgba(255, 255, 255, 0.055), transparent 60%),
-    radial-gradient(circle at 12% 8%, rgba(244, 186, 98, 0.08), transparent 22rem),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12), transparent 20%),
+    radial-gradient(circle at 52% 38%, rgba(255, 255, 255, 0.06), transparent 58%),
+    radial-gradient(circle at 12% 8%, rgba(244, 186, 98, 0.09), transparent 22rem),
+    radial-gradient(circle at 50% 120%, rgba(0, 0, 0, 0.34), transparent 60%),
     var(--charcoal);
   box-shadow:
-    0 30px 58px rgba(65, 58, 45, 0.24),
-    0 10px 18px rgba(32, 38, 36, 0.14),
-    inset 0 0 0 4px rgba(9, 12, 12, 0.28),
-    inset 0 1px 20px rgba(255, 255, 255, 0.07);
+    0 34px 64px rgba(65, 58, 45, 0.26),
+    0 12px 20px rgba(32, 38, 36, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 0 0 5px rgba(9, 12, 12, 0.34),
+    inset 0 2px 26px rgba(255, 255, 255, 0.08),
+    inset 0 -18px 40px rgba(0, 0, 0, 0.32);
 }
 
 .board-placeholder {
@@ -549,12 +565,14 @@ button:focus-visible,
   inset: 12%;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.1), transparent 36%),
-    linear-gradient(145deg, #414643, #202624);
+    radial-gradient(circle at 33% 23%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 22%, transparent 40%),
+    radial-gradient(circle at 50% 50%, #3c423f, #20262400 70%),
+    linear-gradient(150deg, #424a46, #1a201f);
   box-shadow:
-    inset 5px 6px 12px rgba(255, 255, 255, 0.045),
-    inset -9px -11px 18px rgba(0, 0, 0, 0.4),
-    0 4px 9px rgba(0, 0, 0, 0.34);
+    inset 4px 5px 12px rgba(255, 255, 255, 0.055),
+    inset -10px -12px 20px rgba(0, 0, 0, 0.46),
+    inset 0 0 1px rgba(255, 255, 255, 0.12),
+    0 5px 11px rgba(0, 0, 0, 0.4);
 }
 
 .board-cell:hover {
@@ -571,20 +589,33 @@ button:focus-visible,
 }
 
 .board-cell.is-on {
-  border-color: rgba(244, 186, 98, 0.5);
+  border-color: rgba(244, 186, 98, 0.58);
   box-shadow:
-    inset 0 0 24px rgba(244, 186, 98, 0.16),
-    0 0 24px rgba(244, 186, 98, 0.14);
+    inset 0 0 28px rgba(244, 186, 98, 0.2),
+    0 0 30px rgba(244, 186, 98, 0.18);
 }
 
 .board-cell.is-on::before {
   background:
-    radial-gradient(circle at 38% 30%, #fff8d6 0 10%, #ffe3a6 28%, #f4ba62 62%, #b86d1f 100%);
+    radial-gradient(circle at 36% 27%, #ffffff 0 6%, #fff6cf 14%, #ffe09f 34%, #f4ba62 64%, #c47a24 90%, #9a5a16 100%);
   box-shadow:
-    0 0 18px rgba(244, 186, 98, 0.78),
-    0 0 42px rgba(244, 186, 98, 0.36),
-    inset 0 2px 12px rgba(255, 255, 255, 0.58),
-    inset -9px -12px 20px rgba(150, 80, 16, 0.18);
+    0 0 20px rgba(244, 186, 98, 0.82),
+    0 0 50px rgba(244, 186, 98, 0.42),
+    0 0 88px rgba(244, 186, 98, 0.18),
+    inset 0 2px 14px rgba(255, 255, 255, 0.66),
+    inset -10px -13px 22px rgba(150, 80, 16, 0.22);
+}
+
+/* Tight specular glint on lit cells for a glossy, premium read.
+   Excluded when hinted so the hint outline (also ::after) stays visible. */
+.board-cell.is-on:not(.is-hinted)::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.9) 0 4%, rgba(255, 255, 255, 0.28) 9%, transparent 16%);
 }
 
 .board-cell.is-hinted {
@@ -616,11 +647,13 @@ button:focus-visible,
 }
 
 .decor-lotus {
-  width: clamp(62px, 5vw, 80px);
-  height: clamp(28px, 2.85vw, 36px);
-  margin-top: -4px;
-  margin-bottom: clamp(14px, 1.5vw, 22px);
-  opacity: 0.9;
+  width: clamp(165px, 12.75vw, 216px);
+  height: clamp(90px, 7vw, 118px);
+  margin-top: 6px;
+  margin-bottom: clamp(16px, 1.6vw, 24px);
+  opacity: 1;
+  filter: contrast(1.71) saturate(2.5) brightness(0.80);
+  mix-blend-mode: multiply;
   background-image: var(--art-lotus-ornament);
   background-repeat: no-repeat;
   background-position: center;
@@ -1080,9 +1113,17 @@ button:focus-visible,
     letter-spacing: 0.22em;
   }
 
-  .game-layout,
-  .info-panel {
+  .game-layout {
     grid-template-columns: 1fr;
+  }
+
+  .info-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-card {
+    grid-column: 1 / -1;
+    min-height: 260px;
   }
 
   .control-panel {
@@ -1208,6 +1249,14 @@ button:focus-visible,
   .decor-stones,
   .decor-stats-grass {
     opacity: 0.28;
+  }
+
+  .info-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-card {
+    grid-column: auto;
   }
 
   .modal-stat-grid {

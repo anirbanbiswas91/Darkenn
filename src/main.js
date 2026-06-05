@@ -21,6 +21,7 @@ import {
   setStatusText,
   showWinModal,
 } from "./ui.js";
+import { ensurePlayer, submitScore } from "./scoreSubmission.js";
 
 const state = createInitialState();
 const gameTimer = createTimer();
@@ -88,6 +89,7 @@ function handleCellClick(index) {
     gameTimer.stop();
     state.timerSeconds = gameTimer.getSeconds();
     updateLocalStatsAfterSolve();
+    handleScoreSubmission();
     confetti.start();
   }
 
@@ -110,6 +112,31 @@ function updateSolutionInfo() {
 
   state.solutionMoves = result?.moveIndexes ?? [];
   state.solutionMoveCount = result?.moveCount ?? null;
+}
+
+async function handleScoreSubmission() {
+  // Leaderboard opt-in modal comes in Day 3. For now this fires silently to verify DB connectivity.
+  // Remove the early return once the nickname modal is in place.
+  if (state.usedHint || state.usedSolver) return;
+
+  try {
+    // Day 3 replaces "Dev" with the nickname the player enters in the modal.
+    const playerId = await ensurePlayer({ nickname: 'Dev' });
+    const result = await submitScore({
+      playerId,
+      nickname: 'Dev',
+      gridSize: state.gridSize,
+      difficulty: state.difficulty,
+      moves: state.moves,
+      minMoves: state.initialSolutionMoveCount ?? state.moves,
+      timeSecs: state.timerSeconds || 1,
+      usedHint: state.usedHint,
+      usedSolver: false,
+    });
+    console.log('[Darkenn] Score submitted:', result.score, result.row);
+  } catch (err) {
+    console.warn('[Darkenn] Score submission failed (non-fatal):', err.message);
+  }
 }
 
 function updateLocalStatsAfterSolve() {
