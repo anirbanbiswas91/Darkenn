@@ -219,15 +219,15 @@ button:focus-visible,
 .hero {
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: 2px;
   margin-bottom: var(--hero-bottom-space);
   text-align: center;
 }
 
 .hero-ornament {
   position: relative;
-  width: clamp(66px, 6.3vw, 86px);
-  height: clamp(54px, 5.4vw, 72px);
+  width: clamp(44px, 4vw, 58px);
+  height: clamp(36px, 3.3vw, 48px);
   background-image: var(--art-brand-top-ring);
   background-repeat: no-repeat;
   background-position: center;
@@ -249,7 +249,7 @@ button:focus-visible,
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(3rem, 6.2vw, 5.35rem);
+  font-size: clamp(2.4rem, 4.8vw, 4.2rem);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 0.9;
@@ -268,7 +268,7 @@ button:focus-visible,
   display: block;
   width: 44px;
   height: 2px;
-  margin-top: 6px;
+  margin-top: 4px;
   border-radius: 999px;
   background: var(--sage);
 }
