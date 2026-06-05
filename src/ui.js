@@ -12,8 +12,11 @@ const solutionMovesElement = document.querySelector("#solution-moves-value");
 const bestMovesElement = document.querySelector("#best-moves-value");
 const bestTimeElement = document.querySelector("#best-time-value");
 const totalSolvedElement = document.querySelector("#total-solved-value");
-const runStatusElement = document.querySelector("#run-status-value");
-const statusElement = document.querySelector("#status-value");
+const timerCenterElement   = document.querySelector("#timer-center-value");
+const timerArcElement      = document.querySelector("#timer-arc");
+const bestCardMovesElement = document.querySelector("#best-card-moves");
+const bestCardTimeElement  = document.querySelector("#best-card-time");
+const bestCardNoteElement  = document.querySelector("#best-card-note");
 const gridSizeButtons = document.querySelectorAll("[data-grid-size]");
 const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 const winModalElement = document.querySelector("#win-modal");
@@ -56,14 +59,15 @@ export function renderStats(state) {
   lightsOnElement.textContent = String(countLightsOn(state.board));
   solutionMovesElement.textContent = formatSolutionMoveCount(state.solutionMoveCount);
   renderLocalStats(state);
-  renderRunStatus(state);
-  renderStatus(state);
+  renderTimerCard(state);
+  renderBestCard(state);
   updateSelectorStates(state);
 }
 
+// Brief status messages (edge cases like "No hint available") shown in the timer center.
 export function setStatusText(text) {
-  statusElement.textContent = text;
-  statusElement.className = `status-value ${getStatusClass(text)}`;
+  timerCenterElement.textContent = text;
+  timerCenterElement.className = "timer-center is-note";
 }
 
 export function showWinModal(state) {
@@ -110,43 +114,37 @@ function renderLocalStats(state) {
   totalSolvedElement.textContent = String(state.totalSolved);
 }
 
-function renderRunStatus(state) {
-  runStatusElement.textContent = state.usedHint ? "Hint Used" : "Clean";
-  runStatusElement.className = state.usedHint
-    ? "run-status is-assisted"
-    : "run-status is-clean";
-}
+const TIMER_CIRCUMFERENCE = 239; // 2 * π * r=38, rounded
+const TIMER_MAX_SECONDS   = 300; // full arc = 5 minutes
 
-function renderStatus(state) {
-  const statusText = getStatusText(state);
-
-  statusElement.textContent = statusText;
-  statusElement.className = `status-value ${getStatusClass(statusText)}`;
-}
-
-function getStatusText(state) {
-  if (state.solved) return "Solved";
-  if (state.moves > 0) return "Playing";
-
-  return "Ready";
-}
-
-function getStatusClass(statusText) {
-  const normalizedStatus = statusText.toLowerCase();
-
-  if (normalizedStatus === "playing") {
-    return "is-playing";
+function renderTimerCard(state) {
+  // SVG elements require setAttribute for class changes — className= is a no-op on SVGElement.
+  if (state.usedHint) {
+    timerCenterElement.textContent = "Hint";
+    timerCenterElement.className = "timer-center is-assisted";
+    timerArcElement.setAttribute("class", "timer-ring__arc is-assisted");
+    return;
   }
 
-  if (normalizedStatus === "solved" || normalizedStatus === "already solved") {
-    return "is-solved";
-  }
+  const fill   = Math.min(state.timerSeconds / TIMER_MAX_SECONDS, 1) * TIMER_CIRCUMFERENCE;
+  const offset = TIMER_CIRCUMFERENCE - fill;
 
-  if (normalizedStatus === "ready") {
-    return "is-ready";
-  }
+  timerArcElement.style.strokeDashoffset = String(offset);
+  timerArcElement.setAttribute("class", state.solved ? "timer-ring__arc is-solved" : "timer-ring__arc");
 
-  return "is-note";
+  timerCenterElement.textContent = formatTime(state.timerSeconds);
+  timerCenterElement.className   = state.solved ? "timer-center is-solved" : "timer-center";
+}
+
+function renderBestCard(state) {
+  const statsKey = getStatsKey(state.gridSize, state.difficulty);
+  const bestMoves = state.bestMoves[statsKey];
+  const bestTime  = state.bestTimes[statsKey];
+  const hasBest   = bestMoves !== undefined;
+
+  bestCardMovesElement.textContent = hasBest ? String(bestMoves) : "—";
+  bestCardTimeElement.textContent  = hasBest ? formatTime(bestTime) : "—";
+  bestCardNoteElement.textContent  = hasBest ? "Personal best" : "Clean runs only";
 }
 
 function updateSelectorStates(state) {

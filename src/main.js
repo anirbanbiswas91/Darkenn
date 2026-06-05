@@ -20,7 +20,7 @@ import {
   renderStats,
   setStatusText,
   showWinModal,
-} from "./ui.js";
+} from "./ui.js?v=cards-r3";
 import { ensurePlayer, submitScore } from "./scoreSubmission.js";
 
 const state = createInitialState();
@@ -219,8 +219,10 @@ function showHint() {
 
   state.hintIndex = state.solutionMoves[0];
   state.usedHint = true;
+  // Freeze timer on first hint — hint runs don't count toward personal bests.
+  gameTimer.stop();
+  state.timerSeconds = gameTimer.getSeconds();
   renderGame();
-  setStatusText("Hint shown");
 }
 
 function wireGridSizeButtons() {

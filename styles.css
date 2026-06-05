@@ -32,9 +32,9 @@
   --serif: var(--font-heading);
   --sans:  var(--font-ui);
   --footer-height: 58px;
-  --app-top-space: clamp(12px, 1.4vw, 20px);
+  --app-top-space: clamp(6px, 0.7vw, 10px);
   --app-bottom-space: clamp(26px, 3vw, 36px);
-  --hero-bottom-space: clamp(14px, 1.5vw, 22px);
+  --hero-bottom-space: clamp(8px, 1vw, 14px);
   --action-button-height: clamp(52px, 4.1vw, 60px);
   --option-button-height: clamp(42px, 3vw, 50px);
   --control-gap: clamp(10px, 1vw, 14px);
@@ -219,7 +219,7 @@ button:focus-visible,
 .hero {
   display: grid;
   justify-items: center;
-  gap: 7px;
+  gap: 4px;
   margin-bottom: var(--hero-bottom-space);
   text-align: center;
 }
@@ -737,81 +737,112 @@ button:focus-visible,
     radial-gradient(circle at 77% 24%, currentColor 0 2px, transparent 2.5px);
 }
 
-.run-card strong,
-.status-card strong {
+/* ── Circular timer card ─────────────────────────────────────── */
+
+.timer-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.circular-timer {
   position: relative;
-  z-index: 1;
-  display: block;
-  color: var(--sage);
-  font-family: var(--serif);
-  font-size: clamp(2.1rem, 4vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1;
-  transition: color 160ms ease;
+  width: 96px;
+  height: 96px;
+  margin: 6px auto 0;
 }
 
-.status-value {
-  color: var(--sage-dark);
+.timer-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
 }
 
-.status-value.is-ready,
-.status-value.is-note {
-  color: var(--sage-dark);
+.timer-ring__track {
+  fill: none;
+  stroke: rgba(88, 108, 84, 0.13);
+  stroke-width: 5;
 }
 
-.status-value.is-playing {
-  color: var(--amber-deep);
+.timer-ring__arc {
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 239;
+  stroke-dashoffset: 239;
+  transition: stroke-dashoffset 0.92s linear, stroke 0.3s ease;
 }
 
-.status-value.is-solved {
-  color: var(--sage);
-}
+.timer-ring__arc.is-assisted { stroke: var(--amber-deep); }
+.timer-ring__arc.is-solved   { stroke: var(--sage-dark); }
 
-.run-card p,
-.status-card p {
-  position: relative;
-  z-index: 1;
-  max-width: 13rem;
-  margin: 14px 0 0;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.run-card {
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(249, 244, 235, 0.76)),
-    var(--panel);
-}
-
-.status-card {
-  background:
-    radial-gradient(circle at 88% 88%, rgba(223, 230, 215, 0.38), transparent 8rem),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(249, 244, 235, 0.76)),
-    var(--panel);
-}
-
-.run-status.is-clean {
-  color: var(--sage);
-}
-
-.run-status.is-assisted {
-  color: #b57a2a;
-}
-
-.decor-sprig {
+.timer-center {
   position: absolute;
-  right: clamp(6px, 1vw, 14px);
-  bottom: clamp(8px, 1vw, 16px);
-  width: clamp(190px, 60%, 260px);
-  aspect-ratio: 1426 / 1008;
-  z-index: 0;
-  opacity: 0.68;
-  background-image:
-    var(--art-run-sprig),
-    radial-gradient(ellipse at 60% 60%, rgba(88, 108, 84, 0.12), transparent 5rem);
-  background-repeat: no-repeat;
-  background-position: right bottom, right bottom;
-  background-size: contain, auto;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  transition: color 0.2s ease;
+}
+
+.timer-center.is-assisted {
+  color: var(--amber-deep);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.timer-center.is-solved {
+  color: var(--sage-dark);
+}
+
+.timer-center.is-note {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+/* ── Your Best card ──────────────────────────────────────────── */
+
+.best-stats {
+  display: grid;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.best-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.best-label {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.best-row strong {
+  color: var(--sage-dark);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.best-note {
+  position: relative;
+  z-index: 1;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
 }
 
 .decor-sprig::before {
