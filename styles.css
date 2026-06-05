@@ -32,9 +32,9 @@
   --serif: var(--font-heading);
   --sans:  var(--font-ui);
   --footer-height: 58px;
-  --app-top-space: clamp(6px, 0.7vw, 10px);
+  --app-top-space: clamp(0px, 0.1vw, 2px);
   --app-bottom-space: clamp(26px, 3vw, 36px);
-  --hero-bottom-space: clamp(2px, 0.3vw, 4px);
+  --hero-bottom-space: clamp(0px, 0.1vw, 1px);
   --action-button-height: clamp(52px, 4.1vw, 60px);
   --option-button-height: clamp(42px, 3vw, 50px);
   --control-gap: clamp(10px, 1vw, 14px);
@@ -226,8 +226,8 @@ button:focus-visible,
 
 .hero-ornament {
   position: relative;
-  width: clamp(55px, 5vw, 72px);
-  height: clamp(45px, 4.1vw, 60px);
+  width: clamp(42px, 3.8vw, 52px);
+  height: clamp(30px, 2.8vw, 40px);
   background-image: var(--art-brand-top-ring);
   background-repeat: no-repeat;
   background-position: center;
@@ -249,18 +249,18 @@ button:focus-visible,
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-size: clamp(2.3rem, 4vw, 3.5rem);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 0.9;
 }
 
 .subtitle {
-  margin: 2px 0 0;
+  margin: 0;
   color: #6f6b61;
-  font-size: clamp(0.78rem, 1.5vw, 0.95rem);
-  font-weight: 600;
-  letter-spacing: 0.45em;
+  font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
 }
 
@@ -268,7 +268,7 @@ button:focus-visible,
   display: block;
   width: 44px;
   height: 2px;
-  margin-top: 4px;
+  margin-top: 1px;
   border-radius: 999px;
   background: var(--sage);
 }
