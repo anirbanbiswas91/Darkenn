@@ -740,60 +740,8 @@ button:focus-visible,
     radial-gradient(circle at 77% 24%, currentColor 0 2px, transparent 2.5px);
 }
 
-/* ── Your Best card ──────────────────────────────────────────── */
-
-.best-stats {
-  display: grid;
-  gap: 10px;
-  position: relative;
-  z-index: 1;
-}
-
-.best-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.best-label {
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.best-row strong {
-  color: var(--sage-dark);
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.best-note {
-  position: relative;
-  z-index: 1;
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-}
-
 .decor-sprig::before {
   content: none;
-}
-
-.decor-stones {
-  position: absolute;
-  right: clamp(8px, 1.15vw, 18px);
-  bottom: clamp(8px, 1vw, 16px);
-  width: clamp(186px, 58%, 250px);
-  aspect-ratio: 1426 / 1008;
-  z-index: 0;
-  opacity: 0.74;
-  background-image:
-    var(--art-status-stones-water),
-    radial-gradient(ellipse at 58% 78%, rgba(88, 108, 84, 0.16), transparent 5.5rem);
-  background-repeat: no-repeat;
-  background-position: right bottom, right bottom;
-  background-size: contain, auto;
 }
 
 .stats-card {
@@ -854,22 +802,44 @@ button:focus-visible,
 }
 
 .stats-divider {
-  height: 1px;
-  margin: 6px 0;
-  background: var(--line);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 4px;
 }
 
-.decor-stats-grass {
+.stats-divider::before,
+.stats-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--line) 35%, var(--line) 65%, transparent);
+}
+
+.stats-divider-label {
+  flex: 0 0 auto;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.94rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.decor-stats-stones {
   position: absolute;
-  right: 10px;
-  bottom: -8px;
+  right: clamp(6px, 0.9vw, 14px);
+  bottom: clamp(6px, 0.9vw, 14px);
   z-index: 0;
-  width: 170px;
-  height: 126px;
-  opacity: 0.26;
+  width: clamp(168px, 54%, 232px);
+  aspect-ratio: 1426 / 1008;
+  opacity: 0.6;
   background-image:
-    var(--art-stats-corner-grass),
-    radial-gradient(ellipse at 82% 86%, rgba(88, 108, 84, 0.12), transparent 5rem);
+    var(--art-status-stones-water),
+    radial-gradient(ellipse at 58% 78%, rgba(88, 108, 84, 0.14), transparent 5.5rem);
   background-repeat: no-repeat;
   background-position: right bottom, right bottom;
   background-size: contain, auto;
@@ -1049,7 +1019,7 @@ button:focus-visible,
 
   .info-panel {
     grid-column: 1 / -1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
   .stats-card {
@@ -1083,7 +1053,7 @@ button:focus-visible,
   }
 
   .info-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
   .stats-card {
@@ -1213,8 +1183,7 @@ button:focus-visible,
   }
 
   .decor-sprig,
-  .decor-stones,
-  .decor-stats-grass {
+  .decor-stats-stones {
     opacity: 0.28;
   }
 

@@ -16,7 +16,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=cards-r8-20260605">
+  <link rel="stylesheet" href="styles.css?v=cards-r9-20260605">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -89,25 +89,6 @@
       </section>
 
       <aside class="info-panel" aria-label="Game information">
-<section class="info-card best-card" aria-label="Personal best">
-          <div class="card-heading">
-            <span class="card-icon stats-icon" aria-hidden="true"></span>
-            <h2>Your Best</h2>
-          </div>
-          <div class="best-stats">
-            <div class="best-row">
-              <span class="best-label">Moves</span>
-              <strong id="best-card-moves">&mdash;</strong>
-            </div>
-            <div class="best-row">
-              <span class="best-label">Time</span>
-              <strong id="best-card-time">&mdash;</strong>
-            </div>
-          </div>
-          <p id="best-card-note" class="best-note">Clean runs only</p>
-          <div class="decor-stones" aria-hidden="true"></div>
-        </section>
-
         <section class="info-card stats-card" aria-label="Game stats">
           <div class="card-heading">
             <span class="card-icon stats-icon" aria-hidden="true"></span>
@@ -127,7 +108,9 @@
               <dt>Lights On</dt>
               <dd id="lights-on-value">0</dd>
             </div>
-            <div class="stats-divider" aria-hidden="true"></div>
+            <div class="stats-divider" role="presentation">
+              <span class="stats-divider-label">Personal History</span>
+            </div>
             <div>
               <dt>Best Moves</dt>
               <dd id="best-moves-value">&mdash;</dd>
@@ -141,7 +124,7 @@
               <dd id="total-solved-value">0</dd>
             </div>
           </dl>
-          <div class="decor-stats-grass" aria-hidden="true"></div>
+          <div class="decor-stats-stones" aria-hidden="true"></div>
         </section>
       </aside>
     </section>

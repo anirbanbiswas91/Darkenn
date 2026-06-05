@@ -12,9 +12,6 @@ const solutionMovesElement = document.querySelector("#solution-moves-value");
 const bestMovesElement = document.querySelector("#best-moves-value");
 const bestTimeElement = document.querySelector("#best-time-value");
 const totalSolvedElement = document.querySelector("#total-solved-value");
-const bestCardMovesElement = document.querySelector("#best-card-moves");
-const bestCardTimeElement  = document.querySelector("#best-card-time");
-const bestCardNoteElement  = document.querySelector("#best-card-note");
 const gridSizeButtons = document.querySelectorAll("[data-grid-size]");
 const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 const winModalElement = document.querySelector("#win-modal");
@@ -57,7 +54,6 @@ export function renderStats(state) {
   lightsOnElement.textContent = String(countLightsOn(state.board));
   solutionMovesElement.textContent = formatSolutionMoveCount(state.solutionMoveCount);
   renderLocalStats(state);
-  renderBestCard(state);
   updateSelectorStates(state);
 }
 
@@ -108,17 +104,6 @@ function renderLocalStats(state) {
   totalSolvedElement.textContent = String(state.totalSolved);
 }
 
-
-function renderBestCard(state) {
-  const statsKey = getStatsKey(state.gridSize, state.difficulty);
-  const bestMoves = state.bestMoves[statsKey];
-  const bestTime  = state.bestTimes[statsKey];
-  const hasBest   = bestMoves !== undefined;
-
-  bestCardMovesElement.textContent = hasBest ? String(bestMoves) : "—";
-  bestCardTimeElement.textContent  = hasBest ? formatTime(bestTime) : "—";
-  bestCardNoteElement.textContent  = hasBest ? "Personal best" : "Clean runs only";
-}
 
 function updateSelectorStates(state) {
   gridSizeButtons.forEach((button) => {
