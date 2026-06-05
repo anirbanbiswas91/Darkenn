@@ -746,7 +746,6 @@ button:focus-visible,
 
 .stats-card {
   overflow: hidden;
-  min-height: 360px;
   color: var(--ink);
   border-color: var(--line);
   background:
@@ -832,17 +831,17 @@ button:focus-visible,
 
 .decor-stats-stones {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: 0;
   z-index: 0;
   width: clamp(336px, 108%, 464px);
   aspect-ratio: 1426 / 1008;
-  opacity: 0.45;
+  opacity: 0.38;
   background-image:
     var(--art-status-stones-water),
-    radial-gradient(ellipse at 58% 78%, rgba(88, 108, 84, 0.14), transparent 5.5rem);
+    radial-gradient(ellipse at 42% 78%, rgba(88, 108, 84, 0.14), transparent 5.5rem);
   background-repeat: no-repeat;
-  background-position: right bottom, right bottom;
+  background-position: left bottom, left bottom;
   background-size: contain, auto;
   pointer-events: none;
 }
@@ -1023,10 +1022,8 @@ button:focus-visible,
     grid-template-columns: 1fr;
   }
 
-  .stats-card {
-    min-height: 280px;
-  }
 }
+
 
 @media (max-width: 820px) {
   :root {
@@ -1059,7 +1056,6 @@ button:focus-visible,
 
   .stats-card {
     grid-column: 1 / -1;
-    min-height: 260px;
   }
 
   .control-panel {
