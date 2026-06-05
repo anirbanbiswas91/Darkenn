@@ -32,6 +32,7 @@
   --serif: var(--font-heading);
   --sans:  var(--font-ui);
   --footer-height: 58px;
+  --title-fs: clamp(3.2rem, 5.6vw, 4.9rem);
   --app-top-space: clamp(4px, 0.4vw, 8px);
   --app-bottom-space: clamp(26px, 3vw, 36px);
   --hero-bottom-space: clamp(0px, 0.1vw, 1px);
@@ -229,6 +230,8 @@ button:focus-visible,
   position: relative;
   width: clamp(84px, 7.6vw, 104px);
   height: clamp(60px, 5.6vw, 80px);
+  /* shift left so the enso centre sits over the 'k' stem of "Darkenn" (0.26 x title size) */
+  transform: translateX(calc(-0.26 * var(--title-fs)));
   background-image: var(--art-brand-top-ring);
   background-repeat: no-repeat;
   background-position: center;
@@ -250,7 +253,7 @@ button:focus-visible,
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(3.2rem, 5.6vw, 4.9rem);
+  font-size: var(--title-fs);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 0.9;
@@ -296,6 +299,7 @@ button:focus-visible,
 
 .control-panel {
   display: grid;
+  align-content: space-between;   /* when height-matched to the right panel, blocks span top->bottom */
   gap: clamp(18px, 1.8vw, 22px);
   padding: clamp(22px, 2.1vw, 28px) clamp(22px, 2vw, 26px) clamp(24px, 2.25vw, 30px);
   margin-top: clamp(60px, 5.6vw, 80px);
@@ -1117,6 +1121,7 @@ button:focus-visible,
     --action-button-height: 52px;
     --option-button-height: 44px;
     --control-gap: 11px;
+    --title-fs: clamp(2.5rem, 15vw, 3.4rem);
   }
 
   .app-shell {
@@ -1126,10 +1131,6 @@ button:focus-visible,
   .hero-ornament {
     width: 72px;
     height: 54px;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.5rem, 15vw, 3.4rem);
   }
 
   .control-panel,

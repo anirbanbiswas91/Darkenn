@@ -20,7 +20,7 @@ import {
   renderStats,
   setStatusText,
   showWinModal,
-} from "./ui.js?v=cards-r9";
+} from "./ui.js?v=cards-r14";
 import { ensurePlayer, submitScore } from "./scoreSubmission.js";
 
 const state = createInitialState();
@@ -258,6 +258,36 @@ function wireModalButtons() {
   });
 }
 
+function syncPanelHeights() {
+  const left = document.querySelector(".control-panel");
+  const right = document.querySelector(".info-panel");
+  if (!left || !right) return;
+
+  // reset before measuring natural heights
+  left.style.minHeight = "";
+  right.style.minHeight = "";
+
+  const lr = left.getBoundingClientRect();
+  const rr = right.getBoundingClientRect();
+
+  // only equalize when the panels sit side by side (skip the stacked mobile layout)
+  const sameRow = Math.abs(lr.top - rr.top) < 6 && Math.round(lr.left) !== Math.round(rr.left);
+  if (!sameRow) return;
+
+  const target = Math.max(lr.height, rr.height);
+  left.style.minHeight = `${target}px`;
+  right.style.minHeight = `${target}px`;
+}
+
+function wirePanelHeightSync() {
+  syncPanelHeights();
+  window.addEventListener("load", syncPanelHeights);
+  window.addEventListener("resize", syncPanelHeights);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncPanelHeights);
+  }
+}
+
 function init() {
   applyLocalStats(loadLocalStats());
   startNewPuzzle();
@@ -266,6 +296,7 @@ function init() {
   wireActionButtons();
   wireModalButtons();
   renderGame();
+  wirePanelHeightSync();
 }
 
 init();

@@ -16,7 +16,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=cards-r13-20260605">
+  <link rel="stylesheet" href="styles.css?v=cards-r14-20260606">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -26,25 +26,7 @@
 
   <main class="app-shell">
     <section class="game-layout" aria-label="Darkenn game">
-      <aside class="control-panel panel-card" aria-label="Game controls">
-        <section class="panel-block panel-block--actions">
-          <h2><span class="section-icon leaf-icon" aria-hidden="true"></span>Controls</h2>
-          <div class="action-stack">
-            <button class="primary-button" type="button" data-action="new-puzzle">
-              <span class="button-icon" aria-hidden="true">+</span>
-              New Puzzle
-            </button>
-            <button class="ghost-button" type="button" data-action="reset">
-              <span class="button-icon" aria-hidden="true">&#8634;</span>
-              Reset
-            </button>
-            <button class="ghost-button" type="button" data-action="hint">
-              <span class="button-icon" aria-hidden="true">?</span>
-              Hint
-            </button>
-          </div>
-        </section>
-
+      <aside class="control-panel panel-card" aria-label="Game settings">
         <section class="panel-block">
           <h2><span class="section-icon grid-icon" aria-hidden="true"></span>Grid Size</h2>
           <div class="option-grid" id="grid-size-options" aria-label="Grid size options">
@@ -89,6 +71,27 @@
       </section>
 
       <aside class="info-panel" aria-label="Game information">
+        <section class="info-card actions-card" aria-label="Game controls">
+          <div class="card-heading">
+            <span class="card-icon leaf-icon" aria-hidden="true"></span>
+            <h2>Controls</h2>
+          </div>
+          <div class="action-stack">
+            <button class="primary-button" type="button" data-action="new-puzzle">
+              <span class="button-icon" aria-hidden="true">+</span>
+              New Puzzle
+            </button>
+            <button class="ghost-button" type="button" data-action="reset">
+              <span class="button-icon" aria-hidden="true">&#8634;</span>
+              Reset
+            </button>
+            <button class="ghost-button" type="button" data-action="hint">
+              <span class="button-icon" aria-hidden="true">?</span>
+              Hint
+            </button>
+          </div>
+        </section>
+
         <section class="info-card stats-card" aria-label="Game stats">
           <div class="card-heading">
             <span class="card-icon stats-icon" aria-hidden="true"></span>
@@ -175,6 +178,6 @@
     </section>
   </div>
 
-  <script type="module" src="src/main.js?v=cards-r1-20260605"></script>
+  <script type="module" src="src/main.js?v=cards-r15-20260606"></script>
 </body>
 </html>

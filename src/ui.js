@@ -1,4 +1,3 @@
-import { countLightsOn } from "./board.js";
 import { getStatsKey } from "./storage.js";
 import { formatTime } from "./timer.js";
 
@@ -7,7 +6,6 @@ const selectedGridSizeElement = document.querySelector("#selected-grid-size");
 const selectedDifficultyElement = document.querySelector("#selected-difficulty");
 const movesElement = document.querySelector("#moves-value");
 const timerElement = document.querySelector("#timer-value");
-const lightsOnElement = document.querySelector("#lights-on-value");
 const solutionMovesElement = document.querySelector("#solution-moves-value");
 const bestMovesElement = document.querySelector("#best-moves-value");
 const bestTimeElement = document.querySelector("#best-time-value");
@@ -51,7 +49,6 @@ export function renderStats(state) {
   selectedDifficultyElement.textContent = formatDifficultyName(state.difficulty);
   movesElement.textContent = String(state.moves);
   timerElement.textContent = formatTime(state.timerSeconds);
-  lightsOnElement.textContent = String(countLightsOn(state.board));
   solutionMovesElement.textContent = formatSolutionMoveCount(state.solutionMoveCount);
   renderLocalStats(state);
   updateSelectorStates(state);
