@@ -834,14 +834,15 @@ button:focus-visible,
   left: 0;
   bottom: 0;
   z-index: 0;
-  width: clamp(336px, 108%, 464px);
+  width: clamp(200px, 68%, 280px);
   aspect-ratio: 1426 / 1008;
-  opacity: 0.38;
+  opacity: 0.5;
+  transform: scaleX(-1);
   background-image:
     var(--art-status-stones-water),
     radial-gradient(ellipse at 42% 78%, rgba(88, 108, 84, 0.14), transparent 5.5rem);
   background-repeat: no-repeat;
-  background-position: left bottom, left bottom;
+  background-position: right bottom, right bottom;
   background-size: contain, auto;
   pointer-events: none;
 }
