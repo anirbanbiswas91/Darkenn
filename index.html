@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Darkenn</title>
   <link rel="icon" type="image/webp" href="./assets/theme-zen/art/brand-top-ring.webp">
-  <link rel="stylesheet" href="styles.css?v=reference-match-r11-20260605">
+  <!-- Preconnect for zero-latency font handshake -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Async font load — non-render-blocking -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
+  </noscript>
+  <link rel="stylesheet" href="styles.css?v=typography-r1-20260605">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
