@@ -745,6 +745,7 @@ button:focus-visible,
 }
 
 .stats-card {
+  overflow: hidden;
   min-height: 360px;
   color: var(--ink);
   border-color: var(--line);
@@ -831,12 +832,12 @@ button:focus-visible,
 
 .decor-stats-stones {
   position: absolute;
-  right: clamp(6px, 0.9vw, 14px);
-  bottom: clamp(6px, 0.9vw, 14px);
+  right: 0;
+  bottom: 0;
   z-index: 0;
-  width: clamp(168px, 54%, 232px);
+  width: clamp(336px, 108%, 464px);
   aspect-ratio: 1426 / 1008;
-  opacity: 0.6;
+  opacity: 0.45;
   background-image:
     var(--art-status-stones-water),
     radial-gradient(ellipse at 58% 78%, rgba(88, 108, 84, 0.14), transparent 5.5rem);
