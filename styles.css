@@ -34,7 +34,7 @@
   --footer-height: 58px;
   --app-top-space: clamp(6px, 0.7vw, 10px);
   --app-bottom-space: clamp(26px, 3vw, 36px);
-  --hero-bottom-space: clamp(8px, 1vw, 14px);
+  --hero-bottom-space: clamp(4px, 0.5vw, 8px);
   --action-button-height: clamp(52px, 4.1vw, 60px);
   --option-button-height: clamp(42px, 3vw, 50px);
   --control-gap: clamp(10px, 1vw, 14px);
@@ -200,7 +200,7 @@ button:focus-visible,
 
 .decor-stones-bottom-left {
   left: clamp(-40px, -1.5vw, -10px);
-  bottom: var(--footer-height);
+  bottom: 0;
   width: clamp(540px, 50vw, 760px);
   height: clamp(420px, 40vw, 580px);
   opacity: 0.95;
@@ -672,7 +672,7 @@ button:focus-visible,
 
 .info-panel {
   display: grid;
-  gap: 22px;
+  gap: 14px;
 }
 
 .info-card {
@@ -735,78 +735,6 @@ button:focus-visible,
     radial-gradient(circle at 22% 72%, currentColor 0 2px, transparent 2.5px),
     radial-gradient(circle at 50% 44%, currentColor 0 2px, transparent 2.5px),
     radial-gradient(circle at 77% 24%, currentColor 0 2px, transparent 2.5px);
-}
-
-/* ── Circular timer card ─────────────────────────────────────── */
-
-.timer-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.circular-timer {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  margin: 6px auto 0;
-}
-
-.timer-ring {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-  overflow: visible;
-}
-
-.timer-ring__track {
-  fill: none;
-  stroke: rgba(88, 108, 84, 0.13);
-  stroke-width: 5;
-}
-
-.timer-ring__arc {
-  fill: none;
-  stroke: var(--sage);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 239;
-  stroke-dashoffset: 239;
-  transition: stroke-dashoffset 0.92s linear, stroke 0.3s ease;
-}
-
-.timer-ring__arc.is-assisted { stroke: var(--amber-deep); }
-.timer-ring__arc.is-solved   { stroke: var(--sage-dark); }
-
-.timer-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-ui);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  transition: color 0.2s ease;
-}
-
-.timer-center.is-assisted {
-  color: var(--amber-deep);
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-}
-
-.timer-center.is-solved {
-  color: var(--sage-dark);
-}
-
-.timer-center.is-note {
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-align: center;
-  letter-spacing: 0.02em;
 }
 
 /* ── Your Best card ──────────────────────────────────────────── */
@@ -1199,7 +1127,7 @@ button:focus-visible,
 
   .decor-stones-bottom-left {
     left: -42px;
-    bottom: calc(var(--footer-height) - 36px);
+    bottom: 0;
     width: 380px;
     height: 280px;
     opacity: 0.38;

@@ -12,8 +12,6 @@ const solutionMovesElement = document.querySelector("#solution-moves-value");
 const bestMovesElement = document.querySelector("#best-moves-value");
 const bestTimeElement = document.querySelector("#best-time-value");
 const totalSolvedElement = document.querySelector("#total-solved-value");
-const timerCenterElement   = document.querySelector("#timer-center-value");
-const timerArcElement      = document.querySelector("#timer-arc");
 const bestCardMovesElement = document.querySelector("#best-card-moves");
 const bestCardTimeElement  = document.querySelector("#best-card-time");
 const bestCardNoteElement  = document.querySelector("#best-card-note");
@@ -59,16 +57,12 @@ export function renderStats(state) {
   lightsOnElement.textContent = String(countLightsOn(state.board));
   solutionMovesElement.textContent = formatSolutionMoveCount(state.solutionMoveCount);
   renderLocalStats(state);
-  renderTimerCard(state);
   renderBestCard(state);
   updateSelectorStates(state);
 }
 
-// Brief status messages (edge cases like "No hint available") shown in the timer center.
-export function setStatusText(text) {
-  timerCenterElement.textContent = text;
-  timerCenterElement.className = "timer-center is-note";
-}
+// Brief status messages for edge cases — currently no-op since the timer card was removed.
+export function setStatusText(_text) {}
 
 export function showWinModal(state) {
   modalGridSizeElement.textContent = formatGridSize(state.gridSize);
@@ -114,27 +108,6 @@ function renderLocalStats(state) {
   totalSolvedElement.textContent = String(state.totalSolved);
 }
 
-const TIMER_CIRCUMFERENCE = 239; // 2 * π * r=38, rounded
-const TIMER_MAX_SECONDS   = 300; // full arc = 5 minutes
-
-function renderTimerCard(state) {
-  // SVG elements require setAttribute for class changes — className= is a no-op on SVGElement.
-  if (state.usedHint) {
-    timerCenterElement.textContent = "Hint";
-    timerCenterElement.className = "timer-center is-assisted";
-    timerArcElement.setAttribute("class", "timer-ring__arc is-assisted");
-    return;
-  }
-
-  const fill   = Math.min(state.timerSeconds / TIMER_MAX_SECONDS, 1) * TIMER_CIRCUMFERENCE;
-  const offset = TIMER_CIRCUMFERENCE - fill;
-
-  timerArcElement.style.strokeDashoffset = String(offset);
-  timerArcElement.setAttribute("class", state.solved ? "timer-ring__arc is-solved" : "timer-ring__arc");
-
-  timerCenterElement.textContent = formatTime(state.timerSeconds);
-  timerCenterElement.className   = state.solved ? "timer-center is-solved" : "timer-center";
-}
 
 function renderBestCard(state) {
   const statsKey = getStatsKey(state.gridSize, state.difficulty);
