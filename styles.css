@@ -32,7 +32,7 @@
   --serif: var(--font-heading);
   --sans:  var(--font-ui);
   --footer-height: 58px;
-  --app-top-space: clamp(0px, 0.1vw, 2px);
+  --app-top-space: clamp(4px, 0.4vw, 8px);
   --app-bottom-space: clamp(26px, 3vw, 36px);
   --hero-bottom-space: clamp(0px, 0.1vw, 1px);
   --action-button-height: clamp(52px, 4.1vw, 60px);
@@ -226,8 +226,8 @@ button:focus-visible,
 
 .hero-ornament {
   position: relative;
-  width: clamp(42px, 3.8vw, 52px);
-  height: clamp(30px, 2.8vw, 40px);
+  width: clamp(84px, 7.6vw, 104px);
+  height: clamp(60px, 5.6vw, 80px);
   background-image: var(--art-brand-top-ring);
   background-repeat: no-repeat;
   background-position: center;
@@ -249,7 +249,7 @@ button:focus-visible,
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(2.3rem, 4vw, 3.5rem);
+  font-size: clamp(3.2rem, 5.6vw, 4.9rem);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 0.9;
@@ -258,7 +258,7 @@ button:focus-visible,
 .subtitle {
   margin: 0;
   color: #6f6b61;
-  font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+  font-size: clamp(0.45rem, 0.67vw, 0.54rem);
   font-weight: 500;
   letter-spacing: 0.32em;
   text-transform: uppercase;
@@ -297,6 +297,7 @@ button:focus-visible,
   display: grid;
   gap: clamp(18px, 1.8vw, 22px);
   padding: clamp(22px, 2.1vw, 28px) clamp(22px, 2vw, 26px) clamp(24px, 2.25vw, 30px);
+  margin-top: clamp(60px, 5.6vw, 80px);
 }
 
 .panel-block {
@@ -483,9 +484,9 @@ button:focus-visible,
 .board-zone {
   display: grid;
   justify-items: center;
-  gap: clamp(8px, 1vw, 12px);
+  gap: clamp(6px, 0.8vw, 8px);
   min-width: 0;
-  margin-top: clamp(12px, 1.4vw, 18px);
+  margin-top: 0;
 }
 
 .board-meta {
@@ -652,8 +653,8 @@ button:focus-visible,
 .decor-lotus {
   width: clamp(165px, 12.75vw, 216px);
   height: clamp(90px, 7vw, 118px);
-  margin-top: 6px;
-  margin-bottom: clamp(16px, 1.6vw, 24px);
+  margin-top: -4px;
+  margin-bottom: clamp(8px, 1vw, 14px);
   opacity: 1;
   filter: contrast(1.71) saturate(2.5) brightness(0.80);
   mix-blend-mode: multiply;
@@ -673,6 +674,7 @@ button:focus-visible,
 .info-panel {
   display: grid;
   gap: 14px;
+  margin-top: clamp(60px, 5.6vw, 80px);
 }
 
 .info-card {
@@ -1090,6 +1092,7 @@ button:focus-visible,
 
   .control-panel {
     order: 2;
+    margin-top: 0;
   }
 
   .board-zone {
@@ -1099,6 +1102,7 @@ button:focus-visible,
 
   .info-panel {
     order: 3;
+    margin-top: 0;
   }
 
   .board-frame {
@@ -1152,8 +1156,8 @@ button:focus-visible,
   }
 
   .hero-ornament {
-    width: 56px;
-    height: 46px;
+    width: 72px;
+    height: 54px;
   }
 
   .hero h1 {
