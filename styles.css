@@ -34,7 +34,7 @@
   --footer-height: 58px;
   --app-top-space: clamp(6px, 0.7vw, 10px);
   --app-bottom-space: clamp(26px, 3vw, 36px);
-  --hero-bottom-space: clamp(4px, 0.5vw, 8px);
+  --hero-bottom-space: clamp(2px, 0.3vw, 4px);
   --action-button-height: clamp(52px, 4.1vw, 60px);
   --option-button-height: clamp(42px, 3vw, 50px);
   --control-gap: clamp(10px, 1vw, 14px);
@@ -219,15 +219,15 @@ button:focus-visible,
 .hero {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 0px;
   margin-bottom: var(--hero-bottom-space);
   text-align: center;
 }
 
 .hero-ornament {
   position: relative;
-  width: clamp(44px, 4vw, 58px);
-  height: clamp(36px, 3.3vw, 48px);
+  width: clamp(55px, 5vw, 72px);
+  height: clamp(45px, 4.1vw, 60px);
   background-image: var(--art-brand-top-ring);
   background-repeat: no-repeat;
   background-position: center;
@@ -249,7 +249,7 @@ button:focus-visible,
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(2.4rem, 4.8vw, 4.2rem);
+  font-size: clamp(1.9rem, 3.4vw, 3rem);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 0.9;
