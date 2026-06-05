@@ -258,7 +258,7 @@ button:focus-visible,
 .subtitle {
   margin: 0;
   color: #6f6b61;
-  font-size: clamp(0.45rem, 0.67vw, 0.54rem);
+  font-size: clamp(0.54rem, 0.8vw, 0.65rem);
   font-weight: 500;
   letter-spacing: 0.32em;
   text-transform: uppercase;
@@ -653,7 +653,7 @@ button:focus-visible,
 .decor-lotus {
   width: clamp(165px, 12.75vw, 216px);
   height: clamp(90px, 7vw, 118px);
-  margin-top: -4px;
+  margin-top: -29px;
   margin-bottom: clamp(8px, 1vw, 14px);
   opacity: 1;
   filter: contrast(1.71) saturate(2.5) brightness(0.80);
