@@ -10,6 +10,8 @@ const solutionMovesElement = document.querySelector("#solution-moves-value");
 const bestMovesElement = document.querySelector("#best-moves-value");
 const bestTimeElement = document.querySelector("#best-time-value");
 const totalSolvedElement = document.querySelector("#total-solved-value");
+const leaderboardContextElement = document.querySelector("#leaderboard-context");
+const leaderboardListElement = document.querySelector("#leaderboard-list");
 const gridSizeButtons = document.querySelectorAll("[data-grid-size]");
 const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 const winModalElement = document.querySelector("#win-modal");
@@ -51,6 +53,7 @@ export function renderStats(state) {
   timerElement.textContent = formatTime(state.timerSeconds);
   solutionMovesElement.textContent = formatSolutionMoveCount(state.solutionMoveCount);
   renderLocalStats(state);
+  renderLeaderboard(state);
   updateSelectorStates(state);
 }
 
@@ -101,6 +104,37 @@ function renderLocalStats(state) {
   totalSolvedElement.textContent = String(state.totalSolved);
 }
 
+
+// Stub: shows context label + placeholder rows.
+// Day 5 will replace the placeholder with real Supabase data:
+//   SELECT nickname, country_code, moves, time_secs FROM scores
+//   WHERE grid_size = ? AND difficulty = ?
+//   ORDER BY moves ASC, time_secs ASC LIMIT 5
+function renderLeaderboard(state) {
+  const sizeLabel = `${state.gridSize}×${state.gridSize}`;
+  const diffLabel = formatDifficultyName(state.difficulty);
+  leaderboardContextElement.textContent = `${sizeLabel} · ${diffLabel}`;
+
+  // Placeholder rows — Day 5 replaces this block with live data
+  leaderboardListElement.innerHTML = "";
+  const placeholders = [
+    { rank: 1, player: "darkmaster", moves: 3, time: "00:04" },
+    { rank: 2, player: "zenapache",  moves: 3, time: "00:07" },
+    { rank: 3, player: "lightoff_",  moves: 4, time: "00:06" },
+    { rank: 4, player: "—",          moves: "—", time: "" },
+    { rank: 5, player: "—",          moves: "—", time: "" },
+  ];
+  placeholders.forEach(({ rank, player, moves, time }) => {
+    const li = document.createElement("li");
+    li.className = "leaderboard-row";
+    li.innerHTML =
+      `<span class="lb-rank">${rank}</span>` +
+      `<span class="lb-player">${player}</span>` +
+      `<span class="lb-moves">${moves}</span>` +
+      `<span class="lb-time">${time}</span>`;
+    leaderboardListElement.appendChild(li);
+  });
+}
 
 function updateSelectorStates(state) {
   gridSizeButtons.forEach((button) => {

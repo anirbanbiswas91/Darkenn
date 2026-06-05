@@ -299,7 +299,7 @@ button:focus-visible,
 
 .control-panel {
   display: grid;
-  align-content: space-between;   /* when height-matched to the right panel, blocks span top->bottom */
+  align-content: start;
   gap: clamp(18px, 1.8vw, 22px);
   padding: clamp(22px, 2.1vw, 28px) clamp(22px, 2vw, 26px) clamp(24px, 2.25vw, 30px);
   margin-top: clamp(60px, 5.6vw, 80px);
@@ -366,6 +366,79 @@ button:focus-visible,
   background-position: 1px 0, 6px 0, 11px 0;
   background-repeat: no-repeat;
   background-size: 3px 100%;
+}
+
+.trophy-icon::before {
+  content: "";
+  width: 12px;
+  height: 9px;
+  border: 2px solid var(--sage);
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 5px 0 -2px var(--sage), /* stem */ 0 7px 0 -1px var(--sage); /* base */
+}
+
+/* ── Leaderboard panel block ─────────────────────────────────── */
+
+.leaderboard-context {
+  margin: -2px 0 12px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 20px 1fr auto auto;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 0.82rem;
+}
+
+.lb-rank {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.lb-player {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-moves {
+  color: var(--sage-dark);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+}
+.lb-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+}
+
+/* top 3 podium ranks */
+.leaderboard-row:nth-child(1) .lb-rank { color: #b8932a; }
+.leaderboard-row:nth-child(2) .lb-rank { color: #8c9198; }
+.leaderboard-row:nth-child(3) .lb-rank { color: #a07843; }
+
+.leaderboard-placeholder {
+  color: var(--muted);
+  font-style: italic;
+  grid-template-columns: 20px 1fr;
 }
 
 .action-stack,

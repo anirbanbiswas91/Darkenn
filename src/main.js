@@ -20,7 +20,7 @@ import {
   renderStats,
   setStatusText,
   showWinModal,
-} from "./ui.js?v=cards-r14";
+} from "./ui.js?v=cards-r16";
 import { ensurePlayer, submitScore } from "./scoreSubmission.js";
 
 const state = createInitialState();
