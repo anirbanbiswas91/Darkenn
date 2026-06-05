@@ -47,6 +47,7 @@
   --art-waterline-bottom-left: url("./assets/theme-zen/art/mist-bottom-left-o.webp");
   --art-run-sprig: url("./assets/theme-zen/art/run-sprig.webp");
   --art-status-stones-water: url("./assets/theme-zen/art/status-stones-water.webp");
+  --art-stats-stones-corner: url("./assets/theme-zen/art/stats-stones-corner.webp");
   --art-stats-corner-grass: url("./assets/theme-zen/art/stats-corner-grass.webp");
   --art-lotus-ornament: url("./assets/theme-zen/art/lotus-ornament.webp");
   --art-brand-top-ring: url("./assets/theme-zen/art/brand-top-ring.webp");
@@ -831,19 +832,17 @@ button:focus-visible,
 
 .decor-stats-stones {
   position: absolute;
-  left: 0;
-  bottom: 0;
+  left: clamp(6px, 1.4vw, 18px);
+  bottom: 3px;                 /* rock base sits 3px above the card's bottom line */
   z-index: 0;
-  width: clamp(200px, 68%, 280px);
-  aspect-ratio: 1426 / 1008;
+  width: clamp(176px, 56%, 232px);
+  aspect-ratio: 549 / 380;     /* cropped asset: actual rock base = its bottom edge */
   opacity: 0.5;
-  transform: scaleX(-1);
-  background-image:
-    var(--art-status-stones-water),
-    radial-gradient(ellipse at 42% 78%, rgba(88, 108, 84, 0.14), transparent 5.5rem);
+  mix-blend-mode: multiply;    /* white margins fade out -> soft background watermark */
+  background-image: var(--art-stats-stones-corner);
   background-repeat: no-repeat;
-  background-position: right bottom, right bottom;
-  background-size: contain, auto;
+  background-position: left bottom;
+  background-size: contain;
   pointer-events: none;
 }
 
