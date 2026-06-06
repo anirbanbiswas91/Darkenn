@@ -17,8 +17,8 @@ const MODAL_FIRE_MS = 500; // SVG path: modal appears while ink is still spreadi
 const COVERAGE = 0.65;     // solid core radius (frac of diagonal); >0.5 ensures full-screen coverage
                            // even with the heavy watercolor displacement on outer layers
 
-const FAST_BLOOM_MS = 720; // mobile CSS bloom duration (kept short; was ~2500ms before)
-const FAST_MODAL_MS = 360; // mobile path: modal callback fires mid-bloom
+const FAST_BLOOM_MS = 1152; // mobile CSS bloom duration (720ms * 1.6 — 60% slower than original)
+const FAST_MODAL_MS = 576;  // mobile path: modal callback fires mid-bloom
 
 // NOTE: svg/layers/overlay are queried INSIDE each function (not at module level)
 // so that stale-cache scenarios (old index.html without the elements) don't produce

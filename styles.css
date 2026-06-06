@@ -1098,7 +1098,7 @@ button:focus-visible,
 }
 
 .ink-overlay-fast.is-active::before {
-  animation: fast-ink-bloom 720ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: fast-ink-bloom 1152ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
 @keyframes fast-ink-bloom {
