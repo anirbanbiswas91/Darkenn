@@ -16,7 +16,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=cards-r4-20260605">
+  <link rel="stylesheet" href="styles.css?v=cards-r16-20260606">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -25,33 +25,8 @@
   <div class="decor decor-stones-bottom-left" aria-hidden="true"></div>
 
   <main class="app-shell">
-    <header class="hero" aria-label="Darkenn">
-      <div class="hero-ornament" aria-hidden="true"></div>
-      <h1>Darkenn</h1>
-      <p class="subtitle">Turn every light off.</p>
-      <span class="hero-rule" aria-hidden="true"></span>
-    </header>
-
     <section class="game-layout" aria-label="Darkenn game">
-      <aside class="control-panel panel-card" aria-label="Game controls">
-        <section class="panel-block panel-block--actions">
-          <h2><span class="section-icon leaf-icon" aria-hidden="true"></span>Controls</h2>
-          <div class="action-stack">
-            <button class="primary-button" type="button" data-action="new-puzzle">
-              <span class="button-icon" aria-hidden="true">+</span>
-              New Puzzle
-            </button>
-            <button class="ghost-button" type="button" data-action="reset">
-              <span class="button-icon" aria-hidden="true">&#8634;</span>
-              Reset
-            </button>
-            <button class="ghost-button" type="button" data-action="hint">
-              <span class="button-icon" aria-hidden="true">?</span>
-              Hint
-            </button>
-          </div>
-        </section>
-
+      <aside class="control-panel panel-card" aria-label="Game settings">
         <section class="panel-block">
           <h2><span class="section-icon grid-icon" aria-hidden="true"></span>Grid Size</h2>
           <div class="option-grid" id="grid-size-options" aria-label="Grid size options">
@@ -72,9 +47,27 @@
             <button class="option-button" type="button" data-difficulty="expert">Expert</button>
           </div>
         </section>
+
+        <section class="panel-block panel-block--leaderboard panel-block--last">
+          <h2><span class="section-icon trophy-icon" aria-hidden="true"></span>Global Leaderboard</h2>
+          <p class="leaderboard-context" id="leaderboard-context">3×3 · Easy</p>
+          <ol class="leaderboard-list" id="leaderboard-list" aria-live="polite">
+            <li class="leaderboard-row leaderboard-placeholder" aria-label="No data yet">
+              <span class="lb-rank">—</span>
+              <span class="lb-player">Coming soon</span>
+              <span class="lb-moves"></span>
+              <span class="lb-time"></span>
+            </li>
+          </ol>
+        </section>
       </aside>
 
       <section class="board-zone" aria-label="Puzzle board">
+        <header class="hero" aria-label="Darkenn">
+          <div class="hero-ornament" aria-hidden="true"></div>
+          <h1>Darkenn</h1>
+          <p class="subtitle">Turn every light off</p>
+        </header>
         <div class="board-meta visually-hidden" aria-label="Current board settings">
           <span id="selected-grid-size">3&times;3</span>
           <span id="selected-difficulty">Easy</span>
@@ -91,23 +84,25 @@
       </section>
 
       <aside class="info-panel" aria-label="Game information">
-<section class="info-card best-card" aria-label="Personal best">
+        <section class="info-card actions-card" aria-label="Game controls">
           <div class="card-heading">
-            <span class="card-icon stats-icon" aria-hidden="true"></span>
-            <h2>Your Best</h2>
+            <span class="card-icon leaf-icon" aria-hidden="true"></span>
+            <h2>Controls</h2>
           </div>
-          <div class="best-stats">
-            <div class="best-row">
-              <span class="best-label">Moves</span>
-              <strong id="best-card-moves">&mdash;</strong>
-            </div>
-            <div class="best-row">
-              <span class="best-label">Time</span>
-              <strong id="best-card-time">&mdash;</strong>
-            </div>
+          <div class="action-stack">
+            <button class="primary-button" type="button" data-action="new-puzzle">
+              <span class="button-icon" aria-hidden="true">+</span>
+              New Puzzle
+            </button>
+            <button class="ghost-button" type="button" data-action="reset">
+              <span class="button-icon" aria-hidden="true">&#8634;</span>
+              Reset
+            </button>
+            <button class="ghost-button" type="button" data-action="hint">
+              <span class="button-icon" aria-hidden="true">?</span>
+              Hint
+            </button>
           </div>
-          <p id="best-card-note" class="best-note">Clean runs only</p>
-          <div class="decor-stones" aria-hidden="true"></div>
         </section>
 
         <section class="info-card stats-card" aria-label="Game stats">
@@ -125,11 +120,9 @@
               <dt>Timer</dt>
               <dd id="timer-value">00:00</dd>
             </div>
-            <div>
-              <dt>Lights On</dt>
-              <dd id="lights-on-value">0</dd>
+            <div class="stats-divider" role="presentation">
+              <span class="stats-divider-label">Personal History</span>
             </div>
-            <div class="stats-divider" aria-hidden="true"></div>
             <div>
               <dt>Best Moves</dt>
               <dd id="best-moves-value">&mdash;</dd>
@@ -143,7 +136,7 @@
               <dd id="total-solved-value">0</dd>
             </div>
           </dl>
-          <div class="decor-stats-grass" aria-hidden="true"></div>
+          <div class="decor-stats-stones" aria-hidden="true"></div>
         </section>
       </aside>
     </section>
@@ -178,16 +171,8 @@
           <strong id="modal-moves">0</strong>
         </div>
         <div class="modal-stat">
-          <span>Minimum moves</span>
-          <strong id="modal-minimum-moves">-</strong>
-        </div>
-        <div class="modal-stat">
           <span>Time</span>
           <strong id="modal-time">00:00</strong>
-        </div>
-        <div class="modal-stat">
-          <span>Run type</span>
-          <strong id="modal-run-type">Clean</strong>
         </div>
       </div>
 
@@ -198,6 +183,46 @@
     </section>
   </div>
 
-  <script type="module" src="src/main.js?v=cards-r1-20260605"></script>
+  <svg id="ink-overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <!-- Outer bleed: very large smudges, heavily holed (board shows through), big blur -->
+      <filter id="ink-bleed" x="-190%" y="-190%" width="480%" height="480%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.008" numOctaves="6" seed="11" result="warp"/>
+        <feDisplacementMap in="SourceGraphic" in2="warp" scale="240" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.013 0.016" numOctaves="3" seed="31" result="grain"/>
+        <feColorMatrix in="grain" type="luminanceToAlpha" result="grainL"/>
+        <feComponentTransfer in="grainL" result="grainMask">
+          <feFuncA type="discrete" tableValues="0 0 0 1 1"/>
+        </feComponentTransfer>
+        <feComposite in="shape" in2="grainMask" operator="in" result="punched"/>
+        <feGaussianBlur in="punched" stdDeviation="22"/>
+      </filter>
+      <!-- Mid wash: medium smudges with some dry-brush gaps -->
+      <filter id="ink-wash" x="-130%" y="-130%" width="360%" height="360%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.010 0.013" numOctaves="5" seed="7" result="warp"/>
+        <feDisplacementMap in="SourceGraphic" in2="warp" scale="160" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.021" numOctaves="3" seed="17" result="grain"/>
+        <feColorMatrix in="grain" type="luminanceToAlpha" result="grainL"/>
+        <feComponentTransfer in="grainL" result="grainMask">
+          <feFuncA type="discrete" tableValues="0 1 1 1 1"/>
+        </feComponentTransfer>
+        <feComposite in="shape" in2="grainMask" operator="in" result="punched"/>
+        <feGaussianBlur in="punched" stdDeviation="10"/>
+      </filter>
+      <!-- Dense core: solid centre coverage, ragged edge, no holes -->
+      <filter id="ink-core" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.019" numOctaves="4" seed="3" result="warp"/>
+        <feDisplacementMap in="SourceGraphic" in2="warp" scale="100" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+        <feGaussianBlur in="shape" stdDeviation="6"/>
+      </filter>
+    </defs>
+    <g id="ink-group">
+      <circle class="ink-layer" data-mult="1.28" cx="50%" cy="50%" r="0" fill="#1c2221" opacity="0.34" filter="url(#ink-bleed)"/>
+      <circle class="ink-layer" data-mult="1.10" cx="50%" cy="50%" r="0" fill="#161b1a" opacity="0.55" filter="url(#ink-wash)"/>
+      <circle id="ink-circle" class="ink-layer" data-mult="1.00" cx="50%" cy="50%" r="0" fill="#1c2221" opacity="1" filter="url(#ink-core)"/>
+    </g>
+  </svg>
+
+  <script type="module" src="src/main.js?v=cards-r15-20260606"></script>
 </body>
 </html>
