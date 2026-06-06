@@ -23,10 +23,12 @@ import {
 } from "./ui.js?v=cards-r16";
 import { ensurePlayer, submitScore } from "./scoreSubmission.js";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r2";
+import { createOnboarding } from "./onboarding.js?v=r4";
 
 const state = createInitialState();
 const gameTimer = createTimer();
 const confetti = createConfettiController();
+const onboarding = createOnboarding({ onExit: exitOnboarding });
 
 const elements = {
   gridSizeButtons: document.querySelectorAll("[data-grid-size]"),
@@ -296,6 +298,17 @@ function wirePanelHeightSync() {
   }
 }
 
+function exitOnboarding() {
+  const root = document.querySelector("#onboarding-root");
+  if (root) root.remove();
+  const board = document.querySelector("#board");
+  if (board) board.hidden = false;
+  // Hand off to a fresh puzzle using the currently selected grid size/difficulty;
+  // normal timer behaviour resumes (timer starts on the first real cell click).
+  startNewPuzzle();
+  renderGame();
+}
+
 function init() {
   applyLocalStats(loadLocalStats());
   startNewPuzzle();
@@ -305,6 +318,10 @@ function init() {
   wireModalButtons();
   renderGame();
   wirePanelHeightSync();
+
+  if (onboarding.shouldShow()) {
+    onboarding.start();
+  }
 }
 
 init();
