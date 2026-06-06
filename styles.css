@@ -202,7 +202,7 @@ button:focus-visible,
 
 .decor-stones-bottom-left {
   left: clamp(-40px, -1.5vw, -10px);
-  bottom: 0;
+  bottom: -5px;
   width: clamp(540px, 50vw, 760px);
   height: clamp(420px, 40vw, 580px);
   opacity: 0.95;
@@ -1304,7 +1304,7 @@ button:focus-visible,
 
   .decor-stones-bottom-left {
     left: -42px;
-    bottom: 0;
+    bottom: -5px;
     width: 380px;
     height: 280px;
     opacity: 0.38;
