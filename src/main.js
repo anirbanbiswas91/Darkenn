@@ -23,7 +23,7 @@ import {
 } from "./ui.js?v=cards-r16";
 import { ensurePlayer, submitScore } from "./scoreSubmission.js";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r2";
-import { createOnboarding } from "./onboarding.js?v=r4";
+import { createOnboarding } from "./onboarding.js?v=r8";
 
 const state = createInitialState();
 const gameTimer = createTimer();
@@ -199,6 +199,7 @@ function setDifficulty(difficulty) {
 }
 
 function handleAction(action) {
+  if (onboarding.isActive()) return; // no-op Hint/New Puzzle/Reset during tutorial
   if (action === "new-puzzle") {
     startNewPuzzle();
     renderGame();
