@@ -1,27 +1,98 @@
-// Ink win transition: a Grimstroke-style multi-layer watercolor bloom floods the
-// screen from center. The win modal appears at 500ms while the ink is still
-// spreading, then the fully-expanded ink stays as the backdrop. Three stacked
-// ink layers (outer bleed / mid wash / dense core) at different opacities,
-// displacements and blurs mimic the Photoshop layered-wash technique.
+// Ink win transition.
+//
+// Desktop / fine-pointer: a Grimstroke-style multi-layer watercolor bloom floods
+// the screen from center via three stacked SVG circles (outer bleed / mid wash /
+// dense core) using feTurbulence + feDisplacementMap + feGaussianBlur for an
+// organic ragged edge. The win modal appears at 500ms while ink still spreads.
+//
+// Mobile / tablet / touch: the animated SVG filters above are far too expensive to
+// composite on mobile GPUs, so those devices instead get a lightweight, GPU-cheap
+// CSS radial-gradient bloom (#ink-overlay-fast) that animates ONLY transform. Same
+// calm charcoal "ink bloom from center" feel, no filters.
+//
 // Purely decorative — never gates game state.
 
-const EXPANSION_MS = 2500; // ink expansion duration (slow, deliberate watercolor bloom)
-const MODAL_FIRE_MS = 500; // modal appears at this point while ink is still spreading
+const EXPANSION_MS = 2500; // SVG ink expansion duration (slow, deliberate watercolor bloom)
+const MODAL_FIRE_MS = 500; // SVG path: modal appears while ink is still spreading
 const COVERAGE = 0.65;     // solid core radius (frac of diagonal); >0.5 ensures full-screen coverage
                            // even with the heavy watercolor displacement on outer layers
 
-// NOTE: svg/layers are queried INSIDE each function (not at module level) so that
-// stale-cache scenarios (old index.html without #ink-overlay) don't produce a null
-// constant that causes playInkTransition to silently skip the ink.
-let _modalTimer = null; // module-level so resetInkTransition() can cancel it
+const FAST_BLOOM_MS = 720; // mobile CSS bloom duration (kept short; was ~2500ms before)
+const FAST_MODAL_MS = 360; // mobile path: modal callback fires mid-bloom
+
+// NOTE: svg/layers/overlay are queried INSIDE each function (not at module level)
+// so that stale-cache scenarios (old index.html without the elements) don't produce
+// a null constant that causes the transition to silently break.
+let _modalTimer = null; // SVG path modal timer
+let _fastTimer = null;  // fast (mobile) path modal timer
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Mobile / tablet / touch detection. Deliberately viewport/pointer based — NOT
+// navigator.hardwareConcurrency, which would misroute many 4-core desktops onto
+// the lightweight path and downgrade their (good) desktop quality.
+function prefersFastInk() {
+  return (
+    window.matchMedia("(max-width: 820px)").matches ||
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
 
 export function playInkTransition(onComplete) {
+  // Single fire-once guard shared across every path.
+  let fired = false;
+  const fire = () => {
+    if (fired) return;
+    fired = true;
+    onComplete?.();
+  };
+
+  if (prefersReducedMotion()) {
+    fire();
+    return;
+  }
+
+  if (prefersFastInk()) {
+    playFastInk(fire);
+    return;
+  }
+
+  playSvgInk(fire);
+}
+
+// --- Mobile / tablet: cheap CSS radial bloom (transform + opacity only) ---------
+function playFastInk(fire) {
+  const overlay = document.querySelector("#ink-overlay-fast");
+  if (!overlay) {
+    // Graceful fallback: no overlay element (stale cache) → just show the modal.
+    fire();
+    return;
+  }
+
+  // Dim the heavy decorative layers for the duration of the bloom (cheap repaint).
+  document.body.classList.add("is-solving-transition");
+
+  // Remove + force reflow + re-add so a second solve in the same session
+  // restarts the CSS animation from scale(0).
+  overlay.classList.remove("is-active");
+  void overlay.offsetWidth;
+  overlay.classList.add("is-active");
+
+  _fastTimer = setTimeout(() => {
+    _fastTimer = null;
+    fire();
+  }, FAST_MODAL_MS);
+}
+
+// --- Desktop: original multi-layer SVG watercolor bloom (unchanged) -------------
+function playSvgInk(fire) {
   const svg = document.querySelector("#ink-overlay");
   const layers = svg ? [...svg.querySelectorAll(".ink-layer")] : [];
 
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !svg || layers.length === 0 || typeof layers[0]?.animate !== "function") {
-    onComplete?.();
+  if (!svg || layers.length === 0 || typeof layers[0]?.animate !== "function") {
+    fire();
     return;
   }
 
@@ -44,7 +115,7 @@ export function playInkTransition(onComplete) {
   // Fire modal callback at 500ms — ink continues spreading behind it as backdrop
   _modalTimer = setTimeout(() => {
     _modalTimer = null;
-    onComplete?.();
+    fire();
   }, MODAL_FIRE_MS);
 
   // Ink stays after expansion (fill:"forwards" holds layers at target radius).
@@ -53,8 +124,18 @@ export function playInkTransition(onComplete) {
 }
 
 export function resetInkTransition() {
+  // Cancel both pending modal timers.
   clearTimeout(_modalTimer);
   _modalTimer = null;
+  clearTimeout(_fastTimer);
+  _fastTimer = null;
+
+  // Restore decor + deactivate the fast (mobile) overlay.
+  document.body.classList.remove("is-solving-transition");
+  const fast = document.querySelector("#ink-overlay-fast");
+  if (fast) fast.classList.remove("is-active");
+
+  // Tear down the SVG (desktop) overlay.
   const svg = document.querySelector("#ink-overlay");
   if (!svg) return;
   const layers = [...svg.querySelectorAll(".ink-layer")];
