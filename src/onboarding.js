@@ -90,7 +90,7 @@ export function createOnboarding({ onExit }) {
     skipButton = el("button", "onboarding-skip");
     skipButton.type = "button";
     skipButton.setAttribute("aria-label", "Skip tutorial");
-    skipButton.innerHTML = "&times;";
+    skipButton.textContent = "×";
     skipButton.addEventListener("click", exit);
     rootElement.appendChild(skipButton);
 
@@ -130,7 +130,7 @@ export function createOnboarding({ onExit }) {
     // A phase change clears any in-flight arrow demo; the nodes themselves go
     // away with the innerHTML reset below, so nothing is left dangling.
     clearArrowTimer();
-    innerElement.innerHTML = "";
+    innerElement.replaceChildren();
     tutorialCellNodes = [];
     hintElement = null;
     skipButton.hidden = phase === "complete";

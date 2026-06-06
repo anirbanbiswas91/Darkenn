@@ -36,7 +36,7 @@ export function renderBoard(state, handlers, animCtx = null) {
   boardElement.style.setProperty("--grid-size", state.gridSize);
 
   if (needsRebuild) {
-    boardElement.innerHTML = "";
+    boardElement.replaceChildren();
     cellAnimations.clear();
     cellNodes = state.board.map((_, index) => {
       const cell = document.createElement("button");
@@ -105,8 +105,10 @@ export function renderStats(state) {
   selectedDifficultyElement.textContent = formatDifficultyName(state.difficulty);
   movesElement.textContent = String(state.moves);
   if (state.usedHint) {
-    timerElement.innerHTML =
-      `<span class="hint-used-label">hint used</span>${formatTime(state.timerSeconds)}`;
+    const label = document.createElement("span");
+    label.className = "hint-used-label";
+    label.textContent = "hint used";
+    timerElement.replaceChildren(label, formatTime(state.timerSeconds));
   } else {
     timerElement.textContent = formatTime(state.timerSeconds);
   }
@@ -124,8 +126,10 @@ export function showWinModal(state) {
   modalDifficultyElement.textContent = formatDifficultyName(state.difficulty);
   modalMovesElement.textContent = String(state.moves);
   if (state.usedHint) {
-    modalTimeElement.innerHTML =
-      `<span class="hint-used-label">hint used</span>${formatTime(state.timerSeconds)}`;
+    const label = document.createElement("span");
+    label.className = "hint-used-label";
+    label.textContent = "hint used";
+    modalTimeElement.replaceChildren(label, formatTime(state.timerSeconds));
   } else {
     modalTimeElement.textContent = formatTime(state.timerSeconds);
   }
@@ -178,16 +182,26 @@ function renderLeaderboard(state) {
   leaderboardContextElement.textContent = `${sizeLabel} · ${diffLabel}`;
 
   // 5 skeleton rows — no fake names, clearly preview-only
-  leaderboardListElement.innerHTML = "";
+  leaderboardListElement.replaceChildren();
   for (let rank = 1; rank <= 3; rank++) {
     const li = document.createElement("li");
     li.className = "leaderboard-row leaderboard-row--skeleton";
     li.setAttribute("aria-hidden", "true");
-    li.innerHTML =
-      `<span class="lb-rank">${rank}</span>` +
-      `<span class="lb-player"><span class="lb-skeleton-bar"></span></span>` +
-      `<span class="lb-moves">—</span>` +
-      `<span class="lb-time">—</span>`;
+    const rankEl = document.createElement("span");
+    rankEl.className = "lb-rank";
+    rankEl.textContent = String(rank);
+    const playerEl = document.createElement("span");
+    playerEl.className = "lb-player";
+    const skelBar = document.createElement("span");
+    skelBar.className = "lb-skeleton-bar";
+    playerEl.appendChild(skelBar);
+    const movesEl = document.createElement("span");
+    movesEl.className = "lb-moves";
+    movesEl.textContent = "—";
+    const timeEl = document.createElement("span");
+    timeEl.className = "lb-time";
+    timeEl.textContent = "—";
+    li.append(rankEl, playerEl, movesEl, timeEl);
     leaderboardListElement.appendChild(li);
   }
 }
