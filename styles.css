@@ -1030,20 +1030,6 @@ button:focus-visible,
   display: none;
 }
 
-.confetti-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 19;
-  width: 100vw;
-  height: 100vh;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms ease;
-}
-
-.confetti-canvas.is-active {
-  opacity: 1;
-}
 
 #ink-overlay {
   position: fixed;
