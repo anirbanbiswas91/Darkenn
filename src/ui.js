@@ -18,39 +18,98 @@ const winModalElement = document.querySelector("#win-modal");
 const modalGridSizeElement = document.querySelector("#modal-grid-size");
 const modalDifficultyElement = document.querySelector("#modal-difficulty");
 const modalMovesElement = document.querySelector("#modal-moves");
-const modalMinimumMovesElement = document.querySelector("#modal-minimum-moves");
 const modalTimeElement = document.querySelector("#modal-time");
-const modalRunTypeElement = document.querySelector("#modal-run-type");
 const modalCloseButton = document.querySelector("#modal-close");
 const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 
 // DOM rendering helpers for the current playable Darkenn shell.
 
-export function renderBoard(state, handlers) {
-  boardElement.innerHTML = "";
+let cellNodes = [];
+const cellAnimations = new Map();
+const STAGGER_MS = 80;
+const TOGGLE_DURATION_MS = 180;
+
+export function renderBoard(state, handlers, animCtx = null) {
+  const needsRebuild = state.board.length !== cellNodes.length;
+
   boardElement.className = "board-grid";
   boardElement.style.setProperty("--grid-size", state.gridSize);
 
+  if (needsRebuild) {
+    boardElement.innerHTML = "";
+    cellAnimations.clear();
+    cellNodes = state.board.map((_, index) => {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.addEventListener("click", () => handlers.onCellClick(index));
+      boardElement.appendChild(cell);
+      return cell;
+    });
+  }
+
   state.board.forEach((cellValue, index) => {
-    const cell = document.createElement("button");
-    const stateClass = cellValue === 1 ? "is-on" : "is-off";
-    const hintClass = index === state.hintIndex ? "is-hinted" : "";
-
-    cell.className = `board-cell ${stateClass} ${hintClass}`.trim();
-    cell.type = "button";
-    cell.setAttribute("aria-label", `Cell ${index + 1}, ${cellValue === 1 ? "on" : "off"}`);
-    cell.setAttribute("aria-pressed", String(cellValue === 1));
-    cell.addEventListener("click", () => handlers.onCellClick(index));
-
-    boardElement.appendChild(cell);
+    const cell = cellNodes[index];
+    const isOn = cellValue === 1;
+    const isHinted = index === state.hintIndex;
+    const classes = ["board-cell", isOn ? "is-on" : "is-off"];
+    if (isHinted) classes.push("is-hinted");
+    cell.className = classes.join(" ");
+    cell.setAttribute("aria-label", `Cell ${index + 1}, ${isOn ? "on" : "off"}`);
+    cell.setAttribute("aria-pressed", String(isOn));
   });
+
+  if (!animCtx) {
+    cellAnimations.forEach(anim => anim.cancel());
+    cellAnimations.clear();
+  }
+
+  if (animCtx) {
+    const { clickedIndex, changedIndices } = animCtx;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    changedIndices.forEach(cellIndex => {
+      const cellEl = cellNodes[cellIndex];
+      if (!cellEl) return;
+
+      if (cellAnimations.has(cellIndex)) {
+        cellAnimations.get(cellIndex).cancel();
+        cellAnimations.delete(cellIndex);
+      }
+
+      if (reduced) return;
+
+      const turningOn = state.board[cellIndex] === 1;
+      const dist = Math.abs(Math.floor(cellIndex / state.gridSize) - Math.floor(clickedIndex / state.gridSize))
+                 + Math.abs((cellIndex % state.gridSize) - (clickedIndex % state.gridSize));
+      const delay = dist * STAGGER_MS;
+
+      const keyframes = turningOn
+        ? [{ transform: "scale(1)" }, { transform: "scale(1.06)", offset: 0.45 }, { transform: "scale(1)" }]
+        : [{ transform: "scale(1)" }, { transform: "scale(0.98)", offset: 0.45 }, { transform: "scale(1)" }];
+
+      const anim = cellEl.animate(keyframes, {
+        duration: TOGGLE_DURATION_MS,
+        delay,
+        easing: "ease-out",
+        fill: "none",
+      });
+      cellAnimations.set(cellIndex, anim);
+      anim.onfinish = () => cellAnimations.delete(cellIndex);
+      anim.oncancel = () => cellAnimations.delete(cellIndex);
+    });
+  }
 }
 
 export function renderStats(state) {
   selectedGridSizeElement.textContent = formatGridSize(state.gridSize);
   selectedDifficultyElement.textContent = formatDifficultyName(state.difficulty);
   movesElement.textContent = String(state.moves);
-  timerElement.textContent = formatTime(state.timerSeconds);
+  if (state.usedHint) {
+    timerElement.innerHTML =
+      `<span class="hint-used-label">hint used</span>${formatTime(state.timerSeconds)}`;
+  } else {
+    timerElement.textContent = formatTime(state.timerSeconds);
+  }
   solutionMovesElement.textContent = formatSolutionMoveCount(state.solutionMoveCount);
   renderLocalStats(state);
   renderLeaderboard(state);
@@ -64,9 +123,12 @@ export function showWinModal(state) {
   modalGridSizeElement.textContent = formatGridSize(state.gridSize);
   modalDifficultyElement.textContent = formatDifficultyName(state.difficulty);
   modalMovesElement.textContent = String(state.moves);
-  modalMinimumMovesElement.textContent = formatSolutionMoveCount(state.initialSolutionMoveCount);
-  modalTimeElement.textContent = formatTime(state.timerSeconds);
-  modalRunTypeElement.textContent = state.usedHint ? "Hint Used" : "Clean";
+  if (state.usedHint) {
+    modalTimeElement.innerHTML =
+      `<span class="hint-used-label">hint used</span>${formatTime(state.timerSeconds)}`;
+  } else {
+    modalTimeElement.textContent = formatTime(state.timerSeconds);
+  }
 
   winModalElement.classList.add("is-visible");
   winModalElement.setAttribute("aria-hidden", "false");

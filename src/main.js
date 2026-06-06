@@ -22,6 +22,7 @@ import {
   showWinModal,
 } from "./ui.js?v=cards-r16";
 import { ensurePlayer, submitScore } from "./scoreSubmission.js";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js";
 
 const state = createInitialState();
 const gameTimer = createTimer();
@@ -33,14 +34,15 @@ const elements = {
   actionButtons: document.querySelectorAll("[data-action]"),
 };
 
-function renderGame() {
+function renderGame(animCtx = null) {
   document.title = APP_NAME;
-  renderBoard(state, { onCellClick: handleCellClick });
+  renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   renderStats(state);
 }
 
 function startNewPuzzle() {
   confetti.reset();
+  resetInkTransition();
   hideWinModal();
   const puzzle = generateSolvablePuzzle(state.gridSize, state.difficulty, DIFFICULTY_CONFIG);
 
@@ -54,6 +56,7 @@ function startNewPuzzle() {
 
 function resetCurrentPuzzle() {
   confetti.reset();
+  resetInkTransition();
   hideWinModal();
   state.board = [...state.initialBoard];
   resetLifecycle();
@@ -81,7 +84,13 @@ function handleCellClick(index) {
     startTimer();
   }
 
+  const prevBoard = [...state.board];
   state.board = toggleCellAndNeighbours(state.board, index, state.gridSize);
+  const changedIndices = prevBoard.reduce((acc, v, i) => {
+    if (v !== state.board[i]) acc.push(i);
+    return acc;
+  }, []);
+
   state.moves += 1;
   state.solved = isBoardSolved(state.board);
 
@@ -90,14 +99,13 @@ function handleCellClick(index) {
     state.timerSeconds = gameTimer.getSeconds();
     updateLocalStatsAfterSolve();
     handleScoreSubmission();
-    confetti.start();
   }
 
   updateSolutionInfo();
-  renderGame();
+  renderGame({ clickedIndex: index, changedIndices });
 
   if (state.solved) {
-    showWinModal(state);
+    playInkTransition(() => showWinModal(state));
   }
 }
 

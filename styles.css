@@ -231,7 +231,7 @@ button:focus-visible,
   width: clamp(84px, 7.6vw, 104px);
   height: clamp(60px, 5.6vw, 80px);
   /* shift left so the enso centre sits over the 'k' stem of "Darkenn" (0.26 x title size) */
-  transform: translateX(calc(-0.26 * var(--title-fs)));
+  transform: translateX(calc(-0.26 * var(--title-fs) + 5px));
   background-image: var(--art-brand-top-ring);
   background-repeat: no-repeat;
   background-position: center;
@@ -588,9 +588,9 @@ button:focus-visible,
 }
 
 .board-frame {
-  width: min(100%, 560px);
+  width: min(100%, 582px);
   margin-top: 20px;
-  padding: clamp(18px, 3vw, 30px);
+  padding: clamp(11px, 2vw, 20px);
   border: 1px solid rgba(98, 105, 100, 0.7);
   border-radius: 20px;
   background:
@@ -622,7 +622,7 @@ button:focus-visible,
   --grid-size: 3;
   display: grid;
   grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
-  gap: clamp(7px, 1.35vw, 12px);
+  gap: 0;
   width: 100%;
   margin: 0 auto;
   aspect-ratio: 1;
@@ -645,7 +645,7 @@ button:focus-visible,
 .board-cell::before {
   content: "";
   position: absolute;
-  inset: 12%;
+  inset: 7%;
   border-radius: 50%;
   background:
     radial-gradient(circle at 33% 23%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 22%, transparent 40%),
@@ -694,7 +694,7 @@ button:focus-visible,
 .board-cell.is-on:not(.is-hinted)::after {
   content: "";
   position: absolute;
-  inset: 12%;
+  inset: 7%;
   border-radius: 50%;
   pointer-events: none;
   background:
@@ -879,6 +879,16 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.hint-used-label {
+  display: inline;
+  margin-right: 6px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d96a6a;
+}
+
 .stats-divider {
   position: relative;
   z-index: 1;
@@ -979,23 +989,38 @@ button:focus-visible,
   opacity: 1;
 }
 
+#ink-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+  visibility: hidden;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 20;
-  display: none;
+  display: grid;
   place-items: center;
   padding: 20px;
   background: rgba(31, 34, 31, 0.58);
   backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
 }
 
 .modal-overlay.is-visible {
-  display: grid;
+  opacity: 1;
+  visibility: visible;
 }
 
 .win-modal {
   width: min(520px, 100%);
+  opacity: 0;
+  transform: scale(0.95);
   border: 1px solid rgba(168, 157, 138, 0.62);
   border-radius: var(--radius-lg);
   padding: clamp(22px, 4vw, 30px);
@@ -1004,6 +1029,12 @@ button:focus-visible,
     linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(249, 244, 235, 0.9)),
     var(--panel-solid);
   box-shadow: 0 30px 90px rgba(31, 34, 31, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.74);
+}
+
+.modal-overlay.is-visible .win-modal {
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 320ms ease-out, opacity 320ms ease-out;
 }
 
 .modal-copy {
@@ -1066,6 +1097,10 @@ button:focus-visible,
   color: var(--ink);
   font-size: 1.12rem;
   line-height: 1;
+}
+
+.modal-stat strong .hint-used-label {
+  color: #d96a6a;
 }
 
 .modal-actions {
@@ -1151,7 +1186,7 @@ button:focus-visible,
   }
 
   .board-frame {
-    width: min(100%, 560px);
+    width: min(100%, 582px);
   }
 
   .decor-bamboo {
@@ -1221,12 +1256,12 @@ button:focus-visible,
   }
 
   .board-frame {
-    padding: 14px;
+    padding: 11px;
     border-radius: 16px;
   }
 
   .board-grid {
-    gap: 6px;
+    gap: 0;
   }
 
   .board-cell,
@@ -1277,5 +1312,15 @@ button:focus-visible,
   .modal-actions .primary-button,
   .modal-actions .ghost-button {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-cell {
+    transition: none;
+  }
+
+  .modal-overlay.is-visible .win-modal {
+    transition: none;
   }
 }
