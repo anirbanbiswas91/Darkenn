@@ -145,11 +145,8 @@ export function createOnboarding({ onExit }) {
   }
 
   function renderIntro() {
-    const heading = el(
-      "p",
-      "onboarding-heading",
-      "Tap a light. It flips itself and its neighbors.",
-    );
+    const heading = el("p", "onboarding-heading");
+    heading.innerHTML = "Tap a light.<br>It flips itself and its neighbors.";
 
     const button = el("button", "onboarding-light-button", "Tap your first light");
     button.type = "button";
@@ -345,7 +342,10 @@ export function createOnboarding({ onExit }) {
     button.type = "button";
     button.addEventListener("click", exit);
 
-    innerElement.append(heading, button);
+    const tip = el("p", "onboarding-tip");
+    tip.innerHTML = "For a darker challenge,<br>increase the grid size or difficulty.";
+
+    innerElement.append(heading, button, tip);
     // Move keyboard focus onto the call-to-action for a smooth keyboard handoff.
     requestAnimationFrame(() => button.focus());
   }
