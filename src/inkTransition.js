@@ -10,14 +10,17 @@ const MODAL_FIRE_MS = 500; // modal appears at this point while ink is still spr
 const COVERAGE = 0.65;     // solid core radius (frac of diagonal); >0.5 ensures full-screen coverage
                            // even with the heavy watercolor displacement on outer layers
 
-const svg = document.querySelector("#ink-overlay");
-const layers = svg ? [...svg.querySelectorAll(".ink-layer")] : [];
-
+// NOTE: svg/layers are queried INSIDE each function (not at module level) so that
+// stale-cache scenarios (old index.html without #ink-overlay) don't produce a null
+// constant that causes playInkTransition to silently skip the ink.
 let _modalTimer = null; // module-level so resetInkTransition() can cancel it
 
 export function playInkTransition(onComplete) {
+  const svg = document.querySelector("#ink-overlay");
+  const layers = svg ? [...svg.querySelectorAll(".ink-layer")] : [];
+
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !svg || layers.length === 0) {
+  if (reduce || !svg || layers.length === 0 || typeof layers[0]?.animate !== "function") {
     onComplete?.();
     return;
   }
@@ -52,7 +55,9 @@ export function playInkTransition(onComplete) {
 export function resetInkTransition() {
   clearTimeout(_modalTimer);
   _modalTimer = null;
+  const svg = document.querySelector("#ink-overlay");
   if (!svg) return;
+  const layers = [...svg.querySelectorAll(".ink-layer")];
   svg.getAnimations?.().forEach((a) => a.cancel());
   layers.forEach((layer) => {
     layer.getAnimations?.().forEach((a) => a.cancel());

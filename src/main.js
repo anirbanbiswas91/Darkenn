@@ -22,7 +22,7 @@ import {
   showWinModal,
 } from "./ui.js?v=cards-r16";
 import { ensurePlayer, submitScore } from "./scoreSubmission.js";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r2";
 
 const state = createInitialState();
 const gameTimer = createTimer();

@@ -167,35 +167,29 @@ function renderLocalStats(state) {
 }
 
 
-// Stub: shows context label + placeholder rows.
-// Day 5 will replace the placeholder with real Supabase data:
+// Skeleton leaderboard — coming soon state.
+// Day 5 will replace with real Supabase data:
 //   SELECT nickname, country_code, moves, time_secs FROM scores
 //   WHERE grid_size = ? AND difficulty = ?
 //   ORDER BY moves ASC, time_secs ASC LIMIT 5
 function renderLeaderboard(state) {
   const sizeLabel = `${state.gridSize}×${state.gridSize}`;
-  const diffLabel = formatDifficultyName(state.difficulty);
+  const diffLabel = formatDifficultyName(state.difficulty).toUpperCase();
   leaderboardContextElement.textContent = `${sizeLabel} · ${diffLabel}`;
 
-  // Placeholder rows — Day 5 replaces this block with live data
+  // 5 skeleton rows — no fake names, clearly preview-only
   leaderboardListElement.innerHTML = "";
-  const placeholders = [
-    { rank: 1, player: "darkmaster", moves: 3, time: "00:04" },
-    { rank: 2, player: "zenapache",  moves: 3, time: "00:07" },
-    { rank: 3, player: "lightoff_",  moves: 4, time: "00:06" },
-    { rank: 4, player: "—",          moves: "—", time: "" },
-    { rank: 5, player: "—",          moves: "—", time: "" },
-  ];
-  placeholders.forEach(({ rank, player, moves, time }) => {
+  for (let rank = 1; rank <= 5; rank++) {
     const li = document.createElement("li");
-    li.className = "leaderboard-row";
+    li.className = "leaderboard-row leaderboard-row--skeleton";
+    li.setAttribute("aria-hidden", "true");
     li.innerHTML =
       `<span class="lb-rank">${rank}</span>` +
-      `<span class="lb-player">${player}</span>` +
-      `<span class="lb-moves">${moves}</span>` +
-      `<span class="lb-time">${time}</span>`;
+      `<span class="lb-player"><span class="lb-skeleton-bar"></span></span>` +
+      `<span class="lb-moves">—</span>` +
+      `<span class="lb-time">—</span>`;
     leaderboardListElement.appendChild(li);
-  });
+  }
 }
 
 function updateSelectorStates(state) {
