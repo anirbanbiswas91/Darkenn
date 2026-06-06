@@ -1,5 +1,4 @@
 import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS } from "./config.js";
-import { createConfettiController } from "./confetti.js";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
@@ -27,7 +26,6 @@ import { createOnboarding } from "./onboarding.js?v=r8";
 
 const state = createInitialState();
 const gameTimer = createTimer();
-const confetti = createConfettiController();
 const onboarding = createOnboarding({ onExit: exitOnboarding });
 
 const elements = {
@@ -43,7 +41,6 @@ function renderGame(animCtx = null) {
 }
 
 function startNewPuzzle() {
-  confetti.reset();
   resetInkTransition();
   hideWinModal();
   const puzzle = generateSolvablePuzzle(state.gridSize, state.difficulty, DIFFICULTY_CONFIG);
@@ -57,7 +54,6 @@ function startNewPuzzle() {
 }
 
 function resetCurrentPuzzle() {
-  confetti.reset();
   resetInkTransition();
   hideWinModal();
   state.board = [...state.initialBoard];
@@ -257,11 +253,9 @@ function wireActionButtons() {
 function wireModalButtons() {
   bindModalHandlers({
     onClose: () => {
-      confetti.reset();
       hideWinModal();
     },
     onNewPuzzle: () => {
-      confetti.reset();
       hideWinModal();
       startNewPuzzle();
       renderGame();
