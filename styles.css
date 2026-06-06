@@ -31,7 +31,7 @@
   /* aliases so existing var(--serif) / var(--sans) usages pick up the new fonts */
   --serif: var(--font-heading);
   --sans:  var(--font-ui);
-  --footer-height: 58px;
+  --footer-height: 41px;
   --title-fs: clamp(3.2rem, 5.6vw, 4.9rem);
   --app-top-space: clamp(4px, 0.4vw, 8px);
   --app-bottom-space: clamp(26px, 3vw, 36px);
@@ -202,7 +202,7 @@ button:focus-visible,
 
 .decor-stones-bottom-left {
   left: clamp(-40px, -1.5vw, -10px);
-  bottom: 0;
+  bottom: -5px;
   width: clamp(540px, 50vw, 760px);
   height: clamp(420px, 40vw, 580px);
   opacity: 0.95;
@@ -228,8 +228,9 @@ button:focus-visible,
 
 .hero-ornament {
   position: relative;
-  width: clamp(84px, 7.6vw, 104px);
-  height: clamp(60px, 5.6vw, 80px);
+  width: clamp(105px, 9.5vw, 130px);   /* +25% of original clamp(84px, 7.6vw, 104px) */
+  height: clamp(75px, 7.0vw, 100px);   /* +25% of original clamp(60px, 5.6vw, 80px) */
+  margin-bottom: clamp(-14px, -1.5vw, -10px); /* pull h1 up ~75%; ring stays in place */
   /* shift left so the enso centre sits over the 'k' stem of "Darkenn" (0.26 x title size) */
   transform: translateX(calc(-0.26 * var(--title-fs) + 5px));
   background-image: var(--art-brand-top-ring);
@@ -381,12 +382,41 @@ button:focus-visible,
 /* ── Leaderboard panel block ─────────────────────────────────── */
 
 .leaderboard-context {
-  margin: -2px 0 12px;
+  margin: -2px 0 6px;
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+/* "SOON" badge inline with the leaderboard heading */
+.lb-soon-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--sage);
+  border: 1px solid var(--sage);
+  border-radius: 4px;
+  vertical-align: middle;
+  opacity: 0.8;
+}
+
+/* Coming-soon microcopy below context label */
+.lb-microcopy {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.lb-microcopy--sub {
+  margin-bottom: 10px;
+  opacity: 0.75;
 }
 
 .leaderboard-list {
@@ -405,6 +435,22 @@ button:focus-visible,
   gap: 6px;
   align-items: baseline;
   font-size: 0.82rem;
+}
+
+/* Skeleton rows — dimmed, non-interactive preview state */
+.leaderboard-row--skeleton {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+/* Skeleton bar replacing fake player name */
+.lb-skeleton-bar {
+  display: inline-block;
+  width: 64px;
+  height: 7px;
+  background: var(--line);
+  border-radius: 3px;
+  vertical-align: middle;
 }
 
 .lb-rank {
@@ -429,11 +475,6 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
   font-size: 0.72rem;
 }
-
-/* top 3 podium ranks */
-.leaderboard-row:nth-child(1) .lb-rank { color: #b8932a; }
-.leaderboard-row:nth-child(2) .lb-rank { color: #8c9198; }
-.leaderboard-row:nth-child(3) .lb-rank { color: #a07843; }
 
 .leaderboard-placeholder {
   color: var(--muted);
@@ -589,7 +630,7 @@ button:focus-visible,
 
 .board-frame {
   width: min(100%, 582px);
-  margin-top: 20px;
+  margin-top: 13px;
   padding: clamp(11px, 2vw, 20px);
   border: 1px solid rgba(98, 105, 100, 0.7);
   border-radius: 20px;
@@ -1139,9 +1180,9 @@ button:focus-visible,
 
 /* Lotus divider between stats and action button */
 .modal-lotus-divider {
-  width: 126px;    /* 350% of original 36px */
-  height: 91px;    /* 350% of original 26px */
-  margin: 18px auto 0;
+  width: 158px;    /* 350% × 1.25 = 437.5% of original 36px */
+  height: 114px;   /* 350% × 1.25 = 437.5% of original 26px */
+  margin: 0 auto;        /* no gap before lotus */
   background: url('./assets/theme-zen/art/lotus-ornament.webp') center / contain no-repeat;
   opacity: 0.55;
   filter: sepia(1) saturate(2.5) brightness(1.3);
@@ -1151,7 +1192,7 @@ button:focus-visible,
   display: flex;
   justify-content: center;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 0;      /* no gap after lotus */
 }
 
 .win-modal .modal-actions .primary-button {
@@ -1263,7 +1304,7 @@ button:focus-visible,
 
   .decor-stones-bottom-left {
     left: -42px;
-    bottom: 0;
+    bottom: -5px;
     width: 380px;
     height: 280px;
     opacity: 0.38;
