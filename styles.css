@@ -1696,6 +1696,16 @@ button:focus-visible,
   margin-top: 8px;
 }
 
+.onboarding-tip {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(0.7rem, 1vw, 0.8rem);
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: rgba(251, 247, 238, 0.42);
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .onboarding-light-button,
   .tutorial-board .board-cell.is-teach-neighbor,
