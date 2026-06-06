@@ -228,8 +228,9 @@ button:focus-visible,
 
 .hero-ornament {
   position: relative;
-  width: clamp(84px, 7.6vw, 104px);
-  height: clamp(60px, 5.6vw, 80px);
+  width: clamp(105px, 9.5vw, 130px);   /* +25% of original clamp(84px, 7.6vw, 104px) */
+  height: clamp(75px, 7.0vw, 100px);   /* +25% of original clamp(60px, 5.6vw, 80px) */
+  margin-bottom: clamp(-14px, -1.5vw, -10px); /* pull h1 up ~75%; ring stays in place */
   /* shift left so the enso centre sits over the 'k' stem of "Darkenn" (0.26 x title size) */
   transform: translateX(calc(-0.26 * var(--title-fs) + 5px));
   background-image: var(--art-brand-top-ring);
