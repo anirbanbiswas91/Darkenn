@@ -7,7 +7,8 @@
 
 const EXPANSION_MS = 2500; // ink expansion duration (slow, deliberate watercolor bloom)
 const MODAL_FIRE_MS = 500; // modal appears at this point while ink is still spreading
-const COVERAGE = 0.46;     // solid core radius (frac of diagonal); edges left to patchy, holey layers
+const COVERAGE = 0.65;     // solid core radius (frac of diagonal); >0.5 ensures full-screen coverage
+                           // even with the heavy watercolor displacement on outer layers
 
 const svg = document.querySelector("#ink-overlay");
 const layers = svg ? [...svg.querySelectorAll(".ink-layer")] : [];
