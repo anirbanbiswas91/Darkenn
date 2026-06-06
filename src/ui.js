@@ -140,7 +140,7 @@ export function hideWinModal() {
 }
 
 export function bindModalHandlers(handlers) {
-  modalCloseButton.addEventListener("click", handlers.onClose);
+  modalCloseButton?.addEventListener("click", handlers.onClose);
   modalNewPuzzleButton.addEventListener("click", handlers.onNewPuzzle);
 }
 
