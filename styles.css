@@ -630,7 +630,7 @@ button:focus-visible,
 
 .board-frame {
   width: min(100%, 582px);
-  margin-top: 20px;
+  margin-top: 13px;
   padding: clamp(11px, 2vw, 20px);
   border: 1px solid rgba(98, 105, 100, 0.7);
   border-radius: 20px;
