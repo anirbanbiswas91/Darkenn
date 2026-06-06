@@ -102,8 +102,13 @@ export function createOnboarding({ onExit }) {
     render();
   }
 
+  function isActive() {
+    return rootElement !== null;
+  }
+
   function exit() {
     clearArrowTimer();
+    rootElement = null; // mark inactive before calling onExit so isActive() returns false immediately
     completeOnboarding();
     onExit();
   }
@@ -314,6 +319,10 @@ export function createOnboarding({ onExit }) {
     }
 
     if (phase === "solve") {
+      if (index !== SECOND_MOVE_INDEX) {
+        showHint("Click the highlighted light.");
+        return;
+      }
       tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
       if (isBoardSolved(tutorialBoard)) {
         setPhase("complete");
@@ -341,5 +350,5 @@ export function createOnboarding({ onExit }) {
     requestAnimationFrame(() => button.focus());
   }
 
-  return { shouldShow, start };
+  return { shouldShow, start, isActive };
 }
