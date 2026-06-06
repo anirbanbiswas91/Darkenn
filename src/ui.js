@@ -179,7 +179,7 @@ function renderLeaderboard(state) {
 
   // 5 skeleton rows — no fake names, clearly preview-only
   leaderboardListElement.innerHTML = "";
-  for (let rank = 1; rank <= 5; rank++) {
+  for (let rank = 1; rank <= 3; rank++) {
     const li = document.createElement("li");
     li.className = "leaderboard-row leaderboard-row--skeleton";
     li.setAttribute("aria-hidden", "true");
