@@ -1,20 +1,22 @@
 // Ink win transition: a Grimstroke-style multi-layer watercolor bloom floods the
-// screen from center, then the win card is revealed "through" the ink. Three
-// stacked ink layers (outer bleed / mid wash / dense core) at different opacities,
-// displacements and blurs mimic the Photoshop layered-wash technique. Replaces the
-// confetti celebration. Purely decorative — never gates game state.
+// screen from center. The win modal appears at 500ms while the ink is still
+// spreading, then the fully-expanded ink stays as the backdrop. Three stacked
+// ink layers (outer bleed / mid wash / dense core) at different opacities,
+// displacements and blurs mimic the Photoshop layered-wash technique.
+// Purely decorative — never gates game state.
 
 const EXPANSION_MS = 2500; // ink expansion duration (slow, deliberate watercolor bloom)
-const FADE_MS = 150; // quick recede that reveals the modal "through" the ink
-const COVERAGE = 0.46; // solid core radius (frac of diagonal); edges left to the patchy, holey layers
+const MODAL_FIRE_MS = 500; // modal appears at this point while ink is still spreading
+const COVERAGE = 0.46;     // solid core radius (frac of diagonal); edges left to patchy, holey layers
 
 const svg = document.querySelector("#ink-overlay");
 const layers = svg ? [...svg.querySelectorAll(".ink-layer")] : [];
-const core = document.querySelector("#ink-circle");
+
+let _modalTimer = null; // module-level so resetInkTransition() can cancel it
 
 export function playInkTransition(onComplete) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !svg || !core || layers.length === 0 || typeof core.animate !== "function") {
+  if (reduce || !svg || layers.length === 0) {
     onComplete?.();
     return;
   }
@@ -23,7 +25,7 @@ export function playInkTransition(onComplete) {
   svg.style.visibility = "visible";
   svg.style.opacity = "1";
 
-  let coreGrow = null;
+  // Start all layer animations — they run independently for EXPANSION_MS
   layers.forEach((layer) => {
     const mult = parseFloat(layer.dataset.mult || "1");
     const target = diag * COVERAGE * mult; // outer layers reach further → they lead the bleed
@@ -31,27 +33,24 @@ export function playInkTransition(onComplete) {
       [{ r: "0px" }, { r: `${target}px` }],
       { duration: EXPANSION_MS, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "forwards" },
     );
-    if (layer === core) coreGrow = anim;
+    // Persist radius attribute once animation ends (prevents snap-back if fill is cleared)
     anim.finished.then(() => layer.setAttribute("r", String(target))).catch(() => {});
   });
 
-  (coreGrow ? coreGrow.finished : Promise.resolve())
-    .then(() => {
-      onComplete?.();
-      const fade = svg.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { duration: FADE_MS, easing: "ease-out", fill: "forwards" },
-      );
-      return fade.finished;
-    })
-    .then(() => {
-      svg.style.visibility = "hidden";
-      svg.style.opacity = "";
-    })
-    .catch(() => {}); // swallow if cancelled by resetInkTransition
+  // Fire modal callback at 500ms — ink continues spreading behind it as backdrop
+  _modalTimer = setTimeout(() => {
+    _modalTimer = null;
+    onComplete?.();
+  }, MODAL_FIRE_MS);
+
+  // Ink stays after expansion (fill:"forwards" holds layers at target radius).
+  // No fade-out — the spread ink IS the win screen backdrop.
+  // resetInkTransition() handles full cleanup when New Puzzle / Reset is triggered.
 }
 
 export function resetInkTransition() {
+  clearTimeout(_modalTimer);
+  _modalTimer = null;
   if (!svg) return;
   svg.getAnimations?.().forEach((a) => a.cancel());
   layers.forEach((layer) => {
