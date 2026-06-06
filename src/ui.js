@@ -19,7 +19,6 @@ const modalGridSizeElement = document.querySelector("#modal-grid-size");
 const modalDifficultyElement = document.querySelector("#modal-difficulty");
 const modalMovesElement = document.querySelector("#modal-moves");
 const modalTimeElement = document.querySelector("#modal-time");
-const modalCloseButton = document.querySelector("#modal-close");
 const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 
 // DOM rendering helpers for the current playable Darkenn shell.
@@ -144,7 +143,6 @@ export function hideWinModal() {
 }
 
 export function bindModalHandlers(handlers) {
-  modalCloseButton?.addEventListener("click", handlers.onClose);
   modalNewPuzzleButton.addEventListener("click", handlers.onNewPuzzle);
 }
 
