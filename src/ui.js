@@ -112,7 +112,7 @@ export function renderStats(state) {
   }
   solutionMovesElement.textContent = formatSolutionMoveCount(state.solutionMoveCount);
   renderLocalStats(state);
-  renderLeaderboard(state);
+  // renderLeaderboard(state); // leaderboard disabled for launch
   updateSelectorStates(state);
 }
 
