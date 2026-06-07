@@ -315,6 +315,19 @@ button:focus-visible,
   border-bottom: 0;
 }
 
+/* Quick Actions strip + Puzzle Setup grouping are mobile-only; transparent/hidden on desktop. */
+.setup-group { display: contents; }      /* desktop: no box → left rail unchanged */
+.setup-title { display: none; }          /* "Puzzle Setup" title appears on mobile only */
+.quick-actions { display: none; }        /* hidden on desktop/tablet */
+
+/* Wrapping Grid+Difficulty makes Difficulty the :last-child of setup-group, which the generic
+   .panel-block:last-child rule above would strip. Restore the divider so the desktop left rail
+   keeps its Grid | Difficulty | Leaderboard separators exactly as before. */
+.setup-group .panel-block:last-child {
+  padding-bottom: clamp(20px, 2vw, 24px);
+  border-bottom: 1px solid var(--line);
+}
+
 .panel-block h2,
 .card-heading h2 {
   display: flex;
@@ -1331,31 +1344,92 @@ body.is-solving-transition::after {
     letter-spacing: 0.22em;
   }
 
+  /* Mobile single column. Flatten the panel wrappers with display:contents so every leaf
+     card (setup-group, leaderboard, stats) becomes a flex item of game-layout and can be
+     freely reordered — needed because Leaderboard (in control-panel) must follow Stats
+     (in info-panel), which plain `order` cannot do across separate parents. */
   .game-layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 4vw, 22px);
   }
 
+  .control-panel,
   .info-panel {
-    grid-template-columns: 1fr;
+    display: contents;
   }
 
-  .stats-card {
-    grid-column: 1 / -1;
-  }
-
-  .control-panel {
-    order: 2;
-    margin-top: 0;
-  }
-
+  /* Target order: Board(+Quick Actions) -> Puzzle Setup -> Stats -> Leaderboard */
   .board-zone {
     order: 1;
     margin-top: 0;
   }
 
-  .info-panel {
+  .setup-group {
+    order: 2;
+  }
+
+  .stats-card {
     order: 3;
-    margin-top: 0;
+    grid-column: auto;
+  }
+
+  .panel-block--leaderboard {
+    order: 4;
+  }
+
+  /* Controls card is replaced by the Quick Actions strip on mobile. */
+  .actions-card {
+    display: none;
+  }
+
+  /* setup-group + leaderboard lose control-panel's card surface when it goes display:contents,
+     so give them their own premium card surface to stay on-theme. */
+  .setup-group,
+  .panel-block--leaderboard {
+    border: 1px solid rgba(168, 157, 138, 0.42);
+    border-radius: var(--radius-lg);
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(250, 246, 238, 0.82) 55%, rgba(247, 242, 233, 0.8)),
+      var(--panel);
+    box-shadow:
+      var(--shadow-panel),
+      0 1px 0 rgba(255, 255, 255, 0.6) inset;
+    padding: clamp(18px, 5vw, 24px);
+  }
+
+  .setup-group {
+    display: grid;                 /* override the desktop display:contents */
+    gap: clamp(14px, 3vw, 18px);
+  }
+
+  .panel-block--leaderboard {
+    border-bottom: 1px solid rgba(168, 157, 138, 0.42);
+  }
+
+  .setup-title {
+    display: flex;                 /* reuse .panel-block h2 styling */
+  }
+
+  /* No trailing divider inside the combined setup card. */
+  .setup-group .panel-block:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  /* Quick Actions strip: single row, New Puzzle emphasized, width matches the board. */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: var(--control-gap);
+    width: min(100%, 582px);
+    margin-top: clamp(10px, 2vw, 14px);
+  }
+
+  .quick-actions .primary-button,
+  .quick-actions .ghost-button {
+    height: var(--option-button-height);   /* compact, not the tall action height */
+    padding: 0 clamp(8px, 2vw, 14px);
   }
 
   .board-frame {
@@ -1429,6 +1503,35 @@ body.is-solving-transition::after {
 
   .option-grid--difficulty .option-button:last-child {
     grid-column: auto;
+  }
+
+  /* Quick Actions wrap to 2 rows on the narrowest phones so nothing cramps at 360px:
+     New Puzzle spans the top, Reset | Hint sit below. Text-only to save width. */
+  .quick-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .quick-actions .primary-button {
+    grid-column: 1 / -1;
+  }
+
+  .quick-actions .button-icon {
+    display: none;
+  }
+
+  /* Compact Puzzle Setup + Leaderboard cards: trim padding/gaps (tap targets stay >=44px). */
+  .setup-group,
+  .panel-block--leaderboard {
+    padding: 18px;
+  }
+
+  .setup-group {
+    gap: 10px;
+  }
+
+  .panel-block {
+    gap: 10px;
+    padding-bottom: 14px;
   }
 
   .board-frame {

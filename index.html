@@ -16,7 +16,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=footer-fix-20260607">
+  <link rel="stylesheet" href="styles.css?v=mobile-layout-20260607">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -27,26 +27,29 @@
   <main class="app-shell">
     <section class="game-layout" aria-label="Darkenn game">
       <aside class="control-panel panel-card" aria-label="Game settings">
-        <section class="panel-block">
-          <h2><span class="section-icon grid-icon" aria-hidden="true"></span>Grid Size</h2>
-          <div class="option-grid" id="grid-size-options" aria-label="Grid size options">
-            <button class="option-button is-active" type="button" data-grid-size="3">3&times;3</button>
-            <button class="option-button" type="button" data-grid-size="4">4&times;4</button>
-            <button class="option-button" type="button" data-grid-size="5">5&times;5</button>
-            <button class="option-button" type="button" data-grid-size="6">6&times;6</button>
-            <button class="option-button" type="button" data-grid-size="7">7&times;7</button>
-          </div>
-        </section>
+        <div class="setup-group">
+          <h2 class="setup-title"><span class="section-icon grid-icon" aria-hidden="true"></span>Puzzle Setup</h2>
+          <section class="panel-block">
+            <h2><span class="section-icon grid-icon" aria-hidden="true"></span>Grid Size</h2>
+            <div class="option-grid" id="grid-size-options" aria-label="Grid size options">
+              <button class="option-button is-active" type="button" data-grid-size="3">3&times;3</button>
+              <button class="option-button" type="button" data-grid-size="4">4&times;4</button>
+              <button class="option-button" type="button" data-grid-size="5">5&times;5</button>
+              <button class="option-button" type="button" data-grid-size="6">6&times;6</button>
+              <button class="option-button" type="button" data-grid-size="7">7&times;7</button>
+            </div>
+          </section>
 
-        <section class="panel-block">
-          <h2><span class="section-icon bar-icon" aria-hidden="true"></span>Difficulty</h2>
-          <div class="option-grid option-grid--difficulty" id="difficulty-options" aria-label="Difficulty options">
-            <button class="option-button is-active" type="button" data-difficulty="easy">Easy</button>
-            <button class="option-button" type="button" data-difficulty="medium">Medium</button>
-            <button class="option-button" type="button" data-difficulty="hard">Hard</button>
-            <button class="option-button" type="button" data-difficulty="expert">Expert</button>
-          </div>
-        </section>
+          <section class="panel-block">
+            <h2><span class="section-icon bar-icon" aria-hidden="true"></span>Difficulty</h2>
+            <div class="option-grid option-grid--difficulty" id="difficulty-options" aria-label="Difficulty options">
+              <button class="option-button is-active" type="button" data-difficulty="easy">Easy</button>
+              <button class="option-button" type="button" data-difficulty="medium">Medium</button>
+              <button class="option-button" type="button" data-difficulty="hard">Hard</button>
+              <button class="option-button" type="button" data-difficulty="expert">Expert</button>
+            </div>
+          </section>
+        </div>
 
         <section class="panel-block panel-block--leaderboard panel-block--last">
           <h2>
@@ -77,6 +80,21 @@
             <span>Board ready</span>
           </div>
         </div>
+
+        <nav class="quick-actions" aria-label="Quick actions">
+          <button class="primary-button" type="button" data-action="new-puzzle">
+            <span class="button-icon" aria-hidden="true">+</span>
+            New Puzzle
+          </button>
+          <button class="ghost-button" type="button" data-action="reset">
+            <span class="button-icon" aria-hidden="true">&#8634;</span>
+            Reset
+          </button>
+          <button class="ghost-button" type="button" data-action="hint">
+            <span class="button-icon" aria-hidden="true">?</span>
+            Hint
+          </button>
+        </nav>
 
         <p class="board-caption">With each move, bring calm to the dark.</p>
         <div class="decor-lotus" aria-hidden="true"></div>
