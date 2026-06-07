@@ -1359,10 +1359,12 @@ body.is-solving-transition::after {
     display: contents;
   }
 
-  /* Pull the first card up under the lotus — cuts the lotus→card gap ~75% (24px → ~6px).
-     Targets only this gap; the uniform inter-card flex gap is unchanged. */
+  /* Pull the first card up under the lotus. The lotus webp has ~29% transparent padding
+     below the visible flower, so the *perceived* gap (flower -> card) was ~34px even with a
+     small structural gap. This negative margin closes the dead transparent band, leaving an
+     ~8px gap (~75% less) without touching the flower. Only this gap is affected. */
   .decor-lotus {
-    margin-bottom: -10px;
+    margin-bottom: -36px;
   }
 
   /* Target order: Board(+Quick Actions) -> Puzzle Setup -> Stats -> Leaderboard */
@@ -1498,7 +1500,13 @@ body.is-solving-transition::after {
     padding: 20px;
   }
 
-  .option-grid,
+  /* Grid Size keeps 3 columns on phones (5 buttons -> 2 rows, not 3) to cut card height;
+     labels are short ("3×3"…"7×7") so they stay legible even at 360px. Difficulty stays
+     2 columns so "MEDIUM"/"EXPERT" never clip. */
+  #grid-size-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .option-grid--difficulty {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1524,16 +1532,16 @@ body.is-solving-transition::after {
   /* Compact Puzzle Setup + Leaderboard cards: trim padding/gaps (tap targets stay >=44px). */
   .setup-group,
   .panel-block--leaderboard {
-    padding: 18px;
+    padding: 14px;
   }
 
   .setup-group {
-    gap: 10px;
+    gap: 8px;
   }
 
   .panel-block {
-    gap: 10px;
-    padding-bottom: 14px;
+    gap: 8px;
+    padding-bottom: 10px;
   }
 
   .board-frame {
