@@ -1254,7 +1254,11 @@ body.is-solving-transition::after {
 .modal-lotus-divider {
   width: 158px;    /* 350% × 1.25 = 437.5% of original 36px */
   height: 114px;   /* 350% × 1.25 = 437.5% of original 26px */
-  margin: 0 auto;        /* no gap before lotus */
+  /*
+   * Negative margins cancel the webp's transparent padding (~25px top, ~33px bottom)
+   * so the visible flower sits ~5px from the Time row above and ~5px from New Puzzle below.
+   */
+  margin: -20px auto -28px;
   background: url('./assets/theme-zen/art/lotus-ornament.webp') center / contain no-repeat;
   opacity: 0.55;
   filter: sepia(1) saturate(2.5) brightness(1.3);
@@ -1264,7 +1268,7 @@ body.is-solving-transition::after {
   display: flex;
   justify-content: center;
   gap: 10px;
-  margin-top: 0;      /* no gap after lotus */
+  margin-top: 0;
 }
 
 .win-modal .modal-actions .primary-button {
