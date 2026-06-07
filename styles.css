@@ -1297,8 +1297,28 @@ body.is-solving-transition::after {
     --hero-bottom-space: 24px;
   }
 
+  /* Mobile: footer joins normal flow so it never overlaps scrolling content.
+     Flex column keeps it at the bottom on short pages without position:fixed. */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;        /* dvh avoids the address-bar resize jump */
+    padding-bottom: 0;         /* no longer reserving space for a fixed footer */
+  }
+
+  .footer-band {
+    position: static;
+    height: auto;
+    z-index: auto;
+    margin-top: var(--app-bottom-space);
+    /* honor iOS/Android home-indicator safe area under the black band */
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+
   .app-shell {
     width: min(100% - 28px, 1340px);
+    flex: 1 0 auto;            /* fill remaining height, push footer down */
+    min-height: auto;          /* drop the calc(100vh - footer) trap */
   }
 
   .hero {
