@@ -17,10 +17,10 @@ import {
   hideWinModal,
   renderBoard,
   renderStats,
-  setShareFeedback,
   setStatusText,
+  showToast,
   showWinModal,
-} from "./ui.js?v=share-r1";
+} from "./ui.js?v=share-r2";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r8";
@@ -261,19 +261,26 @@ function wireModalButtons() {
       startNewPuzzle();
       renderGame();
     },
-    onShare: () => {
+    onShare: async () => {
       const shareUrl = new URL(window.location.origin + window.location.pathname);
       shareUrl.searchParams.set("grid", state.gridSize);
       shareUrl.searchParams.set("difficulty", state.difficulty);
       const url = shareUrl.toString();
       const text = `Can you solve a ${state.gridSize}×${state.gridSize} ${state.difficulty} Darkenn puzzle? Turn every light off.`;
       if (navigator.share) {
-        navigator.share({ title: "Darkenn", text, url }).catch(() => {});
-      } else {
-        navigator.clipboard.writeText(url).then(() => {
-          setShareFeedback("Copied!");
-          setTimeout(() => setShareFeedback("Share"), 2000);
-        }).catch(() => {});
+        try {
+          await navigator.share({ title: "Darkenn", text, url });
+          return;                                       // native sheet shown — done
+        } catch (err) {
+          if (err && err.name === "AbortError") return; // user cancelled — no-op
+          // any other failure falls through to clipboard
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Copied to clipboard");
+      } catch {
+        /* clipboard blocked (rare) — silently ignore */
       }
     },
   });

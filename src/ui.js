@@ -21,6 +21,7 @@ const modalMovesElement = document.querySelector("#modal-moves");
 const modalTimeElement = document.querySelector("#modal-time");
 const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 const modalShareButton = document.querySelector("#modal-share");
+const toastElement = document.querySelector("#toast");
 
 // DOM rendering helpers for the current playable Darkenn shell.
 
@@ -148,8 +149,16 @@ export function bindModalHandlers(handlers) {
   if (handlers.onShare) modalShareButton.addEventListener("click", handlers.onShare);
 }
 
-export function setShareFeedback(text) {
-  modalShareButton.textContent = text;
+let toastTimer = null;
+export function showToast(message, duration = 2200) {
+  toastElement.textContent = message;
+  toastElement.classList.add("is-visible");
+  toastElement.setAttribute("aria-hidden", "false");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastElement.classList.remove("is-visible");
+    toastElement.setAttribute("aria-hidden", "true");
+  }, duration);
 }
 
 function formatGridSize(size) {
