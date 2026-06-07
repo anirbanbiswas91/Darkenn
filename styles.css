@@ -1604,12 +1604,11 @@ body.is-solving-transition::after {
     grid-column: auto;
   }
 
-  .modal-actions {
-    flex-direction: column;
-  }
-
-  .win-modal .modal-actions .primary-button {
-    width: 100%;
+  /* Both modal buttons share the row equally on narrow screens */
+  .win-modal .modal-actions .primary-button,
+  .win-modal .modal-actions #modal-share {
+    flex: 1;
+    min-width: 0;
   }
 }
 

@@ -17,9 +17,10 @@ import {
   hideWinModal,
   renderBoard,
   renderStats,
+  setShareFeedback,
   setStatusText,
   showWinModal,
-} from "./ui.js?v=cards-r16";
+} from "./ui.js?v=share-r1";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r8";
@@ -260,7 +261,34 @@ function wireModalButtons() {
       startNewPuzzle();
       renderGame();
     },
+    onShare: () => {
+      const shareUrl = new URL(window.location.origin + window.location.pathname);
+      shareUrl.searchParams.set("grid", state.gridSize);
+      shareUrl.searchParams.set("difficulty", state.difficulty);
+      const url = shareUrl.toString();
+      const text = `Can you solve a ${state.gridSize}×${state.gridSize} ${state.difficulty} Darkenn puzzle? Turn every light off.`;
+      if (navigator.share) {
+        navigator.share({ title: "Darkenn", text, url }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(url).then(() => {
+          setShareFeedback("Copied!");
+          setTimeout(() => setShareFeedback("Share"), 2000);
+        }).catch(() => {});
+      }
+    },
   });
+}
+
+function applyUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const gridParam = Number(params.get("grid"));
+  const diffParam = params.get("difficulty");
+  if (GRID_SIZE_OPTIONS.includes(gridParam)) state.gridSize = gridParam;
+  if (diffParam && Object.hasOwn(DIFFICULTY_CONFIG, diffParam)) state.difficulty = diffParam;
+  // Clean the address bar so params don't linger during play
+  if (params.has("grid") || params.has("difficulty")) {
+    history.replaceState(null, "", window.location.pathname);
+  }
 }
 
 function syncPanelHeights() {
@@ -306,6 +334,7 @@ function exitOnboarding() {
 
 function init() {
   applyLocalStats(loadLocalStats());
+  applyUrlParams();
   startNewPuzzle();
   wireGridSizeButtons();
   wireDifficultyButtons();
