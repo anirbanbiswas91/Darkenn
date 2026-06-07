@@ -24,6 +24,7 @@ import {
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r8";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
 const state = createInitialState();
 const gameTimer = createTimer();
@@ -90,6 +91,8 @@ function handleCellClick(index) {
     return acc;
   }, []);
 
+  playSound("tile"); // subtle tap on every valid player move
+
   state.moves += 1;
   state.solved = isBoardSolved(state.board);
 
@@ -104,6 +107,7 @@ function handleCellClick(index) {
   renderGame({ clickedIndex: index, changedIndices });
 
   if (state.solved) {
+    playSound("solved"); // dark-wave calm on solve
     playInkTransition(() => showWinModal(state));
   }
 }
@@ -329,6 +333,7 @@ function wirePanelHeightSync() {
 }
 
 function exitOnboarding() {
+  playSound("start"); // cave-wind breath as the player enters the game
   const root = document.querySelector("#onboarding-root");
   if (root) root.remove();
   const board = document.querySelector("#board");
@@ -339,6 +344,22 @@ function exitOnboarding() {
   renderGame();
 }
 
+function wireSoundToggle() {
+  const btn = document.querySelector("#sound-toggle");
+  if (!btn) return;
+  _updateSoundToggleUI(btn);
+  btn.addEventListener("click", () => {
+    toggleSound();
+    _updateSoundToggleUI(btn);
+  });
+}
+
+function _updateSoundToggleUI(btn) {
+  const on = isSoundEnabled();
+  btn.setAttribute("aria-label", on ? "Mute sound" : "Unmute sound");
+  btn.classList.toggle("is-muted", !on);
+}
+
 function init() {
   applyLocalStats(loadLocalStats());
   applyUrlParams();
@@ -347,8 +368,13 @@ function init() {
   wireDifficultyButtons();
   wireActionButtons();
   wireModalButtons();
+  wireSoundToggle();
   renderGame();
   wirePanelHeightSync();
+
+  // Preload all audio elements after the first user gesture so the first
+  // sound plays instantly without a perceptible delay.
+  document.addEventListener("click", initSounds, { once: true });
 
   if (onboarding.shouldShow()) {
     onboarding.start();
