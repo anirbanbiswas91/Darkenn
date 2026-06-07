@@ -317,7 +317,6 @@ button:focus-visible,
 
 /* Quick Actions strip + Puzzle Setup grouping are mobile-only; transparent/hidden on desktop. */
 .setup-group { display: contents; }      /* desktop: no box → left rail unchanged */
-.setup-title { display: none; }          /* "Puzzle Setup" title appears on mobile only */
 .quick-actions { display: none; }        /* hidden on desktop/tablet */
 
 /* Wrapping Grid+Difficulty makes Difficulty the :last-child of setup-group, which the generic
@@ -1351,12 +1350,19 @@ body.is-solving-transition::after {
   .game-layout {
     display: flex;
     flex-direction: column;
+    align-items: stretch;   /* override base align-items:start so cards fill the column width */
     gap: clamp(16px, 4vw, 22px);
   }
 
   .control-panel,
   .info-panel {
     display: contents;
+  }
+
+  /* Pull the first card up under the lotus — cuts the lotus→card gap ~75% (24px → ~6px).
+     Targets only this gap; the uniform inter-card flex gap is unchanged. */
+  .decor-lotus {
+    margin-bottom: -10px;
   }
 
   /* Target order: Board(+Quick Actions) -> Puzzle Setup -> Stats -> Leaderboard */
@@ -1405,10 +1411,6 @@ body.is-solving-transition::after {
 
   .panel-block--leaderboard {
     border-bottom: 1px solid rgba(168, 157, 138, 0.42);
-  }
-
-  .setup-title {
-    display: flex;                 /* reuse .panel-block h2 styling */
   }
 
   /* No trailing divider inside the combined setup card. */
