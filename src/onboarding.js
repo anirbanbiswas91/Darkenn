@@ -1,4 +1,5 @@
 import { getNeighbourIndexes, isBoardSolved, toggleCellAndNeighbours } from "./board.js";
+import { playSound } from "./sound.js";
 
 // First-time onboarding that lives entirely inside the board frame. It owns its
 // own DOM (#onboarding-root) and its own tiny 3x3 puzzle state, and never touches
@@ -156,6 +157,7 @@ export function createOnboarding({ onExit }) {
   }
 
   function playLightTap(button) {
+    playSound("tile");
     button.disabled = true;
 
     if (prefersReducedMotion()) {
@@ -309,6 +311,7 @@ export function createOnboarding({ onExit }) {
         showHint("Start with the highlighted light.");
         return;
       }
+      playSound("tile");
       tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
       tutorialHasTappedCenter = true;
       setPhase("solve");
@@ -320,6 +323,7 @@ export function createOnboarding({ onExit }) {
         showHint("Click the highlighted light.");
         return;
       }
+      playSound("tile");
       tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
       if (isBoardSolved(tutorialBoard)) {
         setPhase("complete");
