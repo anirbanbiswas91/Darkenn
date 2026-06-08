@@ -1994,25 +1994,25 @@ body.is-solving-transition::after {
    matching their cells' dim/glow. The glyph fades in with a small settle along
    the arrow's local (rotated) axis, holds, then fades at the shared reset. */
 .teach-arrow--dim .teach-arrow-glyph {
-  animation: teach-arrow-reveal-1 3.2s ease-in-out infinite;
+  animation: teach-arrow-reveal-1 3.58s ease-in-out infinite;
 }
 
 .teach-arrow--glow .teach-arrow-glyph {
-  animation: teach-arrow-reveal-2 3.2s ease-in-out infinite;
+  animation: teach-arrow-reveal-2 3.58s ease-in-out infinite;
 }
 
-@keyframes teach-arrow-reveal-1 {   /* beat 1 — lit cells dim */
-  0%, 6%    { opacity: 0; transform: translateY(5px); }
-  20%       { opacity: 1; transform: translateY(0); }
-  80%       { opacity: 1; transform: translateY(0); }
-  90%, 100% { opacity: 0; transform: translateY(5px); }
+@keyframes teach-arrow-reveal-1 {   /* beat 1 — lit cells dim (starts at the ~0.38s mark) */
+  0%, 11%   { opacity: 0; transform: translateY(5px); }
+  28%       { opacity: 1; transform: translateY(0); }
+  82%       { opacity: 1; transform: translateY(0); }
+  91%, 100% { opacity: 0; transform: translateY(5px); }
 }
 
 @keyframes teach-arrow-reveal-2 {   /* beat 3 — unlit cells light up */
-  0%, 56%   { opacity: 0; transform: translateY(5px); }
-  68%       { opacity: 1; transform: translateY(0); }
-  80%       { opacity: 1; transform: translateY(0); }
-  90%, 100% { opacity: 0; transform: translateY(5px); }
+  0%, 61%   { opacity: 0; transform: translateY(5px); }
+  71%       { opacity: 1; transform: translateY(0); }
+  82%       { opacity: 1; transform: translateY(0); }
+  91%, 100% { opacity: 0; transform: translateY(5px); }
 }
 
 /* ===== First Light "show me" toggle preview =====================================
@@ -2045,7 +2045,7 @@ body.is-solving-transition::after {
   background:
     radial-gradient(circle, rgba(255, 224, 159, 0.92), rgba(244, 186, 98, 0.5) 45%, rgba(244, 186, 98, 0) 72%);
   box-shadow: 0 0 22px rgba(244, 186, 98, 0.5);
-  animation: tutorial-preview-center-pulse 3.2s ease-in-out infinite;
+  animation: tutorial-preview-center-pulse 3.58s ease-in-out infinite;
 }
 
 /* Flip discs sit over each affected bulb and reveal its toggled state during the
@@ -2065,9 +2065,9 @@ body.is-solving-transition::after {
 
 /* Sequence beats: lit neighbours dim first, then the target presses + dims, then
    the unlit neighbours light up. All hold to ~80% then reset together. */
-.tutorial-flip-beat1 { animation: tutorial-flip-reveal-1 3.2s ease-in-out infinite; }
-.tutorial-flip-beat2 { animation: tutorial-flip-reveal-2 3.2s ease-in-out infinite; }
-.tutorial-flip-beat3 { animation: tutorial-flip-reveal-3 3.2s ease-in-out infinite; }
+.tutorial-flip-beat1 { animation: tutorial-flip-reveal-1 3.58s ease-in-out infinite; }
+.tutorial-flip-beat2 { animation: tutorial-flip-reveal-2 3.58s ease-in-out infinite; }
+.tutorial-flip-beat3 { animation: tutorial-flip-reveal-3 3.58s ease-in-out infinite; }
 
 /* Unlit cell lighting up — reuses the lit-bulb look from .board-cell.is-on::before. */
 .tutorial-flip-on {
@@ -2095,7 +2095,7 @@ body.is-solving-transition::after {
   position: absolute;
   inset: 0;
   opacity: 0.5;
-  animation: tutorial-plus-preview-pulse 3.2s ease-in-out infinite;
+  animation: tutorial-plus-preview-pulse 3.58s ease-in-out infinite;
 }
 
 .tutorial-plus-preview::before,
@@ -2122,46 +2122,51 @@ body.is-solving-transition::after {
   width: 33.333%;
 }
 
-/* Target glow (beat 2): hidden -> rises (36%) -> depresses (44%, the press) ->
-   dims (52%, as the centre flip-off disc covers it) -> holds -> resets. */
+/* The whole loop opens with a ~0.38 s hold on the initial (untoggled) board — all
+   overlay reveals sit at 0% / rest through ~10.6% of the 3.58 s loop — then the
+   beats play at their original speed, shifted later by that hold. */
+
+/* Target glow (beat 2): hidden -> rises -> depresses (the press) -> dims (as the
+   centre flip-off disc covers it) -> holds -> resets. */
 @keyframes tutorial-preview-center-pulse {
-  0%, 30%   { opacity: 0;    transform: translate(-50%, -50%) scale(0.92); }
-  36%       { opacity: 0.9;  transform: translate(-50%, -50%) scale(1); }
-  44%       { opacity: 1;    transform: translate(-50%, -50%) scale(0.8); }
-  52%       { opacity: 0.25; transform: translate(-50%, -50%) scale(0.9); }
-  80%       { opacity: 0.25; transform: translate(-50%, -50%) scale(0.92); }
-  90%, 100% { opacity: 0;    transform: translate(-50%, -50%) scale(0.92); }
+  0%, 37%   { opacity: 0;    transform: translate(-50%, -50%) scale(0.92); }
+  43%       { opacity: 0.9;  transform: translate(-50%, -50%) scale(1); }
+  50%       { opacity: 1;    transform: translate(-50%, -50%) scale(0.8); }
+  57%       { opacity: 0.25; transform: translate(-50%, -50%) scale(0.9); }
+  82%       { opacity: 0.25; transform: translate(-50%, -50%) scale(0.92); }
+  91%, 100% { opacity: 0;    transform: translate(-50%, -50%) scale(0.92); }
 }
 
-/* Flip discs reveal in three beats, each holding its toggled state to ~80% so the
-   loop assembles the full toggled board, then all reset together by ~90%. */
-@keyframes tutorial-flip-reveal-1 {   /* beat 1 — lit neighbours dim */
-  0%, 6%    { opacity: 0; }
-  20%       { opacity: 1; }
-  80%       { opacity: 1; }
-  90%, 100% { opacity: 0; }
+/* Flip discs reveal in three beats, each holding its toggled state to ~82% so the
+   loop assembles the full toggled board, then all reset together by ~91%. */
+@keyframes tutorial-flip-reveal-1 {   /* beat 1 — lit neighbours dim (starts at the ~0.38s mark) */
+  0%, 11%   { opacity: 0; }
+  28%       { opacity: 1; }
+  82%       { opacity: 1; }
+  91%, 100% { opacity: 0; }
 }
 
 @keyframes tutorial-flip-reveal-2 {   /* beat 2 — target presses + dims */
-  0%, 38%   { opacity: 0; }
-  46%       { opacity: 1; }
-  80%       { opacity: 1; }
-  90%, 100% { opacity: 0; }
+  0%, 45%   { opacity: 0; }
+  52%       { opacity: 1; }
+  82%       { opacity: 1; }
+  91%, 100% { opacity: 0; }
 }
 
 @keyframes tutorial-flip-reveal-3 {   /* beat 3 — unlit neighbours light up */
-  0%, 56%   { opacity: 0; }
-  68%       { opacity: 1; }
-  80%       { opacity: 1; }
-  90%, 100% { opacity: 0; }
+  0%, 61%   { opacity: 0; }
+  71%       { opacity: 1; }
+  82%       { opacity: 1; }
+  91%, 100% { opacity: 0; }
 }
 
 @keyframes tutorial-plus-preview-pulse {
-  0%, 100% { opacity: 0.28; }
-  20%      { opacity: 0.5; }
-  50%      { opacity: 0.7; }
-  80%      { opacity: 0.5; }
-  90%      { opacity: 0.35; }
+  0%, 11%  { opacity: 0.28; }
+  28%      { opacity: 0.5; }
+  55%      { opacity: 0.7; }
+  82%      { opacity: 0.5; }
+  91%      { opacity: 0.35; }
+  100%     { opacity: 0.28; }
 }
 
 /* "Tap" copy over the target — appears on beat 2 as the press happens. Base
@@ -2182,14 +2187,14 @@ body.is-solving-transition::after {
     0 1px 2px rgba(40, 26, 8, 0.6),
     0 0 9px rgba(244, 186, 98, 0.5);
   opacity: 0.92;
-  animation: tutorial-tap-label 3.2s ease-in-out infinite;
+  animation: tutorial-tap-label 3.58s ease-in-out infinite;
 }
 
 @keyframes tutorial-tap-label {
-  0%, 36%   { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-  44%       { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  66%       { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  76%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  0%, 43%   { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+  50%       { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  70%       { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  79%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
 }
 
 .onboarding-hint {
