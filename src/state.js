@@ -18,5 +18,11 @@ export function createInitialState() {
     bestMoves: {},
     bestTimes: {},
     totalSolved: 0,
+    gameMode: 'casual',
+    challengeStarted: false,
+    challengeStartedAt: null,
+    usedSolver: false,
+    leaderboardEligible: false,
+    puzzleKey: null,
   };
 }

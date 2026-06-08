@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=about-title-r1-20260610">
+  <link rel="stylesheet" href="styles.css?v=daily-r1-sound-corner-r1">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -90,6 +90,14 @@
         </div>
 
         <div class="board-frame">
+          <div class="daily-overlay" id="daily-overlay" hidden>
+            <div class="daily-overlay-inner">
+              <div class="daily-overlay-ring" aria-hidden="true"></div>
+              <h2 class="daily-overlay-title">Daily Challenge</h2>
+              <p class="daily-overlay-copy">The puzzle is hidden until you start.<br>Timer begins immediately on reveal.<br>Hints and auto-solve are disabled for leaderboard fairness.</p>
+              <button class="daily-start-btn" type="button" id="start-challenge-btn">Start Challenge</button>
+            </div>
+          </div>
           <div id="board" class="board-placeholder" aria-live="polite" hidden>
             <span>Board ready</span>
           </div>
@@ -110,8 +118,11 @@
           </button>
         </nav>
 
-        <p class="board-caption">With each move, bring calm to the dark.</p>
-        <div class="decor-lotus" aria-hidden="true"></div>
+        <p class="board-caption" id="board-caption">With each move, bring calm to the dark.</p>
+        <button class="mode-toggle-btn" type="button" id="mode-toggle-btn" aria-label="Casual mode — click to switch to Daily Challenge">
+          <div class="decor-lotus" aria-hidden="true"></div>
+          <span class="mode-toggle-label" id="mode-toggle-label">Casual</span>
+        </button>
       </section>
 
       <aside class="info-panel" aria-label="Game information">
@@ -352,6 +363,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=ritual-menu-r1-20260610"></script>
+  <script type="module" src="src/main.js?v=daily-r1-first-light-r1"></script>
 </body>
 </html>

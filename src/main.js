@@ -1,4 +1,4 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS } from "./config.js";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
@@ -16,11 +16,12 @@ import {
   bindModalHandlers,
   hideWinModal,
   renderBoard,
+  renderModeToggle,
   renderStats,
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=share-r2";
+} from "./ui.js?v=daily-r1";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -54,6 +55,7 @@ function renderGame(animCtx = null) {
     renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   }
   renderStats(state);
+  renderModeToggle(state);
   ritualMenu.sync();
 }
 
@@ -91,10 +93,11 @@ function resetLifecycle() {
 
 function handleCellClick(index) {
   if (state.solved) return;
+  if (state.gameMode === 'daily' && !state.challengeStarted) return;
 
   state.hintIndex = null;
 
-  if (!state.started) {
+  if (!state.started && state.gameMode === 'casual') {
     state.started = true;
     startTimer();
   }
@@ -202,6 +205,7 @@ function setGridSize(size) {
   if (!GRID_SIZE_OPTIONS.includes(size)) return;
 
   state.gridSize = size;
+  if (state.gameMode === 'daily') state.challengeStarted = false;
   startNewPuzzle();
   renderGame();
 }
@@ -210,6 +214,7 @@ function setDifficulty(difficulty) {
   if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty)) return;
 
   state.difficulty = difficulty;
+  if (state.gameMode === 'daily') state.challengeStarted = false;
   startNewPuzzle();
   renderGame();
 }
@@ -218,6 +223,7 @@ function handleAction(action) {
   if (onboarding.isActive()) return; // no-op Hint/New Puzzle/Reset during tutorial
   if (action === "new-puzzle") {
     playSound("start");
+    if (state.gameMode === 'daily') state.challengeStarted = false;
     startNewPuzzle();
     renderGame();
     return;
@@ -235,6 +241,11 @@ function handleAction(action) {
 }
 
 function showHint() {
+  if (state.gameMode === 'daily') {
+    showToast("Hints are disabled in Daily Challenge");
+    return;
+  }
+
   if (state.solved) {
     setStatusText("Already solved");
     return;
@@ -279,6 +290,7 @@ function wireModalButtons() {
     onNewPuzzle: () => {
       hideWinModal();
       playSound("start");
+      if (state.gameMode === 'daily') state.challengeStarted = false;
       startNewPuzzle();
       renderGame();
     },
@@ -373,6 +385,32 @@ function exitOnboarding() {
   renderGame();
 }
 
+function wireModeToggle() {
+  const btn = document.querySelector('#mode-toggle-btn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    state.gameMode = state.gameMode === 'daily' ? 'casual' : 'daily';
+    state.challengeStarted = false;
+    if (state.gameMode === 'daily') {
+      state.puzzleKey = getPuzzleKeyUTC();
+    }
+    startNewPuzzle();
+    renderGame();
+  });
+}
+
+function wireStartChallenge() {
+  const btn = document.querySelector('#start-challenge-btn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    state.challengeStarted = true;
+    state.challengeStartedAt = Date.now();
+    state.started = true;
+    startTimer();
+    renderGame();
+  });
+}
+
 function wireSoundToggle() {
   const btn = document.querySelector("#sound-toggle");
   if (!btn) return;
@@ -399,6 +437,8 @@ function init() {
   wireDifficultyButtons();
   wireActionButtons();
   wireModalButtons();
+  wireModeToggle();
+  wireStartChallenge();
   wireSoundToggle();
   if (showOnboarding) onboarding.start();
   renderGame();

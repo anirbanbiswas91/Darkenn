@@ -22,6 +22,10 @@ const modalTimeElement = document.querySelector("#modal-time");
 const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 const modalShareButton = document.querySelector("#modal-share");
 const toastElement = document.querySelector("#toast");
+const dailyOverlayElement = document.querySelector("#daily-overlay");
+const modeToggleBtnElement = document.querySelector("#mode-toggle-btn");
+const modeToggleLabelElement = document.querySelector("#mode-toggle-label");
+const boardCaptionElement = document.querySelector("#board-caption");
 
 // DOM rendering helpers for the current playable Darkenn shell.
 
@@ -29,6 +33,23 @@ let cellNodes = [];
 const cellAnimations = new Map();
 const STAGGER_MS = 80;
 const TOGGLE_DURATION_MS = 180;
+
+export function renderModeToggle(state) {
+  if (!modeToggleBtnElement || !modeToggleLabelElement) return;
+  const isDaily = state.gameMode === 'daily';
+  modeToggleBtnElement.classList.toggle('is-daily', isDaily);
+  modeToggleLabelElement.textContent = isDaily ? 'Daily Challenge' : 'Casual';
+  modeToggleBtnElement.setAttribute('aria-label',
+    isDaily
+      ? 'Daily Challenge mode — click to switch to Casual'
+      : 'Casual mode — click to switch to Daily Challenge'
+  );
+  if (boardCaptionElement) {
+    boardCaptionElement.textContent = isDaily
+      ? 'Same puzzle. Same day. One clean run.'
+      : 'With each move, bring calm to the dark.';
+  }
+}
 
 export function renderBoard(state, handlers, animCtx = null) {
   const needsRebuild = state.board.length !== cellNodes.length;
@@ -98,6 +119,13 @@ export function renderBoard(state, handlers, animCtx = null) {
       anim.onfinish = () => cellAnimations.delete(cellIndex);
       anim.oncancel = () => cellAnimations.delete(cellIndex);
     });
+  }
+
+  // Show daily overlay (hiding the board) when challenge has not been started yet.
+  if (dailyOverlayElement) {
+    const showOverlay = state.gameMode === 'daily' && !state.challengeStarted;
+    boardElement.hidden = showOverlay;
+    dailyOverlayElement.hidden = !showOverlay;
   }
 }
 
