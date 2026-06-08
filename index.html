@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=sound-r2-20260608">
+  <link rel="stylesheet" href="styles.css?v=sound-r3-20260608">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -262,11 +262,13 @@
   <!-- Transient status toast (e.g. "Copied to clipboard" after Share). -->
   <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
-  <!-- Sound mute toggle — fixed top-right corner, custom zen icon PNG -->
-  <button class="sound-toggle" type="button" id="sound-toggle" aria-label="Mute sound">
-    <img class="sound-icon-img" src="/assets/theme-zen/art/sound-icon.png"
-         alt="" aria-hidden="true" draggable="false">
-  </button>
+  <!-- Sound mute toggle — zero-size fixed anchor keeps button viewport-sticky on all browsers -->
+  <div class="sound-toggle-anchor">
+    <button class="sound-toggle" type="button" id="sound-toggle" aria-label="Mute sound">
+      <img class="sound-icon-img" src="/assets/theme-zen/art/sound-icon.png"
+           alt="" aria-hidden="true" draggable="false">
+    </button>
+  </div>
 
   <script type="module" src="src/main.js?v=perf-r1-20260606"></script>
 </body>

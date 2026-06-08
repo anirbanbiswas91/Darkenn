@@ -1672,11 +1672,28 @@ body.is-solving-transition::after {
 }
 
 /* ===== Sound mute toggle — fixed top-right corner ===== */
-.sound-toggle {
+/*
+ * .sound-toggle-anchor is a zero-size fixed element anchored to top-right of
+ * the viewport. The button is absolute inside it. This pattern is immune to
+ * ancestors with transform/will-change/overflow that would break position:fixed
+ * directly on the button (a common iOS Safari / mobile Chromium pitfall).
+ */
+.sound-toggle-anchor {
   position: fixed;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.sound-toggle {
+  position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 10;                  /* above game content, well below modals (35) */
+  z-index: 0;                   /* stacking inside the anchor — anchor owns the z-index */
+  pointer-events: auto;         /* re-enable clicks (parent anchor has pointer-events:none) */
   width: 44px;
   height: 44px;
   padding: 0;
