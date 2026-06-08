@@ -58,13 +58,13 @@
 
 html {
   min-height: 100%;
+  overflow-x: hidden; /* prevent horizontal scroll without making body a scroll container */
 }
 
 body {
   min-height: 100vh;
   margin: 0;
   padding-bottom: var(--footer-height);
-  overflow-x: hidden;
   background:
     radial-gradient(circle at 50% 6%, rgba(255, 255, 255, 0.76), transparent 32rem),
     linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(244, 239, 229, 0.28) 42%, rgba(235, 227, 214, 0.76)),

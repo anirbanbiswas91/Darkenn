@@ -202,6 +202,7 @@ function setDifficulty(difficulty) {
 function handleAction(action) {
   if (onboarding.isActive()) return; // no-op Hint/New Puzzle/Reset during tutorial
   if (action === "new-puzzle") {
+    playSound("start");
     startNewPuzzle();
     renderGame();
     return;
@@ -262,6 +263,7 @@ function wireModalButtons() {
     },
     onNewPuzzle: () => {
       hideWinModal();
+      playSound("start");
       startNewPuzzle();
       renderGame();
     },
