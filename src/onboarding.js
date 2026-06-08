@@ -227,41 +227,54 @@ export function createOnboarding({ onExit }) {
     innerElement.append(heading, sub, boardEl, hintElement);
     paintTutorialCells();
     showTeachingArrows(boardEl);
-    if (isFirstTap) showTogglePreview(boardEl);
+    showTogglePreview(boardEl);
   }
 
-  // Calm, looping "show me" demo layered over the First Light board: the centre
-  // glows and depresses, the four neighbours flash a toggle, then it resets — a
-  // pure CSS animation that never touches tutorialBoard, moves, the timer or
-  // stats. The overlay is pointer-events:none so the centre tile stays tappable;
-  // tapping it triggers a phase change whose render() removes this overlay,
-  // stopping the loop instantly. Under prefers-reduced-motion the CSS shows a
-  // single static highlighted frame instead of looping (see styles.css).
+  // Calm, looping "show me" demo layered over the tutorial board: the target tile
+  // depresses (a "press"), then the affected cells flip to their toggled state —
+  // lit cells go dark, dark cells light up — before resetting and looping. It
+  // runs for BOTH teaching taps (centre, then corner), driven entirely off the
+  // live tutorialBoard so each cell flips the correct direction. Pure CSS, so the
+  // JS never animates per-frame; the overlay is pointer-events:none so the target
+  // tile stays tappable, and tapping it triggers a phase change whose render()
+  // removes this overlay — stopping the loop instantly. Under prefers-reduced-
+  // motion the flip discs stay hidden and the static rings/copy teach the rule.
   function showTogglePreview(boardEl) {
+    const target = teachTarget();
+    if (target === null) return;
+
     boardEl.classList.add("is-preview-active");
 
     const preview = el("div", "tutorial-preview");
     preview.setAttribute("aria-hidden", "true");
 
-    // Soft ink-wash plus over centre + four neighbours.
-    const plus = el("div", "tutorial-plus-preview");
-    preview.appendChild(plus);
+    // Soft ink-wash plus — only meaningful when the target is the centre (its
+    // four neighbours form a plus); a corner target would spill off the board.
+    if (target === CENTER_INDEX) {
+      preview.appendChild(el("div", "tutorial-plus-preview"));
+    }
 
-    // Position a glow node at the centre of each affected cell, reusing the same
-    // grid-percent maths the teaching arrows use.
-    const place = (index, extraClass) => {
+    // Position a node at the centre of a cell, reusing the same grid-percent
+    // maths the teaching arrows use.
+    const place = (index, className) => {
       const row = Math.floor(index / TUTORIAL_GRID_SIZE);
       const col = index % TUTORIAL_GRID_SIZE;
-      const node = el("div", `tutorial-preview-cell ${extraClass} tutorial-preview-flip`);
+      const node = el("div", className);
       node.style.left = `${col * (100 / 3) + 100 / 6}%`;
       node.style.top = `${row * (100 / 3) + 100 / 6}%`;
       preview.appendChild(node);
     };
 
-    place(CENTER_INDEX, "tutorial-preview-center");
-    getNeighbourIndexes(CENTER_INDEX, TUTORIAL_GRID_SIZE).forEach((n) =>
-      place(n, "tutorial-preview-neighbour"),
-    );
+    // Gold depress-glow on the target so the "press" beat reads.
+    place(target, "tutorial-preview-cell tutorial-preview-center");
+
+    // Flip disc on the target + each direct neighbour. Direction comes from the
+    // cell's current state: a lit cell dims, an unlit cell lights up.
+    const affected = [target, ...getNeighbourIndexes(target, TUTORIAL_GRID_SIZE)];
+    affected.forEach((i) => {
+      const dir = tutorialBoard[i] === 1 ? "tutorial-flip-off" : "tutorial-flip-on";
+      place(i, `tutorial-flip ${dir}`);
+    });
 
     boardEl.appendChild(preview);
   }

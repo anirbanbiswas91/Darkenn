@@ -2021,22 +2021,49 @@ body.is-solving-transition::after {
   pointer-events: none;
 }
 
-/* Warm gold glow over the centre tile. */
+/* Warm gold glow over the target tile — rises, then depresses for the "press". */
 .tutorial-preview-center {
   opacity: 0.9;
   background:
     radial-gradient(circle, rgba(255, 224, 159, 0.92), rgba(244, 186, 98, 0.5) 45%, rgba(244, 186, 98, 0) 72%);
   box-shadow: 0 0 22px rgba(244, 186, 98, 0.5);
-  animation: tutorial-preview-center-pulse 2s ease-in-out infinite;
+  animation: tutorial-preview-center-pulse 2.2s ease-in-out infinite;
 }
 
-/* Muted sage/ivory glow over each of the four direct neighbours. */
-.tutorial-preview-neighbour {
-  opacity: 0.55;
+/* Flip discs sit over each affected bulb and reveal its toggled state at the flip
+   beat, then fade back — demonstrating the actual toggle without touching state.
+   Sized to cover the real bulb (cell minus its 7% inset). Hidden at rest so the
+   prefers-reduced-motion block just needs `animation: none`. */
+.tutorial-flip {
+  position: absolute;
+  width: 29%;
+  height: 29%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  animation: tutorial-flip-reveal 2.2s ease-in-out infinite;
+}
+
+/* Unlit cell lighting up — reuses the lit-bulb look from .board-cell.is-on::before. */
+.tutorial-flip-on {
   background:
-    radial-gradient(circle, rgba(235, 240, 228, 0.8), rgba(190, 205, 180, 0.4) 45%, rgba(88, 108, 84, 0) 72%);
-  box-shadow: 0 0 16px rgba(170, 188, 162, 0.34);
-  animation: tutorial-preview-neighbour-flip 2s ease-in-out infinite;
+    radial-gradient(circle at 36% 27%, #ffffff 0 6%, #fff6cf 14%, #ffe09f 34%, #f4ba62 64%, #c47a24 90%, #9a5a16 100%);
+  box-shadow:
+    0 0 20px rgba(244, 186, 98, 0.82),
+    0 0 50px rgba(244, 186, 98, 0.42),
+    inset 0 2px 14px rgba(255, 255, 255, 0.66);
+}
+
+/* Lit cell going dark — reuses the dark-bulb look from .board-cell::before. */
+.tutorial-flip-off {
+  background:
+    radial-gradient(circle at 33% 23%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 22%, transparent 40%),
+    radial-gradient(circle at 50% 50%, #3c423f, rgba(32, 38, 36, 0) 70%),
+    linear-gradient(150deg, #424a46, #1a201f);
+  box-shadow:
+    inset 4px 5px 12px rgba(255, 255, 255, 0.055),
+    inset -10px -12px 20px rgba(0, 0, 0, 0.46);
 }
 
 /* Soft ink-wash plus over centre + four neighbours (mirrors .teach-plus bars). */
@@ -2044,7 +2071,7 @@ body.is-solving-transition::after {
   position: absolute;
   inset: 0;
   opacity: 0.5;
-  animation: tutorial-plus-preview-pulse 2s ease-in-out infinite;
+  animation: tutorial-plus-preview-pulse 2.2s ease-in-out infinite;
 }
 
 .tutorial-plus-preview::before,
@@ -2071,31 +2098,32 @@ body.is-solving-transition::after {
   width: 33.333%;
 }
 
-/* Centre: glow rises -> depresses (the "tap") -> dims off (the flip) -> settles. */
+/* Target glow: rises -> depresses (the "press") -> dims as the flip disc covers
+   it -> settles. The depress (34%) lands just before the flip reveal (46%). */
 @keyframes tutorial-preview-center-pulse {
-  0%   { opacity: 0.5;  transform: translate(-50%, -50%) scale(0.86); }
-  22%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
-  36%  { opacity: 1;    transform: translate(-50%, -50%) scale(0.82); }
-  52%  { opacity: 0.28; transform: translate(-50%, -50%) scale(0.9); }
-  70%  { opacity: 0.9;  transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0.5;  transform: translate(-50%, -50%) scale(0.86); }
+  0%   { opacity: 0.55; transform: translate(-50%, -50%) scale(0.9); }
+  24%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  34%  { opacity: 1;    transform: translate(-50%, -50%) scale(0.8); }
+  46%  { opacity: 0.25; transform: translate(-50%, -50%) scale(0.9); }
+  64%  { opacity: 0.25; transform: translate(-50%, -50%) scale(0.92); }
+  82%  { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.9); }
 }
 
-/* Neighbours: settle quietly, then lift at the flip moment to read "these changed". */
-@keyframes tutorial-preview-neighbour-flip {
-  0%   { opacity: 0.25; transform: translate(-50%, -50%) scale(0.8); }
-  22%  { opacity: 0.5;  transform: translate(-50%, -50%) scale(0.92); }
-  40%  { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); }
-  54%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1.04); }
-  70%  { opacity: 0.55; transform: translate(-50%, -50%) scale(0.95); }
-  100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.8); }
+/* Flip discs: hidden -> reveal the toggled bulb (lit or dark) -> hold -> reset.
+   Shared by .tutorial-flip-on and .tutorial-flip-off so every cell flips in sync. */
+@keyframes tutorial-flip-reveal {
+  0%, 24%   { opacity: 0; }
+  46%       { opacity: 1; }
+  64%       { opacity: 1; }
+  82%, 100% { opacity: 0; }
 }
 
 @keyframes tutorial-plus-preview-pulse {
-  0%, 100% { opacity: 0.32; }
-  30%      { opacity: 0.6; }
+  0%, 100% { opacity: 0.3; }
+  34%      { opacity: 0.55; }
   54%      { opacity: 0.72; }
-  70%      { opacity: 0.5; }
+  72%      { opacity: 0.45; }
 }
 
 .onboarding-hint {
@@ -2134,7 +2162,7 @@ body.is-solving-transition::after {
   .teach-plus,
   .teach-arrow-glyph,
   .tutorial-preview-center,
-  .tutorial-preview-neighbour,
+  .tutorial-flip,
   .tutorial-plus-preview {
     animation: none;
   }
