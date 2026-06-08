@@ -147,7 +147,7 @@ export function createOnboarding({ onExit }) {
 
   function renderIntro() {
     const heading = el("p", "onboarding-heading");
-    heading.innerHTML = "Tap a light.<br>It flips itself and its neighbors.";
+    heading.innerHTML = "Tap a light.<br>It flips itself<br>and its neighbors.";
 
     const button = el("button", "onboarding-light-button", "Tap your first light");
     button.type = "button";
@@ -194,13 +194,13 @@ export function createOnboarding({ onExit }) {
     const heading = el(
       "p",
       "onboarding-heading",
-      isFirstTap ? "First Light" : "Good. Nearby lights changed too.",
+      isFirstTap ? "First Light" : "Great. Nearby lights flipped too.",
     );
 
     const sub = el(
       "p",
       "onboarding-sub",
-      isFirstTap ? "Watch one move. Then tap the glowing tile." : "Now darkenn them all.",
+      isFirstTap ? "Watch one move. Then tap the highlighted tile." : "Now darkenn them all.",
     );
     sub.setAttribute("aria-live", "polite");
 
