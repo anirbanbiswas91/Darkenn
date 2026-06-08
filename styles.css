@@ -1999,6 +1999,105 @@ body.is-solving-transition::after {
   100% { transform: translateY(4px); opacity: 0.25; }
 }
 
+/* ===== First Light "show me" toggle preview =====================================
+   A calm, looping demo layered over the firstTap board. Pure CSS so the JS never
+   animates per-frame; pointer-events:none keeps the centre tile clickable. The
+   base (un-animated) styles below are authored to read as a complete static
+   highlight, so the prefers-reduced-motion block (further down) just needs
+   `animation: none` to give reduced-motion users a still explanation. */
+.tutorial-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 1;                 /* above cells + teach-plus(1); below arrows(2) */
+  pointer-events: none;       /* clicks fall through to the real board cells */
+}
+
+.tutorial-preview-cell {
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Warm gold glow over the centre tile. */
+.tutorial-preview-center {
+  opacity: 0.9;
+  background:
+    radial-gradient(circle, rgba(255, 224, 159, 0.92), rgba(244, 186, 98, 0.5) 45%, rgba(244, 186, 98, 0) 72%);
+  box-shadow: 0 0 22px rgba(244, 186, 98, 0.5);
+  animation: tutorial-preview-center-pulse 2s ease-in-out infinite;
+}
+
+/* Muted sage/ivory glow over each of the four direct neighbours. */
+.tutorial-preview-neighbour {
+  opacity: 0.55;
+  background:
+    radial-gradient(circle, rgba(235, 240, 228, 0.8), rgba(190, 205, 180, 0.4) 45%, rgba(88, 108, 84, 0) 72%);
+  box-shadow: 0 0 16px rgba(170, 188, 162, 0.34);
+  animation: tutorial-preview-neighbour-flip 2s ease-in-out infinite;
+}
+
+/* Soft ink-wash plus over centre + four neighbours (mirrors .teach-plus bars). */
+.tutorial-plus-preview {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  animation: tutorial-plus-preview-pulse 2s ease-in-out infinite;
+}
+
+.tutorial-plus-preview::before,
+.tutorial-plus-preview::after {
+  content: "";
+  position: absolute;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(244, 186, 98, 0.2), rgba(88, 108, 84, 0.1) 60%, transparent 80%);
+  filter: blur(3px);
+}
+
+.tutorial-plus-preview::before {   /* horizontal bar */
+  left: 5%;
+  right: 5%;
+  top: 33.333%;
+  height: 33.333%;
+}
+
+.tutorial-plus-preview::after {    /* vertical bar */
+  top: 5%;
+  bottom: 5%;
+  left: 33.333%;
+  width: 33.333%;
+}
+
+/* Centre: glow rises -> depresses (the "tap") -> dims off (the flip) -> settles. */
+@keyframes tutorial-preview-center-pulse {
+  0%   { opacity: 0.5;  transform: translate(-50%, -50%) scale(0.86); }
+  22%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  36%  { opacity: 1;    transform: translate(-50%, -50%) scale(0.82); }
+  52%  { opacity: 0.28; transform: translate(-50%, -50%) scale(0.9); }
+  70%  { opacity: 0.9;  transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0.5;  transform: translate(-50%, -50%) scale(0.86); }
+}
+
+/* Neighbours: settle quietly, then lift at the flip moment to read "these changed". */
+@keyframes tutorial-preview-neighbour-flip {
+  0%   { opacity: 0.25; transform: translate(-50%, -50%) scale(0.8); }
+  22%  { opacity: 0.5;  transform: translate(-50%, -50%) scale(0.92); }
+  40%  { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); }
+  54%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1.04); }
+  70%  { opacity: 0.55; transform: translate(-50%, -50%) scale(0.95); }
+  100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.8); }
+}
+
+@keyframes tutorial-plus-preview-pulse {
+  0%, 100% { opacity: 0.32; }
+  30%      { opacity: 0.6; }
+  54%      { opacity: 0.72; }
+  70%      { opacity: 0.5; }
+}
+
 .onboarding-hint {
   margin: 0;
   min-height: 1.3em;
@@ -2033,7 +2132,10 @@ body.is-solving-transition::after {
   .onboarding-light-button,
   .tutorial-board .board-cell.is-teach-neighbor,
   .teach-plus,
-  .teach-arrow-glyph {
+  .teach-arrow-glyph,
+  .tutorial-preview-center,
+  .tutorial-preview-neighbour,
+  .tutorial-plus-preview {
     animation: none;
   }
 }

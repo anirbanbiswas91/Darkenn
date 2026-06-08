@@ -200,7 +200,7 @@ export function createOnboarding({ onExit }) {
     const sub = el(
       "p",
       "onboarding-sub",
-      isFirstTap ? "Tap the highlighted light." : "Now darkenn them all.",
+      isFirstTap ? "Watch one move. Then tap the glowing tile." : "Now darkenn them all.",
     );
     sub.setAttribute("aria-live", "polite");
 
@@ -227,6 +227,70 @@ export function createOnboarding({ onExit }) {
     innerElement.append(heading, sub, boardEl, hintElement);
     paintTutorialCells();
     showTeachingArrows(boardEl);
+    if (isFirstTap) showTogglePreview(boardEl);
+  }
+
+  // Calm, looping "show me" demo layered over the First Light board: the centre
+  // glows and depresses, the four neighbours flash a toggle, then it resets — a
+  // pure CSS animation that never touches tutorialBoard, moves, the timer or
+  // stats. The overlay is pointer-events:none so the centre tile stays tappable;
+  // tapping it triggers a phase change whose render() removes this overlay,
+  // stopping the loop instantly. Under prefers-reduced-motion the CSS shows a
+  // single static highlighted frame instead of looping (see styles.css).
+  function showTogglePreview(boardEl) {
+    boardEl.classList.add("is-preview-active");
+
+    const preview = el("div", "tutorial-preview");
+    preview.setAttribute("aria-hidden", "true");
+
+    // Soft ink-wash plus over centre + four neighbours.
+    const plus = el("div", "tutorial-plus-preview");
+    preview.appendChild(plus);
+
+    // Position a glow node at the centre of each affected cell, reusing the same
+    // grid-percent maths the teaching arrows use.
+    const place = (index, extraClass) => {
+      const row = Math.floor(index / TUTORIAL_GRID_SIZE);
+      const col = index % TUTORIAL_GRID_SIZE;
+      const node = el("div", `tutorial-preview-cell ${extraClass} tutorial-preview-flip`);
+      node.style.left = `${col * (100 / 3) + 100 / 6}%`;
+      node.style.top = `${row * (100 / 3) + 100 / 6}%`;
+      preview.appendChild(node);
+    };
+
+    place(CENTER_INDEX, "tutorial-preview-center");
+    getNeighbourIndexes(CENTER_INDEX, TUTORIAL_GRID_SIZE).forEach((n) =>
+      place(n, "tutorial-preview-neighbour"),
+    );
+
+    boardEl.appendChild(preview);
+  }
+
+  // Subtle bounce on the tutorial cells when they toggle — the same feel the real
+  // grid gives toggled lights (see src/ui.js). Skipped under reduced motion.
+  function bounceTutorialCells(changedIndices, clickedIndex) {
+    if (prefersReducedMotion()) return;
+    changedIndices.forEach((i) => {
+      const cell = tutorialCellNodes[i];
+      if (!cell) return;
+      const turningOn = tutorialBoard[i] === 1;
+      const dist =
+        Math.abs(Math.floor(i / TUTORIAL_GRID_SIZE) - Math.floor(clickedIndex / TUTORIAL_GRID_SIZE)) +
+        Math.abs((i % TUTORIAL_GRID_SIZE) - (clickedIndex % TUTORIAL_GRID_SIZE));
+      const frames = turningOn
+        ? [{ transform: "scale(1)" }, { transform: "scale(1.06)", offset: 0.45 }, { transform: "scale(1)" }]
+        : [{ transform: "scale(1)" }, { transform: "scale(0.98)", offset: 0.45 }, { transform: "scale(1)" }];
+      cell.animate(frames, { duration: 260, delay: dist * 45, easing: "ease-out", fill: "none" });
+    });
+  }
+
+  // Indices whose value differs between two board snapshots.
+  function changedIndexes(before, after) {
+    const out = [];
+    for (let i = 0; i < after.length; i += 1) {
+      if (before[i] !== after[i]) out.push(i);
+    }
+    return out;
   }
 
   // The tile the player should tap in the current teaching phase.
@@ -312,9 +376,12 @@ export function createOnboarding({ onExit }) {
         return;
       }
       playSound("tile");
+      const before = [...tutorialBoard];
       tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
       tutorialHasTappedCenter = true;
+      // setPhase rebuilds the cell nodes; bounce the fresh ones after render.
       setPhase("solve");
+      bounceTutorialCells(changedIndexes(before, tutorialBoard), CENTER_INDEX);
       return;
     }
 
@@ -324,12 +391,14 @@ export function createOnboarding({ onExit }) {
         return;
       }
       playSound("tile");
+      const before = [...tutorialBoard];
       tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
       if (isBoardSolved(tutorialBoard)) {
         setPhase("complete");
         return;
       }
       paintTutorialCells();
+      bounceTutorialCells(changedIndexes(before, tutorialBoard), SECOND_MOVE_INDEX);
     }
   }
 

@@ -23,7 +23,7 @@ import {
 } from "./ui.js?v=share-r2";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
-import { createOnboarding } from "./onboarding.js?v=r8";
+import { createOnboarding } from "./onboarding.js?v=r9";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
 const state = createInitialState();
