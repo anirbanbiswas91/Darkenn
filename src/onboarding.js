@@ -268,13 +268,29 @@ export function createOnboarding({ onExit }) {
     // Gold depress-glow on the target so the "press" beat reads.
     place(target, "tutorial-preview-cell tutorial-preview-center");
 
-    // Flip disc on the target + each direct neighbour. Direction comes from the
-    // cell's current state: a lit cell dims, an unlit cell lights up.
+    // Flip disc on the target + each direct neighbour. Two axes drive the CSS:
+    //   colour — a lit cell dims (flip-off), an unlit cell lights up (flip-on);
+    //   beat   — the demo plays as a sequence: the lit neighbours dim first
+    //            (beat 1), then the target shows "Tap" and dims (beat 2), then
+    //            the unlit neighbours light up (beat 3). Each cell's flip is
+    //            synchronised with its arrow (see showTeachingArrows).
     const affected = [target, ...getNeighbourIndexes(target, TUTORIAL_GRID_SIZE)];
     affected.forEach((i) => {
-      const dir = tutorialBoard[i] === 1 ? "tutorial-flip-off" : "tutorial-flip-on";
-      place(i, `tutorial-flip ${dir}`);
+      const lit = tutorialBoard[i] === 1;
+      const colour = lit ? "tutorial-flip-off" : "tutorial-flip-on";
+      const beat = i === target
+        ? "tutorial-flip-beat2"
+        : lit
+          ? "tutorial-flip-beat1"
+          : "tutorial-flip-beat3";
+      place(i, `tutorial-flip ${colour} ${beat}`);
     });
+
+    // "Tap" label over the target — fades in on beat 2 as the press happens.
+    const tap = el("div", "tutorial-tap-label", "Tap");
+    tap.style.left = `${(target % TUTORIAL_GRID_SIZE) * (100 / 3) + 100 / 6}%`;
+    tap.style.top = `${Math.floor(target / TUTORIAL_GRID_SIZE) * (100 / 3) + 100 / 6}%`;
+    preview.appendChild(tap);
 
     boardEl.appendChild(preview);
   }
@@ -352,7 +368,10 @@ export function createOnboarding({ onExit }) {
       const point = isOn ? toTarget : [-toTarget[0], -toTarget[1]];
       const angle = vectorToAngle(point);
 
-      const arrow = el("span", "teach-arrow");
+      // Group ties each arrow to its cell's beat: lit cells dim on beat 1,
+      // unlit cells light up on beat 3 (see the flip-disc beats + CSS).
+      const group = isOn ? "teach-arrow--dim" : "teach-arrow--glow";
+      const arrow = el("span", `teach-arrow ${group}`);
       arrow.setAttribute("aria-hidden", "true");
       arrow.style.left = `${nCol * (100 / 3) + 100 / 6}%`;
       arrow.style.top = `${nRow * (100 / 3) + 100 / 6}%`;
