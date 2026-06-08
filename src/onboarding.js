@@ -147,7 +147,7 @@ export function createOnboarding({ onExit }) {
 
   function renderIntro() {
     const heading = el("p", "onboarding-heading");
-    heading.innerHTML = "Tap a light.<br>It flips itself and its neighbors.";
+    heading.innerHTML = "Tap a light.<br>It flips itself<br>and its neighbors.";
 
     const button = el("button", "onboarding-light-button", "Tap your first light");
     button.type = "button";
@@ -194,13 +194,13 @@ export function createOnboarding({ onExit }) {
     const heading = el(
       "p",
       "onboarding-heading",
-      isFirstTap ? "First Light" : "Good. Nearby lights changed too.",
+      isFirstTap ? "First Light" : "Great. Nearby lights flipped too.",
     );
 
     const sub = el(
       "p",
       "onboarding-sub",
-      isFirstTap ? "Tap the highlighted light." : "Now darkenn them all.",
+      isFirstTap ? "Watch one move. Then tap the highlighted tile." : "Now darkenn them all.",
     );
     sub.setAttribute("aria-live", "polite");
 
@@ -227,6 +227,99 @@ export function createOnboarding({ onExit }) {
     innerElement.append(heading, sub, boardEl, hintElement);
     paintTutorialCells();
     showTeachingArrows(boardEl);
+    showTogglePreview(boardEl);
+  }
+
+  // Calm, looping "show me" demo layered over the tutorial board: the target tile
+  // depresses (a "press"), then the affected cells flip to their toggled state —
+  // lit cells go dark, dark cells light up — before resetting and looping. It
+  // runs for BOTH teaching taps (centre, then corner), driven entirely off the
+  // live tutorialBoard so each cell flips the correct direction. Pure CSS, so the
+  // JS never animates per-frame; the overlay is pointer-events:none so the target
+  // tile stays tappable, and tapping it triggers a phase change whose render()
+  // removes this overlay — stopping the loop instantly. Under prefers-reduced-
+  // motion the flip discs stay hidden and the static rings/copy teach the rule.
+  function showTogglePreview(boardEl) {
+    const target = teachTarget();
+    if (target === null) return;
+
+    boardEl.classList.add("is-preview-active");
+
+    const preview = el("div", "tutorial-preview");
+    preview.setAttribute("aria-hidden", "true");
+
+    // Soft ink-wash plus — only meaningful when the target is the centre (its
+    // four neighbours form a plus); a corner target would spill off the board.
+    if (target === CENTER_INDEX) {
+      preview.appendChild(el("div", "tutorial-plus-preview"));
+    }
+
+    // Position a node at the centre of a cell, reusing the same grid-percent
+    // maths the teaching arrows use.
+    const place = (index, className) => {
+      const row = Math.floor(index / TUTORIAL_GRID_SIZE);
+      const col = index % TUTORIAL_GRID_SIZE;
+      const node = el("div", className);
+      node.style.left = `${col * (100 / 3) + 100 / 6}%`;
+      node.style.top = `${row * (100 / 3) + 100 / 6}%`;
+      preview.appendChild(node);
+    };
+
+    // Gold depress-glow on the target so the "press" beat reads.
+    place(target, "tutorial-preview-cell tutorial-preview-center");
+
+    // Flip disc on the target + each direct neighbour. Two axes drive the CSS:
+    //   colour — a lit cell dims (flip-off), an unlit cell lights up (flip-on);
+    //   beat   — the demo plays as a sequence: the lit neighbours dim first
+    //            (beat 1), then the target shows "Tap" and dims (beat 2), then
+    //            the unlit neighbours light up (beat 3). Each cell's flip is
+    //            synchronised with its arrow (see showTeachingArrows).
+    const affected = [target, ...getNeighbourIndexes(target, TUTORIAL_GRID_SIZE)];
+    affected.forEach((i) => {
+      const lit = tutorialBoard[i] === 1;
+      const colour = lit ? "tutorial-flip-off" : "tutorial-flip-on";
+      const beat = i === target
+        ? "tutorial-flip-beat2"
+        : lit
+          ? "tutorial-flip-beat1"
+          : "tutorial-flip-beat3";
+      place(i, `tutorial-flip ${colour} ${beat}`);
+    });
+
+    // "Tap" label over the target — fades in on beat 2 as the press happens.
+    const tap = el("div", "tutorial-tap-label", "Tap");
+    tap.style.left = `${(target % TUTORIAL_GRID_SIZE) * (100 / 3) + 100 / 6}%`;
+    tap.style.top = `${Math.floor(target / TUTORIAL_GRID_SIZE) * (100 / 3) + 100 / 6}%`;
+    preview.appendChild(tap);
+
+    boardEl.appendChild(preview);
+  }
+
+  // Subtle bounce on the tutorial cells when they toggle — the same feel the real
+  // grid gives toggled lights (see src/ui.js). Skipped under reduced motion.
+  function bounceTutorialCells(changedIndices, clickedIndex) {
+    if (prefersReducedMotion()) return;
+    changedIndices.forEach((i) => {
+      const cell = tutorialCellNodes[i];
+      if (!cell) return;
+      const turningOn = tutorialBoard[i] === 1;
+      const dist =
+        Math.abs(Math.floor(i / TUTORIAL_GRID_SIZE) - Math.floor(clickedIndex / TUTORIAL_GRID_SIZE)) +
+        Math.abs((i % TUTORIAL_GRID_SIZE) - (clickedIndex % TUTORIAL_GRID_SIZE));
+      const frames = turningOn
+        ? [{ transform: "scale(1)" }, { transform: "scale(1.06)", offset: 0.45 }, { transform: "scale(1)" }]
+        : [{ transform: "scale(1)" }, { transform: "scale(0.98)", offset: 0.45 }, { transform: "scale(1)" }];
+      cell.animate(frames, { duration: 260, delay: dist * 45, easing: "ease-out", fill: "none" });
+    });
+  }
+
+  // Indices whose value differs between two board snapshots.
+  function changedIndexes(before, after) {
+    const out = [];
+    for (let i = 0; i < after.length; i += 1) {
+      if (before[i] !== after[i]) out.push(i);
+    }
+    return out;
   }
 
   // The tile the player should tap in the current teaching phase.
@@ -275,7 +368,10 @@ export function createOnboarding({ onExit }) {
       const point = isOn ? toTarget : [-toTarget[0], -toTarget[1]];
       const angle = vectorToAngle(point);
 
-      const arrow = el("span", "teach-arrow");
+      // Group ties each arrow to its cell's beat: lit cells dim on beat 1,
+      // unlit cells light up on beat 3 (see the flip-disc beats + CSS).
+      const group = isOn ? "teach-arrow--dim" : "teach-arrow--glow";
+      const arrow = el("span", `teach-arrow ${group}`);
       arrow.setAttribute("aria-hidden", "true");
       arrow.style.left = `${nCol * (100 / 3) + 100 / 6}%`;
       arrow.style.top = `${nRow * (100 / 3) + 100 / 6}%`;
@@ -312,9 +408,12 @@ export function createOnboarding({ onExit }) {
         return;
       }
       playSound("tile");
+      const before = [...tutorialBoard];
       tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
       tutorialHasTappedCenter = true;
+      // setPhase rebuilds the cell nodes; bounce the fresh ones after render.
       setPhase("solve");
+      bounceTutorialCells(changedIndexes(before, tutorialBoard), CENTER_INDEX);
       return;
     }
 
@@ -324,12 +423,14 @@ export function createOnboarding({ onExit }) {
         return;
       }
       playSound("tile");
+      const before = [...tutorialBoard];
       tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
       if (isBoardSolved(tutorialBoard)) {
         setPhase("complete");
         return;
       }
       paintTutorialCells();
+      bounceTutorialCells(changedIndexes(before, tutorialBoard), SECOND_MOVE_INDEX);
     }
   }
 

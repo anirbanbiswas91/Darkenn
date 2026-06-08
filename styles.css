@@ -1986,17 +1986,215 @@ body.is-solving-transition::after {
   filter: drop-shadow(0 0 5px rgba(244, 186, 98, 0.9))
           drop-shadow(0 0 12px rgba(244, 186, 98, 0.5))
           drop-shadow(0 1px 1.5px rgba(40, 26, 8, 0.55));
-  animation: teach-arrow-flow 1s ease-in-out 2;
+  /* Visible by default so reduced-motion shows arrows statically; the beat
+     reveals below drive the looping appearance, synced with the flip discs. */
 }
 
-.teach-arrow-glyph.is-static {
-  animation: none;
+/* Sequenced reveal: lit-cell arrows open on beat 1, unlit-cell arrows on beat 3,
+   matching their cells' dim/glow. The glyph fades in with a small settle along
+   the arrow's local (rotated) axis, holds, then fades at the shared reset. */
+.teach-arrow--dim .teach-arrow-glyph {
+  animation: teach-arrow-reveal-1 3.58s ease-in-out infinite;
 }
 
-@keyframes teach-arrow-flow {
-  0%   { transform: translateY(4px); opacity: 0.25; }
-  45%  { transform: translateY(-3px); opacity: 1; }
-  100% { transform: translateY(4px); opacity: 0.25; }
+.teach-arrow--glow .teach-arrow-glyph {
+  animation: teach-arrow-reveal-2 3.58s ease-in-out infinite;
+}
+
+@keyframes teach-arrow-reveal-1 {   /* beat 1 — lit cells dim (starts at the ~0.38s mark) */
+  0%, 11%   { opacity: 0; transform: translateY(5px); }
+  28%       { opacity: 1; transform: translateY(0); }
+  82%       { opacity: 1; transform: translateY(0); }
+  91%, 100% { opacity: 0; transform: translateY(5px); }
+}
+
+@keyframes teach-arrow-reveal-2 {   /* beat 3 — unlit cells light up */
+  0%, 61%   { opacity: 0; transform: translateY(5px); }
+  71%       { opacity: 1; transform: translateY(0); }
+  82%       { opacity: 1; transform: translateY(0); }
+  91%, 100% { opacity: 0; transform: translateY(5px); }
+}
+
+/* ===== First Light "show me" toggle preview =====================================
+   A calm, looping demo layered over the firstTap board. Pure CSS so the JS never
+   animates per-frame; pointer-events:none keeps the centre tile clickable. The
+   base (un-animated) styles below are authored to read as a complete static
+   highlight, so the prefers-reduced-motion block (further down) just needs
+   `animation: none` to give reduced-motion users a still explanation. */
+.tutorial-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 1;                 /* above cells + teach-plus(1); below arrows(2) */
+  pointer-events: none;       /* clicks fall through to the real board cells */
+}
+
+.tutorial-preview-cell {
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Warm gold glow over the target tile — rises, then depresses for the "press".
+   Base opacity is visible so reduced-motion shows it; the keyframe hides it until
+   the press beat during the loop. */
+.tutorial-preview-center {
+  opacity: 0.9;
+  background:
+    radial-gradient(circle, rgba(255, 224, 159, 0.92), rgba(244, 186, 98, 0.5) 45%, rgba(244, 186, 98, 0) 72%);
+  box-shadow: 0 0 22px rgba(244, 186, 98, 0.5);
+  animation: tutorial-preview-center-pulse 3.58s ease-in-out infinite;
+}
+
+/* Flip discs sit over each affected bulb and reveal its toggled state during the
+   demo, then fade back at the shared reset — showing the actual toggle without
+   touching state. Sized to cover the real bulb (cell minus its 7% inset). Hidden
+   at rest; the beat classes below time each disc, so prefers-reduced-motion just
+   needs `animation: none`. */
+.tutorial-flip {
+  position: absolute;
+  width: 29%;
+  height: 29%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Sequence beats: lit neighbours dim first, then the target presses + dims, then
+   the unlit neighbours light up. All hold to ~80% then reset together. */
+.tutorial-flip-beat1 { animation: tutorial-flip-reveal-1 3.58s ease-in-out infinite; }
+.tutorial-flip-beat2 { animation: tutorial-flip-reveal-2 3.58s ease-in-out infinite; }
+.tutorial-flip-beat3 { animation: tutorial-flip-reveal-3 3.58s ease-in-out infinite; }
+
+/* Unlit cell lighting up — reuses the lit-bulb look from .board-cell.is-on::before. */
+.tutorial-flip-on {
+  background:
+    radial-gradient(circle at 36% 27%, #ffffff 0 6%, #fff6cf 14%, #ffe09f 34%, #f4ba62 64%, #c47a24 90%, #9a5a16 100%);
+  box-shadow:
+    0 0 20px rgba(244, 186, 98, 0.82),
+    0 0 50px rgba(244, 186, 98, 0.42),
+    inset 0 2px 14px rgba(255, 255, 255, 0.66);
+}
+
+/* Lit cell going dark — reuses the dark-bulb look from .board-cell::before. */
+.tutorial-flip-off {
+  background:
+    radial-gradient(circle at 33% 23%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 22%, transparent 40%),
+    radial-gradient(circle at 50% 50%, #3c423f, rgba(32, 38, 36, 0) 70%),
+    linear-gradient(150deg, #424a46, #1a201f);
+  box-shadow:
+    inset 4px 5px 12px rgba(255, 255, 255, 0.055),
+    inset -10px -12px 20px rgba(0, 0, 0, 0.46);
+}
+
+/* Soft ink-wash plus over centre + four neighbours (mirrors .teach-plus bars). */
+.tutorial-plus-preview {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  animation: tutorial-plus-preview-pulse 3.58s ease-in-out infinite;
+}
+
+.tutorial-plus-preview::before,
+.tutorial-plus-preview::after {
+  content: "";
+  position: absolute;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(244, 186, 98, 0.2), rgba(88, 108, 84, 0.1) 60%, transparent 80%);
+  filter: blur(3px);
+}
+
+.tutorial-plus-preview::before {   /* horizontal bar */
+  left: 5%;
+  right: 5%;
+  top: 33.333%;
+  height: 33.333%;
+}
+
+.tutorial-plus-preview::after {    /* vertical bar */
+  top: 5%;
+  bottom: 5%;
+  left: 33.333%;
+  width: 33.333%;
+}
+
+/* The whole loop opens with a ~0.38 s hold on the initial (untoggled) board — all
+   overlay reveals sit at 0% / rest through ~10.6% of the 3.58 s loop — then the
+   beats play at their original speed, shifted later by that hold. */
+
+/* Target glow (beat 2): hidden -> rises -> depresses (the press) -> dims (as the
+   centre flip-off disc covers it) -> holds -> resets. */
+@keyframes tutorial-preview-center-pulse {
+  0%, 37%   { opacity: 0;    transform: translate(-50%, -50%) scale(0.92); }
+  43%       { opacity: 0.9;  transform: translate(-50%, -50%) scale(1); }
+  50%       { opacity: 1;    transform: translate(-50%, -50%) scale(0.8); }
+  57%       { opacity: 0.25; transform: translate(-50%, -50%) scale(0.9); }
+  82%       { opacity: 0.25; transform: translate(-50%, -50%) scale(0.92); }
+  91%, 100% { opacity: 0;    transform: translate(-50%, -50%) scale(0.92); }
+}
+
+/* Flip discs reveal in three beats, each holding its toggled state to ~82% so the
+   loop assembles the full toggled board, then all reset together by ~91%. */
+@keyframes tutorial-flip-reveal-1 {   /* beat 1 — lit neighbours dim (starts at the ~0.38s mark) */
+  0%, 11%   { opacity: 0; }
+  28%       { opacity: 1; }
+  82%       { opacity: 1; }
+  91%, 100% { opacity: 0; }
+}
+
+@keyframes tutorial-flip-reveal-2 {   /* beat 2 — target presses + dims */
+  0%, 45%   { opacity: 0; }
+  52%       { opacity: 1; }
+  82%       { opacity: 1; }
+  91%, 100% { opacity: 0; }
+}
+
+@keyframes tutorial-flip-reveal-3 {   /* beat 3 — unlit neighbours light up */
+  0%, 61%   { opacity: 0; }
+  71%       { opacity: 1; }
+  82%       { opacity: 1; }
+  91%, 100% { opacity: 0; }
+}
+
+@keyframes tutorial-plus-preview-pulse {
+  0%, 11%  { opacity: 0.28; }
+  28%      { opacity: 0.5; }
+  55%      { opacity: 0.7; }
+  82%      { opacity: 0.5; }
+  91%      { opacity: 0.35; }
+  100%     { opacity: 0.28; }
+}
+
+/* "Tap" copy over the target — appears on beat 2 as the press happens. Base
+   opacity stays visible so reduced-motion shows a static cue; the keyframe hides
+   it until the press during the loop. */
+.tutorial-tap-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+  font-family: var(--font-ui);
+  font-size: clamp(0.62rem, 1.5vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff3cf;
+  text-shadow:
+    0 1px 2px rgba(40, 26, 8, 0.6),
+    0 0 9px rgba(244, 186, 98, 0.5);
+  opacity: 0.92;
+  animation: tutorial-tap-label 3.58s ease-in-out infinite;
+}
+
+@keyframes tutorial-tap-label {
+  0%, 43%   { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+  50%       { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  70%       { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  79%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
 }
 
 .onboarding-hint {
@@ -2033,7 +2231,16 @@ body.is-solving-transition::after {
   .onboarding-light-button,
   .tutorial-board .board-cell.is-teach-neighbor,
   .teach-plus,
-  .teach-arrow-glyph {
+  .teach-arrow-glyph,
+  .teach-arrow--dim .teach-arrow-glyph,
+  .teach-arrow--glow .teach-arrow-glyph,
+  .tutorial-preview-center,
+  .tutorial-flip,
+  .tutorial-flip-beat1,
+  .tutorial-flip-beat2,
+  .tutorial-flip-beat3,
+  .tutorial-tap-label,
+  .tutorial-plus-preview {
     animation: none;
   }
 }
