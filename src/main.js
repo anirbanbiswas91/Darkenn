@@ -45,15 +45,21 @@ const elements = {
 
 function renderGame(animCtx = null) {
   document.title = APP_NAME;
+  const onboardingActive = onboarding.isActive();
   const board = document.querySelector("#board");
-  if (onboarding.isActive()) {
+  const dailyOverlay = document.querySelector("#daily-overlay");
+  const modeToggle = document.querySelector("#mode-toggle-btn");
+
+  if (onboardingActive) {
     // First Light owns the board frame until it exits. Avoid building the live
-    // puzzle behind the tutorial during the first visit.
+    // puzzle or showing Daily controls during the first visit.
     if (board) board.hidden = true;
+    if (dailyOverlay) dailyOverlay.hidden = true;
   } else {
     if (board) board.hidden = false;
     renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   }
+  if (modeToggle) modeToggle.hidden = onboardingActive;
   renderStats(state);
   renderModeToggle(state);
   ritualMenu.sync();

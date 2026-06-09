@@ -2512,6 +2512,10 @@ body.is-solving-transition::after {
   -webkit-tap-highlight-color: transparent;
 }
 
+.mode-toggle-btn[hidden] {
+  display: none;
+}
+
 .mode-toggle-btn:hover {
   opacity: 0.8;
 }
