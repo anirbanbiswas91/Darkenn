@@ -2496,49 +2496,168 @@ body.is-solving-transition::after {
   }
 }
 
-/* ===== Daily Challenge — mode toggle (lotus icon below board) ===== */
+/* ===== Daily Challenge — lotus mode control (segmented toggle below board) ===== */
 
-.mode-toggle-btn {
+.lotus-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px 12px 8px;
-  border-radius: 12px;
-  transition: opacity 160ms ease;
-  -webkit-tap-highlight-color: transparent;
+  gap: clamp(8px, 1vw, 12px);
 }
 
-.mode-toggle-btn[hidden] {
+.lotus-container[hidden] {
   display: none;
 }
 
-.mode-toggle-btn:hover {
-  opacity: 0.8;
+/* Pull the lotus up so it becomes the focal point now that the caption is gone. */
+.lotus-container.is-shifted {
+  margin-top: -6px;
 }
 
-.mode-toggle-btn:active {
-  opacity: 0.6;
+/* The lotus is a button so it can become a forfeit affordance while a Daily runs,
+   but it is inert (decorative) in every other state. */
+.lotus-ornament {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: default;
+  line-height: 0;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 220ms ease, transform 220ms ease;
 }
 
-/* The .decor-lotus inside the button is already styled — no changes needed */
+.lotus-ornament .decor-lotus {
+  display: block;
+}
 
-.mode-toggle-label {
-  font-family: var(--font-ui);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+/* Forfeit affordance — restrained warm amber glow, never alarming. */
+.lotus-ornament.is-forfeit {
+  cursor: pointer;
+}
+
+.lotus-ornament.is-forfeit .decor-lotus {
+  filter: contrast(1.71) saturate(2.5) brightness(0.86)
+    drop-shadow(0 0 10px rgba(244, 186, 98, 0.45));
+}
+
+.lotus-ornament.is-forfeit:hover {
+  transform: translateY(-1px);
+}
+
+.lotus-ornament:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+
+/* Segmented pill — calm ivory track with a warm border. */
+.lotus-mode-control {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(247, 242, 233, 0.78));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 14px rgba(65, 58, 45, 0.06);
+  max-width: 100%;
+}
+
+.lotus-mode-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 clamp(14px, 2vw, 22px);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-md) - 5px);
+  background: transparent;
   color: var(--muted);
-  transition: color 220ms ease;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
   user-select: none;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
 
-.mode-toggle-btn.is-daily .mode-toggle-label {
+.lotus-mode-option:not(.is-active):not(.is-forfeit):hover {
+  color: var(--ink);
+  background: rgba(88, 108, 84, 0.08);
+}
+
+/* Selected mode — soft sage fill, ivory text. */
+.lotus-mode-option.is-active {
+  background: linear-gradient(180deg, #6c7e65, var(--sage-dark));
+  color: #fbf7ee;
+  border-color: rgba(64, 83, 63, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(64, 83, 63, 0.2);
+  cursor: default;
+}
+
+/* Forfeit option — restrained amber outline on charcoal, no bright red. */
+.lotus-mode-option.is-forfeit {
   color: var(--amber);
+  border-color: rgba(244, 186, 98, 0.5);
+  background: rgba(32, 38, 36, 0.9);
+}
+
+.lotus-mode-option.is-forfeit:hover {
+  border-color: var(--amber);
+  background: rgba(32, 38, 36, 1);
+}
+
+/* Locked active state during a running Daily — selected but visibly not switchable. */
+.lotus-mode-option.daily-control-locked.is-active {
+  opacity: 0.92;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(244, 186, 98, 0.18);
+}
+
+.lotus-mode-option:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.lotus-mode-helper {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* New Puzzle relabeled to "Forfeit Daily" during a running Daily attempt:
+   dark sage/charcoal base with warm amber text — deliberately not red. */
+.primary-button.daily-forfeit-action {
+  background: linear-gradient(180deg, #34403a, var(--charcoal));
+  border-color: rgba(244, 186, 98, 0.45);
+  color: var(--amber);
+  box-shadow: 0 12px 24px rgba(32, 38, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.primary-button.daily-forfeit-action:hover {
+  border-color: var(--amber);
+  box-shadow: 0 14px 26px rgba(32, 38, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Reset shown as elegantly disabled during a running Daily attempt. */
+.ghost-button.daily-control-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ghost-button.daily-control-locked:hover {
+  transform: none;
+  border-color: rgba(152, 146, 130, 0.4);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(252, 249, 242, 0.82));
 }
 
 /* ===== Daily Challenge — pre-start board overlay ===== */

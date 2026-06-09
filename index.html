@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=daily-r1-first-light-sound-r1">
+  <link rel="stylesheet" href="styles.css?v=daily-r1a-first-light-sound-r1">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -106,7 +106,7 @@
         <nav class="quick-actions" aria-label="Quick actions">
           <button class="primary-button" type="button" data-action="new-puzzle">
             <span class="button-icon" aria-hidden="true">+</span>
-            New Puzzle
+            <span class="action-label">New Puzzle</span>
           </button>
           <button class="ghost-button" type="button" data-action="reset">
             <span class="button-icon" aria-hidden="true">&#8634;</span>
@@ -118,11 +118,16 @@
           </button>
         </nav>
 
-        <p class="board-caption" id="board-caption">With each move, bring calm to the dark.</p>
-        <button class="mode-toggle-btn" type="button" id="mode-toggle-btn" aria-label="Casual mode — click to switch to Daily Challenge" hidden>
-          <div class="decor-lotus" aria-hidden="true"></div>
-          <span class="mode-toggle-label" id="mode-toggle-label">Casual</span>
-        </button>
+        <div class="lotus-container is-shifted" id="lotus-container" hidden>
+          <button class="lotus-ornament" type="button" id="lotus-btn" tabindex="-1" aria-hidden="true">
+            <span class="decor-lotus" aria-hidden="true"></span>
+          </button>
+          <div class="lotus-mode-control" id="lotus-mode-control" role="group" aria-label="Game mode">
+            <button class="lotus-mode-option is-active" type="button" id="mode-option-1" aria-pressed="true">Casual Mode</button>
+            <button class="lotus-mode-option" type="button" id="mode-option-2" aria-pressed="false">Daily Challenge</button>
+          </div>
+          <p class="lotus-mode-helper" id="lotus-mode-helper">Practice freely.</p>
+        </div>
       </section>
 
       <aside class="info-panel" aria-label="Game information">
@@ -134,7 +139,7 @@
           <div class="action-stack">
             <button class="primary-button" type="button" data-action="new-puzzle">
               <span class="button-icon" aria-hidden="true">+</span>
-              New Puzzle
+              <span class="action-label">New Puzzle</span>
             </button>
             <button class="ghost-button" type="button" data-action="reset">
               <span class="button-icon" aria-hidden="true">&#8634;</span>
@@ -363,6 +368,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=daily-r1-first-light-r2"></script>
+  <script type="module" src="src/main.js?v=daily-r1a-first-light-r1"></script>
 </body>
 </html>

@@ -23,9 +23,12 @@ const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 const modalShareButton = document.querySelector("#modal-share");
 const toastElement = document.querySelector("#toast");
 const dailyOverlayElement = document.querySelector("#daily-overlay");
-const modeToggleBtnElement = document.querySelector("#mode-toggle-btn");
-const modeToggleLabelElement = document.querySelector("#mode-toggle-label");
-const boardCaptionElement = document.querySelector("#board-caption");
+const lotusBtnElement = document.querySelector("#lotus-btn");
+const modeOption1Element = document.querySelector("#mode-option-1");
+const modeOption2Element = document.querySelector("#mode-option-2");
+const lotusModeHelperElement = document.querySelector("#lotus-mode-helper");
+const newPuzzleButtons = document.querySelectorAll('[data-action="new-puzzle"]');
+const resetButtons = document.querySelectorAll('[data-action="reset"]');
 
 // DOM rendering helpers for the current playable Darkenn shell.
 
@@ -34,21 +37,93 @@ const cellAnimations = new Map();
 const STAGGER_MS = 80;
 const TOGGLE_DURATION_MS = 180;
 
+// Renders the segmented mode control beneath the lotus across three states:
+//   casual           -> [Casual Mode*]  [Daily Challenge]
+//   daily idle       -> [Daily Challenge*]  [Casual Mode]
+//   daily running    -> [Daily Challenge* (locked)]  [Forfeit Daily]
+// Option 1 is always the current mode (selected, no-op); Option 2 is the action.
 export function renderModeToggle(state) {
-  if (!modeToggleBtnElement || !modeToggleLabelElement) return;
+  if (!modeOption1Element || !modeOption2Element) return;
   const isDaily = state.gameMode === 'daily';
-  modeToggleBtnElement.classList.toggle('is-daily', isDaily);
-  modeToggleLabelElement.textContent = isDaily ? 'Daily Challenge' : 'Casual';
-  modeToggleBtnElement.setAttribute('aria-label',
-    isDaily
-      ? 'Daily Challenge mode — click to switch to Casual'
-      : 'Casual mode — click to switch to Daily Challenge'
-  );
-  if (boardCaptionElement) {
-    boardCaptionElement.textContent = isDaily
-      ? 'Same puzzle. Same day. One clean run.'
-      : 'With each move, bring calm to the dark.';
+  const isRunning = isDaily && state.challengeStarted;
+
+  // Option 1 — always the currently selected mode.
+  modeOption1Element.textContent = isDaily ? 'Daily Challenge' : 'Casual Mode';
+  modeOption1Element.classList.add('is-active');
+  modeOption1Element.setAttribute('aria-pressed', 'true');
+  modeOption1Element.classList.toggle('daily-control-locked', isRunning);
+
+  // Option 2 — the available action (switch mode, or forfeit while running).
+  modeOption2Element.classList.remove('is-active');
+  modeOption2Element.setAttribute('aria-pressed', 'false');
+  modeOption2Element.classList.toggle('is-forfeit', isRunning);
+  if (isRunning) {
+    modeOption2Element.textContent = 'Forfeit Daily';
+    modeOption2Element.setAttribute('aria-label', 'Forfeit Daily Challenge');
+  } else if (isDaily) {
+    modeOption2Element.textContent = 'Casual Mode';
+    modeOption2Element.setAttribute('aria-label', 'Switch to Casual Mode');
+  } else {
+    modeOption2Element.textContent = 'Daily Challenge';
+    modeOption2Element.setAttribute('aria-label', 'Switch to Daily Challenge');
   }
+
+  // Helper line — only shown when it adds meaning.
+  if (lotusModeHelperElement) {
+    if (isRunning) {
+      lotusModeHelperElement.textContent = 'Daily attempt in progress.';
+      lotusModeHelperElement.hidden = false;
+    } else if (!isDaily) {
+      lotusModeHelperElement.textContent = 'Practice freely.';
+      lotusModeHelperElement.hidden = false;
+    } else {
+      lotusModeHelperElement.hidden = true;
+    }
+  }
+
+  // Lotus — inert except during a running Daily, where it becomes a forfeit affordance.
+  if (lotusBtnElement) {
+    lotusBtnElement.classList.toggle('is-forfeit', isRunning);
+    if (isRunning) {
+      lotusBtnElement.removeAttribute('aria-hidden');
+      lotusBtnElement.setAttribute('tabindex', '0');
+      lotusBtnElement.setAttribute('aria-label', 'Forfeit Daily Challenge');
+    } else {
+      lotusBtnElement.setAttribute('aria-hidden', 'true');
+      lotusBtnElement.setAttribute('tabindex', '-1');
+      lotusBtnElement.removeAttribute('aria-label');
+    }
+  }
+}
+
+// During a running Daily attempt: New Puzzle becomes "Forfeit Daily" and Reset
+// shows an elegant disabled state. Restores normal labels/styles otherwise.
+export function renderDailyActionStates(state) {
+  const isRunning = state.gameMode === 'daily' && state.challengeStarted;
+
+  newPuzzleButtons.forEach((btn) => {
+    const label = btn.querySelector('.action-label');
+    btn.classList.toggle('daily-forfeit-action', isRunning);
+    if (label) label.textContent = isRunning ? 'Forfeit Daily' : 'New Puzzle';
+    if (isRunning) {
+      btn.setAttribute('aria-label', 'Forfeit Daily Challenge');
+    } else {
+      btn.removeAttribute('aria-label');
+    }
+  });
+
+  resetButtons.forEach((btn) => {
+    btn.classList.toggle('daily-control-locked', isRunning);
+    if (isRunning) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('title', 'Reset is disabled during Daily Challenge');
+      btn.setAttribute('aria-label', 'Reset is disabled during Daily Challenge');
+    } else {
+      btn.removeAttribute('aria-disabled');
+      btn.removeAttribute('title');
+      btn.removeAttribute('aria-label');
+    }
+  });
 }
 
 export function renderBoard(state, handlers, animCtx = null) {

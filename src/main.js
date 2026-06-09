@@ -1,4 +1,4 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1a";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
@@ -17,11 +17,12 @@ import {
   hideWinModal,
   renderBoard,
   renderModeToggle,
+  renderDailyActionStates,
   renderStats,
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1";
+} from "./ui.js?v=daily-r1a";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -48,7 +49,7 @@ function renderGame(animCtx = null) {
   const onboardingActive = onboarding.isActive();
   const board = document.querySelector("#board");
   const dailyOverlay = document.querySelector("#daily-overlay");
-  const modeToggle = document.querySelector("#mode-toggle-btn");
+  const lotusContainer = document.querySelector("#lotus-container");
 
   if (onboardingActive) {
     // First Light owns the board frame until it exits. Avoid building the live
@@ -59,9 +60,10 @@ function renderGame(animCtx = null) {
     if (board) board.hidden = false;
     renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   }
-  if (modeToggle) modeToggle.hidden = onboardingActive;
+  if (lotusContainer) lotusContainer.hidden = onboardingActive;
   renderStats(state);
   renderModeToggle(state);
+  renderDailyActionStates(state);
   ritualMenu.sync();
 }
 
@@ -227,6 +229,17 @@ function setDifficulty(difficulty) {
 
 function handleAction(action) {
   if (onboarding.isActive()) return; // no-op Hint/New Puzzle/Reset during tutorial
+
+  // During a running Daily attempt the action buttons take on forfeit semantics:
+  // New Puzzle => Forfeit Daily (placeholder hook), Reset => disabled no-op.
+  if (state.gameMode === "daily" && state.challengeStarted) {
+    if (action === "new-puzzle") {
+      requestForfeitDaily();
+      return;
+    }
+    if (action === "reset") return; // Reset is disabled during Daily Challenge
+  }
+
   if (action === "new-puzzle") {
     playSound("start");
     if (state.gameMode === 'daily') state.challengeStarted = false;
@@ -391,18 +404,53 @@ function exitOnboarding() {
   renderGame();
 }
 
-function wireModeToggle() {
-  const btn = document.querySelector('#mode-toggle-btn');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
-    state.gameMode = state.gameMode === 'daily' ? 'casual' : 'daily';
-    state.challengeStarted = false;
-    if (state.gameMode === 'daily') {
-      state.puzzleKey = getPuzzleKeyUTC();
-    }
-    startNewPuzzle();
-    renderGame();
-  });
+function setGameMode(mode) {
+  if (!GAME_MODES.includes(mode) || mode === state.gameMode) return;
+  state.gameMode = mode;
+  state.challengeStarted = false;
+  if (mode === 'daily') {
+    state.puzzleKey = getPuzzleKeyUTC();
+  }
+  startNewPuzzle();
+  renderGame();
+}
+
+// Sprint 1a placeholder — wires the forfeit *intent* without changing game state.
+// Sprint 1b will implement the real forfeit (stop timer, mark forfeited, reveal result).
+function requestForfeitDaily() {
+  console.debug('[Darkenn] requestForfeitDaily() — placeholder (Sprint 1b wires real behavior)');
+  showToast('Forfeit Daily — confirmation coming soon');
+}
+
+function wireLotusMode() {
+  const option1 = document.querySelector('#mode-option-1');
+  const option2 = document.querySelector('#mode-option-2');
+  const lotusBtn = document.querySelector('#lotus-btn');
+
+  // Option 1 is always the current mode (already selected) — no-op.
+  if (option1) option1.addEventListener('click', () => {});
+
+  // Option 2 is the available action; its meaning depends on current state.
+  if (option2) {
+    option2.addEventListener('click', () => {
+      if (state.gameMode === 'casual') {
+        setGameMode('daily');
+      } else if (!state.challengeStarted) {
+        setGameMode('casual');
+      } else {
+        requestForfeitDaily();
+      }
+    });
+  }
+
+  // Lotus forfeits only while a Daily attempt is running.
+  if (lotusBtn) {
+    lotusBtn.addEventListener('click', () => {
+      if (state.gameMode === 'daily' && state.challengeStarted) {
+        requestForfeitDaily();
+      }
+    });
+  }
 }
 
 function wireStartChallenge() {
@@ -443,7 +491,7 @@ function init() {
   wireDifficultyButtons();
   wireActionButtons();
   wireModalButtons();
-  wireModeToggle();
+  wireLotusMode();
   wireStartChallenge();
   wireSoundToggle();
   if (showOnboarding) onboarding.start();
