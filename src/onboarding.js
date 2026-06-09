@@ -7,17 +7,28 @@ import { playSound } from "./sound.js";
 
 const ONBOARDING_KEY = "darkenn:onboarding:v1";
 const TUTORIAL_GRID_SIZE = 3;
-const CENTER_INDEX = 4;
-const SECOND_MOVE_INDEX = 0; // Top-left corner — the move that solves move 2.
 
-// Deterministic tutorial puzzle. ON cells = {0, 4, 5, 7}.
-//   1 0 0
-//   0 1 1
-//   0 1 0
-// Unique 2-move solve: press centre (4) -> 1 1 0 / 1 0 0 / 0 0 0, then the
-// top-left corner (0) clears the board. Centre is lit first; the second move is
-// a different tile; it is never a "centre twice" solution.
-const TUTORIAL_PUZZLE = Object.freeze([1, 0, 0, 0, 1, 1, 0, 1, 0]);
+// A calm three-move lesson using the anti-diagonal lights shown in the approved
+// First Light composition. Each highlighted target is lit when pressed, and the
+// sequence clears the board exactly on the third move.
+const TUTORIAL_PUZZLE = Object.freeze([0, 0, 1, 0, 1, 0, 1, 0, 0]);
+const TUTORIAL_STEPS = Object.freeze([
+  Object.freeze({
+    targetIndex: 4,
+    heading: "First Light",
+    subheading: "Watch one move. Then tap the highlighted light.",
+  }),
+  Object.freeze({
+    targetIndex: 2,
+    heading: "Nearby lights changed.",
+    subheading: "Now tap the highlighted corner.",
+  }),
+  Object.freeze({
+    targetIndex: 6,
+    heading: "One final move.",
+    subheading: "Tap the last highlighted light.",
+  }),
+]);
 
 function getLocalStorage() {
   try {
@@ -65,11 +76,10 @@ export function createOnboarding({ onExit }) {
   let hintElement = null;
 
   // Onboarding-only state — kept fully separate from the real game state.
-  let phase = "intro"; // "intro" | "firstTap" | "solve" | "complete"
+  let phase = "intro"; // "intro" | "tutorial" | "complete"
+  let tutorialStepIndex = 0;
   let tutorialBoard = [...TUTORIAL_PUZZLE];
-  let tutorialHasTappedCenter = false;
   let tutorialCellNodes = [];
-  let arrowTimeoutId = null;
 
   function shouldShow() {
     return !hasSeenOnboarding();
@@ -82,8 +92,8 @@ export function createOnboarding({ onExit }) {
     const board = document.querySelector("#board");
 
     phase = "intro";
+    tutorialStepIndex = 0;
     tutorialBoard = [...TUTORIAL_PUZZLE];
-    tutorialHasTappedCenter = false;
 
     rootElement = el("div", "onboarding");
     rootElement.id = "onboarding-root";
@@ -108,7 +118,6 @@ export function createOnboarding({ onExit }) {
   }
 
   function exit() {
-    clearArrowTimer();
     rootElement = null; // mark inactive before calling onExit so isActive() returns false immediately
     completeOnboarding();
     onExit();
@@ -119,18 +128,8 @@ export function createOnboarding({ onExit }) {
     render();
   }
 
-  function clearArrowTimer() {
-    if (arrowTimeoutId !== null) {
-      clearTimeout(arrowTimeoutId);
-      arrowTimeoutId = null;
-    }
-  }
-
   function render() {
     if (!innerElement) return;
-    // A phase change clears any in-flight arrow demo; the nodes themselves go
-    // away with the innerHTML reset below, so nothing is left dangling.
-    clearArrowTimer();
     innerElement.replaceChildren();
     tutorialCellNodes = [];
     hintElement = null;
@@ -138,7 +137,7 @@ export function createOnboarding({ onExit }) {
 
     if (phase === "intro") {
       renderIntro();
-    } else if (phase === "firstTap" || phase === "solve") {
+    } else if (phase === "tutorial") {
       renderTutorial();
     } else if (phase === "complete") {
       renderComplete();
@@ -161,7 +160,7 @@ export function createOnboarding({ onExit }) {
     button.disabled = true;
 
     if (prefersReducedMotion()) {
-      setPhase("firstTap");
+      setPhase("tutorial");
       return;
     }
 
@@ -179,7 +178,7 @@ export function createOnboarding({ onExit }) {
     const advance = () => {
       if (advanced) return;
       advanced = true;
-      setPhase("firstTap");
+      setPhase("tutorial");
     };
     animation.onfinish = advance;
     animation.oncancel = advance;
@@ -189,19 +188,11 @@ export function createOnboarding({ onExit }) {
   }
 
   function renderTutorial() {
-    const isFirstTap = phase === "firstTap";
+    const step = TUTORIAL_STEPS[tutorialStepIndex];
 
-    const heading = el(
-      "p",
-      "onboarding-heading",
-      isFirstTap ? "First Light" : "Great. Nearby lights flipped too.",
-    );
+    const heading = el("p", "onboarding-heading", step.heading);
 
-    const sub = el(
-      "p",
-      "onboarding-sub",
-      isFirstTap ? "Watch one move. Then tap the highlighted tile." : "Now darkenn them all.",
-    );
+    const sub = el("p", "onboarding-sub", step.subheading);
     sub.setAttribute("aria-live", "polite");
 
     const boardEl = el("div", "tutorial-board");
@@ -215,7 +206,7 @@ export function createOnboarding({ onExit }) {
       return cell;
     });
 
-    if (isFirstTap) {
+    if (tutorialStepIndex === 0) {
       const plus = el("div", "teach-plus");
       plus.setAttribute("aria-hidden", "true");
       boardEl.appendChild(plus);
@@ -230,15 +221,10 @@ export function createOnboarding({ onExit }) {
     showTogglePreview(boardEl);
   }
 
-  // Calm, looping "show me" demo layered over the tutorial board: the target tile
-  // depresses (a "press"), then the affected cells flip to their toggled state —
-  // lit cells go dark, dark cells light up — before resetting and looping. It
-  // runs for BOTH teaching taps (centre, then corner), driven entirely off the
-  // live tutorialBoard so each cell flips the correct direction. Pure CSS, so the
-  // JS never animates per-frame; the overlay is pointer-events:none so the target
-  // tile stays tappable, and tapping it triggers a phase change whose render()
-  // removes this overlay — stopping the loop instantly. Under prefers-reduced-
-  // motion the flip discs stay hidden and the static rings/copy teach the rule.
+  // Calm, looping "show me" demo layered over every guided move. The target
+  // presses and dims first, followed by lit neighbours dimming and unlit
+  // neighbours illuminating. Pure CSS keeps the preview independent from state;
+  // pointer-events:none leaves the highlighted tile tappable throughout.
   function showTogglePreview(boardEl) {
     const target = teachTarget();
     if (target === null) return;
@@ -248,9 +234,9 @@ export function createOnboarding({ onExit }) {
     const preview = el("div", "tutorial-preview");
     preview.setAttribute("aria-hidden", "true");
 
-    // Soft ink-wash plus — only meaningful when the target is the centre (its
-    // four neighbours form a plus); a corner target would spill off the board.
-    if (target === CENTER_INDEX) {
+    // The opening centre lesson gets the soft plus-shaped wash. Corner targets
+    // keep the same press/flip choreography without spilling the wash off-grid.
+    if (tutorialStepIndex === 0) {
       preview.appendChild(el("div", "tutorial-plus-preview"));
     }
 
@@ -265,24 +251,23 @@ export function createOnboarding({ onExit }) {
       preview.appendChild(node);
     };
 
-    // Gold depress-glow on the target so the "press" beat reads.
-    place(target, "tutorial-preview-cell tutorial-preview-center");
+    // Gold depress-glow on the current target so the "press" beat reads.
+    place(target, "tutorial-preview-cell tutorial-preview-target");
 
     // Flip disc on the target + each direct neighbour. Two axes drive the CSS:
     //   colour — a lit cell dims (flip-off), an unlit cell lights up (flip-on);
-    //   beat   — the demo plays as a sequence: the lit neighbours dim first
-    //            (beat 1), then the target shows "Tap" and dims (beat 2), then
-    //            the unlit neighbours light up (beat 3). Each cell's flip is
-    //            synchronised with its arrow (see showTeachingArrows).
+    //   beat   — target dims first, then lit neighbours dim, then unlit
+    //            neighbours light up. Each neighbour flip is synchronized with
+    //            its arrow (see showTeachingArrows).
     const affected = [target, ...getNeighbourIndexes(target, TUTORIAL_GRID_SIZE)];
     affected.forEach((i) => {
       const lit = tutorialBoard[i] === 1;
       const colour = lit ? "tutorial-flip-off" : "tutorial-flip-on";
       const beat = i === target
-        ? "tutorial-flip-beat2"
+        ? "tutorial-flip-target"
         : lit
-          ? "tutorial-flip-beat1"
-          : "tutorial-flip-beat3";
+          ? "tutorial-flip-lit-neighbor"
+          : "tutorial-flip-unlit-neighbor";
       place(i, `tutorial-flip ${colour} ${beat}`);
     });
 
@@ -322,11 +307,11 @@ export function createOnboarding({ onExit }) {
     return out;
   }
 
-  // The tile the player should tap in the current teaching phase.
+  // The tile the player should tap in the current tutorial step.
   function teachTarget() {
-    if (phase === "firstTap") return CENTER_INDEX;
-    if (phase === "solve") return SECOND_MOVE_INDEX;
-    return null;
+    return phase === "tutorial"
+      ? TUTORIAL_STEPS[tutorialStepIndex]?.targetIndex ?? null
+      : null;
   }
 
   function paintTutorialCells() {
@@ -341,7 +326,7 @@ export function createOnboarding({ onExit }) {
       const isOn = value === 1;
       const classes = ["board-cell", isOn ? "is-on" : "is-off"];
       // Tap target wears the hint-system highlight; its neighbours keep the
-      // sage teaching pulse. The plus wash (firstTap only) sits underneath.
+      // sage teaching pulse. The plus wash (first step only) sits underneath.
       if (index === target) classes.push("is-hinted");
       else if (neighbours.has(index)) classes.push("is-teach-neighbor");
       cell.className = classes.join(" ");
@@ -402,36 +387,26 @@ export function createOnboarding({ onExit }) {
   }
 
   function handleTutorialClick(index) {
-    if (phase === "firstTap") {
-      if (index !== CENTER_INDEX) {
-        showHint("Start with the highlighted light.");
-        return;
-      }
-      playSound("tile");
-      const before = [...tutorialBoard];
-      tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
-      tutorialHasTappedCenter = true;
-      // setPhase rebuilds the cell nodes; bounce the fresh ones after render.
-      setPhase("solve");
-      bounceTutorialCells(changedIndexes(before, tutorialBoard), CENTER_INDEX);
+    if (phase !== "tutorial") return;
+
+    const target = teachTarget();
+    if (index !== target) {
+      showHint("Tap the highlighted light.");
       return;
     }
 
-    if (phase === "solve") {
-      if (index !== SECOND_MOVE_INDEX) {
-        showHint("Click the highlighted light.");
-        return;
-      }
-      playSound("tile");
-      const before = [...tutorialBoard];
-      tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
-      if (isBoardSolved(tutorialBoard)) {
-        setPhase("complete");
-        return;
-      }
-      paintTutorialCells();
-      bounceTutorialCells(changedIndexes(before, tutorialBoard), SECOND_MOVE_INDEX);
+    playSound("tile");
+    const before = [...tutorialBoard];
+    tutorialBoard = toggleCellAndNeighbours(tutorialBoard, index, TUTORIAL_GRID_SIZE);
+
+    if (isBoardSolved(tutorialBoard)) {
+      setPhase("complete");
+      return;
     }
+
+    tutorialStepIndex += 1;
+    render();
+    bounceTutorialCells(changedIndexes(before, tutorialBoard), index);
   }
 
   function showHint(message) {

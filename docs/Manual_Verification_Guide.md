@@ -62,10 +62,13 @@ Run these after any change near gameplay, to confirm nothing regressed.
 
 ### Onboarding (First Light)
 - After the console reset + reload, the tutorial appears once.
-- Looping preview reads as one calm beat (neighbours dim/glow, "Tap" on target); the highlighted target
-  stays tappable mid-animation.
-- 2-move guided solve completes → "You're ready" → Start Darkenn hands off to a normal puzzle; tutorial
-  doesn't reappear on next reload.
+- The live game grid is never rendered above or behind the First Light intro.
+- The anti-diagonal tutorial starts with top-right, center, and bottom-left lit.
+- Each 4-second preview holds the untouched board for 0.5 seconds, then shows target emphasis → Tap/press
+  → target dim → lit-neighbour dim → unlit-neighbour glow → completed hold → shared reset.
+- The highlighted target stays tappable throughout the preview; wrong tiles do not change the board.
+- 3-move guided solve (center → top-right → bottom-left) completes → "You're ready" → Start Darkenn
+  hands off to a normal puzzle; tutorial doesn't reappear on next reload.
 - **Reduced motion:** preview is a static readable frame, no loop, no bounce — rule still clear.
 
 ### Sound
