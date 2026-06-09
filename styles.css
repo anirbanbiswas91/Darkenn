@@ -62,6 +62,7 @@ html {
 }
 
 body {
+  position: relative;
   min-height: 100vh;
   margin: 0;
   padding-bottom: var(--footer-height);
@@ -1671,29 +1672,28 @@ body.is-solving-transition::after {
   }
 }
 
-/* ===== Sound mute toggle — fixed top-right corner ===== */
+/* ===== Sound mute toggle — page top-right corner ===== */
 /*
- * .sound-toggle-anchor is a zero-size fixed element anchored to top-right of
- * the viewport. The button is absolute inside it. This pattern is immune to
- * ancestors with transform/will-change/overflow that would break position:fixed
- * directly on the button (a common iOS Safari / mobile Chromium pitfall).
+ * Anchor the control to the document rather than the viewport. It remains in
+ * the website header corner and scrolls away with that header, so it cannot
+ * float over the board, controls, or setup cards later in the page.
  */
 .sound-toggle-anchor {
-  position: fixed;
+  position: absolute;
   top: 0;
   right: 0;
   width: 0;
   height: 0;
-  z-index: 9999;
+  z-index: 20;
   pointer-events: none;
 }
 
 .sound-toggle {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 0;                   /* stacking inside the anchor — anchor owns the z-index */
-  pointer-events: auto;         /* re-enable clicks (parent anchor has pointer-events:none) */
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 0;
+  pointer-events: auto;
   width: 44px;
   height: 44px;
   padding: 0;
