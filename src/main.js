@@ -1,11 +1,11 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1d";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1e";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-r1d";
+import { createInitialState } from "./state.js?v=daily-r1e";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -26,7 +26,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1d";
+} from "./ui.js?v=daily-r1e";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";

@@ -806,7 +806,7 @@ button:focus-visible,
 .decor-lotus {
   width: clamp(165px, 12.75vw, 216px);
   height: clamp(90px, 7vw, 118px);
-  margin-top: -29px;
+  margin-top: 0;
   margin-bottom: clamp(8px, 1vw, 14px);
   opacity: 1;
   filter: contrast(1.71) saturate(2.5) brightness(0.80);
@@ -1256,15 +1256,12 @@ body.is-solving-transition::after {
   color: #d96a6a;
 }
 
-/* Lotus divider between stats and action button */
+/* Lotus divider between stats and action button.
+   Transparent padding is now only 6px (image cropped) — no negative margins needed. */
 .modal-lotus-divider {
-  width: 158px;    /* 350% × 1.25 = 437.5% of original 36px */
-  height: 114px;   /* 350% × 1.25 = 437.5% of original 26px */
-  /*
-   * Negative margins cancel the webp's transparent padding (~25px top, ~33px bottom)
-   * so the visible flower sits ~5px from the Time row above and ~5px from New Puzzle below.
-   */
-  margin: -20px auto -28px;
+  width: 158px;
+  height: 58px;
+  margin: 0 auto;
   background: url('./assets/theme-zen/art/lotus-ornament.webp') center / contain no-repeat;
   opacity: 0.55;
   filter: sepia(1) saturate(2.5) brightness(1.3);
@@ -2624,10 +2621,10 @@ body.is-solving-transition::after {
   cursor: default;
 }
 
-/* Non-selected slot: muted text. */
+/* Non-selected slot: dark ink so both options are clearly readable. */
 .lotus-mode-control[data-selected="left"] .lotus-mode-option:last-child,
 .lotus-mode-control[data-selected="right"] .lotus-mode-option:first-child {
-  color: var(--muted);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -2687,11 +2684,13 @@ body.is-solving-transition::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: min(62vw, 520px);
+  width: 100%;
+  aspect-ratio: 1;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   background: rgba(16, 20, 20, 0.82);
   padding: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 36px);
+  box-sizing: border-box;
   text-align: center;
 }
 
