@@ -4,7 +4,7 @@
 > humans don't plan against features that aren't there. If you change what's wired, update this file in
 > the same PR. Keep it factual and present-tense; put aspirations in the Design Document, not here.
 
-_Last verified: 2026-06-09 against branch `feature/first-light-three-step-choreography`._
+_Last verified: 2026-06-10 against branch `fix/sound-toggle-fixed-corner-v2`._
 
 ## TL;DR
 
@@ -41,8 +41,9 @@ gameplay** and reflects an **older** design than the current roadmap.
 - **Onboarding** — animated "First Light" tutorial with an anti-diagonal 3×3 board and a guided
   center → top-right → bottom-left solve. It owns the board frame before the live puzzle renders and is
   shown once (gated by `darkenn:onboarding:v1`). (`onboarding.js`)
-- **Sound** — tile / solved / start cues, lazy-loaded after first gesture, with a viewport-sticky mute
-  toggle (default on, pref in `darkenn:sound:v1`). (`sound.js`)
+- **Sound** — tile / solved / start cues, lazy-loaded after first gesture, with a page-anchored mute
+  toggle in the website's top-right header corner (default on, pref in `darkenn:sound:v1`). It scrolls
+  away with the header rather than floating over gameplay. (`sound.js`)
 - **Accessibility** — `aria-*` on cells/stats/modals; every animation has a `prefers-reduced-motion` path.
 - **Share-by-URL** — `?grid=&difficulty=` params hydrate state then are stripped from the address bar.
 
@@ -104,10 +105,12 @@ is **not** defined in `createInitialState()` — harmless only because that code
   rebased clean onto `main`).
 - `fix/sound-newpuzzle-mute-button` — merged (PR #24).
 - Recent merged work: sound effects (PRs #22/#23), mute-button sticky fix (#24).
+- `fix/sound-toggle-fixed-corner-v2` — follow-up that removes the viewport-sticky behavior so the mute
+  control no longer overlays gameplay while scrolling.
 
 ## Asset cache-busting (current tokens)
 
-`index.html` currently points at `styles.css?v=first-light-r5-20260609` and
+`index.html` currently points at `styles.css?v=sound-corner-r4-20260610` and
 `src/main.js?v=first-light-r4-20260609`; `main.js` imports `./onboarding.js?v=r13`,
 `./ui.js?v=share-r2`, `./inkTransition.js?v=r3`. **These move every time the relevant file changes** —
 re-read the files rather than trusting these exact strings.

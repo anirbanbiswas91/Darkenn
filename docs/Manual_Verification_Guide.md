@@ -73,7 +73,8 @@ Run these after any change near gameplay, to confirm nothing regressed.
 
 ### Sound
 - Default on. Tile/solve/start cues play. Mute toggle flips state and **persists** across reload. Toggle
-  stays pinned to the top-right corner while scrolling (it's viewport-sticky).
+  sits in the website's top-right header corner. Scroll past the header and confirm it leaves the
+  viewport instead of floating over the board, controls, setup cards, or stats.
 
 ### Share
 - Win modal Share uses the native sheet where available, else copies a URL with `?grid=&difficulty=` and
