@@ -23,7 +23,7 @@ import {
 } from "./ui.js?v=share-r2";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
-import { createOnboarding } from "./onboarding.js?v=r12";
+import { createOnboarding } from "./onboarding.js?v=r13";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
 const state = createInitialState();
@@ -38,7 +38,15 @@ const elements = {
 
 function renderGame(animCtx = null) {
   document.title = APP_NAME;
-  renderBoard(state, { onCellClick: handleCellClick }, animCtx);
+  const board = document.querySelector("#board");
+  if (onboarding.isActive()) {
+    // First Light owns the board frame until it exits. Avoid building the live
+    // puzzle behind the tutorial during the first visit.
+    if (board) board.hidden = true;
+  } else {
+    if (board) board.hidden = false;
+    renderBoard(state, { onCellClick: handleCellClick }, animCtx);
+  }
   renderStats(state);
 }
 
@@ -363,6 +371,8 @@ function _updateSoundToggleUI(btn) {
 }
 
 function init() {
+  const showOnboarding = onboarding.shouldShow();
+
   applyLocalStats(loadLocalStats());
   applyUrlParams();
   startNewPuzzle();
@@ -371,6 +381,7 @@ function init() {
   wireActionButtons();
   wireModalButtons();
   wireSoundToggle();
+  if (showOnboarding) onboarding.start();
   renderGame();
   wirePanelHeightSync();
 
@@ -378,9 +389,6 @@ function init() {
   // sound plays instantly without a perceptible delay.
   document.addEventListener("click", initSounds, { once: true });
 
-  if (onboarding.shouldShow()) {
-    onboarding.start();
-  }
 }
 
 init();

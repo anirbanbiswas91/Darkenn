@@ -4,7 +4,7 @@
 > humans don't plan against features that aren't there. If you change what's wired, update this file in
 > the same PR. Keep it factual and present-tense; put aspirations in the Design Document, not here.
 
-_Last verified: 2026-06-08 against branch `feature/first-light-toggle-animation` (HEAD `1ea528a`)._
+_Last verified: 2026-06-09 against branch `feature/first-light-three-step-choreography`._
 
 ## TL;DR
 
@@ -38,8 +38,9 @@ gameplay** and reflects an **older** design than the current roadmap.
 - **On-tap bounce** animation, staggered by distance from the clicked cell. (`ui.js`)
 - **Win flow** — ink-bloom transition then a win modal with run stats and a Share button
   (Web Share API → clipboard fallback). (`inkTransition.js`, `ui.js`, `main.js`)
-- **Onboarding** — animated "First Light" tutorial, owns its own DOM and a tiny 3×3 board; shown once
-  (gated by `darkenn:onboarding:v1`). (`onboarding.js`)
+- **Onboarding** — animated "First Light" tutorial with an anti-diagonal 3×3 board and a guided
+  center → top-right → bottom-left solve. It owns the board frame before the live puzzle renders and is
+  shown once (gated by `darkenn:onboarding:v1`). (`onboarding.js`)
 - **Sound** — tile / solved / start cues, lazy-loaded after first gesture, with a viewport-sticky mute
   toggle (default on, pref in `darkenn:sound:v1`). (`sound.js`)
 - **Accessibility** — `aria-*` on cells/stats/modals; every animation has a `prefers-reduced-motion` path.
@@ -106,7 +107,7 @@ is **not** defined in `createInitialState()` — harmless only because that code
 
 ## Asset cache-busting (current tokens)
 
-`index.html` currently points at `styles.css?v=first-light-r4-20260608` and
-`src/main.js?v=first-light-r3-20260608`; `main.js` imports `./onboarding.js?v=r12`,
+`index.html` currently points at `styles.css?v=first-light-r5-20260609` and
+`src/main.js?v=first-light-r4-20260609`; `main.js` imports `./onboarding.js?v=r13`,
 `./ui.js?v=share-r2`, `./inkTransition.js?v=r3`. **These move every time the relevant file changes** —
 re-read the files rather than trusting these exact strings.
