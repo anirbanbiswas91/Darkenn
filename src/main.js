@@ -1,11 +1,11 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1c";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1d";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-r1c";
+import { createInitialState } from "./state.js?v=daily-r1d";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -26,7 +26,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1c";
+} from "./ui.js?v=daily-r1d";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -591,19 +591,24 @@ function wireLotusMode() {
   const option1 = document.querySelector('#mode-option-1');
   const option2 = document.querySelector('#mode-option-2');
 
-  // Option 1 is always the current mode (already selected) — no-op.
-  if (option1) option1.addEventListener('click', () => {});
+  // Left slot: Casual Mode (selected, no-op) in casual; Casual Mode (switch) in daily idle;
+  // "Forfeit Daily" (action) in daily running.
+  if (option1) {
+    option1.addEventListener('click', () => {
+      if (state.gameMode === 'casual') return; // already selected
+      if (isDailyRunning()) {
+        requestForfeitDaily('forfeit-button', returnToDailyIdle);
+      } else {
+        setGameMode('casual'); // daily idle → switch back to casual
+      }
+    });
+  }
 
-  // Option 2 is the available action; its meaning depends on current state.
+  // Right slot: Daily Challenge (switch) in casual; Daily Challenge (selected, no-op) in daily.
   if (option2) {
     option2.addEventListener('click', () => {
-      if (state.gameMode === 'casual') {
-        setGameMode('daily');
-      } else if (state.dailyStatus !== 'running') {
-        setGameMode('casual');
-      } else {
-        requestForfeitDaily('forfeit-button', returnToDailyIdle);
-      }
+      if (state.gameMode === 'daily') return; // already selected (or running)
+      setGameMode('daily');
     });
   }
 }

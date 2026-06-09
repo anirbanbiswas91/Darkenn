@@ -618,7 +618,7 @@ button:focus-visible,
 .board-zone {
   display: grid;
   justify-items: center;
-  gap: clamp(6px, 0.8vw, 8px);
+  gap: 6px;
   min-width: 0;
   margin-top: 0;
 }
@@ -2531,10 +2531,9 @@ body.is-solving-transition::after {
   display: none;
 }
 
-/* Pull the lotus + toggle up so they sit close under the board with balanced
-   spacing (the toggle should not drift toward the footer). */
+/* Equal 6px gap above the lotus-container, matching the board-zone grid gap. */
 .lotus-container.is-shifted {
-  margin-top: -14px;
+  margin-top: 0;
 }
 
 /* The lotus is purely decorative — no longer interactive. */
@@ -2548,36 +2547,18 @@ body.is-solving-transition::after {
   transition: filter 320ms ease;
 }
 
-/* Committed Daily run — the lotus glows warmly to signal a live, eligible attempt. */
+/* Committed Daily run — deep shadow grounds the lotus, conveying an active attempt. */
 .lotus-ornament.is-committed .decor-lotus {
-  filter: contrast(1.71) saturate(2.5) brightness(0.9)
-    drop-shadow(0 0 12px rgba(244, 186, 98, 0.6))
-    drop-shadow(0 0 24px rgba(244, 186, 98, 0.32));
-  animation: lotusCommittedPulse 2.6s ease-in-out infinite;
+  filter: contrast(1.3) brightness(0.76)
+    drop-shadow(0 0 5px rgba(20, 28, 26, 0.72))
+    drop-shadow(0 3px 10px rgba(20, 28, 26, 0.48));
 }
 
-@keyframes lotusCommittedPulse {
-  0%, 100% {
-    filter: contrast(1.71) saturate(2.5) brightness(0.88)
-      drop-shadow(0 0 9px rgba(244, 186, 98, 0.45))
-      drop-shadow(0 0 18px rgba(244, 186, 98, 0.22));
-  }
-  50% {
-    filter: contrast(1.71) saturate(2.5) brightness(0.95)
-      drop-shadow(0 0 16px rgba(244, 186, 98, 0.7))
-      drop-shadow(0 0 30px rgba(244, 186, 98, 0.4));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lotus-ornament.is-committed .decor-lotus {
-    animation: none;
-  }
-}
-
-/* Segmented pill — calm ivory track with a warm border. Thin and symmetrical:
-   a fixed track width with both halves flexing to equal size. */
+/* Slider track — ivory pill with a calm border. Thin and symmetrical:
+   fixed width, both slots flex to equal size. Position relative anchors the
+   sliding thumb. */
 .lotus-mode-control {
+  position: relative;
   display: flex;
   align-items: stretch;
   gap: 4px;
@@ -2590,7 +2571,30 @@ body.is-solving-transition::after {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 14px rgba(65, 58, 45, 0.06);
 }
 
+/* Sliding pill — absolutely positioned, transitions between left and right slot. */
+.toggle-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 5px);
+  background: linear-gradient(180deg, #6c7e65, var(--sage-dark));
+  border-radius: calc(var(--radius-md) - 5px);
+  border: 1px solid rgba(64, 83, 63, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(64, 83, 63, 0.2);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Slide the pill to the right slot. */
+.lotus-mode-control[data-selected="right"] .toggle-slider {
+  transform: translateX(calc(100% + 4px));
+}
+
 .lotus-mode-option {
+  position: relative;
+  z-index: 1;
   flex: 1 1 0;
   min-width: 0;
   display: inline-flex;
@@ -2598,7 +2602,7 @@ body.is-solving-transition::after {
   justify-content: center;
   min-height: 30px;
   padding: 0 8px;
-  border: 1px solid transparent;
+  border: none;
   border-radius: calc(var(--radius-md) - 5px);
   background: transparent;
   color: var(--muted);
@@ -2610,55 +2614,36 @@ body.is-solving-transition::after {
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  transition: color 150ms ease;
 }
 
-.lotus-mode-option:not(.is-active):not(.is-forfeit):hover {
-  color: var(--ink);
-  background: rgba(88, 108, 84, 0.08);
-}
-
-/* Selected mode — soft sage fill, ivory text. */
-.lotus-mode-option.is-active {
-  background: linear-gradient(180deg, #6c7e65, var(--sage-dark));
+/* Selected slot (under the pill): ivory text, non-interactive. */
+.lotus-mode-control[data-selected="left"] .lotus-mode-option:first-child,
+.lotus-mode-control[data-selected="right"] .lotus-mode-option:last-child {
   color: #fbf7ee;
-  border-color: rgba(64, 83, 63, 0.5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(64, 83, 63, 0.2);
   cursor: default;
 }
 
-/* Forfeit option — restrained amber outline on charcoal, no bright red. */
+/* Non-selected slot: muted text. */
+.lotus-mode-control[data-selected="left"] .lotus-mode-option:last-child,
+.lotus-mode-control[data-selected="right"] .lotus-mode-option:first-child {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Forfeit action: amber text overrides the muted default. */
 .lotus-mode-option.is-forfeit {
   color: var(--amber);
-  border-color: rgba(244, 186, 98, 0.5);
-  background: rgba(32, 38, 36, 0.9);
+  cursor: pointer;
 }
 
 .lotus-mode-option.is-forfeit:hover {
-  border-color: var(--amber);
-  background: rgba(32, 38, 36, 1);
-}
-
-/* Locked active state during a running Daily — selected but visibly not switchable. */
-.lotus-mode-option.daily-control-locked.is-active {
-  opacity: 0.92;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(244, 186, 98, 0.18);
+  color: var(--amber-deep);
 }
 
 .lotus-mode-option:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
-}
-
-.lotus-mode-helper {
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--font-ui);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  text-align: center;
 }
 
 /* New Puzzle relabeled to "Forfeit Daily" during a running Daily attempt:

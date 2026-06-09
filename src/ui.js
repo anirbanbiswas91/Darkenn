@@ -24,9 +24,9 @@ const modalShareButton = document.querySelector("#modal-share");
 const toastElement = document.querySelector("#toast");
 const dailyOverlayElement = document.querySelector("#daily-overlay");
 const lotusOrnamentElement = document.querySelector("#lotus-ornament");
+const lotusModeSwitcherElement = document.querySelector("#lotus-mode-control");
 const modeOption1Element = document.querySelector("#mode-option-1");
 const modeOption2Element = document.querySelector("#mode-option-2");
-const lotusModeHelperElement = document.querySelector("#lotus-mode-helper");
 const newPuzzleButtons = document.querySelectorAll('[data-action="new-puzzle"]');
 const resetButtons = document.querySelectorAll('[data-action="reset"]');
 const hintButtons = document.querySelectorAll('[data-action="hint"]');
@@ -41,52 +41,41 @@ const cellAnimations = new Map();
 const STAGGER_MS = 80;
 const TOGGLE_DURATION_MS = 180;
 
-// Renders the segmented mode control beneath the lotus across three states:
-//   casual           -> [Casual Mode*]  [Daily Challenge]
-//   daily idle       -> [Daily Challenge*]  [Casual Mode]
-//   daily running    -> [Daily Challenge* (locked)]  [Forfeit Daily]
-// Option 1 is always the current mode (selected, no-op); Option 2 is the action.
+// Renders the slider mode control beneath the lotus across three states:
+//   casual        -> (Casual Mode) | Daily Challenge  [pill on left]
+//   daily idle    -> Casual Mode | (Daily Challenge)  [pill on right]
+//   daily running -> Forfeit Daily | (Daily Challenge) [pill on right; left slot is forfeit action]
+// The pill slides left↔right; labels are fixed except left slot becomes "Forfeit Daily" when running.
 export function renderModeToggle(state) {
   if (!modeOption1Element || !modeOption2Element) return;
   const isDaily = state.gameMode === 'daily';
   const isRunning = isDaily && state.dailyStatus === 'running';
 
-  // Option 1 — always the currently selected mode.
-  modeOption1Element.textContent = isDaily ? 'Daily Challenge' : 'Casual Mode';
-  modeOption1Element.classList.add('is-active');
-  modeOption1Element.setAttribute('aria-pressed', 'true');
-  modeOption1Element.classList.toggle('daily-control-locked', isRunning);
+  // Slide the pill: left for casual, right for daily (any daily status).
+  if (lotusModeSwitcherElement) {
+    lotusModeSwitcherElement.dataset.selected = isDaily ? 'right' : 'left';
+  }
 
-  // Option 2 — the available action (switch mode, or forfeit while running).
-  modeOption2Element.classList.remove('is-active');
-  modeOption2Element.setAttribute('aria-pressed', 'false');
-  modeOption2Element.classList.toggle('is-forfeit', isRunning);
+  // Option 1 (left slot): "Casual Mode" normally; "Forfeit Daily" when a run is active.
   if (isRunning) {
-    modeOption2Element.textContent = 'Forfeit Daily';
-    modeOption2Element.setAttribute('aria-label', 'Forfeit Daily Challenge');
-  } else if (isDaily) {
-    modeOption2Element.textContent = 'Casual Mode';
-    modeOption2Element.setAttribute('aria-label', 'Switch to Casual Mode');
+    modeOption1Element.textContent = 'Forfeit Daily';
+    modeOption1Element.classList.add('is-forfeit');
+    modeOption1Element.setAttribute('aria-label', 'Forfeit Daily Challenge');
+    modeOption1Element.setAttribute('aria-pressed', 'false');
   } else {
-    modeOption2Element.textContent = 'Daily Challenge';
-    modeOption2Element.setAttribute('aria-label', 'Switch to Daily Challenge');
+    modeOption1Element.textContent = 'Casual Mode';
+    modeOption1Element.classList.remove('is-forfeit');
+    modeOption1Element.removeAttribute('aria-label');
+    modeOption1Element.setAttribute('aria-pressed', String(!isDaily));
   }
 
-  // Helper line — only shown when it adds meaning.
-  if (lotusModeHelperElement) {
-    if (isRunning) {
-      lotusModeHelperElement.textContent = 'Daily attempt in progress.';
-      lotusModeHelperElement.hidden = false;
-    } else if (!isDaily) {
-      lotusModeHelperElement.textContent = 'Practice freely.';
-      lotusModeHelperElement.hidden = false;
-    } else {
-      lotusModeHelperElement.hidden = true;
-    }
-  }
+  // Option 2 (right slot): always "Daily Challenge".
+  modeOption2Element.textContent = 'Daily Challenge';
+  modeOption2Element.classList.remove('is-forfeit');
+  modeOption2Element.setAttribute('aria-pressed', String(isDaily));
+  modeOption2Element.removeAttribute('aria-label');
 
-  // Lotus is purely decorative — its glow lights up to signal a committed
-  // (running) Daily attempt, then settles back when idle/solved/casual.
+  // Lotus: dark shadow on committed run, normal otherwise.
   if (lotusOrnamentElement) {
     lotusOrnamentElement.classList.toggle('is-committed', isRunning);
   }
