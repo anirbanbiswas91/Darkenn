@@ -804,10 +804,10 @@ button:focus-visible,
 }
 
 .decor-lotus {
-  width: clamp(165px, 12.75vw, 216px);
-  height: clamp(90px, 7vw, 118px);
+  width: clamp(58px, 4.46vw, 76px);
+  height: clamp(32px, 2.45vw, 41px);
   margin-top: 0;
-  margin-bottom: clamp(8px, 1vw, 14px);
+  margin-bottom: clamp(3px, 0.35vw, 5px);
   opacity: 1;
   filter: contrast(1.71) saturate(2.5) brightness(0.80);
   mix-blend-mode: multiply;
@@ -1388,12 +1388,9 @@ body.is-solving-transition::after {
     display: contents;
   }
 
-  /* Pull the first card up under the lotus. The lotus webp has ~29% transparent padding
-     below the visible flower, so the *perceived* gap (flower -> card) was ~34px even with a
-     small structural gap. This negative margin closes the dead transparent band, leaving an
-     ~8px gap (~75% less) without touching the flower. Only this gap is affected. */
+  /* The compact lotus no longer needs the old large-image padding correction. */
   .decor-lotus {
-    margin-bottom: -36px;
+    margin-bottom: 0;
   }
 
   /* Target order: Board(+Quick Actions) -> Puzzle Setup -> Stats -> Leaderboard */
@@ -2615,15 +2612,15 @@ body.is-solving-transition::after {
 }
 
 /* Selected slot (under the pill): ivory text, non-interactive. */
-.lotus-mode-control[data-selected="left"] .lotus-mode-option:first-child,
-.lotus-mode-control[data-selected="right"] .lotus-mode-option:last-child {
+.lotus-mode-control[data-selected="left"] #mode-option-1,
+.lotus-mode-control[data-selected="right"] #mode-option-2 {
   color: #fbf7ee;
   cursor: default;
 }
 
 /* Non-selected slot: dark ink so both options are clearly readable. */
-.lotus-mode-control[data-selected="left"] .lotus-mode-option:last-child,
-.lotus-mode-control[data-selected="right"] .lotus-mode-option:first-child {
+.lotus-mode-control[data-selected="left"] #mode-option-2,
+.lotus-mode-control[data-selected="right"] #mode-option-1 {
   color: var(--ink);
   cursor: pointer;
 }
