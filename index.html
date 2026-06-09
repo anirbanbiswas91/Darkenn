@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=daily-r1a-first-light-sound-r1">
+  <link rel="stylesheet" href="styles.css?v=daily-r1b-first-light-sound-r1">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -232,6 +232,25 @@
     </section>
   </div>
 
+  <div class="modal-overlay" id="forfeit-modal" aria-hidden="true">
+    <section class="win-modal forfeit-modal" role="dialog" aria-modal="true" aria-labelledby="forfeit-modal-title">
+      <div class="modal-ornament" aria-hidden="true"></div>
+
+      <div class="modal-copy">
+        <p class="eyebrow">Daily Challenge</p>
+        <h2 id="forfeit-modal-title">Daily attempt in progress</h2>
+        <p>Forfeiting ends today&rsquo;s leaderboard-eligible run.</p>
+      </div>
+
+      <div class="modal-lotus-divider" aria-hidden="true"></div>
+
+      <div class="modal-actions">
+        <button class="primary-button" type="button" id="forfeit-continue-btn">Continue Challenge</button>
+        <button class="ghost-button daily-forfeit-action" type="button" id="forfeit-confirm-btn">Forfeit Daily</button>
+      </div>
+    </section>
+  </div>
+
   <svg id="ink-overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <!-- Outer bleed: very large smudges, heavily holed (board shows through), big blur -->
@@ -368,6 +387,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=daily-r1a-first-light-r1"></script>
+  <script type="module" src="src/main.js?v=daily-r1b-first-light-r1"></script>
 </body>
 </html>

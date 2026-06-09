@@ -1,11 +1,11 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1a";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1b";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js";
+import { createInitialState } from "./state.js?v=daily-r1b";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -14,7 +14,10 @@ import {
 import { createTimer } from "./timer.js";
 import {
   bindModalHandlers,
+  bindForfeitHandlers,
   hideWinModal,
+  showForfeitModal,
+  hideForfeitModal,
   renderBoard,
   renderModeToggle,
   renderDailyActionStates,
@@ -22,7 +25,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1a";
+} from "./ui.js?v=daily-r1b";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -37,6 +40,22 @@ const ritualMenu = createRitualMenu({
   onReplayFirstLight: replayFirstLight,
   onBlocked: () => showToast("Finish or forfeit the Daily Challenge first."),
 });
+
+// Anti-exploit: remember which Daily puzzles have already been revealed this session.
+// The first reveal of a `${puzzleKey}:${gridSize}:${difficulty}` is leaderboard-eligible;
+// any later reveal (after a forfeit / mode switch / setup change) is practice-only.
+// Cross-reload persistence arrives in Sprint 4.
+const committedDailyKeys = new Set();
+// Holds the action to run once a forfeit is confirmed: { reason, followUp }.
+let pendingForfeit = null;
+
+function dailyKey() {
+  return `${state.puzzleKey}:${state.gridSize}:${state.difficulty}`;
+}
+
+function isDailyRunning() {
+  return state.gameMode === "daily" && state.dailyStatus === "running";
+}
 
 const elements = {
   gridSizeButtons: document.querySelectorAll("[data-grid-size]"),
@@ -101,7 +120,8 @@ function resetLifecycle() {
 
 function handleCellClick(index) {
   if (state.solved) return;
-  if (state.gameMode === 'daily' && !state.challengeStarted) return;
+  // In Daily, cells are only live once the attempt is committed (running).
+  if (state.gameMode === 'daily' && state.dailyStatus !== 'running') return;
 
   state.hintIndex = null;
 
@@ -120,11 +140,19 @@ function handleCellClick(index) {
   playSound("tile"); // subtle tap on every valid player move
 
   state.moves += 1;
+  if (state.gameMode === 'daily') state.moveSequence.push(index);
   state.solved = isBoardSolved(state.board);
 
   if (state.solved) {
     gameTimer.stop();
     state.timerSeconds = gameTimer.getSeconds();
+    if (state.gameMode === 'daily') {
+      // Commit the clean Daily result; eligibility survives only for a fair 4x4+ run.
+      state.dailyStatus = 'solved';
+      state.runEndedAt = Date.now();
+      state.leaderboardEligible =
+        state.leaderboardEligible && state.gridSize >= 4 && !state.usedHint && !state.usedSolver;
+    }
     updateLocalStatsAfterSolve();
     // handleScoreSubmission(); // leaderboard disabled for launch
   }
@@ -210,39 +238,63 @@ function startTimer() {
 }
 
 function setGridSize(size) {
-  if (!GRID_SIZE_OPTIONS.includes(size)) return;
+  if (!GRID_SIZE_OPTIONS.includes(size) || size === state.gridSize) return;
+  // Changing setup mid-attempt would break fairness — confirm a forfeit first.
+  if (isDailyRunning()) {
+    requestForfeitDaily('grid', () => applyGridSize(size));
+    return;
+  }
+  applyGridSize(size);
+}
 
+function applyGridSize(size) {
   state.gridSize = size;
-  if (state.gameMode === 'daily') state.challengeStarted = false;
-  startNewPuzzle();
+  if (state.gameMode === 'daily') {
+    enterDailyIdle();
+    maybeNotifyPracticeOnly();
+  } else {
+    startNewPuzzle();
+  }
   renderGame();
 }
 
 function setDifficulty(difficulty) {
-  if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty)) return;
+  if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty) || difficulty === state.difficulty) return;
+  if (isDailyRunning()) {
+    requestForfeitDaily('difficulty', () => applyDifficulty(difficulty));
+    return;
+  }
+  applyDifficulty(difficulty);
+}
 
+function applyDifficulty(difficulty) {
   state.difficulty = difficulty;
-  if (state.gameMode === 'daily') state.challengeStarted = false;
-  startNewPuzzle();
+  if (state.gameMode === 'daily') {
+    enterDailyIdle();
+  } else {
+    startNewPuzzle();
+  }
   renderGame();
+}
+
+// 3x3 is practice-only in Daily — surface it when relevant.
+function maybeNotifyPracticeOnly() {
+  if (state.gameMode === 'daily' && state.gridSize === 3) {
+    showToast('3×3 is practice-only. Daily rankings begin at 4×4.');
+  }
 }
 
 function handleAction(action) {
   if (onboarding.isActive()) return; // no-op Hint/New Puzzle/Reset during tutorial
 
-  // During a running Daily attempt the action buttons take on forfeit semantics:
-  // New Puzzle => Forfeit Daily (placeholder hook), Reset => disabled no-op.
-  if (state.gameMode === "daily" && state.challengeStarted) {
-    if (action === "new-puzzle") {
-      requestForfeitDaily();
-      return;
-    }
-    if (action === "reset") return; // Reset is disabled during Daily Challenge
+  // Daily mode routes the shared controls through the fairness state machine.
+  if (state.gameMode === "daily") {
+    handleDailyAction(action);
+    return;
   }
 
   if (action === "new-puzzle") {
     playSound("start");
-    if (state.gameMode === 'daily') state.challengeStarted = false;
     startNewPuzzle();
     renderGame();
     return;
@@ -257,6 +309,35 @@ function handleAction(action) {
   if (action === "hint") {
     showHint();
   }
+}
+
+function handleDailyAction(action) {
+  if (action === "hint") {
+    showHint(); // always toasts "disabled" in Daily
+    return;
+  }
+
+  if (state.dailyStatus === "running") {
+    // New Puzzle is relabeled "Forfeit Daily"; Reset is blocked outright.
+    if (action === "new-puzzle") {
+      requestForfeitDaily("new-puzzle", returnToDailyIdle);
+    } else if (action === "reset") {
+      showToast("Reset is disabled during Daily Challenge");
+    }
+    return;
+  }
+
+  if (state.dailyStatus === "solved") {
+    // Either button starts a fresh (hidden) attempt for today.
+    returnToDailyIdle();
+    return;
+  }
+
+  // dailyStatus === 'idle' — today's puzzle is fixed; never regenerate a Daily board.
+  if (action === "new-puzzle") {
+    showToast("Today’s Daily puzzle is fixed.");
+  }
+  // reset in idle is a no-op (board is already hidden, nothing to restore).
 }
 
 function showHint() {
@@ -309,7 +390,10 @@ function wireModalButtons() {
     onNewPuzzle: () => {
       hideWinModal();
       playSound("start");
-      if (state.gameMode === 'daily') state.challengeStarted = false;
+      if (state.gameMode === 'daily') {
+        returnToDailyIdle();
+        return;
+      }
       startNewPuzzle();
       renderGame();
     },
@@ -404,22 +488,83 @@ function exitOnboarding() {
   renderGame();
 }
 
-function setGameMode(mode) {
-  if (!GAME_MODES.includes(mode) || mode === state.gameMode) return;
-  state.gameMode = mode;
+// Resets the Daily run back to a fresh, hidden pre-start state. The board is
+// regenerated so a puzzle is ready to reveal on the next Start Challenge.
+function enterDailyIdle({ regenerate = true } = {}) {
+  state.dailyStatus = 'idle';
   state.challengeStarted = false;
-  if (mode === 'daily') {
-    state.puzzleKey = getPuzzleKeyUTC();
-  }
-  startNewPuzzle();
+  state.dailyAttemptCommitted = false;
+  state.leaderboardEligible = false;
+  state.runStartedAt = null;
+  state.runEndedAt = null;
+  state.moveSequence = [];
+  if (regenerate) startNewPuzzle();
+}
+
+function returnToDailyIdle() {
+  enterDailyIdle();
   renderGame();
 }
 
-// Sprint 1a placeholder — wires the forfeit *intent* without changing game state.
-// Sprint 1b will implement the real forfeit (stop timer, mark forfeited, reveal result).
-function requestForfeitDaily() {
-  console.debug('[Darkenn] requestForfeitDaily() — placeholder (Sprint 1b wires real behavior)');
-  showToast('Forfeit Daily — confirmation coming soon');
+function doSetGameMode(mode) {
+  state.gameMode = mode;
+  if (mode === 'daily') {
+    state.puzzleKey = getPuzzleKeyUTC();
+    enterDailyIdle();
+    maybeNotifyPracticeOnly();
+  } else {
+    state.challengeStarted = false;
+    startNewPuzzle();
+  }
+  renderGame();
+}
+
+function setGameMode(mode) {
+  if (!GAME_MODES.includes(mode) || mode === state.gameMode) return;
+  // Leaving a committed Daily attempt for Casual requires a forfeit.
+  if (isDailyRunning() && mode === 'casual') {
+    requestForfeitDaily('switch-casual', () => doSetGameMode('casual'));
+    return;
+  }
+  doSetGameMode(mode);
+}
+
+// ----- Forfeit flow -----
+
+// Opens the confirmation dialog (when running) and remembers the follow-up to run
+// once the player confirms. If no attempt is running, the follow-up runs immediately.
+function requestForfeitDaily(reason, followUp) {
+  if (!isDailyRunning()) {
+    followUp?.();
+    return;
+  }
+  pendingForfeit = { reason, followUp };
+  showForfeitModal();
+}
+
+function confirmForfeitDaily() {
+  hideForfeitModal();
+  const followUp = pendingForfeit?.followUp;
+  const reason = pendingForfeit?.reason;
+  pendingForfeit = null;
+  forfeitDaily(reason);
+  followUp?.();
+}
+
+// "Continue Challenge" — close the dialog and leave the run exactly as it was.
+function cancelForfeit() {
+  hideForfeitModal();
+  pendingForfeit = null;
+}
+
+function forfeitDaily(reason) {
+  gameTimer.stop();
+  state.timerSeconds = gameTimer.getSeconds();
+  state.dailyStatus = 'forfeited';
+  state.challengeStarted = false;
+  state.leaderboardEligible = false;
+  state.runEndedAt = Date.now();
+  console.debug(`[Darkenn] Daily forfeited (${reason ?? 'unknown'})`);
 }
 
 function wireLotusMode() {
@@ -435,19 +580,19 @@ function wireLotusMode() {
     option2.addEventListener('click', () => {
       if (state.gameMode === 'casual') {
         setGameMode('daily');
-      } else if (!state.challengeStarted) {
+      } else if (state.dailyStatus !== 'running') {
         setGameMode('casual');
       } else {
-        requestForfeitDaily();
+        requestForfeitDaily('forfeit-button', returnToDailyIdle);
       }
     });
   }
 
-  // Lotus forfeits only while a Daily attempt is running.
+  // Lotus is the primary anti-exploit affordance: while running it triggers forfeit.
   if (lotusBtn) {
     lotusBtn.addEventListener('click', () => {
-      if (state.gameMode === 'daily' && state.challengeStarted) {
-        requestForfeitDaily();
+      if (isDailyRunning()) {
+        requestForfeitDaily('lotus', returnToDailyIdle);
       }
     });
   }
@@ -457,9 +602,26 @@ function wireStartChallenge() {
   const btn = document.querySelector('#start-challenge-btn');
   if (!btn) return;
   btn.addEventListener('click', () => {
+    // Only a fresh, idle Daily can be started (prevents double-start / re-reveal).
+    if (state.gameMode !== 'daily' || state.dailyStatus !== 'idle') return;
+
+    const key = dailyKey();
+    const isReattempt = committedDailyKeys.has(key);
+    committedDailyKeys.add(key);
+
+    state.dailyStatus = 'running';
     state.challengeStarted = true;
-    state.challengeStartedAt = Date.now();
+    state.dailyAttemptCommitted = true;
+    state.runStartedAt = Date.now();
+    state.challengeStartedAt = state.runStartedAt;
+    state.runEndedAt = null;
+    state.moveSequence = [];
+    state.usedHint = false;
+    state.usedSolver = false;
     state.started = true;
+    // Eligible only on the first reveal of today's puzzle and for 4x4+ boards.
+    state.leaderboardEligible = !isReattempt && state.gridSize >= 4;
+
     startTimer();
     renderGame();
   });
@@ -491,6 +653,7 @@ function init() {
   wireDifficultyButtons();
   wireActionButtons();
   wireModalButtons();
+  bindForfeitHandlers({ onContinue: cancelForfeit, onConfirm: confirmForfeitDaily });
   wireLotusMode();
   wireStartChallenge();
   wireSoundToggle();

@@ -29,6 +29,9 @@ const modeOption2Element = document.querySelector("#mode-option-2");
 const lotusModeHelperElement = document.querySelector("#lotus-mode-helper");
 const newPuzzleButtons = document.querySelectorAll('[data-action="new-puzzle"]');
 const resetButtons = document.querySelectorAll('[data-action="reset"]');
+const forfeitModalElement = document.querySelector("#forfeit-modal");
+const forfeitContinueButton = document.querySelector("#forfeit-continue-btn");
+const forfeitConfirmButton = document.querySelector("#forfeit-confirm-btn");
 
 // DOM rendering helpers for the current playable Darkenn shell.
 
@@ -45,7 +48,7 @@ const TOGGLE_DURATION_MS = 180;
 export function renderModeToggle(state) {
   if (!modeOption1Element || !modeOption2Element) return;
   const isDaily = state.gameMode === 'daily';
-  const isRunning = isDaily && state.challengeStarted;
+  const isRunning = isDaily && state.dailyStatus === 'running';
 
   // Option 1 — always the currently selected mode.
   modeOption1Element.textContent = isDaily ? 'Daily Challenge' : 'Casual Mode';
@@ -99,7 +102,7 @@ export function renderModeToggle(state) {
 // During a running Daily attempt: New Puzzle becomes "Forfeit Daily" and Reset
 // shows an elegant disabled state. Restores normal labels/styles otherwise.
 export function renderDailyActionStates(state) {
-  const isRunning = state.gameMode === 'daily' && state.challengeStarted;
+  const isRunning = state.gameMode === 'daily' && state.dailyStatus === 'running';
 
   newPuzzleButtons.forEach((btn) => {
     const label = btn.querySelector('.action-label');
@@ -196,9 +199,10 @@ export function renderBoard(state, handlers, animCtx = null) {
     });
   }
 
-  // Show daily overlay (hiding the board) when challenge has not been started yet.
+  // Show the daily overlay (hiding the board) only while a Daily attempt is idle —
+  // i.e. not yet started. Once running/solved the board stays revealed.
   if (dailyOverlayElement) {
-    const showOverlay = state.gameMode === 'daily' && !state.challengeStarted;
+    const showOverlay = state.gameMode === 'daily' && state.dailyStatus === 'idle';
     boardElement.hidden = showOverlay;
     dailyOverlayElement.hidden = !showOverlay;
   }
@@ -250,6 +254,38 @@ export function hideWinModal() {
 export function bindModalHandlers(handlers) {
   modalNewPuzzleButton.addEventListener("click", handlers.onNewPuzzle);
   if (handlers.onShare) modalShareButton.addEventListener("click", handlers.onShare);
+}
+
+// ----- Daily forfeit confirmation modal -----
+
+export function showForfeitModal() {
+  if (!forfeitModalElement) return;
+  forfeitModalElement.classList.add("is-visible");
+  forfeitModalElement.setAttribute("aria-hidden", "false");
+  // Default focus to the safe, non-destructive choice.
+  forfeitContinueButton?.focus();
+}
+
+export function hideForfeitModal() {
+  if (!forfeitModalElement) return;
+  forfeitModalElement.classList.remove("is-visible");
+  forfeitModalElement.setAttribute("aria-hidden", "true");
+}
+
+// onContinue = cancel (keep state unchanged); onConfirm = commit the forfeit.
+export function bindForfeitHandlers({ onContinue, onConfirm }) {
+  forfeitContinueButton?.addEventListener("click", onContinue);
+  forfeitConfirmButton?.addEventListener("click", onConfirm);
+  // Backdrop click is treated as "Continue" (the safe default).
+  forfeitModalElement?.addEventListener("click", (event) => {
+    if (event.target === forfeitModalElement) onContinue();
+  });
+  // Escape also cancels, but only while the dialog is open.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && forfeitModalElement?.classList.contains("is-visible")) {
+      onContinue();
+    }
+  });
 }
 
 let toastTimer = null;

@@ -24,5 +24,11 @@ export function createInitialState() {
     usedSolver: false,
     leaderboardEligible: false,
     puzzleKey: null,
+    // Daily fairness state machine (Sprint 1b)
+    dailyStatus: 'idle', // 'idle' | 'running' | 'solved' | 'forfeited'
+    dailyAttemptCommitted: false,
+    runStartedAt: null,
+    runEndedAt: null,
+    moveSequence: [],
   };
 }

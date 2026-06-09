@@ -1292,6 +1292,28 @@ body.is-solving-transition::after {
   border-color: #e0be64;
 }
 
+/* Daily forfeit confirmation: "Continue Challenge" inherits the prominent gold
+   primary; "Forfeit Daily" is a restrained amber-outline secondary (no red). */
+.forfeit-modal .modal-actions {
+  flex-wrap: wrap;
+}
+
+.forfeit-modal .modal-actions .ghost-button {
+  min-width: 150px;
+  width: auto;
+  padding: 0 24px;
+  background: transparent;
+  border-color: rgba(244, 186, 98, 0.5);
+  color: var(--amber);
+  box-shadow: none;
+}
+
+.forfeit-modal .modal-actions .ghost-button:hover {
+  transform: translateY(-1px);
+  background: rgba(244, 186, 98, 0.08);
+  border-color: var(--amber);
+}
+
 @media (max-width: 1120px) {
   :root {
     --app-top-space: clamp(12px, 2vw, 18px);
