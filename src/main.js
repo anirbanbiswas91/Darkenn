@@ -1,11 +1,11 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1b";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1c";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-r1b";
+import { createInitialState } from "./state.js?v=daily-r1c";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -21,11 +21,12 @@ import {
   renderBoard,
   renderModeToggle,
   renderDailyActionStates,
+  renderDailySetupLocks,
   renderStats,
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1b";
+} from "./ui.js?v=daily-r1c";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -57,6 +58,14 @@ function isDailyRunning() {
   return state.gameMode === "daily" && state.dailyStatus === "running";
 }
 
+// Daily's minimum eligible setup is 4x4 Medium: 3x3 is never allowed, and 4x4
+// Easy is excluded. Larger grids may use any difficulty.
+function isValidDailyConfig(gridSize, difficulty) {
+  if (gridSize < 4) return false;
+  if (gridSize === 4 && difficulty === "easy") return false;
+  return true;
+}
+
 const elements = {
   gridSizeButtons: document.querySelectorAll("[data-grid-size]"),
   difficultyButtons: document.querySelectorAll("[data-difficulty]"),
@@ -83,6 +92,7 @@ function renderGame(animCtx = null) {
   renderStats(state);
   renderModeToggle(state);
   renderDailyActionStates(state);
+  renderDailySetupLocks(state);
   ritualMenu.sync();
 }
 
@@ -239,6 +249,11 @@ function startTimer() {
 
 function setGridSize(size) {
   if (!GRID_SIZE_OPTIONS.includes(size) || size === state.gridSize) return;
+  // 3x3 is locked out of Daily entirely (below the eligible minimum).
+  if (state.gameMode === 'daily' && size === 3) {
+    showToast('Daily Challenge starts at 4×4 Medium');
+    return;
+  }
   // Changing setup mid-attempt would break fairness — confirm a forfeit first.
   if (isDailyRunning()) {
     requestForfeitDaily('grid', () => applyGridSize(size));
@@ -249,9 +264,12 @@ function setGridSize(size) {
 
 function applyGridSize(size) {
   state.gridSize = size;
+  // Keep Daily on a valid setup: dropping to 4x4 while on Easy bumps to Medium.
+  if (state.gameMode === 'daily' && !isValidDailyConfig(state.gridSize, state.difficulty)) {
+    state.difficulty = 'medium';
+  }
   if (state.gameMode === 'daily') {
     enterDailyIdle();
-    maybeNotifyPracticeOnly();
   } else {
     startNewPuzzle();
   }
@@ -260,6 +278,11 @@ function applyGridSize(size) {
 
 function setDifficulty(difficulty) {
   if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty) || difficulty === state.difficulty) return;
+  // Easy is locked out at 4x4 in Daily (below the eligible minimum).
+  if (state.gameMode === 'daily' && !isValidDailyConfig(state.gridSize, difficulty)) {
+    showToast('Daily Challenge starts at 4×4 Medium');
+    return;
+  }
   if (isDailyRunning()) {
     requestForfeitDaily('difficulty', () => applyDifficulty(difficulty));
     return;
@@ -275,13 +298,6 @@ function applyDifficulty(difficulty) {
     startNewPuzzle();
   }
   renderGame();
-}
-
-// 3x3 is practice-only in Daily — surface it when relevant.
-function maybeNotifyPracticeOnly() {
-  if (state.gameMode === 'daily' && state.gridSize === 3) {
-    showToast('3×3 is practice-only. Daily rankings begin at 4×4.');
-  }
 }
 
 function handleAction(action) {
@@ -510,8 +526,12 @@ function doSetGameMode(mode) {
   state.gameMode = mode;
   if (mode === 'daily') {
     state.puzzleKey = getPuzzleKeyUTC();
+    // Entering Daily from a sub-minimum setup (3x3, or 4x4 Easy) serves 4x4 Medium.
+    if (!isValidDailyConfig(state.gridSize, state.difficulty)) {
+      state.gridSize = 4;
+      state.difficulty = 'medium';
+    }
     enterDailyIdle();
-    maybeNotifyPracticeOnly();
   } else {
     state.challengeStarted = false;
     startNewPuzzle();
@@ -570,7 +590,6 @@ function forfeitDaily(reason) {
 function wireLotusMode() {
   const option1 = document.querySelector('#mode-option-1');
   const option2 = document.querySelector('#mode-option-2');
-  const lotusBtn = document.querySelector('#lotus-btn');
 
   // Option 1 is always the current mode (already selected) — no-op.
   if (option1) option1.addEventListener('click', () => {});
@@ -584,15 +603,6 @@ function wireLotusMode() {
         setGameMode('casual');
       } else {
         requestForfeitDaily('forfeit-button', returnToDailyIdle);
-      }
-    });
-  }
-
-  // Lotus is the primary anti-exploit affordance: while running it triggers forfeit.
-  if (lotusBtn) {
-    lotusBtn.addEventListener('click', () => {
-      if (isDailyRunning()) {
-        requestForfeitDaily('lotus', returnToDailyIdle);
       }
     });
   }
@@ -619,8 +629,8 @@ function wireStartChallenge() {
     state.usedHint = false;
     state.usedSolver = false;
     state.started = true;
-    // Eligible only on the first reveal of today's puzzle and for 4x4+ boards.
-    state.leaderboardEligible = !isReattempt && state.gridSize >= 4;
+    // Eligible only on the first reveal of today's puzzle at a valid setup (4x4 Medium+).
+    state.leaderboardEligible = !isReattempt && isValidDailyConfig(state.gridSize, state.difficulty);
 
     startTimer();
     renderGame();

@@ -23,12 +23,13 @@ const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 const modalShareButton = document.querySelector("#modal-share");
 const toastElement = document.querySelector("#toast");
 const dailyOverlayElement = document.querySelector("#daily-overlay");
-const lotusBtnElement = document.querySelector("#lotus-btn");
+const lotusOrnamentElement = document.querySelector("#lotus-ornament");
 const modeOption1Element = document.querySelector("#mode-option-1");
 const modeOption2Element = document.querySelector("#mode-option-2");
 const lotusModeHelperElement = document.querySelector("#lotus-mode-helper");
 const newPuzzleButtons = document.querySelectorAll('[data-action="new-puzzle"]');
 const resetButtons = document.querySelectorAll('[data-action="reset"]');
+const hintButtons = document.querySelectorAll('[data-action="hint"]');
 const forfeitModalElement = document.querySelector("#forfeit-modal");
 const forfeitContinueButton = document.querySelector("#forfeit-continue-btn");
 const forfeitConfirmButton = document.querySelector("#forfeit-confirm-btn");
@@ -84,18 +85,10 @@ export function renderModeToggle(state) {
     }
   }
 
-  // Lotus — inert except during a running Daily, where it becomes a forfeit affordance.
-  if (lotusBtnElement) {
-    lotusBtnElement.classList.toggle('is-forfeit', isRunning);
-    if (isRunning) {
-      lotusBtnElement.removeAttribute('aria-hidden');
-      lotusBtnElement.setAttribute('tabindex', '0');
-      lotusBtnElement.setAttribute('aria-label', 'Forfeit Daily Challenge');
-    } else {
-      lotusBtnElement.setAttribute('aria-hidden', 'true');
-      lotusBtnElement.setAttribute('tabindex', '-1');
-      lotusBtnElement.removeAttribute('aria-label');
-    }
+  // Lotus is purely decorative — its glow lights up to signal a committed
+  // (running) Daily attempt, then settles back when idle/solved/casual.
+  if (lotusOrnamentElement) {
+    lotusOrnamentElement.classList.toggle('is-committed', isRunning);
   }
 }
 
@@ -125,6 +118,51 @@ export function renderDailyActionStates(state) {
       btn.removeAttribute('aria-disabled');
       btn.removeAttribute('title');
       btn.removeAttribute('aria-label');
+    }
+  });
+
+  // Hints are never available in Daily — disable the button throughout the mode.
+  const isDaily = state.gameMode === 'daily';
+  hintButtons.forEach((btn) => {
+    btn.classList.toggle('daily-control-locked', isDaily);
+    if (isDaily) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('title', 'Hints are disabled in Daily Challenge');
+      btn.setAttribute('aria-label', 'Hints are disabled in Daily Challenge');
+    } else {
+      btn.removeAttribute('aria-disabled');
+      btn.removeAttribute('title');
+      btn.removeAttribute('aria-label');
+    }
+  });
+}
+
+// Daily has a minimum eligible setup (4x4 Medium). Disable the configs that fall
+// below it — 3x3 always, and Easy while on 4x4 — the same way Reset is locked.
+export function renderDailySetupLocks(state) {
+  const isDaily = state.gameMode === 'daily';
+
+  gridSizeButtons.forEach((btn) => {
+    const lock = isDaily && Number(btn.dataset.gridSize) === 3;
+    btn.classList.toggle('daily-control-locked', lock);
+    if (lock) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('title', 'Daily Challenge starts at 4×4 Medium');
+    } else {
+      btn.removeAttribute('aria-disabled');
+      btn.removeAttribute('title');
+    }
+  });
+
+  difficultyButtons.forEach((btn) => {
+    const lock = isDaily && state.gridSize === 4 && btn.dataset.difficulty === 'easy';
+    btn.classList.toggle('daily-control-locked', lock);
+    if (lock) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('title', 'Daily Challenge starts at 4×4 Medium');
+    } else {
+      btn.removeAttribute('aria-disabled');
+      btn.removeAttribute('title');
     }
   });
 }

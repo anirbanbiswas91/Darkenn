@@ -2524,82 +2524,88 @@ body.is-solving-transition::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(8px, 1vw, 12px);
+  gap: 6px;
 }
 
 .lotus-container[hidden] {
   display: none;
 }
 
-/* Pull the lotus up so it becomes the focal point now that the caption is gone. */
+/* Pull the lotus + toggle up so they sit close under the board with balanced
+   spacing (the toggle should not drift toward the footer). */
 .lotus-container.is-shifted {
-  margin-top: -6px;
+  margin-top: -14px;
 }
 
-/* The lotus is a button so it can become a forfeit affordance while a Daily runs,
-   but it is inert (decorative) in every other state. */
+/* The lotus is purely decorative — no longer interactive. */
 .lotus-ornament {
   display: block;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: default;
   line-height: 0;
-  border-radius: 12px;
-  -webkit-tap-highlight-color: transparent;
-  transition: filter 220ms ease, transform 220ms ease;
 }
 
 .lotus-ornament .decor-lotus {
   display: block;
+  transition: filter 320ms ease;
 }
 
-/* Forfeit affordance — restrained warm amber glow, never alarming. */
-.lotus-ornament.is-forfeit {
-  cursor: pointer;
+/* Committed Daily run — the lotus glows warmly to signal a live, eligible attempt. */
+.lotus-ornament.is-committed .decor-lotus {
+  filter: contrast(1.71) saturate(2.5) brightness(0.9)
+    drop-shadow(0 0 12px rgba(244, 186, 98, 0.6))
+    drop-shadow(0 0 24px rgba(244, 186, 98, 0.32));
+  animation: lotusCommittedPulse 2.6s ease-in-out infinite;
 }
 
-.lotus-ornament.is-forfeit .decor-lotus {
-  filter: contrast(1.71) saturate(2.5) brightness(0.86)
-    drop-shadow(0 0 10px rgba(244, 186, 98, 0.45));
+@keyframes lotusCommittedPulse {
+  0%, 100% {
+    filter: contrast(1.71) saturate(2.5) brightness(0.88)
+      drop-shadow(0 0 9px rgba(244, 186, 98, 0.45))
+      drop-shadow(0 0 18px rgba(244, 186, 98, 0.22));
+  }
+  50% {
+    filter: contrast(1.71) saturate(2.5) brightness(0.95)
+      drop-shadow(0 0 16px rgba(244, 186, 98, 0.7))
+      drop-shadow(0 0 30px rgba(244, 186, 98, 0.4));
+  }
 }
 
-.lotus-ornament.is-forfeit:hover {
-  transform: translateY(-1px);
+@media (prefers-reduced-motion: reduce) {
+  .lotus-ornament.is-committed .decor-lotus {
+    animation: none;
+  }
 }
 
-.lotus-ornament:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 4px;
-}
-
-/* Segmented pill — calm ivory track with a warm border. */
+/* Segmented pill — calm ivory track with a warm border. Thin and symmetrical:
+   a fixed track width with both halves flexing to equal size. */
 .lotus-mode-control {
-  display: inline-flex;
+  display: flex;
   align-items: stretch;
   gap: 4px;
-  padding: 4px;
+  width: 340px;
+  max-width: 100%;
+  padding: 3px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(247, 242, 233, 0.78));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 14px rgba(65, 58, 45, 0.06);
-  max-width: 100%;
 }
 
 .lotus-mode-option {
+  flex: 1 1 0;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 0 clamp(14px, 2vw, 22px);
+  min-height: 30px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: calc(var(--radius-md) - 5px);
   background: transparent;
   color: var(--muted);
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
@@ -2669,9 +2675,12 @@ body.is-solving-transition::after {
   box-shadow: 0 14px 26px rgba(32, 38, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Reset shown as elegantly disabled during a running Daily attempt. */
-.ghost-button.daily-control-locked {
-  opacity: 0.45;
+/* Controls locked out by Daily: Reset & Hint while running, and the sub-minimum
+   setup options (3×3 grid, 4×4 Easy). Shown elegantly disabled, still clickable
+   so a click can explain why via a toast. */
+.ghost-button.daily-control-locked,
+.option-button.daily-control-locked {
+  opacity: 0.4;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -2680,6 +2689,11 @@ body.is-solving-transition::after {
   transform: none;
   border-color: rgba(152, 146, 130, 0.4);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(252, 249, 242, 0.82));
+}
+
+.option-button.daily-control-locked:hover {
+  transform: none;
+  border-color: rgba(152, 146, 130, 0.4);
 }
 
 /* ===== Daily Challenge — pre-start board overlay ===== */
