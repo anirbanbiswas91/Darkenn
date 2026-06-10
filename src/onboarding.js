@@ -113,6 +113,14 @@ export function createOnboarding({ onExit }) {
     render();
   }
 
+  function replay() {
+    if (rootElement) return;
+    start();
+    requestAnimationFrame(() => {
+      document.querySelector("#onboarding-root .onboarding-light-button")?.focus();
+    });
+  }
+
   function isActive() {
     return rootElement !== null;
   }
@@ -430,5 +438,5 @@ export function createOnboarding({ onExit }) {
     requestAnimationFrame(() => button.focus());
   }
 
-  return { shouldShow, start, isActive };
+  return { shouldShow, start, replay, isActive };
 }

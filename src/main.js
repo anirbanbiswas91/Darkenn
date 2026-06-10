@@ -23,12 +23,18 @@ import {
 } from "./ui.js?v=share-r2";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
-import { createOnboarding } from "./onboarding.js?v=r13";
+import { createOnboarding } from "./onboarding.js?v=r14";
+import { createRitualMenu } from "./ritualMenu.js?v=r1";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
 const state = createInitialState();
 const gameTimer = createTimer();
 const onboarding = createOnboarding({ onExit: exitOnboarding });
+const ritualMenu = createRitualMenu({
+  isLocked: isRitualMenuLocked,
+  onReplayFirstLight: replayFirstLight,
+  onBlocked: () => showToast("Finish or forfeit the Daily Challenge first."),
+});
 
 const elements = {
   gridSizeButtons: document.querySelectorAll("[data-grid-size]"),
@@ -48,6 +54,7 @@ function renderGame(animCtx = null) {
     renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   }
   renderStats(state);
+  ritualMenu.sync();
 }
 
 function startNewPuzzle() {
@@ -340,6 +347,18 @@ function wirePanelHeightSync() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(syncPanelHeights);
   }
+}
+
+function isRitualMenuLocked() {
+  return state.gameMode === "daily" && state.dailyStatus === "running";
+}
+
+function replayFirstLight() {
+  hideWinModal();
+  resetInkTransition();
+  resetLifecycle();
+  onboarding.replay();
+  renderGame();
 }
 
 function exitOnboarding() {
