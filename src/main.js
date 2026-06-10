@@ -19,8 +19,10 @@ import {
   isValidMoveIndex,
   validateDailyCompletion,
 } from "./dailyCompletion.js?v=daily-completion-r3";
+import { createAuthIntent } from "./authIntent.js?v=daily-auth-r4";
+import { createAuthSession } from "./authSession.js?v=daily-auth-r4";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-completion-r3";
+import { createInitialState } from "./state.js?v=daily-auth-r4";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -42,19 +44,31 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-completion-r3";
+} from "./ui.js?v=daily-auth-r4";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
-import { createRitualMenu } from "./ritualMenu.js?v=r1";
+import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
 const state = createInitialState();
 const gameTimer = createTimer();
 const onboarding = createOnboarding({ onExit: exitOnboarding });
+const authSession = createAuthSession({
+  onChange: handleAuthStateChange,
+});
 const ritualMenu = createRitualMenu({
   isLocked: isRitualMenuLocked,
+  getAuthState: () => ({
+    status: state.authStatus,
+    userId: state.authUserId,
+  }),
   onReplayFirstLight: replayFirstLight,
+  onContinueWithGoogle: beginGoogleSignIn,
+  onSignOut: signOut,
+  onAuthUnavailable: () => {
+    showToast(state.authError ?? "Google sign-in is temporarily unavailable.");
+  },
   onBlocked: () => showToast("Finish or forfeit the Daily Challenge first."),
 });
 
@@ -72,6 +86,93 @@ function currentDailyIdentity() {
 
 function isDailyRunning() {
   return state.gameMode === "daily" && state.dailyStatus === "running";
+}
+
+function applyAuthSnapshot(snapshot) {
+  state.authStatus = snapshot.status;
+  state.authUserId = snapshot.userId;
+  state.authError = snapshot.error;
+}
+
+function handleAuthStateChange(snapshot) {
+  const previousStatus = state.authStatus;
+  applyAuthSnapshot(snapshot);
+
+  if (
+    previousStatus === "signed-in" &&
+    snapshot.status !== "signed-in" &&
+    isDailyRunning()
+  ) {
+    state.leaderboardEligible = false;
+    state.dailyPracticeOnly = true;
+    state.dailySubmissionCandidate = null;
+    showToast("Your account session ended. This run is now practice-only.", 3600);
+  }
+
+  renderGame();
+}
+
+function restoreAuthIntent(intent) {
+  if (!intent || intent.mode !== "daily") return;
+
+  state.gridSize = intent.gridSize;
+  state.difficulty = intent.difficulty;
+  state.gameMode = "daily";
+  state.puzzleKey = getPuzzleKeyUTC();
+  enterDailyIdle();
+  renderGame();
+}
+
+async function initializeAuth() {
+  const result = await authSession.initialize();
+  applyAuthSnapshot(result.snapshot);
+
+  if (result.snapshot.status === "signed-in" && result.intent) {
+    restoreAuthIntent(result.intent);
+    showToast("Signed in. Start the Daily when you are ready.", 3200);
+    return;
+  }
+
+  if (result.snapshot.status === "error") {
+    showToast(result.snapshot.error, 3600);
+  }
+  renderGame();
+}
+
+async function beginGoogleSignIn() {
+  if (state.authStatus === "loading") {
+    showToast("Checking your account.");
+    return;
+  }
+
+  const intent = state.gameMode === "daily"
+    ? createAuthIntent({
+      mode: "daily",
+      gridSize: state.gridSize,
+      difficulty: state.difficulty,
+      returnPath: window.location.pathname,
+    })
+    : null;
+
+  const result = await authSession.signInWithGoogle(intent);
+  if (!result.ok) {
+    showToast(result.error, 3600);
+  }
+}
+
+async function signOut() {
+  if (isDailyRunning()) {
+    showToast("Finish or forfeit the Daily Challenge first.");
+    return;
+  }
+
+  const result = await authSession.signOut();
+  if (!result.ok) {
+    showToast(result.error, 3600);
+    return;
+  }
+
+  showToast("Signed out.");
 }
 
 // Daily's minimum eligible setup is 4x4 Medium: 3x3 is never allowed, and 4x4
@@ -693,9 +794,20 @@ function wireLotusMode() {
 function wireStartChallenge() {
   const btn = document.querySelector('#start-challenge-btn');
   if (!btn) return;
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     // Only a fresh, idle Daily can be started (prevents double-start / re-reveal).
     if (state.gameMode !== 'daily' || state.dailyStatus !== 'idle') return;
+
+    if (state.authStatus !== "signed-in" || !state.authUserId) {
+      if (state.authStatus === "loading") {
+        showToast("Checking your account.");
+      } else if (state.authStatus === "unavailable") {
+        showToast(state.authError ?? "Google sign-in is not configured yet.", 3600);
+      } else {
+        await beginGoogleSignIn();
+      }
+      return;
+    }
 
     // Persist reveal consumption before changing state to running. The board
     // cannot become visible until this synchronous write has succeeded or
@@ -762,6 +874,7 @@ function init() {
   if (showOnboarding) onboarding.start();
   renderGame();
   wirePanelHeightSync();
+  initializeAuth();
 
   // Preload all audio elements after the first user gesture so the first
   // sound plays instantly without a perceptible delay.

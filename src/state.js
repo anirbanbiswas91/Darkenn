@@ -38,5 +38,8 @@ export function createInitialState() {
     dailyAttemptId: null, // future server-issued attempt identifier
     dailySubmissionCandidate: null,
     dailyCompletionErrors: [],
+    authStatus: "loading", // loading | signed-out | signed-in | unavailable | error
+    authUserId: null,
+    authError: null,
   };
 }

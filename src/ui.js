@@ -23,6 +23,7 @@ const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 const modalShareButton = document.querySelector("#modal-share");
 const toastElement = document.querySelector("#toast");
 const dailyOverlayElement = document.querySelector("#daily-overlay");
+const dailyOverlayAuthElement = document.querySelector("#daily-overlay-auth");
 const lotusOrnamentElement = document.querySelector("#lotus-ornament");
 const lotusModeSwitcherElement = document.querySelector("#lotus-mode-control");
 const modeOption1Element = document.querySelector("#mode-option-1");
@@ -167,6 +168,7 @@ export function renderDailyResult(state) {
   const practiceOnly =
     isDailyIdle &&
     Boolean(state.dailyPracticeOnly || state.dailyResult?.officialRevealConsumed);
+  const signedIn = state.authStatus === "signed-in";
 
   if (resultEl) {
     const messages = [];
@@ -186,12 +188,37 @@ export function renderDailyResult(state) {
       resultEl.hidden = true;
     }
   }
+  if (dailyOverlayAuthElement) {
+    const authMessage = {
+      loading: "Checking your account before Daily play.",
+      "signed-out": "Continue with Google before revealing the Daily board.",
+      error: "Google sign-in did not finish. Your Daily board is still hidden.",
+      unavailable: "Google sign-in is not configured yet. Casual play remains available.",
+    }[state.authStatus];
+    dailyOverlayAuthElement.textContent = authMessage ?? "";
+    dailyOverlayAuthElement.hidden = signedIn || !isDailyIdle;
+  }
   if (startBtn) {
-    startBtn.textContent = practiceOnly
-      ? 'Start Practice'
-      : completed
-        ? 'Play Again'
-        : 'Start Challenge';
+    if (!signedIn) {
+      startBtn.textContent = state.authStatus === "loading"
+        ? "Checking Account"
+        : state.authStatus === "unavailable"
+          ? "Google Sign-in Unavailable"
+          : "Continue with Google";
+      const unavailable =
+        state.authStatus === "loading" ||
+        state.authStatus === "unavailable";
+      startBtn.classList.toggle("is-disabled", unavailable);
+      startBtn.setAttribute("aria-disabled", String(unavailable));
+    } else {
+      startBtn.textContent = practiceOnly
+        ? "Start Practice"
+        : completed
+          ? "Play Again"
+          : "Start Challenge";
+      startBtn.classList.remove("is-disabled");
+      startBtn.setAttribute("aria-disabled", "false");
+    }
   }
 }
 
@@ -399,11 +426,10 @@ function renderLocalStats(state) {
 }
 
 
-// Skeleton leaderboard — coming soon state.
-// Day 5 will replace with real Supabase data:
-//   SELECT nickname, country_code, moves, time_secs FROM scores
-//   WHERE grid_size = ? AND difficulty = ?
-//   ORDER BY moves ASC, time_secs ASC LIMIT 5
+// Skeleton leaderboard - coming soon state.
+// Sprint R9 will replace this with a signed-out-safe read from daily_scores,
+// bracketed by date, grid, difficulty, and generator version, ordered by
+// moves, time_ms, then created_at.
 function renderLeaderboard(state) {
   const sizeLabel = `${state.gridSize}×${state.gridSize}`;
   const diffLabel = formatDifficultyName(state.difficulty).toUpperCase();

@@ -52,12 +52,17 @@ ritual/About menu, sound, ink win transition, sharing, mobile and accessibility 
 - Reveal consumption is written before board visibility.
 - Refreshes and later attempts are practice-only.
 - Corrupt or unavailable storage fails closed into practice.
+- Google OAuth/session boundary through a pinned Supabase JavaScript v2 browser client.
+- Signed-out Daily remains concealed and shows Continue with Google.
+- OAuth preserves only bracket intent and never reveals or commits a Daily attempt.
+- Ritual-menu account state never exposes the Google email.
 
-**Next release task:** add Google OAuth while keeping Casual play and leaderboard reads available
-without sign-in. Authentication must not reveal or start a Daily attempt by itself.
+**Next release task:** add the Supabase schema and RLS without changing player-facing behavior.
 
-**No backend is active:** there is no Google OAuth, official attempt service, score submission, real
-leaderboard fetch, Supabase schema, RLS, or Edge Function yet.
+**No Daily backend is active:** Google Auth client handling exists, but there is no official attempt
+service, score submission, real leaderboard fetch, Supabase schema, RLS, or Edge Function yet.
+`src/authConfig.js` remains fail-closed until the public publishable key and provider redirects are
+configured.
 
 **Obsolete files:** `src/supabase.js` and `src/scoreSubmission.js` reflect the old generic
 `scores`/`time_secs`/client-score design. Do not wire or extend them.

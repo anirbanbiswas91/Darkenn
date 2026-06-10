@@ -2,7 +2,7 @@
 
 > Work status for the combined Daily Challenge and Global Leaderboard release.
 
-_Last reviewed: 2026-06-10 on `sprint/daily-03-completion-contract`._
+_Last reviewed: 2026-06-10 on `sprint/daily-04-google-auth`._
 
 ## Delivery rules
 
@@ -135,7 +135,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs`
 
-### R4 - Add Google OAuth - TODO
+### R4 - Add Google OAuth - IN REVIEW
 
 **Branch:** `sprint/daily-04-google-auth`
 
@@ -144,6 +144,8 @@ No network submission exists.
 - Restore bracket intent after OAuth without starting an attempt.
 - Add safe session and sign-out handling.
 - Keep Google email private.
+
+**Verification:** `node --test tests/authIntent.test.mjs tests/authSession.test.mjs`
 
 ### R5 - Add Supabase schema and RLS - TODO
 

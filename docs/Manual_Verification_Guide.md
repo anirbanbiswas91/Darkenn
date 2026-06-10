@@ -5,7 +5,7 @@ Darkenn has no npm build command. Browser verification is required.
 ## Setup
 
 ```bash
-cd darkenn-daily-sprint-3
+cd darkenn-daily-sprint-4
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -18,7 +18,9 @@ http://127.0.0.1:8000/
 Always check:
 
 - Browser console has no errors.
-- Network panel has no unexpected Supabase request on this Sprint 0 branch.
+- With the publishable-key placeholder, no Supabase request occurs and auth fails closed.
+- With auth configured, requests go only to the pinned ESM host and the configured Supabase Auth
+  origin.
 - Desktop and 390px mobile layouts have no horizontal overflow.
 - Keyboard focus and Enter/Space activation work.
 - Reduced motion remains usable.
@@ -63,9 +65,13 @@ node --check src/ui.js
 node --check src/dailyPuzzleGenerator.js
 node --check src/dailyResult.js
 node --check src/timer.js
+node --check src/authConfig.js
+node --check src/authIntent.js
+node --check src/authSession.js
 node --test tests/dailyPersistence.test.mjs
 node --test tests/dailyGenerator.test.mjs
 node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs
+node --test tests/authIntent.test.mjs tests/authSession.test.mjs
 git diff --check
 ```
 
@@ -103,7 +109,7 @@ git diff --check
 
 ## Daily reveal and timer
 
-1. Press Start Challenge.
+1. Sign in with Google, then press Start Challenge.
 2. Confirm the board appears and the timer starts immediately.
 3. Confirm repeated Start activation cannot start a second timer.
 4. Confirm tile presses increment moves and are recorded in order.
@@ -204,17 +210,60 @@ authenticated server attempt.
 7. Review `docs/Daily_Completion_Transport_Contract.md` and confirm the future DTO contains no client
    score, rank, minimum moves, solved flag, eligibility flag, hint flag, or solver flag.
 
-## Backend absence
+## Sprint 4 Google OAuth and session gate
 
-On Sprint 0:
+### Fail-closed configuration
 
-- Google OAuth does not exist.
+1. Leave the publishable-key placeholder in `src/authConfig.js`.
+2. Load Darkenn and confirm Casual remains playable.
+3. Select Daily and confirm:
+   - the board remains hidden
+   - the overlay explains that Google sign-in is unavailable
+   - pressing the primary action does not reveal the board or consume a reveal
+4. Open the ritual menu and confirm account status never displays an email.
+
+### Configured Google flow
+
+Follow `docs/Google_OAuth_Setup.md`, then:
+
+1. Select a Daily bracket while signed out.
+2. Confirm the primary action reads Continue with Google.
+3. Start Google sign-in and inspect `sessionStorage["darkenn:auth-intent:v1"]`.
+4. Confirm it contains only mode, grid size, difficulty, and an internal return path.
+5. Complete OAuth and confirm:
+   - the selected bracket is restored
+   - the board remains hidden
+   - the action reads Start Challenge
+   - no reveal record or attempt is created by the callback
+   - auth query parameters are removed from the address bar
+6. Refresh and confirm the session survives.
+7. Open the ritual menu and confirm it says Google account connected without showing an email.
+8. Sign out while Daily is idle and confirm the board stays hidden.
+9. Sign in, start a Daily, then open the ritual menu.
+10. Confirm About, First Light, and Sign out remain focusable but show
+    `Finish or forfeit the Daily Challenge first.` without changing the board.
+11. Cancel Google sign-in and confirm Darkenn remains usable and the Daily board stays hidden.
+12. Try an external or malformed return path and confirm it resolves to `/`.
+
+### Automated auth checks
+
+```bash
+node --test tests/authIntent.test.mjs tests/authSession.test.mjs
+```
+
+These tests freeze safe intent fields, path allowlisting, PKCE client options, signed-in restoration,
+configuration failure, sign-out, and OAuth URL cleanup.
+
+## Current backend boundary
+
+- Google OAuth/session handling exists but needs external provider configuration for live testing.
 - No official server attempt is created.
 - No score is submitted.
 - Global Leaderboard shows only the SOON/skeleton state.
 - `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
 
-Filter the Network panel for `supabase` and confirm there are no requests.
+The only active Supabase code must come from `src/authSession.js`. No table read/write or Edge
+Function request belongs in Sprint 4.
 
 ---
 

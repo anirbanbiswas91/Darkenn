@@ -1,6 +1,6 @@
 # Known Issues and Follow-ups
 
-_Last reviewed: 2026-06-10 on `sprint/daily-03-completion-contract`._
+_Last reviewed: 2026-06-10 on `sprint/daily-04-google-auth`._
 
 Status:
 
@@ -37,14 +37,23 @@ per authenticated player.
 **Action:** do not wire or extend these files. Remove or permanently quarantine them after the new
 Google OAuth and Daily API modules are verified.
 
-### KI-3 - No authoritative backend exists - PLANNED
+### KI-3 - No authoritative Daily backend exists - PLANNED
 
-The current Daily client has no Google OAuth, server-side attempt commitment, RLS-protected
-`daily_scores`, or validation Edge Function.
+The Daily client now has an isolated Google OAuth/session boundary, but it has no server-side attempt
+commitment, RLS-protected `daily_scores`, or validation Edge Function. The committed publishable-key
+placeholder must also be replaced and provider redirects configured before live OAuth testing.
 
 **Risk:** current local eligibility and completion data are not suitable for a public leaderboard.
 
-**Action:** release sprints R4 through R8.
+**Action:** complete live R4 provider configuration, then release sprints R5 through R8.
+
+### KI-13 - OAuth production configuration is external - PLANNED
+
+`src/authConfig.js` intentionally fails closed while its publishable key is a placeholder. Google
+Cloud and Supabase redirect allowlists also live outside Git.
+
+**Action:** follow `docs/Google_OAuth_Setup.md`, verify local and production OAuth, and never commit
+provider secrets or a service-role key.
 
 ## Medium
 

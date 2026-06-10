@@ -1824,6 +1824,19 @@ body.is-solving-transition::after {
   cursor: not-allowed;
 }
 
+.ritual-menu-account {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(92, 82, 66, 0.14);
+}
+
+.ritual-menu-account-status {
+  margin: 4px 12px 2px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
 .sound-toggle {
   position: relative;
   padding: 0;
@@ -2741,6 +2754,15 @@ body.is-solving-transition::after {
   letter-spacing: 0.02em;
 }
 
+.daily-overlay-auth {
+  margin: 2px 0 0;
+  max-width: 31ch;
+  color: rgba(245, 240, 232, 0.78);
+  font-family: var(--font-ui);
+  font-size: clamp(0.74rem, 1.6vw, 0.82rem);
+  line-height: 1.55;
+}
+
 /* "Start Challenge" — amber outline button matching the mockup */
 .daily-start-btn {
   display: inline-flex;
@@ -2770,6 +2792,17 @@ body.is-solving-transition::after {
 .daily-start-btn:active {
   background: rgba(244, 186, 98, 0.12);
   border-color: var(--amber);
+}
+
+.daily-start-btn.is-disabled {
+  border-color: rgba(245, 240, 232, 0.2);
+  color: rgba(245, 240, 232, 0.42);
+  cursor: not-allowed;
+}
+
+.daily-start-btn.is-disabled:hover {
+  border-color: rgba(245, 240, 232, 0.2);
+  background: transparent;
 }
 
 @media (max-width: 480px) {

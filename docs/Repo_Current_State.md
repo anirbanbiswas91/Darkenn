@@ -3,7 +3,7 @@
 > The source of truth for what exists in the checked-out code. Product intentions belong in the
 > design documents; unfinished work belongs in Tickets.md.
 
-_Last verified: 2026-06-10 on `sprint/daily-03-completion-contract`._
+_Last verified: 2026-06-10 on `sprint/daily-04-google-auth`._
 
 ## Release status
 
@@ -21,7 +21,9 @@ server-side attempt commitment, score validation, and the real leaderboard are c
 ## Stack and deployment
 
 - Frontend: vanilla HTML, CSS, and native ES modules.
-- No framework, bundler, runtime npm dependencies, or build command.
+- No framework, bundler, npm dependency tree, or build command.
+- Auth uses one reviewed exception: an exact-version Supabase JavaScript v2 browser ESM import that
+  loads dynamically only when public configuration is present.
 - Run locally with:
 
   ```bash
@@ -70,15 +72,16 @@ Daily idle -> Daily running -> Daily solved
 
 ### Hidden reveal
 
-- The Daily board is covered before Start Challenge.
+- The Daily board is covered before Google sign-in and Start Challenge.
+- Signed-out Daily shows `Continue with Google`; authentication alone never reveals the board.
 - Start Challenge persists reveal consumption before exposing the board, then starts the timer.
 - The board cannot be clicked while Daily is idle.
 - The first durable reveal for one exact Daily identity is locally official.
 - Later reveals, including after refresh, are explicitly practice-only.
 - Unavailable, unreadable, or unwritable storage fails closed into practice mode.
 
-This remains a client-side fairness layer. Google sign-in and authoritative server-side attempt
-commitment have not been implemented.
+This remains a client-side fairness layer. Google sign-in is now the client identity boundary, but
+authoritative server-side attempt commitment has not been implemented.
 
 ### Deterministic puzzle generation
 
@@ -202,6 +205,29 @@ Existing `darkenn:daily:v1` completion records migrate on read. A migrated compl
 having already consumed its official reveal. Corrupt records also fail closed instead of granting a
 fresh eligible attempt. Local Daily records remain separate from Casual personal statistics.
 
+### Google OAuth and account session
+
+`src/authConfig.js`, `src/authIntent.js`, and `src/authSession.js` own the new auth boundary:
+
+- exact pinned browser import: `@supabase/supabase-js@2.108.1`
+- PKCE, automatic URL session detection, refresh, and persisted session handling through the
+  official client
+- stable private identity from `auth.users.id`
+- signed-out Daily reveal gate
+- safe session sign-out outside a running Daily
+- ritual-menu account controls without displaying Google email
+- callback URL cleanup
+- internal return-path allowlist
+
+Before redirect, `sessionStorage` contains only mode, grid size, difficulty, and an allowlisted return
+path. It never contains board state, move sequence, reveal state, eligibility, or an attempt ID.
+After a successful callback the bracket is restored, the Daily board remains hidden, and the player
+must separately press Start Challenge.
+
+The committed publishable key remains a placeholder, so this checkout deliberately reports auth as
+unavailable and does not load the remote client until configured. Setup is documented in
+`docs/Google_OAuth_Setup.md`.
+
 ## Global Leaderboard state
 
 The Global Leaderboard is not implemented.
@@ -210,7 +236,7 @@ The Global Leaderboard is not implemented.
 - `src/ui.js#renderLeaderboard()` creates skeleton rows only.
 - No leaderboard data is fetched.
 - No score is submitted.
-- No Google OAuth exists.
+- Google OAuth client handling exists, but no public leaderboard data path uses it yet.
 - No Supabase schema, RLS policy, or Edge Function exists in the active path.
 
 The final product will expose public leaderboard reads but require Google sign-in before revealing an
@@ -232,9 +258,9 @@ They target the superseded design:
 - no Daily puzzle identity
 - no server-side replay validation
 
-The replacement architecture will use:
+The replacement architecture uses or will use:
 
-- Google OAuth through Supabase Auth
+- Google OAuth through the dedicated new Supabase Auth modules
 - `players`, `daily_attempts`, and `daily_scores`
 - millisecond `time_ms`
 - Daily identity including generator version
@@ -256,7 +282,8 @@ bestMoves, bestTimes, totalSolved,
 gameMode, challengeStarted, challengeStartedAt, usedSolver,
 leaderboardEligible, puzzleKey, dailyStatus, dailyAttemptCommitted,
 runStartedAt, runEndedAt, moveSequence, dailyResult,
-lastDailyCompletion, dailyPracticeOnly
+lastDailyCompletion, dailyPracticeOnly,
+authStatus, authUserId, authError
 ```
 
 ## Active localStorage keys
@@ -268,10 +295,12 @@ lastDailyCompletion, dailyPracticeOnly
 | `darkenn_total_solved` | `storage.js` | Casual lifetime solved count |
 | `darkenn:onboarding:v1` | `onboarding.js` | First Light completion |
 | `darkenn:sound:v1` | `sound.js` | Sound preference |
+| `darkenn:auth:v1` | Supabase Auth client | Signed-in browser session after configuration |
 | `darkenn:daily:v2:<date>:<grid>:<difficulty>:<generator>` | `dailyResult.js` | Reveal consumption, attempt state, and local Daily best |
 | `darkenn:daily:v1:<date>:<grid>:<difficulty>` | `dailyResult.js` | Legacy result read only for safe migration |
 
 `darkenn_player_id` belongs to obsolete dormant scaffolding and is not part of the new identity plan.
+`darkenn:auth-intent:v1` is short-lived `sessionStorage`, not localStorage.
 
 ## Branch and PR status
 
@@ -282,6 +311,9 @@ lastDailyCompletion, dailyPracticeOnly
   - PR #27: Daily mode foundation
   - PR #29: mode-toggle UI
   - PR #30: Daily fairness state machine
+  - PR #35: persisted reveal state
+  - PR #36: deterministic generator contract
+  - PR #37: timer and completion contract
 
 PRs #27, #29, and #30 remain draft and unmerged. Once the release branch is verified to contain their
 work and the final integration PR is established, they may be closed as superseded. They must not be
@@ -289,7 +321,8 @@ merged independently.
 
 ## Verification model
 
-The shipped app has no npm build command and no configured test runner. Current checks are:
+The shipped app has no npm build command or npm test script. Focused modules use Node's built-in
+test runner. Current checks are:
 
 ```bash
 node --check src/main.js
@@ -297,9 +330,13 @@ node --check src/ui.js
 node --check src/dailyPuzzleGenerator.js
 node --check src/dailyResult.js
 node --check src/timer.js
+node --check src/authConfig.js
+node --check src/authIntent.js
+node --check src/authSession.js
 node --test tests/dailyPersistence.test.mjs
 node --test tests/dailyGenerator.test.mjs
 node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs
+node --test tests/authIntent.test.mjs tests/authSession.test.mjs
 git diff --check
 ```
 

@@ -15,7 +15,7 @@ DOM, store library, or build step — just functions and a hand-rolled render ca
 index.html ──► src/main.js (orchestrator)
                  │
    pure logic ───┼─ board.js · puzzleGenerator.js · solver.js · state.js · storage.js · timer.js
-   side effects ─┼─ ui.js (render/DOM) · onboarding.js (own DOM) · sound.js · inkTransition.js
+   side effects ─┼─ ui.js · onboarding.js · sound.js · inkTransition.js · authSession.js
    dormant ──────┴─ scoreSubmission.js · supabase.js · confetti.js
 ```
 
@@ -59,6 +59,9 @@ patches classes/aria in place and runs WAAPI bounce animations for the changed c
 | `onboarding.js` | `createOnboarding` | Self-contained tutorial: own `#onboarding-root` DOM, own 3×3 board, own phase machine (`intro → firstTap → solve → complete`). Never mutates real game state |
 | `sound.js` | `playSound`, `isSoundEnabled`, `toggleSound`, `setSoundEnabled`, `initSounds` | All audio config in one place; lazy `Audio` creation; clones the tile sound for rapid replays |
 | `inkTransition.js` | `playInkTransition`, `resetInkTransition` | Win bloom; SVG-filter version + GPU-cheap mobile variant |
+| `authConfig.js` | Supabase URL, public-key placeholder, redirect allowlist | No secrets; exact preview origins only |
+| `authIntent.js` | Safe OAuth intent storage and path validation | Stores bracket intent only; never board/attempt/eligibility |
+| `authSession.js` | Supabase PKCE session lifecycle | Dynamically loads pinned `@supabase/supabase-js@2.108.1` |
 | `main.js` | — (entry) | Wires buttons, input, render, lifecycle, share, panel-height sync, onboarding handoff |
 
 ## 4. Puzzle generation & solving
@@ -165,6 +168,12 @@ official; later attempts and any storage-failure path are practice-only. Existin
 `darkenn:daily:v1:<date>:<grid>:<difficulty>` completion records migrate as already consumed.
 
 ## D5. Backend (final PRs)
+
+Before the data model, Sprint R4 adds Google Auth as the identity boundary. Casual and future public
+leaderboard reads remain signed-out. Daily may be selected while signed out, but its hidden board
+cannot be revealed. OAuth persists only a validated bracket and internal return path; successful
+callback restores that setup and still requires a separate Start Challenge action. The stable
+internal identity is `auth.users.id`; Google email is never a public leaderboard identifier.
 
 - **Schema** (`players`, `daily_attempts`, `daily_scores`) using the **Daily** shape: `time_ms`, `mode`, `puzzle_key`,
   `grid_size 4–7`, `move_sequence int[]`, unique `(player_id, mode, puzzle_key, grid_size, difficulty, generator_version)`,
