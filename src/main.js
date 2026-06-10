@@ -1,12 +1,13 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-r1g";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-r1h";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js";
+import { buildDailyCompletion, saveDailyResult, loadDailyResult } from "./dailyResult.js";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-r1g";
+import { createInitialState } from "./state.js?v=daily-r1h";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -23,11 +24,12 @@ import {
   renderModeToggle,
   renderDailyActionStates,
   renderDailySetupLocks,
+  renderDailyResult,
   renderStats,
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1g";
+} from "./ui.js?v=daily-r1h";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -94,6 +96,7 @@ function renderGame(animCtx = null) {
   renderModeToggle(state);
   renderDailyActionStates(state);
   renderDailySetupLocks(state);
+  renderDailyResult(state);
   ritualMenu.sync();
 }
 
@@ -168,6 +171,11 @@ function handleCellClick(index) {
       state.runEndedAt = Date.now();
       state.leaderboardEligible =
         state.leaderboardEligible && state.gridSize >= 4 && !state.usedHint && !state.usedSolver;
+      // Assemble the completion payload (Phase 4) and persist the local result (Phase 5).
+      const completion = buildDailyCompletion(state, GENERATOR_VERSION);
+      state.lastDailyCompletion = completion;
+      state.dailyResult = saveDailyResult(completion) ?? state.dailyResult;
+      console.debug('[Darkenn] Daily completion recorded:', completion);
     }
     updateLocalStatsAfterSolve();
     // handleScoreSubmission(); // leaderboard disabled for launch
@@ -521,6 +529,8 @@ function enterDailyIdle({ regenerate = true } = {}) {
   state.runStartedAt = null;
   state.runEndedAt = null;
   state.moveSequence = [];
+  // Surface whether today's puzzle (this exact setup) was already completed.
+  state.dailyResult = loadDailyResult(state.puzzleKey, state.gridSize, state.difficulty);
   if (regenerate) startNewPuzzle();
 }
 

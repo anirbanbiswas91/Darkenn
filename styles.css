@@ -2732,6 +2732,15 @@ body.is-solving-transition::after {
   letter-spacing: 0.01em;
 }
 
+/* "Completed today" summary — shown above Start when this setup is already done */
+.daily-overlay-result {
+  margin: 2px 0 0;
+  font-family: var(--font-ui);
+  font-size: clamp(0.74rem, 1.6vw, 0.82rem);
+  color: var(--amber);
+  letter-spacing: 0.02em;
+}
+
 /* "Start Challenge" — amber outline button matching the mockup */
 .daily-start-btn {
   display: inline-flex;

@@ -156,6 +156,30 @@ export function renderDailySetupLocks(state) {
   });
 }
 
+// Shows the "completed today" summary on the Daily overlay when this exact setup
+// has a stored result, and relabels Start Challenge → Play Again.
+export function renderDailyResult(state) {
+  const resultEl = document.querySelector("#daily-overlay-result");
+  const startBtn = document.querySelector("#start-challenge-btn");
+  const completed =
+    state.gameMode === 'daily' &&
+    state.dailyStatus === 'idle' &&
+    Boolean(state.dailyResult?.completed);
+
+  if (resultEl) {
+    if (completed && state.dailyResult.bestMoves != null) {
+      resultEl.textContent =
+        `Completed today · Best ${state.dailyResult.bestMoves} moves · ${formatTimeMs(state.dailyResult.bestTimeMs)}`;
+      resultEl.hidden = false;
+    } else {
+      resultEl.hidden = true;
+    }
+  }
+  if (startBtn) {
+    startBtn.textContent = completed ? 'Play Again' : 'Start Challenge';
+  }
+}
+
 export function renderBoard(state, handlers, animCtx = null) {
   const needsRebuild = state.board.length !== cellNodes.length;
 
