@@ -1,5 +1,5 @@
 import { getStatsKey } from "./storage.js";
-import { formatTime } from "./timer.js";
+import { formatTime, formatTimeMs } from "./timer.js";
 
 const boardElement = document.querySelector("#board");
 const selectedGridSizeElement = document.querySelector("#selected-grid-size");
@@ -260,13 +260,18 @@ export function showWinModal(state) {
   modalGridSizeElement.textContent = formatGridSize(state.gridSize);
   modalDifficultyElement.textContent = formatDifficultyName(state.difficulty);
   modalMovesElement.textContent = String(state.moves);
+
+  const timeDisplay = state.gameMode === 'daily'
+    ? formatTimeMs(state.timerMs)
+    : formatTime(state.timerSeconds);
+
   if (state.usedHint) {
     const label = document.createElement("span");
     label.className = "hint-used-label";
     label.textContent = "hint used";
-    modalTimeElement.replaceChildren(label, formatTime(state.timerSeconds));
+    modalTimeElement.replaceChildren(label, timeDisplay);
   } else {
-    modalTimeElement.textContent = formatTime(state.timerSeconds);
+    modalTimeElement.textContent = timeDisplay;
   }
 
   winModalElement.classList.add("is-visible");

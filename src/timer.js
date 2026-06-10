@@ -1,13 +1,15 @@
 // DOM-free timer controller for Darkenn puzzle sessions.
 
 export function createTimer() {
-  let seconds = 0;
+  let startMs = null;
+  let frozenMs = 0;
   let intervalId = null;
   let running = false;
 
   function stopTimer() {
     if (!running) return;
 
+    frozenMs = performance.now() - startMs;
     clearInterval(intervalId);
     intervalId = null;
     running = false;
@@ -17,9 +19,9 @@ export function createTimer() {
     start(onTick) {
       if (running) return;
 
+      startMs = performance.now();
       running = true;
       intervalId = setInterval(() => {
-        seconds += 1;
         onTick?.();
       }, 1000);
     },
@@ -30,11 +32,17 @@ export function createTimer() {
 
     reset() {
       stopTimer();
-      seconds = 0;
+      startMs = null;
+      frozenMs = 0;
+    },
+
+    getMs() {
+      if (running) return performance.now() - startMs;
+      return frozenMs;
     },
 
     getSeconds() {
-      return seconds;
+      return Math.floor(this.getMs() / 1000);
     },
 
     isRunning() {
@@ -48,4 +56,8 @@ export function formatTime(totalSeconds) {
   const seconds = totalSeconds % 60;
 
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function formatTimeMs(ms) {
+  return `${(ms / 1000).toFixed(2)}s`;
 }

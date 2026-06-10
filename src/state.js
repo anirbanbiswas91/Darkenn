@@ -11,6 +11,7 @@ export function createInitialState() {
     hintIndex: null,
     usedHint: false,
     timerSeconds: 0,
+    timerMs: 0,
     generatedMoveCount: 0,
     solutionMoves: [],
     solutionMoveCount: null,

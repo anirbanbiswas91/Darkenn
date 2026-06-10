@@ -1,4 +1,4 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-r1f";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-r1g";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
@@ -6,7 +6,7 @@ import {
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-r1f";
+import { createInitialState } from "./state.js?v=daily-r1g";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -27,7 +27,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1f";
+} from "./ui.js?v=daily-r1g";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -128,7 +128,9 @@ function resetLifecycle() {
   state.solved = false;
   state.hintIndex = null;
   state.usedHint = false;
-  state.timerSeconds = gameTimer.getSeconds();
+  state.timerSeconds = 0;
+  state.timerMs = 0;
+  state.moveSequence = [];
 }
 
 function handleCellClick(index) {
@@ -159,6 +161,7 @@ function handleCellClick(index) {
   if (state.solved) {
     gameTimer.stop();
     state.timerSeconds = gameTimer.getSeconds();
+    state.timerMs = gameTimer.getMs();
     if (state.gameMode === 'daily') {
       // Commit the clean Daily result; eligibility survives only for a fair 4x4+ run.
       state.dailyStatus = 'solved';
@@ -380,6 +383,7 @@ function showHint() {
   // Freeze timer on first hint — hint runs don't count toward personal bests.
   gameTimer.stop();
   state.timerSeconds = gameTimer.getSeconds();
+  state.timerMs = gameTimer.getMs();
   renderGame();
 }
 
@@ -583,6 +587,7 @@ function cancelForfeit() {
 function forfeitDaily(reason) {
   gameTimer.stop();
   state.timerSeconds = gameTimer.getSeconds();
+  state.timerMs = gameTimer.getMs();
   state.dailyStatus = 'forfeited';
   state.challengeStarted = false;
   state.leaderboardEligible = false;
