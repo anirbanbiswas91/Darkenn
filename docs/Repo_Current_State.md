@@ -1,122 +1,266 @@
 # Repo Current State
 
-> **Purpose:** the single source of truth for *what actually exists in the code today* — so agents and
-> humans don't plan against features that aren't there. If you change what's wired, update this file in
-> the same PR. Keep it factual and present-tense; put aspirations in the Design Document, not here.
+> The source of truth for what exists in the checked-out code. Product intentions belong in the
+> design documents; unfinished work belongs in Tickets.md.
 
-_Last verified: 2026-06-10 against branch `feature/about-darkenn-title-order`._
+_Last verified: 2026-06-10 on `feature/daily-leaderboard-release-v2` at the Sprint 0 baseline._
 
-## TL;DR
+## Release status
 
-Darkenn is a **shipped, single-player, offline-capable puzzle game**. Everything the player touches —
-grid, difficulty, hints, timer, personal bests, onboarding, sound, win animation — works and is live.
-**The leaderboard and Daily Challenge do not exist yet.** There is dormant leaderboard scaffolding in
-the repo (`scoreSubmission.js`, `supabase.js`, a skeleton leaderboard panel) that is **not wired into
-gameplay** and reflects an **older** design than the current roadmap.
+Darkenn has two distinct states that must not be confused:
 
-## Stack & deployment (actual)
+- **Production `main`** is the shipped Casual game. It does not expose Daily Challenge or a real
+  Global Leaderboard.
+- **`feature/daily-leaderboard-release-v2`** contains the unreleased Daily client through local
+  Sprint 4 completion. It is the long-lived integration branch for the future combined Daily +
+  Global Leaderboard release.
 
-- **Frontend:** vanilla HTML/CSS/ES modules. No framework, no bundler, **no build step**, no runtime npm
-  deps. `package-lock.json` exists but declares no packages.
-- **Hosting:** Cloudflare. `wrangler.jsonc` serves the repo root as static assets
-  (`name: "darkenn"`, `compatibility_date: 2026-06-06`, `nodejs_compat`). Deploy via `npx wrangler deploy`;
-  CI auto-deploys on push to `main`. (Some older docs say "Pages" — treat Workers static assets as current.)
-- **Live URL:** https://darkenn.pages.dev/
-- **No CI tests / no linter** in the repo.
+The release branch must remain draft and must not be merged to production until Google OAuth,
+server-side attempt commitment, score validation, and the real leaderboard are complete.
 
-## What works (live, player-facing)
+## Stack and deployment
 
-- **Core loop** — toggle a cell + 4 neighbours, win on all-off. (`board.js`, `main.js`)
-- **Grid sizes 3–7, difficulties easy/medium/hard/expert.** (`config.js`)
-- **Guaranteed-solvable generation** by applying N random clicks to a solved board, N scaled by
-  difficulty. (`puzzleGenerator.js`)
-- **Hints + minimum-move count** via a GF(2) Gaussian-elimination solver that finds a lowest-weight
-  solution. (`solver.js`) Using a hint freezes the timer and flags the run (`usedHint`).
-- **Timer** — integer seconds, starts on first real tile click, stops on solve. (`timer.js`)
-- **Personal bests** — best moves / best time per `gridSize-difficulty`, plus total solved, in
-  `localStorage`. Hint runs are excluded from bests. (`storage.js`)
-- **On-tap bounce** animation, staggered by distance from the clicked cell. (`ui.js`)
-- **Win flow** — ink-bloom transition then a win modal with run stats and a Share button
-  (Web Share API → clipboard fallback). (`inkTransition.js`, `ui.js`, `main.js`)
-- **Onboarding** — animated "First Light" tutorial with an anti-diagonal 3×3 board and a guided
-  center → top-right → bottom-left solve. It owns the board frame before the live puzzle renders and is
-  shown once (gated by `darkenn:onboarding:v1`). (`onboarding.js`)
-- **Sound** — tile / solved / start cues, lazy-loaded after first gesture, with a page-anchored mute
-  toggle in the website's top-right header corner (default on, pref in `darkenn:sound:v1`). It scrolls
-  away with the header rather than floating over gameplay. (`sound.js`)
-- **Ritual menu + About** — a separate page-anchored menu beside the sound control opens the full
-  About Darkenn dialog or replays the First Light tutorial without clearing its completion key. The
-  dialog covers the game, solver mathematics, Daily-ranking principles, privacy, fair play, and
-  contact information. (`ritualMenu.js`, `onboarding.js`)
-- **Accessibility** — `aria-*` on cells/stats/modals; every animation has a `prefers-reduced-motion` path.
-- **Share-by-URL** — `?grid=&difficulty=` params hydrate state then are stripped from the address bar.
+- Frontend: vanilla HTML, CSS, and native ES modules.
+- No framework, bundler, runtime npm dependencies, or build command.
+- Run locally with:
 
-## What exists but is DORMANT (not wired into gameplay)
+  ```bash
+  python -m http.server 8000 --bind 127.0.0.1
+  ```
 
-- **`src/supabase.js`** — creates a Supabase client, but `SUPABASE_ANON_KEY` is the literal placeholder
-  `PASTE_YOUR_ANON_KEY_HERE`. Any real call would fail until a key is set.
-- **`src/scoreSubmission.js`** — `ensurePlayer()`, `submitScore()`, `testConnection()`. **Imported nowhere
-  in the live path.** In `main.js` the only caller (`handleScoreSubmission`) is commented out, and the
-  function itself early-returns. Score is computed **client-side** here.
-- **Skeleton leaderboard** — `ui.js#renderLeaderboard()` renders 3 empty "coming soon" skeleton rows and a
-  `gridSize · DIFFICULTY` context label. No data fetch. `index.html` shows a `SOON` badge.
-- **`src/confetti.js`** — present but **not imported by `main.js`** (the win uses `inkTransition.js`).
-  Treat as possibly-dead; verify before relying on or editing it.
+- Cloudflare serves the repository as static assets.
+- A push to `main` can deploy production, so feature branches must not be pushed or merged directly
+  into `main`.
 
-## ⚠️ Design drift to know about
+## Production Casual features
 
-The dormant scaffolding was built for an **earlier, casual-mode leaderboard**. The current roadmap
-([Full_Design_Document.md](Full_Design_Document.md), [Tickets.md](Tickets.md)) supersedes it with a
-**Daily-Challenge-first, server-verified** model. Concrete mismatches in today's code vs the target:
+The following behavior is shipped on `main` and remains present on the release branch:
 
-| Area | Today's code (`scoreSubmission.js` / old Master Doc schema) | Roadmap target |
-|---|---|---|
-| Time unit | `time_secs` (integer seconds) | `time_ms` (milliseconds, `performance.now()`) |
-| Eligible grids | 3–7 (incl. 3×3) | 4–7 only; 3×3 excluded from rankings |
-| Identity | `player_id, grid_size, difficulty` | `+ mode='daily' + puzzle_key (YYYY-MM-DD)` |
-| Mode concept | none (casual only) | explicit `casual` vs `daily` |
-| Score authority | computed in the browser | computed/validated in a Supabase Edge Function |
-| Anti-cheat | `time_secs < moves*2` (in old doc) | move-sequence replay + `time_ms ≥ max(300, moves×120)` |
+- Cell presses toggle the selected cell and its four orthogonal neighbours.
+- Grid sizes 3x3 through 7x7 and Easy, Medium, Hard, Expert difficulties.
+- Random, guaranteed-solvable Casual puzzle generation.
+- GF(2) solver, minimum-move calculation, and hints.
+- Casual timer starts on the first valid tile press.
+- Local best moves, best time, and total solved.
+- First Light three-step onboarding.
+- Ritual menu and About Darkenn dialog.
+- Sound effects and persisted mute preference.
+- Ink-bloom win transition and win modal.
+- Casual result sharing.
+- Keyboard, ARIA, mobile, and reduced-motion behavior.
 
-**Implication for agents:** do not treat `scoreSubmission.js` as the spec. When leaderboard work starts,
-follow the tickets, which rebuild this layer to the Daily model. See
-[Known_Issues_And_Followups.md](Known_Issues_And_Followups.md).
+## Unreleased Daily client on this branch
 
-## State shape (today)
+### Mode and lifecycle
 
-`state.js#createInitialState()` returns: `gridSize, difficulty, board, initialBoard, moves, started,
-solved, hintIndex, usedHint, timerSeconds, generatedMoveCount, solutionMoves, solutionMoveCount,
-initialSolutionMoveCount, bestMoves, bestTimes, totalSolved`.
+`src/main.js` coordinates:
 
-Note: `main.js` references `state.usedSolver` in the dormant `handleScoreSubmission`, but `usedSolver`
-is **not** defined in `createInitialState()` — harmless only because that code never runs. (Follow-up logged.)
+```text
+Casual
+Daily idle -> Daily running -> Daily solved
+                         \-> Daily forfeited
+```
 
-## localStorage keys in use
+- Casual remains the default.
+- Daily mode uses a segmented Casual/Daily control.
+- First Light owns the board on a first visit; Daily controls remain hidden until onboarding exits.
+- Entering Daily from 3x3 or 4x4 Easy moves the setup to 4x4 Medium.
+- During a running Daily, setup changes and switching to Casual require forfeit confirmation.
+- Hints are unavailable during Daily.
+
+### Hidden reveal
+
+- The Daily board is covered before Start Challenge.
+- Start Challenge commits the in-memory attempt, reveals the board, and starts the timer.
+- The board cannot be clicked while Daily is idle.
+
+This is only a client-side gate. Google sign-in and server-side attempt commitment have not been
+implemented.
+
+### Deterministic puzzle generation
+
+`src/dailyPuzzleGenerator.js` creates the same puzzle for the same identity:
+
+```text
+puzzle_key + grid_size + difficulty + generator_version
+```
+
+Current seed:
+
+```text
+darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficulty}
+```
+
+Current generator version:
+
+```text
+daily-v1
+```
+
+The module uses a dependency-free `djb2` hash and `mulberry32` PRNG, applies deterministic unique
+source moves to an all-off board, and produces a solvable puzzle. Casual generation remains random.
+
+### Millisecond timer
+
+`src/timer.js` now uses `performance.now()` internally.
+
+- Casual still starts on the first tile press and displays `mm:ss`.
+- Daily starts on reveal.
+- `getMs()` supplies the completion time.
+- Daily win details can use `formatTimeMs()` such as `42.37s`.
+
+The browser measurement is precise client timing, not server proof.
+
+### Move sequence and completion
+
+Every valid Daily tile press is appended to `state.moveSequence`.
+
+On a Daily solve, `src/dailyResult.js#buildDailyCompletion()` creates:
+
+```js
+{
+  mode: "daily",
+  generatorVersion,
+  puzzleKey,
+  gridSize,
+  difficulty,
+  moves,
+  timeMs,
+  usedHint,
+  usedSolver,
+  moveSequence,
+  completedAt,
+}
+```
+
+This object is local preparation for a future Edge Function. It is not submitted anywhere.
+
+### Local Daily results
+
+`src/dailyResult.js` stores one record per date and bracket:
+
+```text
+darkenn:daily:v1:${puzzleKey}:${gridSize}:${difficulty}
+```
+
+Stored records track:
+
+- completed status
+- attempt count
+- best clean moves
+- best clean time in milliseconds
+- completion timestamp
+
+Local Daily records are separate from Casual personal statistics.
+
+## Known Daily correctness gap
+
+First-reveal eligibility currently uses the module-level `committedDailyKeys` Set in `src/main.js`.
+That Set is lost on reload.
+
+Consequences:
+
+- A refresh can make an already revealed Daily bracket appear eligible again.
+- Local completion persistence does not currently persist reveal consumption.
+
+This is the next planned sprint. Until it is fixed, the Daily client is not release-ready.
+
+## Global Leaderboard state
+
+The Global Leaderboard is not implemented.
+
+- `index.html` contains a `SOON` placeholder.
+- `src/ui.js#renderLeaderboard()` creates skeleton rows only.
+- No leaderboard data is fetched.
+- No score is submitted.
+- No Google OAuth exists.
+- No Supabase schema, RLS policy, or Edge Function exists in the active path.
+
+The final product will expose public leaderboard reads but require Google sign-in before revealing an
+official Daily board.
+
+## Obsolete dormant leaderboard scaffolding
+
+The following files are retained only as historical scaffolding and must not be extended or wired:
+
+- `src/supabase.js`
+- `src/scoreSubmission.js`
+
+They target the superseded design:
+
+- generic `scores` table
+- integer `time_secs`
+- Casual-compatible submissions
+- client-computed score
+- no Daily puzzle identity
+- no server-side replay validation
+
+The replacement architecture will use:
+
+- Google OAuth through Supabase Auth
+- `players`, `daily_attempts`, and `daily_scores`
+- millisecond `time_ms`
+- Daily identity including generator version
+- Edge Functions for attempt commitment and score validation
+- direct client writes denied by RLS
+
+Do not paste credentials into the old files. Service-role credentials must never appear in browser
+code.
+
+## State shape
+
+`createInitialState()` currently includes:
+
+```text
+gridSize, difficulty, board, initialBoard, moves, started, solved,
+hintIndex, usedHint, timerSeconds, timerMs, generatedMoveCount,
+solutionMoves, solutionMoveCount, initialSolutionMoveCount,
+bestMoves, bestTimes, totalSolved,
+gameMode, challengeStarted, challengeStartedAt, usedSolver,
+leaderboardEligible, puzzleKey, dailyStatus, dailyAttemptCommitted,
+runStartedAt, runEndedAt, moveSequence, dailyResult,
+lastDailyCompletion
+```
+
+## Active localStorage keys
 
 | Key | Owner | Meaning |
 |---|---|---|
-| `darkenn_best_moves` | `storage.js` | `{ "3-easy": 4, … }` best moves per bracket |
-| `darkenn_best_times` | `storage.js` | best time (s) per bracket |
-| `darkenn_total_solved` | `storage.js` | lifetime solve count |
-| `darkenn:onboarding:v1` | `onboarding.js` | `"complete"` once tutorial is seen |
-| `darkenn:sound:v1` | `sound.js` | `"on"`/`"off"` mute pref (missing = on) |
-| `darkenn_player_id` | `scoreSubmission.js` | **dormant** — anonymous player id |
+| `darkenn_best_moves` | `storage.js` | Casual best moves by bracket |
+| `darkenn_best_times` | `storage.js` | Casual best seconds by bracket |
+| `darkenn_total_solved` | `storage.js` | Casual lifetime solved count |
+| `darkenn:onboarding:v1` | `onboarding.js` | First Light completion |
+| `darkenn:sound:v1` | `sound.js` | Sound preference |
+| `darkenn:daily:v1:<date>:<grid>:<difficulty>` | `dailyResult.js` | Local Daily completion and best result |
 
-## Branches & PRs (as of last verified date)
+`darkenn_player_id` belongs to obsolete dormant scaffolding and is not part of the new identity plan.
 
-- `main` — production (auto-deploys).
-- `feature/first-light-toggle-animation` — onboarding First Light animation + copy (open PR #25,
-  rebased clean onto `main`).
-- `fix/sound-newpuzzle-mute-button` — merged (PR #24).
-- Recent merged work: sound effects (PRs #22/#23), mute-button sticky fix (#24).
-- `fix/sound-toggle-fixed-corner-v2` — follow-up that removes the viewport-sticky behavior so the mute
-  control no longer overlays gameplay while scrolling.
-- `feature/darkenn-ritual-menu-about` — separate ritual menu, replayable First Light tutorial, and
-  accessible About Darkenn dialog. No Daily or leaderboard runtime behavior is added.
+## Branch and PR status
 
-## Asset cache-busting (current tokens)
+- `main` at Sprint 0 creation: `069e04a`
+- Daily release baseline source: `feature/sprint-4-daily-completion` at `71da473`
+- Release branch: `feature/daily-leaderboard-release-v2`
+- Existing draft stack:
+  - PR #27: Daily mode foundation
+  - PR #29: mode-toggle UI
+  - PR #30: Daily fairness state machine
 
-`index.html` currently points at `styles.css?v=about-title-r1-20260610` and
-`src/main.js?v=ritual-menu-r1-20260610`; `main.js` imports `./onboarding.js?v=r14`,
-`./ui.js?v=share-r2`, `./inkTransition.js?v=r3`. **These move every time the relevant file changes** —
-re-read the files rather than trusting these exact strings.
+PRs #27, #29, and #30 remain draft and unmerged. Once the release branch is verified to contain their
+work and the final integration PR is established, they may be closed as superseded. They must not be
+merged independently.
+
+## Verification model
+
+The shipped app has no npm build command and no configured test runner. Current checks are:
+
+```bash
+node --check src/main.js
+node --check src/ui.js
+node --check src/dailyPuzzleGenerator.js
+node --check src/dailyResult.js
+node --check src/timer.js
+git diff --check
+```
+
+Browser verification remains mandatory. Future sprints may add zero-dependency `node:test` files
+without introducing a production build step.

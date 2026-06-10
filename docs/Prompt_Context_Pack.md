@@ -1,79 +1,84 @@
 # Prompt Context Pack
 
-> A **portable snapshot** of Darkenn to paste at the start of a chat with an agent that has **no repo
-> access** (e.g. plain ChatGPT, or a fresh session). It's the condensed version of AGENTS.md +
-> Repo_Current_State.md. Keep it short enough to paste; update it when the facts below change
-> (see [Design_Update_Companion.md](Design_Update_Companion.md)).
+> Portable Darkenn context for an agent without repository access. The detailed source of truth is
+> Repo_Current_State.md.
 
----
+## Copy from here
 
-## ⤵ Copy from here
+You are helping build **Darkenn**, a calm Lights Out-style puzzle game. A tile press flips itself and
+its four orthogonal neighbours. Turn every light off to win.
 
-You are helping build **Darkenn**, a calm Lights Out puzzle game. Treat the facts below as ground truth.
+**Stack:** static vanilla HTML, CSS, and native ES modules. No framework, bundler, runtime npm
+dependencies, or build command. Run locally from the repository root:
 
-**What it is.** Tap a tile → it flips itself and its 4 orthogonal neighbours. Turn every light off to
-win. Every puzzle is guaranteed solvable. Calm, premium aesthetic.
+```bash
+python -m http.server 8000 --bind 127.0.0.1
+```
 
-**Stack.** Static **vanilla HTML/CSS/ES-module** web app. **No framework, no bundler, no build step, no
-npm dependencies.** Ships as `index.html` + `styles.css` + `src/*.js`. Hosted on Cloudflare static
-assets (`npx wrangler deploy`; push to `main` auto-deploys). There is **no test runner and no linter** —
-verification is manual in a browser.
+**Release model:** production `main` contains the shipped Casual game.
+`feature/daily-leaderboard-release-v2` is an unreleased integration branch. Daily Challenge and the
+Global Leaderboard must reach production together through one final PR from that branch to `main`.
+Intermediate sprint PRs target the release branch, not `main`.
 
-**Run locally.** `cd darkenn && python -m http.server 8000 --bind 127.0.0.1` → http://127.0.0.1:8000.
+**Shipped Casual behavior:** grids 3x3 through 7x7, four difficulties, guaranteed-solvable random
+puzzles, GF(2) hints/minimum moves, first-click timer, local personal bests, First Light onboarding,
+ritual/About menu, sound, ink win transition, sharing, mobile and accessibility support.
 
-**Hard rules (do not violate).**
-1. No build tooling, dependencies, or framework. Vanilla ES modules only.
-2. Bump the `?v=` cache-bust token on every CSS/JS change — in `index.html` for `styles.css` and
-   `src/main.js`, and in the importing file for any module imported as `./x.js?v=…`. Forgetting this
-   ships stale assets.
-3. No secrets in client code. The Supabase **anon/publishable** key is safe to expose; the
-   **service_role** key is Edge-Functions-only, never in the browser.
-4. Branch off `main` (`feature/…` / `fix/…`), commit, open a PR. Never push to `main`. `gh` CLI is not
-   installed — provide the PR URL.
-5. Every animation needs a `prefers-reduced-motion` fallback.
-6. Keep gameplay logic pure and DOM-free; rendering lives in `ui.js`.
+**Unreleased Daily client currently implemented:**
 
-**Module map.**
-- `src/main.js` — entry/orchestrator (state, input, render, lifecycle).
-- `src/board.js` — pure toggle rule, neighbours, solved check.
-- `src/puzzleGenerator.js` — solvable generation (apply random clicks to a solved board).
-- `src/solver.js` — GF(2) Gaussian-elimination solver → hints + minimum moves.
-- `src/state.js` — initial state shape. `src/storage.js` — localStorage personal bests.
-- `src/timer.js` — seconds timer. `src/ui.js` — board/stats/modal/toast render + on-tap bounce.
-- `src/onboarding.js` — first-run tutorial (own DOM + 3×3 state). `src/sound.js` — audio.
-- `src/inkTransition.js` — win bloom. `src/confetti.js` — likely unused (verify).
-- `src/scoreSubmission.js` + `src/supabase.js` — **dormant** leaderboard scaffolding, not wired in.
+- Casual/Daily segmented mode control.
+- Daily begins at 4x4 Medium; 3x3 and 4x4 Easy are excluded.
+- Board hidden until Start Challenge.
+- Daily idle/running/solved/forfeited lifecycle.
+- Forfeit confirmation and setup locks.
+- Hints blocked in Daily.
+- Deterministic `daily-v1` generator:
 
-**Current state (important).** Single-player game is **live and complete**: grids 3–7, difficulties
-easy/medium/hard/expert, hints, seconds timer, local personal bests, animated onboarding, sound + sticky
-mute, ink win animation, full reduced-motion support, accessibility, share-by-URL. The **leaderboard and
-Daily Challenge do NOT exist yet.** The dormant `scoreSubmission.js`/`supabase.js` reflect an **older**
-casual-mode plan (`time_secs`, no `mode`/`puzzle_key`, client-side score) and should **not** be treated
-as the spec — the current roadmap is **Daily-Challenge-first, server-verified** (`time_ms`, `mode`,
-`puzzle_key`, Edge-Function-computed score). The Supabase anon key in `src/supabase.js` is still a
-placeholder, so no network feature works until it's set.
+  ```text
+  darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficulty}
+  ```
 
-**Difficulty** = fraction of cells lit at start: easy 0.25, medium 0.45, hard 0.65, expert 0.80.
+- `performance.now()` millisecond timer starting on reveal.
+- Exact Daily move-sequence capture.
+- Local completion payload and local result persistence.
 
-**Where we're going.** Next epic = **Daily Challenge** (same puzzle per date/grid/difficulty, hidden
-until "Start Challenge", ms timer starting on reveal, no hints/solver, records the move sequence,
-deterministic from a seeded PRNG, no backend yet). Then a **Daily-only global leaderboard** (Supabase
-schema + RLS, an authoritative submit Edge Function that replays the move sequence, a submit modal, and a
-real leaderboard panel). 3×3 is excluded from rankings. Ranking is moves-first, then time; score is a
-displayed number, computed server-side.
+**Critical current bug:** first-reveal eligibility uses an in-memory Set. Refreshing can restore
+apparent official eligibility. The next sprint must persist reveal consumption and fail closed.
 
-**How to help.** Work one ticket at a time. Before large changes, give a short plan. For any change,
-output: the diff, manual verification steps (browser), and a branch + commit message. Don't add deps,
-don't push to `main`, don't invent build/test commands, and remember the cache-bust bump.
+**No backend is active:** there is no Google OAuth, official attempt service, score submission, real
+leaderboard fetch, Supabase schema, RLS, or Edge Function yet.
 
-## ⤴ Copy to here
+**Obsolete files:** `src/supabase.js` and `src/scoreSubmission.js` reflect the old generic
+`scores`/`time_secs`/client-score design. Do not wire or extend them.
 
----
+**Final identity and ranking direction:**
 
-## When to refresh this pack
+```text
+mode + puzzle_key + grid_size + difficulty + generator_version
+```
 
-Update the **Current state** and **Module map** paragraphs whenever: a dormant piece becomes live (e.g.
-the leaderboard ships), the anon key is set, a module is added/removed (e.g. `confetti.js` deleted,
-`dailyPuzzle.js` added), or the "where we're going" priorities change. This pack should always agree with
-[Repo_Current_State.md](Repo_Current_State.md) — that file is the longer source of truth; this is its
-paste-able digest.
+Google sign-in will be required before an official Daily board is revealed. Casual and public
+leaderboard viewing remain available while signed out. The server will reconstruct the puzzle,
+replay the move sequence, calculate minimum moves and score, and rank by:
+
+```text
+moves ASC, time_ms ASC, created_at ASC
+```
+
+**Hard engineering rules:**
+
+1. Never push or merge an intermediate sprint directly to `main`.
+2. Never commit service-role credentials or OAuth secrets.
+3. Do not add a framework or general build pipeline.
+4. Bump cache tokens whenever CSS or JavaScript changes.
+5. Keep board, solver, generator, storage, timer, and state logic DOM-free.
+6. Preserve Casual behavior.
+7. Respect reduced motion and accessibility.
+8. Do not invent `npm run build`; it does not exist.
+9. Use `node --check`, `git diff --check`, browser QA, and future zero-dependency `node --test` files.
+10. Read Repo_Current_State.md and Tickets.md before implementation.
+
+## Copy to here
+
+Refresh this pack whenever a sprint changes what is wired, adds a module, changes persistence, or
+changes the release branch status.

@@ -41,6 +41,8 @@ There is **no test runner and no linter** wired up. "Verification" means followi
 4. **Branch, don't push to `main`.** Create `feature/…` or `fix/…`, commit, push, open a PR.
    Cloudflare deploys `main` automatically, so a bad merge is a live bug. `gh` CLI is **not installed** —
    give the user the PR compare URL to open manually.
+   - Daily + Global Leaderboard exception: sprint branches start from and target
+     `feature/daily-leaderboard-release-v2`. Only the final reviewed release PR targets `main`.
 5. **Respect `prefers-reduced-motion`.** Every animation must have an `animation: none` (or skipped
    WAAPI) path under the existing `@media (prefers-reduced-motion: reduce)` block. The lesson/feedback
    must never depend on motion alone.

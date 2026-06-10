@@ -1,173 +1,238 @@
 # Tickets
 
-> The roadmap as **small, independently shippable, verifiable units of work.** Each ticket is sized so
-> one agent (Codex/Claude) can do it in one focused pass and a human can verify it by hand. Hand a ticket
-> off with [Codex_Ticket_Handoff_Template.md](Codex_Ticket_Handoff_Template.md); verify with
-> [Manual_Verification_Guide.md](Manual_Verification_Guide.md).
+> Work status for the combined Daily Challenge and Global Leaderboard release.
 
-## How to use this file
+_Last reviewed: 2026-06-10 on `feature/daily-leaderboard-release-v2`._
 
-- Tickets are grouped by **epic** and ordered. Within the Daily epic, **finish a PR before starting the
-  next** — later tickets assume earlier ones.
-- Status keys: `TODO` · `IN PROGRESS` · `IN REVIEW` · `DONE` · `BLOCKED`.
-- Every code ticket implies: branch off `main`, bump cache-bust tokens, add a manual check, open a PR
-  (no direct push to `main`).
-- Keep tickets honest about scope. If a ticket grows, split it.
+## Delivery rules
 
-## Conventions for a good ticket
+- Daily Challenge and the Global Leaderboard ship together through one final merge to `main`.
+- Sprint branches target `feature/daily-leaderboard-release-v2`.
+- The release branch's PR to `main` remains draft until every release gate passes.
+- Existing PRs #27, #29, and #30 remain draft and unmerged until they are closed as superseded.
+- No ticket may revive the old generic `scores`/`time_secs` client submission design.
+- There is no `npm run build`.
 
-```
-ID · Title · Status · Branch
-Goal:        one sentence — the player/agent-visible outcome
-Scope:       what's in
-Out of scope: what's explicitly NOT in (prevents creep)
-Files:       the files you expect to touch
-Acceptance:  bullet checklist a human can tick off
-Verify:      pointer into Manual_Verification_Guide.md
-Depends on:  ticket IDs
+Status keys:
+
+```text
+TODO | IN PROGRESS | IN REVIEW | DONE | BLOCKED
 ```
 
 ---
 
-# Epic A — Documentation & housekeeping
+# Completed Daily client baseline
 
-### A1 · Author the documentation set · DONE
-**Goal:** ship AGENTS.md, README, and the `docs/` set grounding all future work.
-**Files:** `AGENTS.md`, `README.md`, `docs/*.md`. **Acceptance:** all listed docs exist and cross-link;
-README links the set; AGENTS rules match reality. **Verify:** read-through.
+These tickets are complete on the release branch but are not live on production `main`.
 
-### A2 · Resolve leaderboard-scaffolding drift decision · TODO
-**Goal:** decide and record whether dormant `scoreSubmission.js`/`supabase.js` get **rebuilt** (Daily
-model) or **deleted now** to avoid confusion.
-**Scope:** a short decision note appended to [Known_Issues_And_Followups.md](Known_Issues_And_Followups.md);
-optionally delete dead code. **Out of scope:** building the new leaderboard. **Acceptance:** decision
-recorded; if deleted, no live import breaks (it's already unimported). **Depends on:** A1.
+### D0 - Daily mode foundation - DONE
 
-### A3 · Confirm/remove `confetti.js` · TODO
-**Goal:** determine if `src/confetti.js` is still used; remove if dead.
-**Scope:** grep for imports, verify win path uses `inkTransition.js` only, delete or document.
-**Acceptance:** repo has no unreferenced module, or a comment explains why it's kept. **Verify:** win a
-puzzle — animation unchanged. **Depends on:** A1.
+**Branches:** `feature/sprint-1-daily-mode-foundation`, PR #27
 
-### A4 · Add `usedSolver` to initial state · TODO
-**Goal:** `state.js#createInitialState()` should define `usedSolver: false` (currently referenced but
-undefined in dormant code). **Scope:** one line + ensure nothing regresses. **Acceptance:** state shape
-includes `usedSolver`; game plays identically. **Depends on:** A1.
+- Add Casual and Daily modes.
+- Add hidden Daily pre-start overlay.
+- Add Start Challenge.
+- Block Daily hints.
+- Keep Daily controls hidden during First Light.
 
----
+### D1 - Refined mode selector - DONE
 
-# Epic B — Daily Challenge (no backend)
+**Branch:** `feature/sprint-1a-daily-mode-toggle-ui`, PR #29
 
-> Implements the Daily mode end-to-end on the client. **No Supabase.** Casual behaviour must stay
-> byte-for-byte the same. Design: [MVP_Technical_Design.md#next-increment--daily-challenge-technical-plan](MVP_Technical_Design.md).
+- Add the segmented lotus Casual/Daily control.
+- Preserve Casual as default.
+- Add Daily action presentation.
 
-## PR1 — Daily mode foundation · branch `feature/daily-mode-foundation`
+### D2 - Daily fairness state machine - DONE
 
-### B1 · Mode state + selector · TODO
-**Goal:** introduce `gameMode: 'casual' | 'daily'` and a UI toggle near puzzle setup.
-**Scope:** add mode to state; render a Casual/Daily selector; switching mode resets the run; default
-Casual. **Out of scope:** hiding the board, deterministic puzzles, timer changes. **Files:** `state.js`,
-`main.js`, `index.html`, `styles.css`, `ui.js`. **Acceptance:** selector toggles mode; Casual unchanged;
-switching resets moves/timer/board. **Verify:** MVG §Daily-B1. **Depends on:** A1.
+**Branch:** `feature/sprint-1b-daily-fairness-state-machine`, PR #30
 
-### B2 · Daily pre-start gate (hide board + Start Challenge) · TODO
-**Goal:** in Daily, hide the puzzle until the player taps **Start Challenge**; show the Daily copy.
-**Scope:** pre-start overlay/cover; Start CTA reveals the board; disable Hint and (future) Solver in
-Daily; Daily overlay theme. **Out of scope:** ms timer, seeding, payload. **Files:** `main.js`,
-`index.html`, `styles.css`. **Acceptance:** Daily board hidden pre-start; revealed only after Start;
-hints disabled in Daily; Casual still hint-enabled. **Verify:** MVG §Daily-B2. **Depends on:** B1.
+- Add idle, running, solved, and forfeited states.
+- Add Daily setup floor: 4x4 Medium.
+- Add setup locks and forfeit confirmation.
+- Capture move sequence.
+- Add session-level first-reveal protection.
 
-## PR2 — Deterministic daily puzzles · branch `feature/daily-seeded-puzzles`
+Known limitation: session protection is not persisted and can be lost on refresh.
 
-### B3 · Seeded PRNG + deterministic generation · TODO
-**Goal:** the same `date + grid + difficulty` always yields the same Daily board.
-**Scope:** add a tiny dependency-free seeded PRNG (xmur3/mulberry32); seed from
-`darkenn-daily-v1:<puzzle_key>:<grid>:<difficulty>`; route Daily generation through it; add
-`generator_version`. Casual stays unseeded. **Out of scope:** server reproduction (documented, not
-built yet). **Files:** new `src/dailyPuzzle.js` (or extend `puzzleGenerator.js`), `main.js`.
-**Acceptance:** reloading keeps today's Daily board identical; different date/grid/difficulty differ;
-Casual still random. **Verify:** MVG §Daily-B3. **Depends on:** B2.
+### D3 - Deterministic Daily generation - DONE
 
-## PR3 — Millisecond timer + move sequence · branch `feature/daily-timer-move-sequence`
+**Branch:** `feature/sprint-2-deterministic-puzzle`
 
-### B4 · `performance.now()` timer + ms storage · TODO
-**Goal:** track authoritative `time_ms`; keep display elegant; Daily timer starts on reveal.
-**Scope:** refactor `timer.js` to ms; add `formatSeconds(ms)` → `42.37s`; Daily starts on reveal and
-can't double-start; Casual keeps first-click start and `mm:ss` display; ensure local bests still work.
-**Files:** `timer.js`, `main.js`, `ui.js`. **Acceptance:** internal time is ms; no double-start; Casual
-unchanged; win modal shows `s.ms` for Daily. **Verify:** MVG §Daily-B4. **Depends on:** B3.
+- Add `daily-v1`.
+- Generate by UTC date, grid, and difficulty.
+- Use dependency-free seeded generation.
+- Keep Casual random.
 
-### B5 · Record move sequence · TODO
-**Goal:** capture every clicked index in Daily into `state.moveSequence`.
-**Scope:** push index on each valid Daily move; reset on new run. **Files:** `state.js`, `main.js`.
-**Acceptance:** `moveSequence` matches actual taps; empty in Casual or before start. **Verify:** MVG
-§Daily-B5. **Depends on:** B4.
+### D4 - Millisecond timer - DONE
 
-## PR4 — Daily completion payload (local) · branch `feature/daily-completion-payload`
+**Branch:** `feature/sprint-3-ms-timer`
 
-### B6 · Build + persist completion payload · TODO
-**Goal:** on a clean Daily win, assemble the submission payload and store completion locally.
-**Scope:** build payload (mode, puzzle_key, grid, difficulty, move_sequence, time_ms, flags); persist
-under `darkenn:daily:v1:<date>:<grid>:<difficulty>`; multiple local attempts allowed, keep best.
-**Out of scope:** any network call. **Files:** `main.js`, `storage.js`. **Acceptance:** payload is
-correct and complete; refresh preserves "completed today"; onboarding/tutorial never counts as Daily;
-Casual stats untouched. **Verify:** MVG §Daily-B6. **Depends on:** B5.
+- Use `performance.now()`.
+- Start Daily timing on reveal.
+- Preserve first-click Casual timing.
+- Add millisecond result formatting.
+
+### D5 - Completion payload and local result - DONE
+
+**Branch:** `feature/sprint-4-daily-completion`
+
+- Build the local Daily completion payload.
+- Store move sequence and `timeMs`.
+- Persist completion and best clean local result.
+- Display completed-today state.
+
+No network submission exists.
+
+### D6 - Consolidate release baseline - IN REVIEW
+
+**Branch:** `feature/daily-leaderboard-release-v2`
+
+- Consolidate D0 through D5 without rewriting history.
+- Update the repository documentation.
+- Keep all backend and OAuth behavior disconnected.
+- Open one draft integration PR to `main`.
+
+**Verify:** Manual Verification Guide, Sprint 0 baseline.
 
 ---
 
-# Epic C — Global leaderboard (Supabase, Daily-only)
+# Remaining release sprints
 
-> Adds the only server surface. **Server is authoritative** for score, min-moves, solved-state, and
-> eligibility. Daily schema (`time_ms`, `mode`, `puzzle_key`) — **not** the old casual one.
+### R1 - Persist official reveal and practice state - TODO
 
-## PR5 — Schema + RLS · branch `feature/daily-leaderboard-schema`
+**Branch:** `sprint/daily-01-persistence`
 
-### C1 · Supabase schema, indexes, RLS · TODO
-**Goal:** create `players` + `scores` (Daily shape) with rank index and RLS.
-**Scope:** SQL migration: `scores` with `mode`, `puzzle_key`, `grid_size 4–7`, `time_ms`,
-`move_sequence int[]`, unique `(player_id, mode, puzzle_key, grid_size, difficulty)`; rank index on
-`(mode, puzzle_key, grid_size, difficulty, moves, time_ms, created_at)` where not hint/solver; RLS
-public-read, writes via Edge Function only. **Out of scope:** any client code. **Files:** `supabase/`
-migration SQL (new). **Acceptance:** tables/indexes/policies created; public can read, anon cannot
-insert directly. **Verify:** MVG §LB-C1. **Depends on:** B6.
+- Persist reveal consumption before board visibility.
+- Refresh never restores official eligibility.
+- Persistence failure fails closed.
+- Migrate existing local Daily results safely.
+- Clearly label later attempts as practice.
 
-### C2 · Set the publishable anon key · TODO
-**Goal:** replace `PASTE_YOUR_ANON_KEY_HERE` in `src/supabase.js` with the real **publishable** key.
-**Scope:** key only (safe to expose; RLS protects data). **Out of scope:** service_role anywhere
-client-side. **Acceptance:** `testConnection()` in console reads `scores`. **Verify:** MVG §LB-C2.
-**Depends on:** C1. **Note:** the user pastes the key — agents must not invent or commit secrets.
+### R2 - Freeze deterministic generator contract - TODO
 
-## PR6 — Submit Edge Function · branch `feature/daily-submit-score-edge-function`
+**Branch:** `sprint/daily-02-generator-contract`
 
-### C3 · Authoritative submit function · TODO
-**Goal:** validate + score Daily submissions server-side.
-**Scope:** Deno Edge Function: reject grid 3; recreate daily board from seed (shared/ported PRNG);
-replay `move_sequence`; verify solved; compute moves/min-moves/score; enforce `time_ms ≥ max(300,
-moves×120)`; upsert personal best; return score + rank. Holds `service_role`. **Out of scope:** UI.
-**Files:** `supabase/functions/submit-score/`. **Acceptance:** valid runs upsert + return rank; invalid
-(unsolved replay, impossible time, grid 3, hint/solver) rejected; client values never trusted. **Verify:**
-MVG §LB-C3. **Depends on:** C2.
+- Add canonical identity serialization.
+- Add stable diagnostic puzzle hash.
+- Add daily-v1 fixtures.
+- Add zero-dependency deterministic and solvability tests.
+- Document exact client/server bitwise behavior.
 
-## PR7 — Submit modal + leaderboard UI · branch `feature/daily-leaderboard-ui`
+### R3 - Harden timer and completion transport - TODO
 
-### C4 · Opt-in submit modal · TODO
-**Goal:** after a clean Daily win (4×4+, no hint/solver), offer to submit (nickname, optional country).
-**Scope:** modal gated by eligibility; calls the Edge Function; remembers nickname locally; "Not now" is
-first-class. **Files:** `index.html`, `styles.css`, `main.js`, new `src/leaderboard.js`. **Acceptance:**
-Casual/3×3/hint/solver wins never show it; submit returns and displays rank. **Verify:** MVG §LB-C4.
-**Depends on:** C3.
+**Branch:** `sprint/daily-03-completion-contract`
 
-### C5 · Leaderboard panel (real data) · TODO
-**Goal:** replace the skeleton with live Daily rankings for the current bracket.
-**Scope:** fetch public rows sorted `moves ASC, time_ms ASC`; show rank/nickname/country/moves/time/
-score; empty + 3×3 states. **Files:** `ui.js`, `styles.css`. **Acceptance:** correct order; bracket label
-right; graceful empty + offline states. **Verify:** MVG §LB-C5. **Depends on:** C4.
+- Make elapsed milliseconds and timing boundaries explicit.
+- Validate move indexes and move count.
+- Add canonical snake_case submission DTO.
+- Exclude client score, rank, solved state, and minimum moves from authoritative input.
+
+### R4 - Add Google OAuth - TODO
+
+**Branch:** `sprint/daily-04-google-auth`
+
+- Keep Casual and leaderboard reads signed-out.
+- Require Google sign-in before Daily reveal.
+- Restore bracket intent after OAuth without starting an attempt.
+- Add safe session and sign-out handling.
+- Keep Google email private.
+
+### R5 - Add Supabase schema and RLS - TODO
+
+**Branch:** `sprint/daily-05-supabase-schema`
+
+- Add `players`, `daily_attempts`, `daily_scores`, and private audit storage.
+- Add official-bracket constraints and ranking index.
+- Allow safe public leaderboard reads.
+- Deny direct client writes.
+- Keep service credentials server-only.
+
+### R6 - Commit official attempt before reveal - TODO
+
+**Branch:** `sprint/daily-06-attempt-service`
+
+- Add `start-daily-attempt` Edge Function.
+- Atomically allow one official attempt per Google user and bracket.
+- Return practice-only for later attempts.
+- Reveal only after successful server commitment.
+- Handle concurrent tabs and network failure safely.
+
+### R7 - Validate and store Daily score - TODO
+
+**Branch:** `sprint/daily-07-score-validator`
+
+- Reconstruct `daily-v1` server-side.
+- Replay and verify the move sequence.
+- Compute moves, minimum moves, and score server-side.
+- Enforce time sanity checks.
+- Upsert only a better personal result.
+- Return official rank.
+
+### R8 - Add opt-in submission flow - TODO
+
+**Branch:** `sprint/daily-08-submit-flow`
+
+- Show submission only after an eligible official Daily solve.
+- Collect confirmed nickname and optional country.
+- Submit only to the validation Edge Function.
+- Add loading, success, error, and retry states.
+- Never submit Casual or practice runs.
+
+### R9 - Add clickable Global Leaderboard - TODO
+
+**Branch:** `sprint/daily-09-leaderboard-ui`
+
+- Turn the left-pane Global Leaderboard area into a real button/card.
+- Open an accessible dialog or mobile sheet.
+- Allow signed-out reads.
+- Add bracket-only filters that do not change the game setup.
+- Show loading, empty, loaded, and error states.
+- Rank by moves, then milliseconds, then creation time.
+
+### R10 - Add Daily sharing and safe deep links - TODO
+
+**Branch:** `sprint/daily-10-share-deep-link`
+
+- Preserve Casual sharing.
+- Add spoiler-free Daily result text.
+- Open the selected Daily bracket without revealing or consuming an attempt.
+- Validate malformed, past-date, and unsupported-version links.
+
+### R11 - Production hardening - TODO
+
+**Branch:** `sprint/daily-11-hardening`
+
+- Test OAuth, RLS, CORS, rate limiting, concurrency, tampering, and privacy.
+- Test all Daily lifecycle and refresh paths.
+- Run full Casual, onboarding, sound, mobile, keyboard, and reduced-motion regression.
+- Add production and rollback runbooks.
+
+### R12 - Final combined production release - TODO
+
+**Branch:** `sprint/daily-12-production-release`
+
+- Deploy migrations and Edge Functions before client release.
+- Integrate the latest `main`.
+- Verify production OAuth and CORS.
+- Remove the SOON/skeleton state.
+- Close PRs #27, #29, and #30 as superseded.
+- Mark the one release PR ready.
+- Repository owner merges `feature/daily-leaderboard-release-v2` to `main`.
 
 ---
 
-# Epic D — Post-MVP (not scheduled)
+# Deferred cleanup
 
-Backlog, roughly prioritised: **D-share** spoiler-free result card · **D-streaks** daily streaks +
-archive · **D-auth** Supabase Auth + Google OAuth (link anon→signed-in) · **D-country** country filter
-via `CF-IPCountry` · **D-hardcore** premium no-hint tier · **D-pwa** manifest + service worker.
-Promote to a real epic with sized tickets when picked up.
+### H1 - Remove obsolete leaderboard scaffolding - TODO
+
+Delete or permanently quarantine `src/supabase.js` and `src/scoreSubmission.js` after the replacement
+API modules are verified. Do not extend them.
+
+### H2 - Confirm unused confetti module - TODO
+
+Confirm `src/confetti.js` is unused and remove it or document why it remains.
+
+### H3 - Expand zero-dependency tests - TODO
+
+Use `node:test` for pure modules without introducing a production dependency or build process.

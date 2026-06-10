@@ -1,76 +1,117 @@
-# Known Issues & Follow-ups
+# Known Issues and Follow-ups
 
-> Honest tech debt, drift, and "we should fix this" items found in the code. Each has enough context to
-> act on cold. Close an item in the same PR that fixes it; open one whenever you knowingly leave debt.
-> Status: `OPEN` · `PLANNED` (has a ticket) · `RESOLVED` · `WONTFIX`.
+_Last reviewed: 2026-06-10 on `feature/daily-leaderboard-release-v2`._
 
-_Last reviewed: 2026-06-08._
+Status:
 
-## High — affects correctness or future work
+```text
+OPEN | PLANNED | RESOLVED | WONTFIX | INFO
+```
 
-### KI-1 · Leaderboard scaffolding reflects the OLD design · OPEN
-`src/scoreSubmission.js` and the old Master Doc schema use `time_secs`, allow `grid_size 3`, key on
-`(player_id, grid_size, difficulty)` with **no `mode`/`puzzle_key`**, and compute score **client-side**.
-The current roadmap ([Full_Design_Document.md](Full_Design_Document.md)) is Daily-first: `time_ms`,
-4×4+, `mode` + `puzzle_key`, server-computed score. **Risk:** an agent extends the old code and builds
-the wrong leaderboard.
-**Action:** decide rebuild-vs-delete (ticket **A2**). The Daily epic (PR5–PR7) rebuilds this layer; do
-not extend the old code. Cross-ref: [Repo_Current_State.md](Repo_Current_State.md#-design-drift-to-know-about).
+## High
 
-### KI-2 · Supabase anon key is a placeholder · OPEN
-`src/supabase.js` has `SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE'`. Any Supabase call fails until the
-user pastes the real **publishable** key. **Action:** ticket **C2** (user supplies the key — agents must
-not invent/commit one). Until then, leaderboard tickets that need the network are blocked.
+### KI-1 - Daily first-reveal protection is session-only - PLANNED
 
-### KI-3 · `usedSolver` referenced but not in state · OPEN
-`main.js#handleScoreSubmission` reads `state.usedSolver`, but `state.js#createInitialState()` doesn't
-define it. Harmless **only** because that code path is dormant; it would be `undefined` if ever run.
-**Action:** ticket **A4** — add `usedSolver: false` to the initial state.
+`src/main.js` uses an in-memory `committedDailyKeys` Set. Reloading clears it and can incorrectly make
+an already revealed bracket appear eligible again.
 
-## Medium — hygiene / maintainability
+**Risk:** unfair repeat reveals and invalid future leaderboard eligibility.
 
-### KI-4 · Manual cache-busting is error-prone · OPEN
-Every CSS/JS change requires hand-bumping `?v=` tokens in `index.html` and in `?v=`-imported modules.
-It's the most common way a change "works locally but not live," and it's easy to miss one of several
-tokens. **Options (not yet chosen):** a tiny pre-deploy script that stamps a build hash, or a documented
-checklist (current state: documented in [AGENTS.md](../AGENTS.md) rule 2). Keep it dependency-free if
-automated. **Action:** revisit if it keeps biting; no ticket yet.
+**Action:** Sprint R1 persists reveal consumption before board visibility and fails closed when
+persistence is unavailable.
 
-### KI-5 · `confetti.js` appears unused · OPEN
-`src/confetti.js` exists but `main.js` doesn't import it; the win path uses `inkTransition.js`. Likely
-dead code. **Action:** ticket **A3** — confirm and remove, or document why it's kept.
+### KI-2 - Obsolete leaderboard scaffolding - PLANNED
 
-### KI-6 · No automated tests · OPEN (accepted for now)
-Verification is entirely manual ([Manual_Verification_Guide.md](Manual_Verification_Guide.md)). The pure
-modules (`board`, `solver`, `puzzleGenerator`, `storage`) are highly testable and would benefit from a
-tiny **zero-dependency** test harness (e.g. a `tests/*.mjs` run by `node --test`) — but adding `node
---test` means a dev-time Node dependency, which conflicts with the "no deps" stance for the shipped app.
-**Decision needed:** is dev-only tooling acceptable if it never ships? Until decided, this stays manual.
-**WONTFIX-for-now** unless the user wants tests.
+`src/supabase.js` and `src/scoreSubmission.js` target the superseded design:
 
-### KI-7 · Two leaderboard planning docs + an older Master Doc can disagree · OPEN
-The *Daily Puzzle Roadmap* and *Global Leaderboard Revised* (in the external `Docs/` folder) supersede
-the older *Game Dev Master Doc* (which still shows the casual `time_secs` schema and "Cloudflare Pages").
-**Resolution rule:** [Full_Design_Document.md](Full_Design_Document.md) + [Tickets.md](Tickets.md) are
-authoritative; the Master Doc is historical context only. Don't action the Master Doc's schema.
+- generic `scores`
+- `time_secs`
+- client-computed score
+- no Daily puzzle identity
+- no official attempt
+- no move replay validation
 
-## Low — polish / nice-to-have
+**Risk:** an agent may connect the wrong architecture.
 
-### KI-8 · Hosting terminology drift · OPEN
-Some docs say Cloudflare **Pages**; the repo deploys via **Workers** static assets (`wrangler.jsonc`).
-Code/`wrangler.jsonc` is current. Low impact; just don't be confused by older notes.
+**Action:** do not wire or extend these files. Remove or permanently quarantine them after the new
+Google OAuth and Daily API modules are verified.
 
-### KI-9 · `setStatusText` is a no-op · OPEN
-`ui.js#setStatusText` intentionally does nothing (the status card was removed) but is still called from
-`main.js` (e.g. "Already solved" / "No hint available"). Those messages currently go nowhere. **Action:**
-either surface them (toast) or remove the dead calls — decide during a UI pass.
+### KI-3 - No authoritative backend exists - PLANNED
 
-### KI-10 · Region latency for India audience · INFO
-Supabase project is `eu-west-1` (Ireland); `ap-south-1` (Mumbai) would be lower-latency for the likely
-audience. Changing region means recreating the project — only feasible **before** any real data exists,
-i.e. before the leaderboard launches. Flag at C1 time.
+The current Daily client has no Google OAuth, server-side attempt commitment, RLS-protected
+`daily_scores`, or validation Edge Function.
 
-## How to add an item
+**Risk:** current local eligibility and completion data are not suitable for a public leaderboard.
 
-Append under the right severity with: an ID (`KI-n`), a one-line title, status, the concrete facts
-(file:line where useful), the risk, and the action (link a ticket if one exists). Keep it skimmable.
+**Action:** release sprints R4 through R8.
+
+## Medium
+
+### KI-4 - Daily generator contract is not fixture-locked - PLANNED
+
+`daily-v1` is deterministic, but no committed fixtures protect its exact output across client and
+future server implementations.
+
+**Action:** Sprint R2 adds identity serialization, hashes, fixtures, and zero-dependency tests.
+
+### KI-5 - Client timing is precise but not proof - INFO
+
+The timer uses `performance.now()`, which is correct for client measurement. A server cannot fully
+prove the elapsed time from a final payload alone.
+
+**Action:** keep moves as the primary rank key, compare against server attempt timestamps, and reject
+impossible values.
+
+### KI-6 - Manual cache tokens are error-prone - OPEN
+
+Every CSS or JavaScript change requires a matching `?v=` update. Missing a token can ship stale assets.
+
+**Action:** follow AGENTS.md and review cache tokens in every code PR. Sprint 0 is documentation-only
+and requires no token change.
+
+### KI-7 - No configured automated test suite - PLANNED
+
+Pure Daily modules can use built-in `node:test` without adding production dependencies.
+
+**Action:** add focused tests incrementally in R1 through R3. Do not introduce a bundler or general
+npm build pipeline.
+
+### KI-8 - UTC rollover behavior needs explicit testing - PLANNED
+
+Daily identity uses a UTC date. The app must not silently replace a puzzle during an active attempt.
+
+**Action:** include open-tab UTC rollover in hardening.
+
+## Low
+
+### KI-9 - Skeleton leaderboard is intentionally not real - PLANNED
+
+The left pane still displays a SOON badge and skeleton rows.
+
+**Action:** Sprint R9 replaces it with a public, clickable Global Leaderboard dialog.
+
+### KI-10 - `confetti.js` appears unused - OPEN
+
+The win flow uses `inkTransition.js`; `confetti.js` appears dormant.
+
+**Action:** verify and remove or document it in a separate cleanup.
+
+### KI-11 - `setStatusText` is a no-op - OPEN
+
+Some status calls do not produce visible feedback.
+
+**Action:** route necessary messages through the existing toast system or remove dead calls during a
+targeted UI cleanup.
+
+### KI-12 - Region choice should be confirmed before real data - INFO
+
+The likely audience may benefit from an India-proximate Supabase region. Region changes become harder
+after production data exists.
+
+**Action:** confirm the production Supabase region before schema deployment.
+
+## Release limitation statement
+
+Google OAuth and server replay validation improve fairness but do not make cheating impossible.
+Players can use multiple Google accounts or external solvers. Product copy should say
+`server-verified` rather than `cheat-proof` or `human-only`.

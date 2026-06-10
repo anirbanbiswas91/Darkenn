@@ -1,165 +1,194 @@
 # Manual Verification Guide
 
-> Darkenn has **no automated tests**. This is how you verify a change is correct — by hand, in a browser,
-> reproducibly. Each ticket in [Tickets.md](Tickets.md) points to a section here. Existing QA notes:
-> [launch-smoke-test.md](launch-smoke-test.md) and [launch-smoke-test-results.md](launch-smoke-test-results.md).
+Darkenn has no npm build command. Browser verification is required.
 
 ## Setup
 
 ```bash
-cd darkenn
+cd darkenn-daily-release-v2
 python -m http.server 8000 --bind 127.0.0.1
-# open http://127.0.0.1:8000
 ```
 
-**Hard-refresh after any asset change** (Ctrl/Cmd-Shift-R) — and confirm the `?v=` cache-bust token was
-bumped, or you may be testing stale CSS/JS.
+Open:
 
-### Useful console resets
+```text
+http://127.0.0.1:8000/
+```
+
+Always check:
+
+- Browser console has no errors.
+- Network panel has no unexpected Supabase request on this Sprint 0 branch.
+- Desktop and 390px mobile layouts have no horizontal overflow.
+- Keyboard focus and Enter/Space activation work.
+- Reduced motion remains usable.
+
+Useful local reset:
 
 ```js
-localStorage.removeItem('darkenn:onboarding:v1')   // replay the First Light tutorial (then reload)
-localStorage.clear()                                // wipe ALL Darkenn local data (bests, prefs)
-localStorage.getItem('darkenn:sound:v1')            // inspect mute pref
+localStorage.removeItem("darkenn:onboarding:v1");
+location.reload();
 ```
 
-### Emulate reduced motion
+---
 
-DevTools → Command palette (Ctrl/Cmd-Shift-P) → *"Emulate CSS prefers-reduced-motion"* → `reduce`.
-Or DevTools → Rendering panel → "Emulate CSS media feature prefers-reduced-motion".
+# Sprint 0 release baseline
 
-### Always also check
+## Git ancestry
 
-- **Console is clean** — no errors/warnings during the flow (DevTools → Console).
-- **Mobile viewport** — DevTools device toolbar (e.g. iPhone) for any layout/touch change.
-- **Keyboard** — Tab to focus, Enter/Space to activate buttons and cells.
+Before the documentation commit:
+
+```bash
+git rev-list --count origin/main..HEAD
+git rev-list --count HEAD..origin/main
+git merge-base origin/main HEAD
+git log --oneline origin/main..HEAD
+```
+
+Expected:
+
+- 12 commits ahead.
+- 0 commits behind.
+- Merge base `069e04a`.
+- Daily foundation through Sprint 4 appears once.
+
+After the documentation commit, the release branch is 13 commits ahead. The first 12 commits must
+remain unchanged.
+
+## Static checks
+
+```bash
+node --check src/main.js
+node --check src/ui.js
+node --check src/dailyPuzzleGenerator.js
+node --check src/dailyResult.js
+node --check src/timer.js
+git diff --check
+```
+
+## First Light
+
+1. Remove `darkenn:onboarding:v1` and reload.
+2. Confirm no live board, Daily overlay, or mode selector appears behind the tutorial.
+3. Complete center, top-right, bottom-left.
+4. Confirm Start Darkenn reveals a fresh Casual puzzle.
+5. Confirm the tutorial does not produce a Daily completion.
+
+## Casual regression
+
+1. Confirm Casual is selected by default.
+2. Press a corner, edge, and centre cell and verify orthogonal toggles.
+3. Confirm timer starts on the first valid press.
+4. Use Hint and confirm the indicated cell remains clickable.
+5. Reset and New Puzzle reset moves and timer correctly.
+6. Change every grid size and difficulty.
+7. Solve a puzzle and verify:
+   - ink transition
+   - win modal
+   - local stats
+   - Share action
+8. Confirm sound and ritual menu behavior.
+
+## Daily mode and setup floor
+
+1. Select Daily from 3x3 Easy.
+2. Confirm the setup moves to 4x4 Medium.
+3. Confirm 3x3 and 4x4 Easy are unavailable in Daily.
+4. Confirm the Daily overlay covers the board.
+5. Confirm board cells cannot be pressed before Start Challenge.
+6. Confirm Hint is unavailable.
+
+## Daily reveal and timer
+
+1. Press Start Challenge.
+2. Confirm the board appears and the timer starts immediately.
+3. Confirm repeated Start activation cannot start a second timer.
+4. Confirm tile presses increment moves and are recorded in order.
+5. Change setup or select Casual during the run.
+6. Confirm the forfeit dialog appears.
+7. Continue Challenge and confirm the run remains intact.
+8. Confirm forfeit stops eligibility and timing.
+
+## Deterministic Daily board
+
+1. Record the Daily board for one date, grid, and difficulty.
+2. Reload and select the same bracket.
+3. Confirm the same starting board is generated.
+4. Change grid or difficulty and confirm a different board.
+5. Confirm Casual New Puzzle remains random.
+
+## Daily completion and local result
+
+1. Solve a Daily puzzle.
+2. Confirm Daily state becomes solved.
+3. Confirm the win modal uses precise Daily time.
+4. Inspect the relevant local key:
+
+   ```text
+   darkenn:daily:v1:<date>:<grid>:<difficulty>
+   ```
+
+5. Confirm it records completion, attempts, best moves, best time in milliseconds, and completion time.
+6. Reload and confirm the completed-today result remains visible.
+7. Confirm Casual bests remain separate.
+
+## Known expected failure for Sprint 0
+
+The following is a documented defect, not an acceptance pass:
+
+1. Start a Daily challenge.
+2. Reload.
+3. The module-level committed-key Set is gone.
+4. A later Start can be treated as eligible again.
+
+Sprint 1 must persist reveal consumption and make this path practice-only. Do not release Daily while
+this defect exists.
+
+## Backend absence
+
+On Sprint 0:
+
+- Google OAuth does not exist.
+- No official server attempt is created.
+- No score is submitted.
+- Global Leaderboard shows only the SOON/skeleton state.
+- `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
+
+Filter the Network panel for `supabase` and confirm there are no requests.
 
 ---
 
-## Part 1 — Live features (regression checks)
+# Future release gates
 
-Run these after any change near gameplay, to confirm nothing regressed.
+## Persistence
 
-### Core loop
-1. Tap a lit tile → it and its orthogonal neighbours flip; changed tiles bounce.
-2. `Moves` increments; `Timer` starts on the **first** tap and ticks each second.
-3. Clear the board → ink bloom → win modal with correct grid/difficulty/moves/time.
-4. Edges/corners flip only their in-bounds neighbours.
+- Refresh after reveal never restores official eligibility.
+- Storage failure marks the run practice-only.
 
-### Grid & difficulty
-- Each grid 3×3…7×7 renders square and solvable; switching size/difficulty starts a fresh puzzle and
-  resets moves/timer.
-- Harder levels start with visibly more lit cells.
+## Google OAuth
 
-### Hint
-- Hint highlights one cell; the highlighted cell is part of an optimal solution.
-- Using a hint **freezes the timer** and tags the run; the win shows "hint used" and the run does **not**
-  set a personal best.
+- Casual and leaderboard reads work signed out.
+- Daily board remains hidden until sign-in and explicit Start Challenge.
+- OAuth return does not reveal or commit an attempt.
 
-### Personal bests / stats
-- First clean solve of a bracket sets Best Moves / Best Time; a worse later run doesn't overwrite; a
-  better one does. `Total Solved` increments on every solve. Values survive reload.
+## Attempt service
 
-### Onboarding (First Light)
-- After the console reset + reload, the tutorial appears once.
-- The live game grid is never rendered above or behind the First Light intro.
-- The anti-diagonal tutorial starts with top-right, center, and bottom-left lit.
-- Each 4-second preview holds the untouched board for 0.5 seconds, then shows target emphasis → Tap/press
-  → target dim → lit-neighbour dim → unlit-neighbour glow → completed hold → shared reset.
-- The highlighted target stays tappable throughout the preview; wrong tiles do not change the board.
-- 3-move guided solve (center → top-right → bottom-left) completes → "You're ready" → Start Darkenn
-  hands off to a normal puzzle; tutorial doesn't reappear on next reload.
-- **Reduced motion:** preview is a static readable frame, no loop, no bounce — rule still clear.
+- One official attempt per user and bracket.
+- Concurrent tabs produce at most one official attempt.
+- Network failure never grants eligibility.
 
-### Sound
-- Default on. Tile/solve/start cues play. Mute toggle flips state and **persists** across reload. Toggle
-  sits in the website's top-right header corner. Scroll past the header and confirm it leaves the
-  viewport instead of floating over the board, controls, setup cards, or stats.
+## Score validation
 
-### Ritual menu and About Darkenn
-- The top-right ritual menu and sound control are two separate, keyboard-focusable 44px buttons.
-- Open the ritual menu, then close it with its trigger, an outside click, and Escape.
-- `About Darkenn` opens a dialog with the enso, approved game/mathematics/Daily/privacy/terms/contact
-  copy, creator credit, working `hello@darkenn.com` email link, and cropped lotus. Close it with X,
-  backdrop click, and Escape.
-- The About header reads `Darkenn` first, followed by `The quiet mathematics of light`.
-- Tab and Shift+Tab remain inside the About dialog. Closing restores focus to the ritual-menu trigger.
-- At 390px wide, the dialog scrolls internally, the page behind it does not scroll, and no text or
-  controls overflow.
-- Complete onboarding, then choose `First Light Tutorial`. The existing three-step tutorial opens
-  without deleting `darkenn:onboarding:v1`; exiting it returns to a fresh Casual puzzle.
-- After this feature is rebased into the Daily stack, start a Daily run and confirm both menu actions
-  stay focusable, expose `aria-disabled="true"`, and only show
-  `Finish or forfeit the Daily Challenge first.` without changing Daily state.
+- Server reconstructs the puzzle and replays moves.
+- Unsolved, malformed, wrong-bracket, impossible-time, and reused-attempt submissions fail.
+- Score, minimum moves, and rank are server-computed.
 
-### Share
-- Win modal Share uses the native sheet where available, else copies a URL with `?grid=&difficulty=` and
-  shows the "Copied" toast. Opening that URL hydrates the right grid/difficulty, then the params clear
-  from the address bar.
+## Global Leaderboard
 
----
+- Clicking the left-pane control opens the leaderboard dialog.
+- Signed-out players can read it.
+- Opening it never pauses or changes gameplay.
+- Filters do not alter the active puzzle setup.
+- Rows are ordered by moves, time_ms, then created_at.
 
-## Part 2 — Daily Challenge ticket checks
-
-### §Daily-B1 — Mode selector
-- A Casual/Daily selector is visible near setup; default Casual. Selecting Daily then back to Casual
-  leaves Casual behaving exactly as before. Switching mode resets moves/timer/board.
-
-### §Daily-B2 — Pre-start gate
-- In Daily, the board is **hidden** with the Daily copy and a **Start Challenge** button. The board
-  reveals only after Start. Hint is disabled in Daily; still enabled in Casual.
-
-### §Daily-B3 — Deterministic puzzles
-- Note the Daily board for a given date/grid/difficulty. Reload → identical board. Change difficulty or
-  grid → different board. Change the date (or temporarily the key) → different board. Casual remains
-  random each new puzzle.
-
-### §Daily-B4 — Millisecond timer
-- Daily timer starts **on reveal**, not on first tap, and can't double-start (spam Start). Win modal
-  shows `s.ms` (e.g. `42.37s`). Casual still starts on first tap and shows `mm:ss`. Local bests still work.
-
-### §Daily-B5 — Move sequence
-- After a Daily solve, inspect `state.moveSequence` (temporary `console.log` or debugger) — it equals the
-  exact indices you tapped, in order. Empty before Start and in Casual.
-
-### §Daily-B6 — Completion payload
-- On a clean Daily win, the assembled payload has correct mode/puzzle_key/grid/difficulty/move_sequence/
-  time_ms and `used_hint:false`. `localStorage` shows `darkenn:daily:v1:<date>:<grid>:<difficulty>` and
-  "completed today" survives reload. A tutorial run never produces a Daily payload. Casual stats
-  unchanged.
-
----
-
-## Part 3 — Leaderboard ticket checks
-
-### §LB-C1 — Schema/RLS
-- In Supabase SQL editor: tables/indexes/policies exist. Public `select` on `scores` works; a direct anon
-  `insert` is **rejected** by RLS.
-
-### §LB-C2 — Anon key
-- With the publishable key set, run in console:
-  `import('/src/scoreSubmission.js').then(m => m.testConnection())` → logs a successful read, no error.
-
-### §LB-C3 — Submit Edge Function
-- A valid Daily payload upserts a row and returns score + rank. Tampered payloads are rejected: an
-  unsolved `move_sequence`, an impossible `time_ms` (< `max(300, moves×120)`), `grid_size:3`, or
-  hint/solver flags. Re-submitting a better run updates the same row (personal-best upsert); a worse run
-  doesn't.
-
-### §LB-C4 — Submit modal
-- Modal appears **only** after a clean Daily win at 4×4+. It never appears for Casual, 3×3, or
-  hint/solver runs. Submitting shows the returned rank; nickname is remembered next time; "Not now"
-  dismisses cleanly.
-
-### §LB-C5 — Leaderboard panel
-- Panel shows real rows for the current bracket, ordered fewest-moves then fastest-time, with the right
-  `grid · difficulty · date` label. Empty bracket shows the empty state; 3×3 shows the practice-only
-  copy; offline/error degrades gracefully (no crash, no spinner-forever).
-
----
-
-## Recording results
-
-For anything beyond a trivial fix, jot a short pass/fail note (date, branch, what you checked) — mirror
-the style of [launch-smoke-test-results.md](launch-smoke-test-results.md). It's the closest thing to a
-test log this project has.
+Record dated pass/fail results for every sprint beyond Sprint 0.
