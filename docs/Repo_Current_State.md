@@ -3,7 +3,7 @@
 > The source of truth for what exists in the checked-out code. Product intentions belong in the
 > design documents; unfinished work belongs in Tickets.md.
 
-_Last verified: 2026-06-10 on `feature/daily-leaderboard-release-v2` at the Sprint 0 baseline._
+_Last verified: 2026-06-10 on `sprint/daily-01-persistence`._
 
 ## Release status
 
@@ -71,11 +71,14 @@ Daily idle -> Daily running -> Daily solved
 ### Hidden reveal
 
 - The Daily board is covered before Start Challenge.
-- Start Challenge commits the in-memory attempt, reveals the board, and starts the timer.
+- Start Challenge persists reveal consumption before exposing the board, then starts the timer.
 - The board cannot be clicked while Daily is idle.
+- The first durable reveal for one exact Daily identity is locally official.
+- Later reveals, including after refresh, are explicitly practice-only.
+- Unavailable, unreadable, or unwritable storage fails closed into practice mode.
 
-This is only a client-side gate. Google sign-in and server-side attempt commitment have not been
-implemented.
+This remains a client-side fairness layer. Google sign-in and authoritative server-side attempt
+commitment have not been implemented.
 
 ### Deterministic puzzle generation
 
@@ -137,33 +140,26 @@ This object is local preparation for a future Edge Function. It is not submitted
 
 ### Local Daily results
 
-`src/dailyResult.js` stores one record per date and bracket:
+`src/dailyResult.js` stores one schema-v2 record per complete Daily identity:
 
 ```text
-darkenn:daily:v1:${puzzleKey}:${gridSize}:${difficulty}
+darkenn:daily:v2:${puzzleKey}:${gridSize}:${difficulty}:${generatorVersion}
 ```
 
 Stored records track:
 
+- schema version and full Daily identity
+- official reveal consumption and first reveal time
+- latest attempt status
 - completed status
 - attempt count
 - best clean moves
 - best clean time in milliseconds
 - completion timestamp
 
-Local Daily records are separate from Casual personal statistics.
-
-## Known Daily correctness gap
-
-First-reveal eligibility currently uses the module-level `committedDailyKeys` Set in `src/main.js`.
-That Set is lost on reload.
-
-Consequences:
-
-- A refresh can make an already revealed Daily bracket appear eligible again.
-- Local completion persistence does not currently persist reveal consumption.
-
-This is the next planned sprint. Until it is fixed, the Daily client is not release-ready.
+Existing `darkenn:daily:v1` completion records migrate on read. A migrated completion is treated as
+having already consumed its official reveal. Corrupt records also fail closed instead of granting a
+fresh eligible attempt. Local Daily records remain separate from Casual personal statistics.
 
 ## Global Leaderboard state
 
@@ -219,7 +215,7 @@ bestMoves, bestTimes, totalSolved,
 gameMode, challengeStarted, challengeStartedAt, usedSolver,
 leaderboardEligible, puzzleKey, dailyStatus, dailyAttemptCommitted,
 runStartedAt, runEndedAt, moveSequence, dailyResult,
-lastDailyCompletion
+lastDailyCompletion, dailyPracticeOnly
 ```
 
 ## Active localStorage keys
@@ -231,7 +227,8 @@ lastDailyCompletion
 | `darkenn_total_solved` | `storage.js` | Casual lifetime solved count |
 | `darkenn:onboarding:v1` | `onboarding.js` | First Light completion |
 | `darkenn:sound:v1` | `sound.js` | Sound preference |
-| `darkenn:daily:v1:<date>:<grid>:<difficulty>` | `dailyResult.js` | Local Daily completion and best result |
+| `darkenn:daily:v2:<date>:<grid>:<difficulty>:<generator>` | `dailyResult.js` | Reveal consumption, attempt state, and local Daily best |
+| `darkenn:daily:v1:<date>:<grid>:<difficulty>` | `dailyResult.js` | Legacy result read only for safe migration |
 
 `darkenn_player_id` belongs to obsolete dormant scaffolding and is not part of the new identity plan.
 
@@ -259,8 +256,9 @@ node --check src/ui.js
 node --check src/dailyPuzzleGenerator.js
 node --check src/dailyResult.js
 node --check src/timer.js
+node --test tests/dailyPersistence.test.mjs
 git diff --check
 ```
 
-Browser verification remains mandatory. Future sprints may add zero-dependency `node:test` files
-without introducing a production build step.
+Browser verification remains mandatory. Focused Daily modules use built-in `node:test` without
+introducing a production build step.

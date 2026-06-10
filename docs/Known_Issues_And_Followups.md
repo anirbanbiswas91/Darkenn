@@ -1,6 +1,6 @@
 # Known Issues and Follow-ups
 
-_Last reviewed: 2026-06-10 on `feature/daily-leaderboard-release-v2`._
+_Last reviewed: 2026-06-10 on `sprint/daily-01-persistence`._
 
 Status:
 
@@ -10,15 +10,16 @@ OPEN | PLANNED | RESOLVED | WONTFIX | INFO
 
 ## High
 
-### KI-1 - Daily first-reveal protection is session-only - PLANNED
+### KI-1 - Daily first-reveal protection across refresh - RESOLVED
 
-`src/main.js` uses an in-memory `committedDailyKeys` Set. Reloading clears it and can incorrectly make
-an already revealed bracket appear eligible again.
+Sprint R1 replaces the in-memory committed-key Set with a schema-v2 Daily record keyed by date,
+grid, difficulty, and generator version.
 
-**Risk:** unfair repeat reveals and invalid future leaderboard eligibility.
+Reveal consumption is persisted before board visibility. Refreshes and later attempts remain
+practice-only, while corrupt or unavailable storage fails closed instead of granting eligibility.
 
-**Action:** Sprint R1 persists reveal consumption before board visibility and fails closed when
-persistence is unavailable.
+**Remaining boundary:** this is local client protection. Sprint R6 will make the server authoritative
+per authenticated player.
 
 ### KI-2 - Obsolete leaderboard scaffolding - PLANNED
 
@@ -69,12 +70,13 @@ Every CSS or JavaScript change requires a matching `?v=` update. Missing a token
 **Action:** follow AGENTS.md and review cache tokens in every code PR. Sprint 0 is documentation-only
 and requires no token change.
 
-### KI-7 - No configured automated test suite - PLANNED
+### KI-7 - No general automated test suite - INFO
 
-Pure Daily modules can use built-in `node:test` without adding production dependencies.
+Sprint R1 adds focused built-in `node:test` coverage for Daily persistence without adding production
+dependencies or a general test runner.
 
-**Action:** add focused tests incrementally in R1 through R3. Do not introduce a bundler or general
-npm build pipeline.
+**Action:** continue focused pure-module tests in R2 and R3. Do not introduce a bundler or general npm
+build pipeline.
 
 ### KI-8 - UTC rollover behavior needs explicit testing - PLANNED
 

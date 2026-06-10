@@ -5,9 +5,16 @@ import {
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js";
-import { buildDailyCompletion, saveDailyResult, loadDailyResult } from "./dailyResult.js";
+import {
+  buildDailyCompletion,
+  consumeDailyReveal,
+  createDailyIdentity,
+  loadDailyResult,
+  saveDailyAttemptStatus,
+  saveDailyResult,
+} from "./dailyResult.js?v=daily-persist-r1";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-r1h";
+import { createInitialState } from "./state.js?v=daily-persist-r1";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -29,7 +36,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1h";
+} from "./ui.js?v=daily-persist-r1";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -45,16 +52,16 @@ const ritualMenu = createRitualMenu({
   onBlocked: () => showToast("Finish or forfeit the Daily Challenge first."),
 });
 
-// Anti-exploit: remember which Daily puzzles have already been revealed this session.
-// The first reveal of a `${puzzleKey}:${gridSize}:${difficulty}` is leaderboard-eligible;
-// any later reveal (after a forfeit / mode switch / setup change) is practice-only.
-// Cross-reload persistence arrives in Sprint 4.
-const committedDailyKeys = new Set();
 // Holds the action to run once a forfeit is confirmed: { reason, followUp }.
 let pendingForfeit = null;
 
-function dailyKey() {
-  return `${state.puzzleKey}:${state.gridSize}:${state.difficulty}`;
+function currentDailyIdentity() {
+  return createDailyIdentity({
+    puzzleKey: state.puzzleKey,
+    gridSize: state.gridSize,
+    difficulty: state.difficulty,
+    generatorVersion: GENERATOR_VERSION,
+  });
 }
 
 function isDailyRunning() {
@@ -530,7 +537,8 @@ function enterDailyIdle({ regenerate = true } = {}) {
   state.runEndedAt = null;
   state.moveSequence = [];
   // Surface whether today's puzzle (this exact setup) was already completed.
-  state.dailyResult = loadDailyResult(state.puzzleKey, state.gridSize, state.difficulty);
+  state.dailyResult = loadDailyResult(currentDailyIdentity());
+  state.dailyPracticeOnly = Boolean(state.dailyResult?.officialRevealConsumed);
   if (regenerate) startNewPuzzle();
 }
 
@@ -551,6 +559,7 @@ function doSetGameMode(mode) {
     enterDailyIdle();
   } else {
     state.challengeStarted = false;
+    state.dailyPracticeOnly = false;
     startNewPuzzle();
   }
   renderGame();
@@ -576,7 +585,7 @@ function requestForfeitDaily(reason, followUp) {
     return;
   }
   pendingForfeit = { reason, followUp };
-  showForfeitModal();
+  showForfeitModal(state);
 }
 
 function confirmForfeitDaily() {
@@ -602,6 +611,8 @@ function forfeitDaily(reason) {
   state.challengeStarted = false;
   state.leaderboardEligible = false;
   state.runEndedAt = Date.now();
+  state.dailyResult =
+    saveDailyAttemptStatus(currentDailyIdentity(), "forfeited") ?? state.dailyResult;
   console.debug(`[Darkenn] Daily forfeited (${reason ?? 'unknown'})`);
 }
 
@@ -638,9 +649,12 @@ function wireStartChallenge() {
     // Only a fresh, idle Daily can be started (prevents double-start / re-reveal).
     if (state.gameMode !== 'daily' || state.dailyStatus !== 'idle') return;
 
-    const key = dailyKey();
-    const isReattempt = committedDailyKeys.has(key);
-    committedDailyKeys.add(key);
+    // Persist reveal consumption before changing state to running. The board
+    // cannot become visible until this synchronous write has succeeded or
+    // failed closed into a practice-only run.
+    const reveal = consumeDailyReveal(currentDailyIdentity());
+    state.dailyResult = reveal.record;
+    state.dailyPracticeOnly = !reveal.official;
 
     state.dailyStatus = 'running';
     state.challengeStarted = true;
@@ -652,11 +666,14 @@ function wireStartChallenge() {
     state.usedHint = false;
     state.usedSolver = false;
     state.started = true;
-    // Eligible only on the first reveal of today's puzzle at a valid setup (4x4 Medium+).
-    state.leaderboardEligible = !isReattempt && isValidDailyConfig(state.gridSize, state.difficulty);
+    state.leaderboardEligible =
+      reveal.official && isValidDailyConfig(state.gridSize, state.difficulty);
 
     startTimer();
     renderGame();
+    if (state.dailyPracticeOnly) {
+      showToast("Practice run. Today's official attempt has already been revealed.", 3600);
+    }
   });
 }
 

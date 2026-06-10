@@ -40,10 +40,13 @@ ritual/About menu, sound, ink win transition, sharing, mobile and accessibility 
 
 - `performance.now()` millisecond timer starting on reveal.
 - Exact Daily move-sequence capture.
-- Local completion payload and local result persistence.
+- Local completion payload and schema-v2 Daily persistence.
+- Reveal consumption is written before board visibility.
+- Refreshes and later attempts are practice-only.
+- Corrupt or unavailable storage fails closed into practice.
 
-**Critical current bug:** first-reveal eligibility uses an in-memory Set. Refreshing can restore
-apparent official eligibility. The next sprint must persist reveal consumption and fail closed.
+**Next client contract task:** freeze `daily-v1` with canonical identity serialization, diagnostic
+hashes, fixtures, and client/server bitwise documentation.
 
 **No backend is active:** there is no Google OAuth, official attempt service, score submission, real
 leaderboard fetch, Supabase schema, RLS, or Edge Function yet.

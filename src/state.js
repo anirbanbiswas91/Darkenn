@@ -34,5 +34,6 @@ export function createInitialState() {
     // Daily completion (Sprint 4)
     dailyResult: null,        // persisted record for the current daily setup (Phase 5)
     lastDailyCompletion: null, // in-memory payload of the most recent solve (Phase 4)
+    dailyPracticeOnly: false,
   };
 }

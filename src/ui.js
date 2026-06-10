@@ -33,6 +33,7 @@ const hintButtons = document.querySelectorAll('[data-action="hint"]');
 const forfeitModalElement = document.querySelector("#forfeit-modal");
 const forfeitContinueButton = document.querySelector("#forfeit-continue-btn");
 const forfeitConfirmButton = document.querySelector("#forfeit-confirm-btn");
+const forfeitDescriptionElement = forfeitModalElement?.querySelector(".modal-copy p:last-child");
 
 // DOM rendering helpers for the current playable Darkenn shell.
 
@@ -161,22 +162,36 @@ export function renderDailySetupLocks(state) {
 export function renderDailyResult(state) {
   const resultEl = document.querySelector("#daily-overlay-result");
   const startBtn = document.querySelector("#start-challenge-btn");
-  const completed =
-    state.gameMode === 'daily' &&
-    state.dailyStatus === 'idle' &&
-    Boolean(state.dailyResult?.completed);
+  const isDailyIdle = state.gameMode === 'daily' && state.dailyStatus === 'idle';
+  const completed = isDailyIdle && Boolean(state.dailyResult?.completed);
+  const practiceOnly =
+    isDailyIdle &&
+    Boolean(state.dailyPracticeOnly || state.dailyResult?.officialRevealConsumed);
 
   if (resultEl) {
+    const messages = [];
     if (completed && state.dailyResult.bestMoves != null) {
-      resultEl.textContent =
-        `Completed today · Best ${state.dailyResult.bestMoves} moves · ${formatTimeMs(state.dailyResult.bestTimeMs)}`;
+      messages.push(
+        `Completed today. Best ${state.dailyResult.bestMoves} moves in ${formatTimeMs(state.dailyResult.bestTimeMs)}.`,
+      );
+    }
+    if (practiceOnly) {
+      messages.push("Practice run. Today's official attempt has already been revealed.");
+    }
+
+    if (messages.length > 0) {
+      resultEl.textContent = messages.join(" ");
       resultEl.hidden = false;
     } else {
       resultEl.hidden = true;
     }
   }
   if (startBtn) {
-    startBtn.textContent = completed ? 'Play Again' : 'Start Challenge';
+    startBtn.textContent = practiceOnly
+      ? 'Start Practice'
+      : completed
+        ? 'Play Again'
+        : 'Start Challenge';
   }
 }
 
@@ -314,8 +329,13 @@ export function bindModalHandlers(handlers) {
 
 // ----- Daily forfeit confirmation modal -----
 
-export function showForfeitModal() {
+export function showForfeitModal(state) {
   if (!forfeitModalElement) return;
+  if (forfeitDescriptionElement) {
+    forfeitDescriptionElement.textContent = state.dailyPracticeOnly
+      ? "Forfeiting ends this practice run."
+      : "Forfeiting ends today's leaderboard-eligible run.";
+  }
   forfeitModalElement.classList.add("is-visible");
   forfeitModalElement.setAttribute("aria-hidden", "false");
   // Default focus to the safe, non-destructive choice.

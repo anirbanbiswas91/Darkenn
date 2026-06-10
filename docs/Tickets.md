@@ -2,7 +2,7 @@
 
 > Work status for the combined Daily Challenge and Global Leaderboard release.
 
-_Last reviewed: 2026-06-10 on `feature/daily-leaderboard-release-v2`._
+_Last reviewed: 2026-06-10 on `sprint/daily-01-persistence`._
 
 ## Delivery rules
 
@@ -99,7 +99,7 @@ No network submission exists.
 
 # Remaining release sprints
 
-### R1 - Persist official reveal and practice state - TODO
+### R1 - Persist official reveal and practice state - IN REVIEW
 
 **Branch:** `sprint/daily-01-persistence`
 
@@ -108,6 +108,9 @@ No network submission exists.
 - Persistence failure fails closed.
 - Migrate existing local Daily results safely.
 - Clearly label later attempts as practice.
+- Add zero-dependency persistence tests.
+
+**Verification:** `node --test tests/dailyPersistence.test.mjs`
 
 ### R2 - Freeze deterministic generator contract - TODO
 

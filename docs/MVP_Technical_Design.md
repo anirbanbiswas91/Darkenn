@@ -140,14 +140,21 @@ On a clean Daily win, build and (for now) log/store locally:
 }
 ```
 
-Persist Daily completion locally under `darkenn:daily:v1:<date>:<grid>:<difficulty>`. MVP choice:
-allow multiple local attempts, submit only the best clean run later.
+Persist reveal consumption, attempt status, and local bests under:
+
+```text
+darkenn:daily:v2:<date>:<grid>:<difficulty>:<generator_version>
+```
+
+The reveal-consumed flag is written before board visibility. Only the first durable reveal is locally
+official; later attempts and any storage-failure path are practice-only. Existing
+`darkenn:daily:v1:<date>:<grid>:<difficulty>` completion records migrate as already consumed.
 
 ## D5. Backend (final PRs)
 
-- **Schema** (`players`, `scores`) using the **Daily** shape: `time_ms`, `mode`, `puzzle_key`,
-  `grid_size 4–7`, `move_sequence int[]`, unique `(player_id, mode, puzzle_key, grid_size, difficulty)`,
-  rank index on `(mode, puzzle_key, grid_size, difficulty, moves, time_ms, created_at)` filtered to
+- **Schema** (`players`, `daily_attempts`, `daily_scores`) using the **Daily** shape: `time_ms`, `mode`, `puzzle_key`,
+  `grid_size 4–7`, `move_sequence int[]`, unique `(player_id, mode, puzzle_key, grid_size, difficulty, generator_version)`,
+  rank index on `(mode, puzzle_key, grid_size, difficulty, generator_version, moves, time_ms, created_at)` filtered to
   non-hint/non-solver rows. RLS: public read; **writes only via Edge Function**.
 - **Submit Edge Function:** reject `grid_size = 3`; recreate the daily board from the seed; replay
   `move_sequence`; verify solved; compute moves, min-moves, score; enforce the soft time guard; upsert

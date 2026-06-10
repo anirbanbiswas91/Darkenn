@@ -5,7 +5,7 @@ Darkenn has no npm build command. Browser verification is required.
 ## Setup
 
 ```bash
-cd darkenn-daily-release-v2
+cd darkenn-daily-sprint-1
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -63,6 +63,7 @@ node --check src/ui.js
 node --check src/dailyPuzzleGenerator.js
 node --check src/dailyResult.js
 node --check src/timer.js
+node --test tests/dailyPersistence.test.mjs
 git diff --check
 ```
 
@@ -125,24 +126,49 @@ git diff --check
 4. Inspect the relevant local key:
 
    ```text
-   darkenn:daily:v1:<date>:<grid>:<difficulty>
+   darkenn:daily:v2:<date>:<grid>:<difficulty>:daily-v1
    ```
 
-5. Confirm it records completion, attempts, best moves, best time in milliseconds, and completion time.
+5. Confirm it records schema version, full identity, reveal consumption, status, attempt count, best
+   moves, best time in milliseconds, and completion time.
 6. Reload and confirm the completed-today result remains visible.
 7. Confirm Casual bests remain separate.
 
-## Known expected failure for Sprint 0
+## Sprint 1 reveal persistence
 
-The following is a documented defect, not an acceptance pass:
+### First reveal and refresh
 
-1. Start a Daily challenge.
-2. Reload.
-3. The module-level committed-key Set is gone.
-4. A later Start can be treated as eligible again.
+1. Clear the current bracket's `darkenn:daily:v2:` key.
+2. Enter Daily and confirm the button reads Start Challenge.
+3. Press Start Challenge.
+4. Before interacting with the board, inspect localStorage.
+5. Confirm `officialRevealConsumed` is already `true`, `status` is `running`, and `attemptCount` is 1.
+6. Reload, return to the same Daily bracket, and confirm:
+   - the overlay says `Practice run. Today's official attempt has already been revealed.`
+   - the button reads Start Practice
+   - starting it does not restore leaderboard eligibility
+   - `attemptCount` becomes 2
 
-Sprint 1 must persist reveal consumption and make this path practice-only. Do not release Daily while
-this defect exists.
+### Forfeit, completion, and setup isolation
+
+1. Forfeit a running Daily and confirm the stored status becomes `forfeited`.
+2. Return to the same bracket and confirm it remains practice-only.
+3. Change grid or difficulty and confirm the new identity has an independent reveal record.
+4. Solve a practice replay and confirm it may improve the local best but does not become official.
+5. Confirm mode switches and setup changes never delete another bracket's reveal record.
+
+### Legacy migration and failure behavior
+
+1. Seed an old `darkenn:daily:v1:<date>:<grid>:<difficulty>` completion record.
+2. Enter the same bracket and confirm a schema-v2 record is created.
+3. Confirm the migrated bracket is practice-only.
+4. Put malformed JSON in the schema-v2 key and reload.
+5. Confirm the game does not crash and the reveal fails closed into practice.
+6. In DevTools, temporarily make localStorage writes fail.
+7. Confirm the board can still be played but the run is practice-only.
+
+The browser is still not the final authority. Sprint 6 replaces this local commitment with an
+authenticated server attempt.
 
 ## Backend absence
 

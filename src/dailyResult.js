@@ -1,11 +1,248 @@
-// Daily Challenge completion payload + local result persistence (Sprint 4).
-// Pure payload assembly plus optional localStorage; no gameplay or DOM logic.
-// Self-contained — generatorVersion is injected so this module stays config-free.
+// Versioned Daily Challenge persistence. This module owns local attempt state,
+// reveal consumption, legacy migration, and completion bests without DOM access.
 
-const DAILY_RESULT_PREFIX = "darkenn:daily:v1";
+export const DAILY_RECORD_SCHEMA_VERSION = 2;
+export const DAILY_STORAGE_PREFIX = "darkenn:daily:v2";
+const LEGACY_DAILY_STORAGE_PREFIX = "darkenn:daily:v1";
 
-// Assembles the full completion payload from current state. Pure: no side effects.
-// This is the structure a future server/leaderboard will consume for validation.
+const VALID_STATUSES = new Set(["idle", "running", "completed", "forfeited"]);
+
+export function createDailyIdentity({
+  puzzleKey,
+  gridSize,
+  difficulty,
+  generatorVersion,
+}) {
+  return {
+    puzzleKey: String(puzzleKey),
+    gridSize: Number(gridSize),
+    difficulty: String(difficulty),
+    generatorVersion: String(generatorVersion),
+  };
+}
+
+export function getDailyStorageKey(identityInput) {
+  const identity = createDailyIdentity(identityInput);
+  return [
+    DAILY_STORAGE_PREFIX,
+    identity.puzzleKey,
+    identity.gridSize,
+    identity.difficulty,
+    identity.generatorVersion,
+  ].join(":");
+}
+
+function getLegacyStorageKey(identity) {
+  return [
+    LEGACY_DAILY_STORAGE_PREFIX,
+    identity.puzzleKey,
+    identity.gridSize,
+    identity.difficulty,
+  ].join(":");
+}
+
+function getLocalStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveStorage(options) {
+  if (Object.hasOwn(options, "storage")) return options.storage;
+  return getLocalStorage();
+}
+
+function createDefaultRecord(identity, overrides = {}) {
+  return {
+    schemaVersion: DAILY_RECORD_SCHEMA_VERSION,
+    ...identity,
+    officialRevealConsumed: false,
+    revealedAt: null,
+    status: "idle",
+    attemptCount: 0,
+    completed: false,
+    bestMoves: null,
+    bestTimeMs: null,
+    completedAt: null,
+    ...overrides,
+  };
+}
+
+function toNullableNonNegativeInteger(value) {
+  if (value === null || value === undefined) return null;
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) return null;
+  return Math.round(number);
+}
+
+function toNonNegativeInteger(value, fallback = 0) {
+  return toNullableNonNegativeInteger(value) ?? fallback;
+}
+
+function normalizeRecord(value, identity) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (value.schemaVersion !== DAILY_RECORD_SCHEMA_VERSION) return null;
+
+  const storedIdentity = createDailyIdentity(value);
+  if (
+    storedIdentity.puzzleKey !== identity.puzzleKey ||
+    storedIdentity.gridSize !== identity.gridSize ||
+    storedIdentity.difficulty !== identity.difficulty ||
+    storedIdentity.generatorVersion !== identity.generatorVersion
+  ) {
+    return null;
+  }
+
+  return createDefaultRecord(identity, {
+    officialRevealConsumed: Boolean(value.officialRevealConsumed),
+    revealedAt: toNullableNonNegativeInteger(value.revealedAt),
+    status: VALID_STATUSES.has(value.status) ? value.status : "idle",
+    attemptCount: toNonNegativeInteger(value.attemptCount),
+    completed: Boolean(value.completed),
+    bestMoves: toNullableNonNegativeInteger(value.bestMoves),
+    bestTimeMs: toNullableNonNegativeInteger(value.bestTimeMs),
+    completedAt: toNullableNonNegativeInteger(value.completedAt),
+  });
+}
+
+function normalizeLegacyRecord(value, identity) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+
+  const completed = Boolean(value.completed);
+  const attemptCount = toNonNegativeInteger(value.attempts);
+  const officialRevealConsumed = completed || attemptCount > 0;
+
+  return createDefaultRecord(identity, {
+    officialRevealConsumed,
+    revealedAt: officialRevealConsumed
+      ? toNullableNonNegativeInteger(value.completedAt)
+      : null,
+    status: completed ? "completed" : "idle",
+    attemptCount,
+    completed,
+    bestMoves: toNullableNonNegativeInteger(value.bestMoves),
+    bestTimeMs: toNullableNonNegativeInteger(value.bestTimeMs),
+    completedAt: toNullableNonNegativeInteger(value.completedAt),
+  });
+}
+
+function readJson(storage, key) {
+  const raw = storage.getItem(key);
+  if (raw === null) return { kind: "missing", value: null };
+
+  try {
+    return { kind: "value", value: JSON.parse(raw) };
+  } catch {
+    return { kind: "corrupt", value: null };
+  }
+}
+
+function writeRecord(storage, identity, record) {
+  storage.setItem(getDailyStorageKey(identity), JSON.stringify(record));
+}
+
+function readDailyRecord(identityInput, options = {}) {
+  const identity = createDailyIdentity(identityInput);
+  const storage = resolveStorage(options);
+
+  if (!storage) {
+    return { identity, storage: null, kind: "unavailable", record: null };
+  }
+
+  try {
+    const current = readJson(storage, getDailyStorageKey(identity));
+    if (current.kind === "corrupt") {
+      return { identity, storage, kind: "corrupt", record: null };
+    }
+    if (current.kind === "value") {
+      const record = normalizeRecord(current.value, identity);
+      return {
+        identity,
+        storage,
+        kind: record ? "valid" : "corrupt",
+        record,
+      };
+    }
+
+    const legacy = readJson(storage, getLegacyStorageKey(identity));
+    if (legacy.kind === "corrupt") {
+      return { identity, storage, kind: "corrupt", record: null };
+    }
+    if (legacy.kind === "value") {
+      const record = normalizeLegacyRecord(legacy.value, identity);
+      if (!record) {
+        return { identity, storage, kind: "corrupt", record: null };
+      }
+
+      try {
+        writeRecord(storage, identity, record);
+      } catch {
+        // The migrated value is still safe for this session. A later reveal
+        // remains practice-only because the legacy record consumed eligibility.
+      }
+      return { identity, storage, kind: "migrated", record };
+    }
+
+    return { identity, storage, kind: "missing", record: null };
+  } catch {
+    return { identity, storage, kind: "unavailable", record: null };
+  }
+}
+
+// Returns the stored record for one exact Daily identity. Corrupt data is
+// represented as a fail-closed consumed record so callers never grant eligibility.
+export function loadDailyResult(identityInput, options = {}) {
+  const read = readDailyRecord(identityInput, options);
+
+  if (read.kind === "missing" || read.kind === "unavailable") return null;
+  if (read.kind === "corrupt") {
+    return createDefaultRecord(read.identity, {
+      officialRevealConsumed: true,
+    });
+  }
+  return read.record;
+}
+
+// Consumes the one official reveal before the caller exposes the board.
+// `official` is true only when a previously unconsumed record is durably written.
+export function consumeDailyReveal(identityInput, options = {}) {
+  const read = readDailyRecord(identityInput, options);
+  const now = toNonNegativeInteger(options.now ?? Date.now());
+  const previous = read.record ?? createDefaultRecord(read.identity, {
+    officialRevealConsumed: read.kind === "corrupt",
+  });
+  const wasConsumed =
+    previous.officialRevealConsumed ||
+    read.kind === "corrupt" ||
+    read.kind === "unavailable";
+  const record = {
+    ...previous,
+    officialRevealConsumed: true,
+    revealedAt: previous.revealedAt ?? now,
+    status: "running",
+    attemptCount: previous.attemptCount + 1,
+  };
+
+  if (!read.storage) {
+    return { official: false, persisted: false, record };
+  }
+
+  try {
+    writeRecord(read.storage, read.identity, record);
+    return {
+      official: !wasConsumed,
+      persisted: true,
+      record,
+    };
+  } catch {
+    return { official: false, persisted: false, record };
+  }
+}
+
+// Assembles the full local completion payload. The future network DTO will be
+// narrower and server-authoritative; this object remains useful for local state.
 export function buildDailyCompletion(state, generatorVersion) {
   return {
     mode: "daily",
@@ -22,75 +259,63 @@ export function buildDailyCompletion(state, generatorVersion) {
   };
 }
 
-function dailyResultKey(puzzleKey, gridSize, difficulty) {
-  return `${DAILY_RESULT_PREFIX}:${puzzleKey}:${gridSize}:${difficulty}`;
-}
+// Persists a completion without incrementing attemptCount; reveal consumption
+// already counted the attempt. Practice runs may improve local bests.
+export function saveDailyResult(completion, options = {}) {
+  const identity = createDailyIdentity(completion);
+  const read = readDailyRecord(identity, options);
+  if (!read.storage) return null;
 
-function getLocalStorage() {
+  const record = read.record ?? createDefaultRecord(identity, {
+    officialRevealConsumed: true,
+    attemptCount: 1,
+  });
+  const updated = {
+    ...record,
+    officialRevealConsumed: true,
+    status: "completed",
+    completed: true,
+    attemptCount: Math.max(1, record.attemptCount),
+  };
+
+  const isClean = !completion.usedHint && !completion.usedSolver;
+  if (isClean && isBetterRun(completion, updated)) {
+    updated.bestMoves = toNonNegativeInteger(completion.moves);
+    updated.bestTimeMs = toNonNegativeInteger(completion.timeMs);
+    updated.completedAt = toNonNegativeInteger(completion.completedAt);
+  }
+
   try {
-    return globalThis.localStorage ?? null;
+    writeRecord(read.storage, identity, updated);
+    return updated;
   } catch {
     return null;
   }
 }
 
-// Returns the stored daily record for a setup, or null on miss/failure.
-export function loadDailyResult(puzzleKey, gridSize, difficulty) {
-  const storage = getLocalStorage();
+export function saveDailyAttemptStatus(identityInput, status, options = {}) {
+  if (!VALID_STATUSES.has(status)) return null;
 
-  if (!storage) return null;
+  const read = readDailyRecord(identityInput, options);
+  if (!read.storage || !read.record) return null;
 
-  try {
-    const raw = storage.getItem(dailyResultKey(puzzleKey, gridSize, difficulty));
-    return raw === null ? null : JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-// Persists a completion. Multiple attempts are allowed (roadmap Option B); only
-// clean runs update the stored "best", ranked by fewest moves then fastest time.
-// Returns the updated record so callers avoid a second read. Never throws.
-export function saveDailyResult(completion) {
-  const storage = getLocalStorage();
-
-  if (!storage) return null;
-
-  const key = dailyResultKey(completion.puzzleKey, completion.gridSize, completion.difficulty);
+  const updated = {
+    ...read.record,
+    status,
+  };
 
   try {
-    const record = loadDailyResult(
-      completion.puzzleKey,
-      completion.gridSize,
-      completion.difficulty,
-    ) ?? {
-      completed: false,
-      bestMoves: null,
-      bestTimeMs: null,
-      completedAt: null,
-      attempts: 0,
-    };
-
-    record.completed = true;
-    record.attempts = (record.attempts ?? 0) + 1;
-
-    const isClean = !completion.usedHint && !completion.usedSolver;
-    if (isClean && isBetterRun(completion, record)) {
-      record.bestMoves = completion.moves;
-      record.bestTimeMs = completion.timeMs;
-      record.completedAt = completion.completedAt;
-    }
-
-    storage.setItem(key, JSON.stringify(record));
-    return record;
+    writeRecord(read.storage, read.identity, updated);
+    return updated;
   } catch {
-    // Persistence is optional; storage failures should never interrupt a game.
     return null;
   }
 }
 
 function isBetterRun(completion, record) {
   if (record.bestMoves === null || record.bestMoves === undefined) return true;
-  if (completion.moves !== record.bestMoves) return completion.moves < record.bestMoves;
+  if (completion.moves !== record.bestMoves) {
+    return completion.moves < record.bestMoves;
+  }
   return completion.timeMs < record.bestTimeMs;
 }
