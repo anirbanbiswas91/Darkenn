@@ -1,11 +1,12 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC } from "./config.js?v=daily-r1e";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-r1f";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
+import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-r1e";
+import { createInitialState } from "./state.js?v=daily-r1f";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -26,7 +27,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-r1e";
+} from "./ui.js?v=daily-r1f";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -99,7 +100,9 @@ function renderGame(animCtx = null) {
 function startNewPuzzle() {
   resetInkTransition();
   hideWinModal();
-  const puzzle = generateSolvablePuzzle(state.gridSize, state.difficulty, DIFFICULTY_CONFIG);
+  const puzzle = state.gameMode === 'daily' && state.puzzleKey
+    ? generateDailyPuzzle(state.puzzleKey, state.gridSize, state.difficulty, DIFFICULTY_CONFIG)
+    : generateSolvablePuzzle(state.gridSize, state.difficulty, DIFFICULTY_CONFIG);
 
   state.board = puzzle.board;
   state.initialBoard = [...state.board];

@@ -12,6 +12,8 @@ export const DIFFICULTY_CONFIG = {
 
 export const GAME_MODES = ['casual', 'daily'];
 
+export const GENERATOR_VERSION = 'daily-v1';
+
 export function getPuzzleKeyUTC() {
   const now = new Date();
   const y = now.getUTCFullYear();
