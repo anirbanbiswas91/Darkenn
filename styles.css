@@ -59,6 +59,7 @@
 html {
   min-height: 100%;
   overflow-x: hidden; /* prevent horizontal scroll without making body a scroll container */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -72,6 +73,10 @@ body {
     var(--page);
   color: var(--ink);
   font-family: var(--sans);
+}
+
+body.is-about-open {
+  overflow: hidden;
 }
 
 body::before {
@@ -1672,50 +1677,144 @@ body.is-solving-transition::after {
   }
 }
 
-/* ===== Sound mute toggle — page top-right corner ===== */
+/* ===== Page-header ritual menu + sound controls ===== */
 /*
- * Anchor the control to the document rather than the viewport. It remains in
- * the website header corner and scrolls away with that header, so it cannot
- * float over the board, controls, or setup cards later in the page.
+ * The controls are siblings anchored to the page rather than the viewport.
+ * They scroll away with the header and never float over lower gameplay UI.
  */
-.sound-toggle-anchor {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 0;
-  height: 0;
-  z-index: 20;
-  pointer-events: none;
-}
-
-.sound-toggle {
+.corner-tools {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
-  z-index: 0;
-  pointer-events: auto;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ritual-menu {
+  position: relative;
+}
+
+.ritual-menu-button,
+.sound-toggle {
   width: 44px;
   height: 44px;
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: 14px;          /* matches the icon PNG's own rounded-square corners */
+  flex: 0 0 44px;
   cursor: pointer;
-  overflow: hidden;             /* clips the ::after cross to the button's shape */
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition: opacity 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
+.ritual-menu-button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 1px solid rgba(92, 82, 66, 0.2);
+  border-radius: 14px;
+  background: rgba(251, 247, 239, 0.88);
+  box-shadow: 0 7px 18px rgba(65, 58, 45, 0.1);
+  color: var(--sage-dark);
+}
+
+.ritual-menu-button span {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.ritual-menu-button[aria-expanded="true"] span:first-child {
+  transform: translateY(5.5px) rotate(45deg);
+}
+
+.ritual-menu-button[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.ritual-menu-button[aria-expanded="true"] span:last-child {
+  transform: translateY(-5.5px) rotate(-45deg);
+}
+
+.ritual-menu-button:hover,
 .sound-toggle:hover {
-  transform: scale(1.07);
+  transform: translateY(-1px) scale(1.04);
 }
 
+.ritual-menu-button:active,
 .sound-toggle:active {
   transform: scale(0.95);
 }
 
+.ritual-menu-button:focus-visible,
 .sound-toggle:focus-visible {
-  outline: 2px solid rgba(201, 168, 76, 0.75);
+  outline: 2px solid rgba(88, 108, 84, 0.78);
   outline-offset: 3px;
+}
+
+.ritual-menu-popover {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(250px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid rgba(92, 82, 66, 0.18);
+  border-radius: 14px;
+  padding: 8px;
+  background: rgba(251, 247, 239, 0.97);
+  box-shadow: 0 20px 46px rgba(65, 58, 45, 0.2);
+  backdrop-filter: blur(12px);
+}
+
+.ritual-menu-popover[hidden] {
+  display: none;
+}
+
+.ritual-menu-heading {
+  margin: 5px 9px 7px;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.ritual-menu-action {
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.3;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.ritual-menu-action:hover,
+.ritual-menu-action:focus-visible {
+  background: rgba(88, 108, 84, 0.1);
+}
+
+.ritual-menu-action.is-disabled {
+  color: rgba(29, 32, 32, 0.43);
+  cursor: not-allowed;
+}
+
+.sound-toggle {
+  position: relative;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 14px;          /* matches the icon PNG's own rounded-square corners */
+  overflow: hidden;             /* clips the ::after cross to the button's shape */
 }
 
 .sound-icon-img {
@@ -1756,6 +1855,164 @@ body.is-solving-transition::after {
 
 .sound-toggle.is-muted::after {
   opacity: 1;
+}
+
+/* ===== About Darkenn dialog ===== */
+.about-darkenn-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 28px);
+  background: rgba(28, 34, 33, 0.62);
+  backdrop-filter: blur(7px);
+}
+
+.about-darkenn-modal[hidden] {
+  display: none;
+}
+
+.about-darkenn-dialog {
+  position: relative;
+  width: min(720px, 100%);
+  max-height: calc(100dvh - clamp(24px, 6vw, 56px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(92, 82, 66, 0.2);
+  border-radius: 22px;
+  padding: clamp(28px, 5vw, 54px) clamp(22px, 5vw, 58px) 0;
+  background:
+    radial-gradient(circle at 50% 0, rgba(255, 255, 255, 0.82), transparent 20rem),
+    var(--panel-solid);
+  box-shadow: 0 36px 90px rgba(26, 29, 28, 0.35);
+  scrollbar-color: rgba(88, 108, 84, 0.45) transparent;
+  text-align: left;
+}
+
+.about-darkenn-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  float: right;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: calc(clamp(28px, 5vw, 54px) * -0.65) calc(clamp(22px, 5vw, 58px) * -0.55) 0 0;
+  border: 1px solid rgba(92, 82, 66, 0.2);
+  border-radius: 50%;
+  background: rgba(251, 247, 239, 0.92);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.about-darkenn-close:hover {
+  background: var(--sage-soft);
+}
+
+.about-darkenn-enso {
+  width: clamp(62px, 9vw, 84px);
+  aspect-ratio: 1;
+  margin: 0 auto 4px;
+  background: var(--art-brand-top-ring) center / contain no-repeat;
+  opacity: 0.84;
+}
+
+.about-darkenn-eyebrow {
+  margin: 0 0 7px;
+  color: var(--sage);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.about-darkenn-dialog > h2 {
+  margin: 0 0 clamp(25px, 4vw, 36px);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 0.98;
+  text-align: center;
+}
+
+.about-darkenn-content {
+  clear: both;
+}
+
+.about-darkenn-content section {
+  padding: 21px 0;
+  border-top: 1px solid rgba(92, 82, 66, 0.16);
+}
+
+.about-darkenn-content h3 {
+  margin: 0 0 11px;
+  color: var(--sage-dark);
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 3vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.about-darkenn-content p {
+  margin: 0 0 12px;
+  color: #56534c;
+  font-size: clamp(0.91rem, 1.7vw, 0.98rem);
+  line-height: 1.72;
+}
+
+.about-darkenn-content p:last-child {
+  margin-bottom: 0;
+}
+
+.about-darkenn-content a {
+  color: var(--sage-dark);
+  font-weight: 700;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.about-darkenn-lotus {
+  width: clamp(110px, 22vw, 170px);
+  height: clamp(58px, 11vw, 86px);
+  margin: 5px auto 0;
+  /* The source has generous transparent margins; zooming it creates the
+     intended cropped ornament without editing or duplicating the art asset. */
+  background: var(--art-lotus-ornament) center / 230% auto no-repeat;
+  opacity: 0.76;
+}
+
+@media (max-width: 560px) {
+  .corner-tools {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .ritual-menu-popover {
+    position: fixed;
+    top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  .about-darkenn-dialog {
+    border-radius: 18px;
+    padding-inline: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ritual-menu-button,
+  .ritual-menu-button span,
+  .sound-toggle {
+    transition: none;
+  }
 }
 
 /* ===== Onboarding (first-run tutorial inside the board frame) ===== */

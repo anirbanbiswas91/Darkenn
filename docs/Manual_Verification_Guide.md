@@ -76,6 +76,21 @@ Run these after any change near gameplay, to confirm nothing regressed.
   sits in the website's top-right header corner. Scroll past the header and confirm it leaves the
   viewport instead of floating over the board, controls, setup cards, or stats.
 
+### Ritual menu and About Darkenn
+- The top-right ritual menu and sound control are two separate, keyboard-focusable 44px buttons.
+- Open the ritual menu, then close it with its trigger, an outside click, and Escape.
+- `About Darkenn` opens a dialog with the enso, approved game/mathematics/Daily/privacy/terms/contact
+  copy, creator credit, working `hello@darkenn.com` email link, and cropped lotus. Close it with X,
+  backdrop click, and Escape.
+- Tab and Shift+Tab remain inside the About dialog. Closing restores focus to the ritual-menu trigger.
+- At 390px wide, the dialog scrolls internally, the page behind it does not scroll, and no text or
+  controls overflow.
+- Complete onboarding, then choose `First Light Tutorial`. The existing three-step tutorial opens
+  without deleting `darkenn:onboarding:v1`; exiting it returns to a fresh Casual puzzle.
+- After this feature is rebased into the Daily stack, start a Daily run and confirm both menu actions
+  stay focusable, expose `aria-disabled="true"`, and only show
+  `Finish or forfeit the Daily Challenge first.` without changing Daily state.
+
 ### Share
 - Win modal Share uses the native sheet where available, else copies a URL with `?grid=&difficulty=` and
   shows the "Copied" toast. Opening that URL hydrates the right grid/difficulty, then the params clear

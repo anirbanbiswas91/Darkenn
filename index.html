@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=sound-corner-r4-20260610">
+  <link rel="stylesheet" href="styles.css?v=ritual-menu-r2-20260610">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -262,14 +262,96 @@
   <!-- Transient status toast (e.g. "Copied to clipboard" after Share). -->
   <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
-  <!-- Sound mute toggle — anchored to the website header corner, not the scrolling viewport -->
-  <div class="sound-toggle-anchor">
+  <div class="about-darkenn-modal" id="about-darkenn-modal" aria-hidden="true" hidden>
+    <section
+      class="about-darkenn-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-darkenn-title"
+    >
+      <button
+        class="about-darkenn-close"
+        id="about-darkenn-close"
+        type="button"
+        aria-label="Close About Darkenn"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+
+      <div class="about-darkenn-enso" aria-hidden="true"></div>
+      <p class="about-darkenn-eyebrow">The quiet mathematics of light</p>
+      <h2 id="about-darkenn-title">About Darkenn</h2>
+
+      <div class="about-darkenn-content">
+        <section>
+          <h3>About the game</h3>
+          <p>Darkenn is a calm logic puzzle about turning every light off. Each move changes the light you touch and its direct neighbours.</p>
+          <p>Beneath that simple rule is binary mathematics. Every light is either on or off, and each move behaves like an XOR operation. Darkenn&rsquo;s solver uses linear algebra over GF(2) to calculate a minimum-move solution.</p>
+          <p>That calculation is easy for a computer but remarkably difficult to reason through by eye. A 5&times;5 board has around 34 million possible states, including about 9 million solvable ones. A 6&times;6 board has roughly 69 billion solvable states, while a 7&times;7 board reaches approximately 563 trillion.</p>
+          <p>Boards of 5&times;5 and above become significantly more challenging when the goal is not merely to solve them, but to find a minimum-move solution.</p>
+          <p>Darkenn is a solitary logic puzzle with the contemplative focus of Go: simple to learn, difficult to master.</p>
+        </section>
+
+        <section>
+          <h3>Daily leaderboard</h3>
+          <p>Daily rankings prioritize fewer moves first, with faster completion time used to break ties.</p>
+          <p>Every grid size and difficulty from 4&times;4 upward has its own separate daily leaderboard.</p>
+        </section>
+
+        <section>
+          <h3>Privacy</h3>
+          <p>Darkenn stores preferences and progress in your browser, including onboarding, sound settings, and local play data. If leaderboard features are enabled, submitted display names and scores may be stored for ranking purposes.</p>
+        </section>
+
+        <section>
+          <h3>Terms</h3>
+          <p>Play fairly. Do not automate, abuse, or manipulate leaderboard submissions. Suspicious or inappropriate entries may be removed.</p>
+        </section>
+
+        <section class="about-darkenn-contact">
+          <h3>Contact</h3>
+          <p>Created by Anirban Biswas.</p>
+          <p>For bugs, feedback, privacy questions, or leaderboard removal requests, send an email to <a href="mailto:hello@darkenn.com">hello@darkenn.com</a>.</p>
+        </section>
+      </div>
+
+      <div class="about-darkenn-lotus" aria-hidden="true"></div>
+    </section>
+  </div>
+
+  <!-- Separate page-header controls: ritual menu on the left, sound on the right. -->
+  <div class="corner-tools" role="group" aria-label="Darkenn controls">
+    <div class="ritual-menu">
+      <button
+        class="ritual-menu-button"
+        id="ritual-menu-button"
+        type="button"
+        aria-label="Open Darkenn menu"
+        aria-controls="ritual-menu-popover"
+        aria-expanded="false"
+      >
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+
+      <div class="ritual-menu-popover" id="ritual-menu-popover" hidden>
+        <p class="ritual-menu-heading">Darkenn</p>
+        <button class="ritual-menu-action" type="button" data-ritual-action="about">
+          About Darkenn
+        </button>
+        <button class="ritual-menu-action" type="button" data-ritual-action="first-light">
+          First Light Tutorial
+        </button>
+      </div>
+    </div>
+
     <button class="sound-toggle" type="button" id="sound-toggle" aria-label="Mute sound">
       <img class="sound-icon-img" src="/assets/theme-zen/art/sound-icon.png"
            alt="" aria-hidden="true" draggable="false">
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=first-light-r4-20260609"></script>
+  <script type="module" src="src/main.js?v=ritual-menu-r1-20260610"></script>
 </body>
 </html>
