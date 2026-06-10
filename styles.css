@@ -1922,7 +1922,7 @@ body.is-solving-transition::after {
 }
 
 .about-darkenn-eyebrow {
-  margin: 0 0 7px;
+  margin: 0 0 clamp(25px, 4vw, 36px);
   color: var(--sage);
   font-size: 0.66rem;
   font-weight: 700;
@@ -1932,7 +1932,7 @@ body.is-solving-transition::after {
 }
 
 .about-darkenn-dialog > h2 {
-  margin: 0 0 clamp(25px, 4vw, 36px);
+  margin: 0 0 7px;
   color: var(--ink);
   font-family: var(--serif);
   font-size: clamp(2.5rem, 7vw, 4rem);
