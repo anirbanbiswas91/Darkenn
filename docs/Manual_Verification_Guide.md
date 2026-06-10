@@ -82,6 +82,7 @@ Run these after any change near gameplay, to confirm nothing regressed.
 - `About Darkenn` opens a dialog with the enso, approved game/mathematics/Daily/privacy/terms/contact
   copy, creator credit, working `hello@darkenn.com` email link, and cropped lotus. Close it with X,
   backdrop click, and Escape.
+- The About header reads `Darkenn` first, followed by `The quiet mathematics of light`.
 - Tab and Shift+Tab remain inside the About dialog. Closing restores focus to the ritual-menu trigger.
 - At 390px wide, the dialog scrolls internally, the page behind it does not scroll, and no text or
   controls overflow.

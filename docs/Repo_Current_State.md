@@ -4,7 +4,7 @@
 > humans don't plan against features that aren't there. If you change what's wired, update this file in
 > the same PR. Keep it factual and present-tense; put aspirations in the Design Document, not here.
 
-_Last verified: 2026-06-10 against branch `feature/darkenn-ritual-menu-about`._
+_Last verified: 2026-06-10 against branch `feature/about-darkenn-title-order`._
 
 ## TL;DR
 
@@ -116,7 +116,7 @@ is **not** defined in `createInitialState()` — harmless only because that code
 
 ## Asset cache-busting (current tokens)
 
-`index.html` currently points at `styles.css?v=ritual-menu-r2-20260610` and
+`index.html` currently points at `styles.css?v=about-title-r1-20260610` and
 `src/main.js?v=ritual-menu-r1-20260610`; `main.js` imports `./onboarding.js?v=r14`,
 `./ui.js?v=share-r2`, `./inkTransition.js?v=r3`. **These move every time the relevant file changes** —
 re-read the files rather than trusting these exact strings.
