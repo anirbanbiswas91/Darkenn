@@ -241,24 +241,6 @@ export function consumeDailyReveal(identityInput, options = {}) {
   }
 }
 
-// Assembles the full local completion payload. The future network DTO will be
-// narrower and server-authoritative; this object remains useful for local state.
-export function buildDailyCompletion(state, generatorVersion) {
-  return {
-    mode: "daily",
-    generatorVersion,
-    puzzleKey: state.puzzleKey,
-    gridSize: state.gridSize,
-    difficulty: state.difficulty,
-    moves: state.moves,
-    timeMs: Math.round(state.timerMs),
-    usedHint: state.usedHint,
-    usedSolver: state.usedSolver,
-    moveSequence: [...state.moveSequence],
-    completedAt: state.runEndedAt ?? Date.now(),
-  };
-}
-
 // Persists a completion without incrementing attemptCount; reveal consumption
 // already counted the attempt. Practice runs may improve local bests.
 export function saveDailyResult(completion, options = {}) {

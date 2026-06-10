@@ -2,7 +2,7 @@
 
 > Work status for the combined Daily Challenge and Global Leaderboard release.
 
-_Last reviewed: 2026-06-10 on `sprint/daily-02-generator-contract`._
+_Last reviewed: 2026-06-10 on `sprint/daily-03-completion-contract`._
 
 ## Delivery rules
 
@@ -124,7 +124,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/dailyGenerator.test.mjs`
 
-### R3 - Harden timer and completion transport - TODO
+### R3 - Harden timer and completion transport - IN REVIEW
 
 **Branch:** `sprint/daily-03-completion-contract`
 
@@ -132,6 +132,8 @@ No network submission exists.
 - Validate move indexes and move count.
 - Add canonical snake_case submission DTO.
 - Exclude client score, rank, solved state, and minimum moves from authoritative input.
+
+**Verification:** `node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs`
 
 ### R4 - Add Google OAuth - TODO
 

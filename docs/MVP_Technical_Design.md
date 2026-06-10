@@ -130,11 +130,20 @@ version rather than editing `daily-v1`.
 
 ## D3. Millisecond timer + move sequence
 
-Refactor the timer to track `performance.now()` deltas and expose `time_ms`; keep `formatTime` for
-display, add a `42.37s`-style formatter. Daily timer starts on reveal and cannot double-start. Record
-every clicked index into `moveSequence` for replay.
+The timer tracks `performance.now()` deltas and exposes `time_ms`; `Date.now()` is audit metadata
+only. Casual starts on the first valid tile click. Daily starts only after reveal commitment. Solve
+and forfeit stop and sample the timer before visual transitions. Duplicate starts cannot create
+multiple intervals.
+
+Every Daily index is validated before board mutation. `moves` derives from the ordered
+`moveSequence`, so `moves === moveSequence.length` is an invariant.
 
 ## D4. Completion payload (still no backend)
+
+`src/dailyCompletion.js` validates the local solved run and serializes the future snake_case network
+DTO. The DTO contains only mode, Daily identity, ordered moves, elapsed milliseconds, and a
+server-issued attempt ID. It excludes client score, rank, minimum moves, solved state, eligibility,
+and assistance flags. See `Daily_Completion_Transport_Contract.md`.
 
 On a clean Daily win, build and (for now) log/store locally:
 

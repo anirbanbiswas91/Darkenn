@@ -3,7 +3,7 @@
 > The source of truth for what exists in the checked-out code. Product intentions belong in the
 > design documents; unfinished work belongs in Tickets.md.
 
-_Last verified: 2026-06-10 on `sprint/daily-02-generator-contract`._
+_Last verified: 2026-06-10 on `sprint/daily-03-completion-contract`._
 
 ## Release status
 
@@ -127,10 +127,33 @@ boards, ordered source moves, and puzzle hashes. The porting requirements are fr
 
 - Casual still starts on the first tile press and displays `mm:ss`.
 - Daily starts on reveal.
-- `getMs()` supplies the completion time.
+- Duplicate starts do not create duplicate intervals.
+- Stop samples the exact elapsed duration once and freezes it.
+- Reset returns elapsed time to zero.
+- `getMs()` supplies the completion time independently of render tick cadence.
 - Daily win details can use `formatTimeMs()` such as `42.37s`.
 
 The browser measurement is precise client timing, not server proof.
+
+### Completion validation and transport
+
+`src/dailyCompletion.js` owns:
+
+- move-index validation
+- immutable Daily move recording
+- local completion assembly
+- internal consistency validation
+- official submission readiness
+- canonical snake_case DTO serialization
+
+Daily moves derive from `moveSequence.length`, and every index is validated before board mutation.
+Solve and forfeit sample the timer before visual transitions. Practice runs can still persist local
+results but never produce a submission candidate.
+
+The exact transport boundary is documented in `docs/Daily_Completion_Transport_Contract.md`. The DTO
+contains only identity, ordered moves, elapsed milliseconds, and a future server-issued attempt ID.
+It excludes client score, rank, minimum moves, solved state, eligibility, hint state, and solver state.
+No attempt service exists yet, so `dailySubmissionCandidate` remains `null` in the live client.
 
 ### Move sequence and completion
 
@@ -276,6 +299,7 @@ node --check src/dailyResult.js
 node --check src/timer.js
 node --test tests/dailyPersistence.test.mjs
 node --test tests/dailyGenerator.test.mjs
+node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs
 git diff --check
 ```
 

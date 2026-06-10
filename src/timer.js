@@ -1,43 +1,51 @@
 // DOM-free timer controller for Darkenn puzzle sessions.
 
-export function createTimer() {
+export function createTimer(options = {}) {
+  const now = options.now ?? (() => performance.now());
+  const scheduleInterval = options.setIntervalFn ?? setInterval;
+  const cancelInterval = options.clearIntervalFn ?? clearInterval;
+  const tickIntervalMs = options.tickIntervalMs ?? 1000;
   let startMs = null;
   let frozenMs = 0;
   let intervalId = null;
   let running = false;
 
   function stopTimer() {
-    if (!running) return;
+    if (!running) return frozenMs;
 
-    frozenMs = performance.now() - startMs;
-    clearInterval(intervalId);
+    frozenMs = Math.max(0, now() - startMs);
+    cancelInterval(intervalId);
     intervalId = null;
     running = false;
+    return frozenMs;
   }
 
   return {
     start(onTick) {
-      if (running) return;
+      if (running) return false;
 
-      startMs = performance.now();
+      startMs = now();
+      frozenMs = 0;
       running = true;
-      intervalId = setInterval(() => {
+      intervalId = scheduleInterval(() => {
         onTick?.();
-      }, 1000);
+      }, tickIntervalMs);
+      return true;
     },
 
     stop() {
-      stopTimer();
+      return stopTimer();
     },
 
     reset() {
       stopTimer();
       startMs = null;
       frozenMs = 0;
+      return frozenMs;
     },
 
     getMs() {
-      if (running) return performance.now() - startMs;
+      if (running) return Math.max(0, now() - startMs);
       return frozenMs;
     },
 

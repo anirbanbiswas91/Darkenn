@@ -1,6 +1,6 @@
 # Known Issues and Follow-ups
 
-_Last reviewed: 2026-06-10 on `sprint/daily-02-generator-contract`._
+_Last reviewed: 2026-06-10 on `sprint/daily-03-completion-contract`._
 
 Status:
 
@@ -61,11 +61,13 @@ values to make a changed `daily-v1` implementation pass.
 
 ### KI-5 - Client timing is precise but not proof - INFO
 
-The timer uses `performance.now()`, which is correct for client measurement. A server cannot fully
-prove the elapsed time from a final payload alone.
+The timer uses `performance.now()`, starts at Daily reveal, and is sampled before solve or forfeit
+transitions. Its tests prove duplicate-start protection, frozen stops, and reset behavior.
 
-**Action:** keep moves as the primary rank key, compare against server attempt timestamps, and reject
-impossible values.
+A server still cannot prove elapsed time from a final client payload alone.
+
+**Action:** keep moves as the primary rank key, compare `time_ms` against server attempt timestamps,
+and reject impossible values.
 
 ### KI-6 - Manual cache tokens are error-prone - OPEN
 

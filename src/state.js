@@ -35,5 +35,8 @@ export function createInitialState() {
     dailyResult: null,        // persisted record for the current daily setup (Phase 5)
     lastDailyCompletion: null, // in-memory payload of the most recent solve (Phase 4)
     dailyPracticeOnly: false,
+    dailyAttemptId: null, // future server-issued attempt identifier
+    dailySubmissionCandidate: null,
+    dailyCompletionErrors: [],
   };
 }

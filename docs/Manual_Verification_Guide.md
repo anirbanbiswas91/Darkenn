@@ -5,7 +5,7 @@ Darkenn has no npm build command. Browser verification is required.
 ## Setup
 
 ```bash
-cd darkenn-daily-sprint-2
+cd darkenn-daily-sprint-3
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -65,6 +65,7 @@ node --check src/dailyResult.js
 node --check src/timer.js
 node --test tests/dailyPersistence.test.mjs
 node --test tests/dailyGenerator.test.mjs
+node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs
 git diff --check
 ```
 
@@ -182,6 +183,26 @@ authenticated server attempt.
 6. Review `docs/Daily_Generator_Server_Port_Contract.md` before implementing any Edge Function.
 7. If a fixture drifts, stop. Do not update fixture values unless introducing a new generator
    version.
+
+## Sprint 3 timer and completion contract
+
+1. Enter Daily and leave the hidden overlay open for several seconds. Confirm the timer remains
+   `00:00`.
+2. Press Start Challenge rapidly more than once. Confirm one reveal, one running timer, and one
+   attempt-count increment.
+3. Background the tab for several seconds, return, and confirm elapsed time includes the background
+   duration without speeding up.
+4. Solve the Daily and confirm:
+   - elapsed milliseconds freeze before the win animation
+   - persisted moves equal the number of clicked cells
+   - the ordered move sequence contains only valid board indexes
+   - the local completion status is solved
+5. Start another bracket, wait, and forfeit. Confirm the stored status is forfeited and no completion
+   or submission candidate is created.
+6. Replay a consumed bracket as practice, solve it, and confirm its local result persists while it
+   remains ineligible for submission.
+7. Review `docs/Daily_Completion_Transport_Contract.md` and confirm the future DTO contains no client
+   score, rank, minimum moves, solved flag, eligibility flag, hint flag, or solver flag.
 
 ## Backend absence
 

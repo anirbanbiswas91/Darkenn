@@ -44,13 +44,17 @@ ritual/About menu, sound, ink win transition, sharing, mobile and accessibility 
 - The exact Edge Function port contract is in `docs/Daily_Generator_Server_Port_Contract.md`.
 - `performance.now()` millisecond timer starting on reveal.
 - Exact Daily move-sequence capture.
+- Validated move indexes with `moves === moveSequence.length`.
+- Solve and forfeit sample elapsed milliseconds before UI transitions.
+- Canonical snake_case transport DTO excludes client authority fields.
+- A server-issued attempt ID is required before any submission candidate exists.
 - Local completion payload and schema-v2 Daily persistence.
 - Reveal consumption is written before board visibility.
 - Refreshes and later attempts are practice-only.
 - Corrupt or unavailable storage fails closed into practice.
 
-**Next client contract task:** harden timer boundaries and define the canonical completion transport
-DTO without trusting client score, rank, solved state, or minimum moves.
+**Next release task:** add Google OAuth while keeping Casual play and leaderboard reads available
+without sign-in. Authentication must not reveal or start a Daily attempt by itself.
 
 **No backend is active:** there is no Google OAuth, official attempt service, score submission, real
 leaderboard fetch, Supabase schema, RLS, or Edge Function yet.

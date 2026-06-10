@@ -6,21 +6,27 @@ import {
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
 import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js?v=daily-generator-r2";
 import {
-  buildDailyCompletion,
   consumeDailyReveal,
   createDailyIdentity,
   loadDailyResult,
   saveDailyAttemptStatus,
   saveDailyResult,
-} from "./dailyResult.js?v=daily-persist-r1";
+} from "./dailyResult.js?v=daily-completion-r3";
+import {
+  appendDailyMove,
+  buildDailyCompletion,
+  createDailySubmissionCandidate,
+  isValidMoveIndex,
+  validateDailyCompletion,
+} from "./dailyCompletion.js?v=daily-completion-r3";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-persist-r1";
+import { createInitialState } from "./state.js?v=daily-completion-r3";
 import {
   loadLocalStats,
   saveLocalStats,
   updateStatsAfterSolve,
 } from "./storage.js";
-import { createTimer } from "./timer.js";
+import { createTimer } from "./timer.js?v=daily-completion-r3";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -36,7 +42,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-persist-r1";
+} from "./ui.js?v=daily-completion-r3";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
@@ -147,12 +153,22 @@ function resetLifecycle() {
   state.timerSeconds = 0;
   state.timerMs = 0;
   state.moveSequence = [];
+  state.lastDailyCompletion = null;
+  state.dailyAttemptId = null;
+  state.dailySubmissionCandidate = null;
+  state.dailyCompletionErrors = [];
 }
 
 function handleCellClick(index) {
   if (state.solved) return;
   // In Daily, cells are only live once the attempt is committed (running).
   if (state.gameMode === 'daily' && state.dailyStatus !== 'running') return;
+  if (!isValidMoveIndex(index, state.gridSize)) return;
+
+  const nextDailySequence = state.gameMode === 'daily'
+    ? appendDailyMove(state.moveSequence, index, state.gridSize)
+    : null;
+  if (state.gameMode === 'daily' && !nextDailySequence) return;
 
   state.hintIndex = null;
 
@@ -170,24 +186,46 @@ function handleCellClick(index) {
 
   playSound("tile"); // subtle tap on every valid player move
 
-  state.moves += 1;
-  if (state.gameMode === 'daily') state.moveSequence.push(index);
+  if (state.gameMode === 'daily') {
+    state.moveSequence = nextDailySequence;
+    state.moves = state.moveSequence.length;
+  } else {
+    state.moves += 1;
+  }
   state.solved = isBoardSolved(state.board);
 
   if (state.solved) {
-    gameTimer.stop();
-    state.timerSeconds = gameTimer.getSeconds();
-    state.timerMs = gameTimer.getMs();
+    const elapsedMs = gameTimer.stop();
+    state.timerMs = Math.round(elapsedMs);
+    state.timerSeconds = Math.floor(state.timerMs / 1000);
     if (state.gameMode === 'daily') {
-      // Commit the clean Daily result; eligibility survives only for a fair 4x4+ run.
+      // Sample completion before any win animation. Date.now is audit metadata;
+      // elapsed time comes only from the performance-based timer.
       state.dailyStatus = 'solved';
       state.runEndedAt = Date.now();
       state.leaderboardEligible =
         state.leaderboardEligible && state.gridSize >= 4 && !state.usedHint && !state.usedSolver;
-      // Assemble the completion payload (Phase 4) and persist the local result (Phase 5).
+
       const completion = buildDailyCompletion(state, GENERATOR_VERSION);
+      const validation = validateDailyCompletion(completion);
+      const candidate = createDailySubmissionCandidate(
+        completion,
+        state.dailyAttemptId,
+      );
+
       state.lastDailyCompletion = completion;
-      state.dailyResult = saveDailyResult(completion) ?? state.dailyResult;
+      state.dailyCompletionErrors = validation.errors;
+      state.dailySubmissionCandidate = candidate.ready ? candidate.dto : null;
+
+      if (validation.valid) {
+        state.dailyResult = saveDailyResult(completion) ?? state.dailyResult;
+      } else {
+        state.leaderboardEligible = false;
+        console.error(
+          "[Darkenn] Invalid Daily completion:",
+          validation.errors,
+        );
+      }
       console.debug('[Darkenn] Daily completion recorded:', completion);
     }
     updateLocalStatsAfterSolve();
@@ -268,7 +306,8 @@ function applyLocalStats(stats) {
 }
 
 function startTimer() {
-  gameTimer.start(() => {
+  return gameTimer.start(() => {
+    state.timerMs = gameTimer.getMs();
     state.timerSeconds = gameTimer.getSeconds();
     renderStats(state);
   });
@@ -610,13 +649,16 @@ function cancelForfeit() {
 }
 
 function forfeitDaily(reason) {
-  gameTimer.stop();
-  state.timerSeconds = gameTimer.getSeconds();
-  state.timerMs = gameTimer.getMs();
+  const elapsedMs = gameTimer.stop();
+  state.timerMs = Math.round(elapsedMs);
+  state.timerSeconds = Math.floor(state.timerMs / 1000);
   state.dailyStatus = 'forfeited';
   state.challengeStarted = false;
   state.leaderboardEligible = false;
   state.runEndedAt = Date.now();
+  state.lastDailyCompletion = null;
+  state.dailySubmissionCandidate = null;
+  state.dailyCompletionErrors = [];
   state.dailyResult =
     saveDailyAttemptStatus(currentDailyIdentity(), "forfeited") ?? state.dailyResult;
   console.debug(`[Darkenn] Daily forfeited (${reason ?? 'unknown'})`);
@@ -669,6 +711,10 @@ function wireStartChallenge() {
     state.challengeStartedAt = state.runStartedAt;
     state.runEndedAt = null;
     state.moveSequence = [];
+    state.lastDailyCompletion = null;
+    state.dailyAttemptId = null;
+    state.dailySubmissionCandidate = null;
+    state.dailyCompletionErrors = [];
     state.usedHint = false;
     state.usedSolver = false;
     state.started = true;
