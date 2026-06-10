@@ -5,7 +5,7 @@ Darkenn has no npm build command. Browser verification is required.
 ## Setup
 
 ```bash
-cd darkenn-daily-sprint-1
+cd darkenn-daily-sprint-2
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -64,6 +64,7 @@ node --check src/dailyPuzzleGenerator.js
 node --check src/dailyResult.js
 node --check src/timer.js
 node --test tests/dailyPersistence.test.mjs
+node --test tests/dailyGenerator.test.mjs
 git diff --check
 ```
 
@@ -169,6 +170,18 @@ git diff --check
 
 The browser is still not the final authority. Sprint 6 replaces this local commitment with an
 authenticated server attempt.
+
+## Sprint 2 generator contract
+
+1. Run `node --test tests/dailyGenerator.test.mjs`.
+2. Confirm all eight fixture brackets match their expected board, ordered source moves, and puzzle
+   hash.
+3. Confirm every fixture is binary, initially unsolved, and cleared by the existing solver.
+4. Confirm changing the date or bracket changes the deterministic output.
+5. Confirm the test that replaces `Math.random` with a throwing function still passes.
+6. Review `docs/Daily_Generator_Server_Port_Contract.md` before implementing any Edge Function.
+7. If a fixture drifts, stop. Do not update fixture values unless introducing a new generator
+   version.
 
 ## Backend absence
 

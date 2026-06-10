@@ -4,7 +4,7 @@ import {
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
-import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js";
+import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js?v=daily-generator-r2";
 import {
   buildDailyCompletion,
   consumeDailyReveal,
@@ -111,7 +111,13 @@ function startNewPuzzle() {
   resetInkTransition();
   hideWinModal();
   const puzzle = state.gameMode === 'daily' && state.puzzleKey
-    ? generateDailyPuzzle(state.puzzleKey, state.gridSize, state.difficulty, DIFFICULTY_CONFIG)
+    ? generateDailyPuzzle(
+      state.puzzleKey,
+      state.gridSize,
+      state.difficulty,
+      DIFFICULTY_CONFIG,
+      GENERATOR_VERSION,
+    )
     : generateSolvablePuzzle(state.gridSize, state.difficulty, DIFFICULTY_CONFIG);
 
   state.board = puzzle.board;

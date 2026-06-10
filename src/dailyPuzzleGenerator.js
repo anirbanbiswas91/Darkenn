@@ -1,34 +1,94 @@
-import { createEmptyBoard, isBoardSolved, toggleCellAndNeighbours } from "./board.js";
+import {
+  createEmptyBoard,
+  isBoardSolved,
+  toggleCellAndNeighbours,
+} from "./board.js";
 import { getPuzzleMoveCount } from "./puzzleGenerator.js";
 
-function djb2Hash(str) {
+export const DAILY_GENERATOR_VERSION = "daily-v1";
+
+// Canonical identity shared by diagnostics, fixtures, storage, and the future
+// server port. It is intentionally separate from daily-v1's legacy seed input.
+export function serializeDailyIdentity({
+  puzzleKey,
+  gridSize,
+  difficulty,
+  generatorVersion = DAILY_GENERATOR_VERSION,
+}) {
+  return [
+    "daily",
+    String(puzzleKey),
+    Number(gridSize),
+    String(difficulty),
+    String(generatorVersion),
+  ].join("|");
+}
+
+// daily-v1 must retain this exact seed text forever. Changing it would create a
+// different official puzzle and therefore requires a new generator version.
+export function getDailySeedInput({
+  puzzleKey,
+  gridSize,
+  difficulty,
+  generatorVersion = DAILY_GENERATOR_VERSION,
+}) {
+  return [
+    `darkenn-${String(generatorVersion)}`,
+    String(puzzleKey),
+    Number(gridSize),
+    String(difficulty),
+  ].join(":");
+}
+
+// Dependency-free unsigned 32-bit djb2 hash. This is deterministic diagnostics
+// and seeding, not a cryptographic integrity primitive.
+export function hashString32(value) {
+  const input = String(value);
   let hash = 5381;
-  for (let i = 0; i < str.length; i++) {
-    hash = (((hash << 5) + hash) + str.charCodeAt(i)) >>> 0;
+
+  for (let index = 0; index < input.length; index += 1) {
+    hash = (((hash << 5) + hash) + input.charCodeAt(index)) >>> 0;
   }
+
   return hash;
 }
 
-function mulberry32(seed) {
-  let s = seed >>> 0;
-  return function () {
-    s = (s + 0x6D2B79F5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+// The board hash covers the canonical row-major 0/1 board string only.
+export function createPuzzleHash(board) {
+  if (!board.every((cell) => cell === 0 || cell === 1)) {
+    throw new Error("Puzzle hash requires a binary board");
+  }
+
+  const boardString = board.join("");
+  return `djb2-${hashString32(boardString).toString(16).padStart(8, "0")}`;
+}
+
+// Exact mulberry32 implementation used by daily-v1. Every intermediate value
+// is coerced to the same unsigned/signed 32-bit representation as JavaScript.
+export function createSeededRandom(seed) {
+  let state = seed >>> 0;
+
+  return function nextRandom() {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-function shuffleInPlace(items, rng) {
-  for (let i = items.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [items[i], items[j]] = [items[j], items[i]];
+function shuffleInPlace(items, random) {
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
   }
 }
 
-function pickUniqueRandomIndexes(count, gridSize, rng) {
-  const available = Array.from({ length: gridSize * gridSize }, (_, i) => i);
-  shuffleInPlace(available, rng);
+function pickUniqueRandomIndexes(count, gridSize, random) {
+  const available = Array.from(
+    { length: gridSize * gridSize },
+    (_, index) => index,
+  );
+  shuffleInPlace(available, random);
   return available.slice(0, count);
 }
 
@@ -39,39 +99,77 @@ function applyMovesToSolvedBoard(gridSize, appliedMoves) {
   );
 }
 
-function pickForcedMove(appliedMoves, gridSize, rng) {
+function pickForcedMove(appliedMoves, gridSize, random) {
   const cellCount = gridSize * gridSize;
   const usedMoves = new Set(appliedMoves);
-  const unusedMoves = Array.from({ length: cellCount }, (_, i) => i)
-    .filter((i) => !usedMoves.has(i));
+  const unusedMoves = Array.from({ length: cellCount }, (_, index) => index)
+    .filter((index) => !usedMoves.has(index));
+
   if (unusedMoves.length > 0) {
-    return unusedMoves[Math.floor(rng() * unusedMoves.length)];
+    return unusedMoves[Math.floor(random() * unusedMoves.length)];
   }
-  return Math.floor(rng() * cellCount);
+
+  return Math.floor(random() * cellCount);
 }
 
-// Generates a deterministic, solvable Lights Out puzzle.
-// Same puzzleKey + gridSize + difficultyKey always produces the same board.
-export function generateDailyPuzzle(puzzleKey, gridSize, difficultyKey, difficultyConfig) {
-  const seedStr = `darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficultyKey}`;
-  const rng = mulberry32(djb2Hash(seedStr));
-  const moveCount = getPuzzleMoveCount(gridSize, difficultyKey, difficultyConfig);
+// Generates a deterministic, solvable Daily puzzle. Existing callers may keep
+// using the first four arguments; generatorVersion is explicit for fixtures and
+// for future versioned implementations.
+export function generateDailyPuzzle(
+  puzzleKey,
+  gridSize,
+  difficulty,
+  difficultyConfig,
+  generatorVersion = DAILY_GENERATOR_VERSION,
+) {
+  if (generatorVersion !== DAILY_GENERATOR_VERSION) {
+    throw new Error(`Unsupported Daily generator version: ${generatorVersion}`);
+  }
 
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const appliedMoves = pickUniqueRandomIndexes(moveCount, gridSize, rng);
+  const identity = {
+    puzzleKey,
+    gridSize,
+    difficulty,
+    generatorVersion,
+  };
+  const random = createSeededRandom(hashString32(getDailySeedInput(identity)));
+  const moveCount = getPuzzleMoveCount(
+    gridSize,
+    difficulty,
+    difficultyConfig,
+  );
+
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const appliedMoves = pickUniqueRandomIndexes(
+      moveCount,
+      gridSize,
+      random,
+    );
     const board = applyMovesToSolvedBoard(gridSize, appliedMoves);
+
     if (!isBoardSolved(board)) {
-      return { board, appliedMoves };
+      return buildPuzzleResult(identity, board, appliedMoves);
     }
   }
 
-  // Fallback: force at least one unsolved move.
-  const appliedMoves = pickUniqueRandomIndexes(moveCount, gridSize, rng);
+  // Preserve daily-v1's bounded retry and forced-move fallback exactly.
+  const appliedMoves = pickUniqueRandomIndexes(moveCount, gridSize, random);
   let board = applyMovesToSolvedBoard(gridSize, appliedMoves);
+
   if (isBoardSolved(board)) {
-    const forced = pickForcedMove(appliedMoves, gridSize, rng);
-    appliedMoves.push(forced);
-    board = toggleCellAndNeighbours(board, forced, gridSize);
+    const forcedMove = pickForcedMove(appliedMoves, gridSize, random);
+    appliedMoves.push(forcedMove);
+    board = toggleCellAndNeighbours(board, forcedMove, gridSize);
   }
-  return { board, appliedMoves };
+
+  return buildPuzzleResult(identity, board, appliedMoves);
+}
+
+function buildPuzzleResult(identity, board, appliedMoves) {
+  return {
+    board,
+    appliedMoves,
+    puzzleHash: createPuzzleHash(board),
+    canonicalIdentity: serializeDailyIdentity(identity),
+  };
 }

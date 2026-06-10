@@ -2,7 +2,7 @@
 
 > Work status for the combined Daily Challenge and Global Leaderboard release.
 
-_Last reviewed: 2026-06-10 on `sprint/daily-01-persistence`._
+_Last reviewed: 2026-06-10 on `sprint/daily-02-generator-contract`._
 
 ## Delivery rules
 
@@ -112,7 +112,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/dailyPersistence.test.mjs`
 
-### R2 - Freeze deterministic generator contract - TODO
+### R2 - Freeze deterministic generator contract - IN REVIEW
 
 **Branch:** `sprint/daily-02-generator-contract`
 
@@ -121,6 +121,8 @@ No network submission exists.
 - Add daily-v1 fixtures.
 - Add zero-dependency deterministic and solvability tests.
 - Document exact client/server bitwise behavior.
+
+**Verification:** `node --test tests/dailyGenerator.test.mjs`
 
 ### R3 - Harden timer and completion transport - TODO
 

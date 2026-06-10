@@ -38,6 +38,10 @@ ritual/About menu, sound, ink win transition, sharing, mobile and accessibility 
   darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficulty}
   ```
 
+- Frozen canonical identity: `daily|YYYY-MM-DD|grid|difficulty|daily-v1`.
+- Eight authoritative Daily fixtures cover 4x4 through 7x7 brackets.
+- Diagnostic board hashes use `djb2-<eight lowercase hexadecimal digits>`.
+- The exact Edge Function port contract is in `docs/Daily_Generator_Server_Port_Contract.md`.
 - `performance.now()` millisecond timer starting on reveal.
 - Exact Daily move-sequence capture.
 - Local completion payload and schema-v2 Daily persistence.
@@ -45,8 +49,8 @@ ritual/About menu, sound, ink win transition, sharing, mobile and accessibility 
 - Refreshes and later attempts are practice-only.
 - Corrupt or unavailable storage fails closed into practice.
 
-**Next client contract task:** freeze `daily-v1` with canonical identity serialization, diagnostic
-hashes, fixtures, and client/server bitwise documentation.
+**Next client contract task:** harden timer boundaries and define the canonical completion transport
+DTO without trusting client score, rank, solved state, or minimum moves.
 
 **No backend is active:** there is no Google OAuth, official attempt service, score submission, real
 leaderboard fetch, Supabase schema, RLS, or Edge Function yet.

@@ -1,6 +1,6 @@
 # Known Issues and Follow-ups
 
-_Last reviewed: 2026-06-10 on `sprint/daily-01-persistence`._
+_Last reviewed: 2026-06-10 on `sprint/daily-02-generator-contract`._
 
 Status:
 
@@ -48,12 +48,16 @@ The current Daily client has no Google OAuth, server-side attempt commitment, RL
 
 ## Medium
 
-### KI-4 - Daily generator contract is not fixture-locked - PLANNED
+### KI-4 - Daily generator contract is fixture-locked - RESOLVED
 
-`daily-v1` is deterministic, but no committed fixtures protect its exact output across client and
-future server implementations.
+Eight committed fixtures protect the exact `daily-v1` board, ordered source moves, and diagnostic
+hash across the browser and future server implementation.
 
-**Action:** Sprint R2 adds identity serialization, hashes, fixtures, and zero-dependency tests.
+The canonical identity, legacy-compatible seed input, JavaScript 32-bit arithmetic, retry behavior,
+and server acceptance gate are documented in `Daily_Generator_Server_Port_Contract.md`.
+
+**Rule:** any behavioral change requires a new generator version. Never rewrite existing fixture
+values to make a changed `daily-v1` implementation pass.
 
 ### KI-5 - Client timing is precise but not proof - INFO
 

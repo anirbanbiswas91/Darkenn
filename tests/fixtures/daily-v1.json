@@ -1,0 +1,77 @@
+{
+  "generatorVersion": "daily-v1",
+  "fixtures": [
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 4,
+      "difficulty": "medium",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1],
+      "expectedAppliedMoves": [5, 7, 4, 9, 11, 8, 0],
+      "expectedPuzzleHash": "djb2-a80ab30c"
+    },
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 4,
+      "difficulty": "expert",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0],
+      "expectedAppliedMoves": [7, 13, 5, 0, 4, 1, 9, 12, 6, 3, 15, 2, 11],
+      "expectedPuzzleHash": "djb2-e799eb0e"
+    },
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 5,
+      "difficulty": "easy",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+      "expectedAppliedMoves": [10, 24, 23, 12, 19, 2],
+      "expectedPuzzleHash": "djb2-fa48c421"
+    },
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 5,
+      "difficulty": "hard",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1],
+      "expectedAppliedMoves": [3, 14, 20, 9, 16, 19, 23, 24, 15, 10, 6, 22, 13, 5, 1, 4],
+      "expectedPuzzleHash": "djb2-637d9d43"
+    },
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 6,
+      "difficulty": "medium",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+      "expectedAppliedMoves": [9, 27, 12, 21, 10, 34, 23, 28, 26, 32, 19, 25, 15, 5, 1, 7],
+      "expectedPuzzleHash": "djb2-857bf158"
+    },
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 6,
+      "difficulty": "expert",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0],
+      "expectedAppliedMoves": [34, 33, 20, 0, 10, 31, 12, 15, 22, 2, 25, 26, 1, 32, 11, 23, 8, 28, 14, 16, 29, 21, 6, 27, 5, 13, 9, 3, 4],
+      "expectedPuzzleHash": "djb2-2bc46d5f"
+    },
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 7,
+      "difficulty": "easy",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+      "expectedAppliedMoves": [40, 38, 25, 48, 13, 43, 41, 19, 11, 33, 9, 15],
+      "expectedPuzzleHash": "djb2-de723dce"
+    },
+    {
+      "puzzleKey": "2026-01-01",
+      "gridSize": 7,
+      "difficulty": "hard",
+      "generatorVersion": "daily-v1",
+      "expectedBoard": [1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0],
+      "expectedAppliedMoves": [27, 23, 32, 2, 18, 21, 20, 29, 0, 1, 42, 44, 25, 41, 28, 8, 3, 24, 39, 36, 12, 22, 6, 17, 14, 34, 47, 7, 33, 31, 13, 9],
+      "expectedPuzzleHash": "djb2-54a4476f"
+    }
+  ]
+}

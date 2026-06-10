@@ -3,7 +3,7 @@
 > The source of truth for what exists in the checked-out code. Product intentions belong in the
 > design documents; unfinished work belongs in Tickets.md.
 
-_Last verified: 2026-06-10 on `sprint/daily-01-persistence`._
+_Last verified: 2026-06-10 on `sprint/daily-02-generator-contract`._
 
 ## Release status
 
@@ -88,7 +88,13 @@ commitment have not been implemented.
 puzzle_key + grid_size + difficulty + generator_version
 ```
 
-Current seed:
+Canonical identity:
+
+```text
+daily|YYYY-MM-DD|grid|difficulty|daily-v1
+```
+
+The frozen `daily-v1` seed input remains:
 
 ```text
 darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficulty}
@@ -100,8 +106,20 @@ Current generator version:
 daily-v1
 ```
 
-The module uses a dependency-free `djb2` hash and `mulberry32` PRNG, applies deterministic unique
-source moves to an all-off board, and produces a solvable puzzle. Casual generation remains random.
+The module exports the canonical serializer, legacy-compatible seed serializer, unsigned 32-bit
+`djb2` hash, and exact `mulberry32` PRNG. It applies deterministic unique source moves to an all-off
+board and produces a solvable puzzle. Casual generation remains random.
+
+Each result also includes a diagnostic hash of the row-major binary board:
+
+```text
+djb2-<eight lowercase hexadecimal digits>
+```
+
+This hash detects client/server drift; it is not cryptographic and must never be trusted as score
+proof. Eight authoritative fixture identities live in `tests/fixtures/daily-v1.json`, with exact
+boards, ordered source moves, and puzzle hashes. The porting requirements are frozen in
+`docs/Daily_Generator_Server_Port_Contract.md`.
 
 ### Millisecond timer
 
@@ -257,6 +275,7 @@ node --check src/dailyPuzzleGenerator.js
 node --check src/dailyResult.js
 node --check src/timer.js
 node --test tests/dailyPersistence.test.mjs
+node --test tests/dailyGenerator.test.mjs
 git diff --check
 ```
 

@@ -117,11 +117,16 @@ and start the ms timer → hints/solver disabled → on solve, freeze, assemble 
 
 ## D2. Deterministic generation
 
-Replace `Math.random()` for Daily with a **seeded PRNG** keyed on
-`darkenn-${generator_version}:${puzzle_key}:${grid_size}:${difficulty}` (e.g. a small mulberry32/xmur3
-hash→PRNG, ~10 lines, no dependency). The same seed must produce the same board in browser and in the
-Edge Function (share the function or port it 1:1). Casual keeps unseeded random. Add `generator_version`
-(`'daily-v1'`).
+Daily uses the canonical identity
+`daily|YYYY-MM-DD|grid|difficulty|daily-v1`. To preserve the original output, the frozen `daily-v1`
+PRNG seed input remains
+`darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficulty}`. The browser uses dependency-free unsigned
+32-bit `djb2` and exact `mulberry32` arithmetic. Casual keeps unseeded random.
+
+`tests/fixtures/daily-v1.json` freezes exact boards, ordered source moves, and diagnostic hashes for
+representative 4x4 through 7x7 brackets. The future Edge Function must pass every fixture under the
+rules in `Daily_Generator_Server_Port_Contract.md`. Any algorithm change requires a new generator
+version rather than editing `daily-v1`.
 
 ## D3. Millisecond timer + move sequence
 
