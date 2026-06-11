@@ -314,6 +314,21 @@ No Daily attempt, score, or Edge Function request belongs in Sprint 4a.
 - Concurrent tabs produce at most one official attempt.
 - Network failure never grants eligibility.
 
+## Sprint 6 start-daily-attempt
+
+1. Deploy `supabase/functions/start-daily-attempt` with `SUPABASE_URL` and
+   `SUPABASE_SERVICE_ROLE_KEY` available only as Supabase function secrets.
+2. Sign in with Google or Twitch and confirm Start Challenge keeps the board hidden while the request
+   is pending.
+3. Confirm the first valid request returns an official attempt id, reveals the board, and starts the
+   timer only after the server response.
+4. Refresh or open a second tab for the same bracket and confirm later starts are practice-only and
+   do not receive a submission-capable attempt id.
+5. Confirm 4x4 Easy, unsupported generator versions, wrong UTC dates, signed-out sessions,
+   anonymous sessions, email-only sessions, and missing profiles are rejected.
+6. Simulate a network/function failure and confirm the board remains hidden and the timer stays at
+   `00:00`.
+
 ## Score validation
 
 - Server reconstructs the puzzle and replays moves.

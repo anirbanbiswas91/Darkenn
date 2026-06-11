@@ -236,14 +236,20 @@ export function renderDailyResult(state) {
   if (startBtn) {
     startBtn.hidden = !profileReady;
     if (profileReady) {
-      startBtn.textContent = practiceOnly
-        ? "Start Practice"
-        : completed
-          ? "Play Again"
-          : "Start Challenge";
-      startBtn.classList.remove("is-disabled");
-      startBtn.setAttribute("aria-disabled", "false");
+      let startLabel = "Start Challenge";
+      if (state.dailyStartPending) {
+        startLabel = "Preparing...";
+      } else if (practiceOnly) {
+        startLabel = "Start Practice";
+      } else if (completed) {
+        startLabel = "Play Again";
+      }
+      startBtn.textContent = startLabel;
+      startBtn.disabled = Boolean(state.dailyStartPending);
+      startBtn.classList.toggle("is-disabled", Boolean(state.dailyStartPending));
+      startBtn.setAttribute("aria-disabled", state.dailyStartPending ? "true" : "false");
     } else {
+      startBtn.disabled = false;
       startBtn.classList.add("is-disabled");
       startBtn.setAttribute("aria-disabled", "true");
     }

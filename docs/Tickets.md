@@ -175,7 +175,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/dailyCompetitionSchema.test.mjs`
 
-### R6 - Commit official attempt before reveal - TODO
+### R6 - Commit official attempt before reveal - IN REVIEW
 
 **Branch:** `sprint/daily-06-attempt-service`
 
@@ -184,6 +184,8 @@ No network submission exists.
 - Return practice-only for later attempts.
 - Reveal only after successful server commitment.
 - Handle concurrent tabs and network failure safely.
+
+**Verification:** `node --test tests/dailyAttemptService.test.mjs tests/startDailyAttemptFunction.test.mjs`
 
 ### R7 - Validate and store Daily score - TODO
 

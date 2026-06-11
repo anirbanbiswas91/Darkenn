@@ -36,6 +36,7 @@ export function createInitialState() {
     lastDailyCompletion: null, // in-memory payload of the most recent solve (Phase 4)
     dailyPracticeOnly: false,
     dailyAttemptId: null, // future server-issued attempt identifier
+    dailyStartPending: false,
     dailySubmissionCandidate: null,
     dailyCompletionErrors: [],
     authStatus: "loading", // loading | signed-out | signed-in | unavailable | error

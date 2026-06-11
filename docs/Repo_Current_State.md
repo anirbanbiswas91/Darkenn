@@ -244,7 +244,9 @@ The Global Leaderboard is not implemented.
 - Sprint 4a adds the `players` profile migration.
 - Sprint 5 adds the local competition schema migration for `daily_attempts`, `daily_scores`,
   private audit storage, and the safe `daily_leaderboard` read view.
-- No Edge Function exists yet, so attempts and scores are not connected to gameplay.
+- Sprint 6 adds the local `start-daily-attempt` Edge Function and client service.
+- Official Daily reveal now waits for a server attempt response before the board is shown.
+- Score submission Edge Functions do not exist yet, so solved Daily results are not submitted.
 
 The final product will expose public leaderboard reads but require Google or Twitch sign-in plus a
 server-owned leaderboard name before revealing an official Daily board.
@@ -290,8 +292,10 @@ bestMoves, bestTimes, totalSolved,
 gameMode, challengeStarted, challengeStartedAt, usedSolver,
 leaderboardEligible, puzzleKey, dailyStatus, dailyAttemptCommitted,
 runStartedAt, runEndedAt, moveSequence, dailyResult,
-lastDailyCompletion, dailyPracticeOnly,
-authStatus, authUserId, authError
+lastDailyCompletion, dailyPracticeOnly, dailyAttemptId,
+dailyStartPending, dailySubmissionCandidate, dailyCompletionErrors,
+authStatus, authUserId, authProviders, authActiveProvider, authError,
+profileStatus, profileNickname, profileError
 ```
 
 ## Active localStorage keys

@@ -24,6 +24,7 @@ import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.j
 import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=daily-auth-r4a-button-polish";
 import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
+import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
 import { solveBoard } from "./solver.js";
 import { createInitialState } from "./state.js?v=daily-auth-r4a-button-polish";
 import {
@@ -61,6 +62,9 @@ const authSession = createAuthSession({
   onChange: handleAuthStateChange,
 });
 const playerProfile = createPlayerProfileService({
+  getClient: () => authSession.getClient(),
+});
+const dailyAttemptService = createDailyAttemptService({
   getClient: () => authSession.getClient(),
 });
 const AUTH_POPUP_FEATURES = "popup=yes,width=520,height=720,menubar=no,toolbar=no,location=yes,status=no,scrollbars=yes,resizable=yes";
@@ -473,6 +477,7 @@ function resetLifecycle() {
   state.timerMs = 0;
   state.moveSequence = [];
   state.lastDailyCompletion = null;
+  state.dailyStartPending = false;
   state.dailyAttemptId = null;
   state.dailySubmissionCandidate = null;
   state.dailyCompletionErrors = [];
@@ -908,6 +913,8 @@ function enterDailyIdle({ regenerate = true } = {}) {
   state.dailyStatus = 'idle';
   state.challengeStarted = false;
   state.dailyAttemptCommitted = false;
+  state.dailyStartPending = false;
+  state.dailyAttemptId = null;
   state.leaderboardEligible = false;
   state.runStartedAt = null;
   state.runEndedAt = null;
@@ -936,6 +943,8 @@ function doSetGameMode(mode) {
   } else {
     state.challengeStarted = false;
     state.dailyPracticeOnly = false;
+    state.dailyStartPending = false;
+    state.dailyAttemptId = null;
     startNewPuzzle();
   }
   renderGame();
@@ -1044,29 +1053,46 @@ function wireStartChallenge() {
       return;
     }
 
-    // Persist reveal consumption before changing state to running. The board
-    // cannot become visible until this synchronous write has succeeded or
-    // failed closed into a practice-only run.
+    if (state.dailyStartPending) return;
+
+    state.dailyStartPending = true;
+    renderGame();
+
+    const attempt = await dailyAttemptService.startDailyAttempt({
+      puzzleKey: state.puzzleKey,
+      gridSize: state.gridSize,
+      difficulty: state.difficulty,
+      generatorVersion: GENERATOR_VERSION,
+    });
+
+    state.dailyStartPending = false;
+
+    if (!attempt.ok) {
+      renderGame();
+      showToast(attempt.error, 4200);
+      return;
+    }
+
     const reveal = consumeDailyReveal(currentDailyIdentity());
     state.dailyResult = reveal.record;
-    state.dailyPracticeOnly = !reveal.official;
+    state.dailyPracticeOnly = attempt.practiceOnly;
 
     state.dailyStatus = 'running';
     state.challengeStarted = true;
-    state.dailyAttemptCommitted = true;
+    state.dailyAttemptCommitted = attempt.official;
     state.runStartedAt = Date.now();
     state.challengeStartedAt = state.runStartedAt;
     state.runEndedAt = null;
     state.moveSequence = [];
     state.lastDailyCompletion = null;
-    state.dailyAttemptId = null;
+    state.dailyAttemptId = attempt.official ? attempt.attemptId : null;
     state.dailySubmissionCandidate = null;
     state.dailyCompletionErrors = [];
     state.usedHint = false;
     state.usedSolver = false;
     state.started = true;
     state.leaderboardEligible =
-      reveal.official && isValidDailyConfig(state.gridSize, state.difficulty);
+      attempt.official && isValidDailyConfig(state.gridSize, state.difficulty);
 
     startTimer();
     renderGame();
