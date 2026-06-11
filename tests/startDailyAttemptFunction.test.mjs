@@ -35,3 +35,9 @@ test("practice replay responses do not return an official attempt id", () => {
   assert.match(source, /practice_only:\s*true/);
   assert.match(source, /attempt_id:\s*null/);
 });
+
+test("start-daily-attempt prefers current Supabase secret key defaults", () => {
+  assert.match(source, /SUPABASE_SECRET_KEYS/);
+  assert.match(source, /getSupabaseSecretKey/);
+  assert.match(source, /SUPABASE_SERVICE_ROLE_KEY/);
+});

@@ -147,6 +147,25 @@ function isUniqueViolation(error: any) {
   return error?.code === "23505";
 }
 
+function getSupabaseSecretKey() {
+  const secretKeysJson = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (secretKeysJson) {
+    try {
+      const secretKeys = JSON.parse(secretKeysJson);
+      if (secretKeys && typeof secretKeys === "object" && !Array.isArray(secretKeys)) {
+        const firstSecretKey = Object.values(secretKeys).find(
+          (value) => typeof value === "string" && value.trim().length > 0,
+        );
+        if (typeof firstSecretKey === "string") return firstSecretKey;
+      }
+    } catch {
+      // Fall through to the legacy variable so older projects still work.
+    }
+  }
+
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -156,8 +175,8 @@ Deno.serve(async (request) => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceRoleKey) {
+  const secretKey = getSupabaseSecretKey();
+  if (!supabaseUrl || !secretKey) {
     return jsonResponse({ ok: false, error: "Daily Challenge is not configured.", code: "server_not_configured" }, 500);
   }
 
@@ -178,7 +197,7 @@ Deno.serve(async (request) => {
     return jsonResponse({ ok: false, error: validation.error, code: validation.code }, 400);
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  const supabase = createClient(supabaseUrl, secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
