@@ -162,16 +162,18 @@ No network submission exists.
 
 **Verification:** `node --test tests/authIntent.test.mjs tests/authSession.test.mjs tests/playerProfile.test.mjs`
 
-### R5 - Add Supabase schema and RLS - TODO
+### R5 - Add Supabase schema and RLS - IN REVIEW
 
 **Branch:** `sprint/daily-05-supabase-schema`
 
 - Add `daily_attempts`, `daily_scores`, and private audit storage.
 - Preserve the `players` table from Sprint 4a.
-- Add official-bracket constraints and ranking index.
+- Add official-bracket constraints, first-attempt uniqueness, and ranking indexes.
 - Allow safe public leaderboard reads.
 - Deny direct client writes.
 - Keep service credentials server-only.
+
+**Verification:** `node --test tests/dailyCompetitionSchema.test.mjs`
 
 ### R6 - Commit official attempt before reveal - TODO
 

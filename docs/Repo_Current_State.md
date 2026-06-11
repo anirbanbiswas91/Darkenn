@@ -242,7 +242,9 @@ The Global Leaderboard is not implemented.
 - No score is submitted.
 - Google/Twitch Auth client handling exists, but no public leaderboard data path uses it yet.
 - Sprint 4a adds the `players` profile migration.
-- No `daily_attempts`, `daily_scores`, or Edge Function exists yet.
+- Sprint 5 adds the local competition schema migration for `daily_attempts`, `daily_scores`,
+  private audit storage, and the safe `daily_leaderboard` read view.
+- No Edge Function exists yet, so attempts and scores are not connected to gameplay.
 
 The final product will expose public leaderboard reads but require Google or Twitch sign-in plus a
 server-owned leaderboard name before revealing an official Daily board.
@@ -271,6 +273,7 @@ The replacement architecture uses or will use:
 - Daily identity including generator version
 - Edge Functions for attempt commitment and score validation
 - direct client writes denied by RLS
+- first official attempt only for global ranking; practice replays remain local/personal history only
 
 Do not paste credentials into the old files. Service-role credentials must never appear in browser
 code.
