@@ -205,27 +205,31 @@ Existing `darkenn:daily:v1` completion records migrate on read. A migrated compl
 having already consumed its official reveal. Corrupt records also fail closed instead of granting a
 fresh eligible attempt. Local Daily records remain separate from Casual personal statistics.
 
-### Google OAuth and account session
+### Google and Twitch account session plus player profile
 
-`src/authConfig.js`, `src/authIntent.js`, and `src/authSession.js` own the new auth boundary:
+`src/authConfig.js`, `src/authIntent.js`, `src/authSession.js`, `src/googleIdentity.js`, and
+`src/playerProfile.js` own the new auth/profile boundary:
 
 - exact pinned browser import: `@supabase/supabase-js@2.108.1`
-- PKCE, automatic URL session detection, refresh, and persisted session handling through the
-  official client
+- Google Identity Services ID-token exchange for the official rendered Google button
+- Twitch OAuth redirect handling through Supabase
+- automatic URL session detection, refresh, and persisted session handling through the official client
 - stable private identity from `auth.users.id`
 - signed-out Daily reveal gate
+- profile-required Daily reveal gate until `players.nickname` exists
 - safe session sign-out outside a running Daily
-- ritual-menu account controls without displaying Google email
+- ritual-menu account controls without displaying email
 - callback URL cleanup
 - internal return-path allowlist
+- unsupported providers, anonymous sessions, and email-only identities are not official Daily identities
 
 Before redirect, `sessionStorage` contains only mode, grid size, difficulty, and an allowlisted return
 path. It never contains board state, move sequence, reveal state, eligibility, or an attempt ID.
 After a successful callback the bracket is restored, the Daily board remains hidden, and the player
-must separately press Start Challenge.
+must choose a leaderboard name if needed, then separately press Start Challenge.
 
-The committed publishable key remains a placeholder, so this checkout deliberately reports auth as
-unavailable and does not load the remote client until configured. Setup is documented in
+The committed publishable key and Google Web Client ID remain placeholders, so this checkout
+deliberately reports auth as unavailable until configured. Setup is documented in
 `docs/Google_OAuth_Setup.md`.
 
 ## Global Leaderboard state
@@ -236,11 +240,12 @@ The Global Leaderboard is not implemented.
 - `src/ui.js#renderLeaderboard()` creates skeleton rows only.
 - No leaderboard data is fetched.
 - No score is submitted.
-- Google OAuth client handling exists, but no public leaderboard data path uses it yet.
-- No Supabase schema, RLS policy, or Edge Function exists in the active path.
+- Google/Twitch Auth client handling exists, but no public leaderboard data path uses it yet.
+- Sprint 4a adds the `players` profile migration.
+- No `daily_attempts`, `daily_scores`, or Edge Function exists yet.
 
-The final product will expose public leaderboard reads but require Google sign-in before revealing an
-official Daily board.
+The final product will expose public leaderboard reads but require Google or Twitch sign-in plus a
+server-owned leaderboard name before revealing an official Daily board.
 
 ## Obsolete dormant leaderboard scaffolding
 
@@ -260,7 +265,7 @@ They target the superseded design:
 
 The replacement architecture uses or will use:
 
-- Google OAuth through the dedicated new Supabase Auth modules
+- Google/Twitch OAuth through the dedicated new Supabase Auth modules
 - `players`, `daily_attempts`, and `daily_scores`
 - millisecond `time_ms`
 - Daily identity including generator version

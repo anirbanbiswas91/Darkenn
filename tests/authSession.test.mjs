@@ -2,13 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  AUTH_PROVIDERS,
   cleanOAuthUrl,
   createAuthSession,
+  hasAllowedAuthProvider,
 } from "../src/authSession.js";
 
 const TEST_CONFIG = {
   url: "https://project.supabase.co",
   publishableKey: "sb_publishable_test",
+  googleClientId: "google-client-id.apps.googleusercontent.com",
   storageKey: "darkenn:auth:test",
   previewOrigins: [],
 };
@@ -25,6 +28,7 @@ function createMemoryStorage() {
 function createFakeClient({ session = null } = {}) {
   const calls = {
     createClient: [],
+    idToken: [],
     oauth: [],
     signOut: 0,
   };
@@ -48,7 +52,25 @@ function createFakeClient({ session = null } = {}) {
       },
       signInWithOAuth: async (options) => {
         calls.oauth.push(options);
-        return { error: null };
+        return {
+          data: { url: "https://project.supabase.co/auth/v1/authorize?provider=twitch" },
+          error: null,
+        };
+      },
+      signInWithIdToken: async (options) => {
+        calls.idToken.push(options);
+        return {
+          data: {
+            session: {
+              user: {
+                id: "user-google",
+                identities: [{ provider: "google" }],
+                app_metadata: { provider: "google" },
+              },
+            },
+          },
+          error: null,
+        };
       },
       signOut: async () => {
         calls.signOut += 1;
@@ -107,7 +129,8 @@ test("signed-in callback restores intent but never starts an attempt", async () 
     session: {
       user: {
         id: "user-123",
-        email: "private@example.com",
+        identities: [{ provider: "google" }],
+        app_metadata: { provider: "google" },
       },
     },
   });
@@ -140,7 +163,7 @@ test("signed-in callback restores intent but never starts an attempt", async () 
   assert.equal(historyCalls.at(-1)[2], "/");
 });
 
-test("Google sign-in uses PKCE client configuration and an approved redirect", async () => {
+test("Twitch sign-in uses PKCE client configuration and an approved redirect", async () => {
   const storage = createMemoryStorage();
   const fake = createFakeClient();
   const auth = createAuthSession({
@@ -155,26 +178,76 @@ test("Google sign-in uses PKCE client configuration and an approved redirect", a
   });
 
   await auth.initialize();
-  const result = await auth.signInWithGoogle({
+  const result = await auth.signInWithProvider(AUTH_PROVIDERS.twitch, {
     mode: "daily",
     gridSize: 5,
     difficulty: "medium",
     returnPath: "/",
+  }, {
+    callbackPath: "/auth-callback.html",
+    skipBrowserRedirect: true,
   });
 
   assert.equal(result.ok, true);
+  assert.equal(result.url, "https://project.supabase.co/auth/v1/authorize?provider=twitch");
   assert.equal(fake.calls.createClient.length, 1);
   const clientOptions = fake.calls.createClient[0][2];
   assert.equal(clientOptions.auth.flowType, "pkce");
   assert.equal(clientOptions.auth.detectSessionInUrl, true);
   assert.equal(clientOptions.auth.persistSession, true);
   assert.deepEqual(fake.calls.oauth[0], {
-    provider: "google",
+    provider: "twitch",
     options: {
-      redirectTo: "http://127.0.0.1:8000/",
-      scopes: "openid email profile",
+      redirectTo: "http://127.0.0.1:8000/auth-callback.html",
+      skipBrowserRedirect: true,
     },
   });
+});
+
+test("Google ID-token sign-in uses nonce and returns the preserved intent", async () => {
+  const fake = createFakeClient();
+  const auth = createAuthSession({
+    config: TEST_CONFIG,
+    clientModuleLoader: async () => fake.module,
+    locationLike: {
+      href: "http://127.0.0.1:8000/",
+      origin: "http://127.0.0.1:8000",
+    },
+    historyLike: { replaceState() {} },
+    intentStorage: createMemoryStorage(),
+  });
+
+  await auth.initialize();
+  const result = await auth.signInWithGoogleIdToken({
+    credential: "google.jwt",
+    nonce: "raw-nonce",
+    intent: {
+      mode: "daily",
+      gridSize: 6,
+      difficulty: "hard",
+      returnPath: "/",
+    },
+  });
+
+  assert.equal(result.ok, true);
+  assert.deepEqual(fake.calls.idToken[0], {
+    provider: "google",
+    token: "google.jwt",
+    nonce: "raw-nonce",
+  });
+  assert.deepEqual(result.intent, {
+    mode: "daily",
+    gridSize: 6,
+    difficulty: "hard",
+    returnPath: "/",
+  });
+});
+
+test("provider allowlist rejects unsupported providers", () => {
+  assert.equal(hasAllowedAuthProvider(["google"]), true);
+  assert.equal(hasAllowedAuthProvider(["twitch"]), true);
+  assert.equal(hasAllowedAuthProvider(["email"]), false);
+  assert.equal(hasAllowedAuthProvider(["discord"]), false);
 });
 
 test("unapproved origins cannot start OAuth", async () => {
@@ -191,7 +264,7 @@ test("unapproved origins cannot start OAuth", async () => {
   });
 
   await auth.initialize();
-  const result = await auth.signInWithGoogle({
+  const result = await auth.signInWithProvider(AUTH_PROVIDERS.twitch, {
     mode: "daily",
     gridSize: 5,
     difficulty: "hard",
@@ -223,15 +296,25 @@ test("Casual account sign-in clears an abandoned Daily intent", async () => {
   });
 
   await auth.initialize();
-  const result = await auth.signInWithGoogle(null);
+  const result = await auth.signInWithProvider(AUTH_PROVIDERS.twitch, null);
 
   assert.equal(result.ok, true);
   assert.equal(storage.getItem("darkenn:auth-intent:v1"), null);
+  assert.deepEqual(fake.calls.oauth[0].options, {
+    redirectTo: "https://darkenn.com/",
+    skipBrowserRedirect: false,
+  });
 });
 
 test("sign out clears the local session snapshot", async () => {
   const fake = createFakeClient({
-    session: { user: { id: "user-123" } },
+    session: {
+      user: {
+        id: "user-123",
+        identities: [{ provider: "twitch" }],
+        app_metadata: { provider: "twitch" },
+      },
+    },
   });
   const auth = createAuthSession({
     config: TEST_CONFIG,

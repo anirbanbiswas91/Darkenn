@@ -50,19 +50,19 @@ export function createRitualMenu({
     const authState = getAuthState?.() ?? { status: "unavailable" };
     if (accountStatus) {
       accountStatus.textContent = {
-        "signed-in": "Google account connected",
-        "signed-out": "Google account not connected",
-        error: "Google sign-in needs attention",
+        "signed-in": "Account connected",
+        "signed-out": "No account connected",
+        error: "Account sign-in needs attention",
         loading: "Checking account",
-        unavailable: "Google sign-in unavailable",
-      }[authState.status] ?? "Google sign-in unavailable";
+        unavailable: "Account sign-in unavailable",
+      }[authState.status] ?? "Account sign-in unavailable";
     }
     if (accountAction) {
       accountAction.textContent = authState.status === "signed-in"
         ? "Sign out"
         : authState.status === "loading"
           ? "Checking account"
-          : "Continue with Google";
+          : "Sign in from Daily";
     }
   }
 

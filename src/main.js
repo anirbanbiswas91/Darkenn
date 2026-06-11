@@ -20,9 +20,12 @@ import {
   validateDailyCompletion,
 } from "./dailyCompletion.js?v=daily-completion-r3";
 import { createAuthIntent } from "./authIntent.js?v=daily-auth-r4";
-import { createAuthSession } from "./authSession.js?v=daily-auth-r4";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=daily-auth-r4a-button-polish";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-auth-r4";
+import { createInitialState } from "./state.js?v=daily-auth-r4a-button-polish";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -44,11 +47,11 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-auth-r4";
+} from "./ui.js?v=daily-auth-r4a-button-polish";
 // import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
-import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4";
+import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
 const state = createInitialState();
@@ -57,6 +60,10 @@ const onboarding = createOnboarding({ onExit: exitOnboarding });
 const authSession = createAuthSession({
   onChange: handleAuthStateChange,
 });
+const playerProfile = createPlayerProfileService({
+  getClient: () => authSession.getClient(),
+});
+const AUTH_POPUP_FEATURES = "popup=yes,width=520,height=720,menubar=no,toolbar=no,location=yes,status=no,scrollbars=yes,resizable=yes";
 const ritualMenu = createRitualMenu({
   isLocked: isRitualMenuLocked,
   getAuthState: () => ({
@@ -64,7 +71,9 @@ const ritualMenu = createRitualMenu({
     userId: state.authUserId,
   }),
   onReplayFirstLight: replayFirstLight,
-  onContinueWithGoogle: beginGoogleSignIn,
+  onContinueWithGoogle: () => {
+    showToast("Open Daily Challenge to sign in with Google or Twitch.");
+  },
   onSignOut: signOut,
   onAuthUnavailable: () => {
     showToast(state.authError ?? "Google sign-in is temporarily unavailable.");
@@ -74,6 +83,9 @@ const ritualMenu = createRitualMenu({
 
 // Holds the action to run once a forfeit is confirmed: { reason, followUp }.
 let pendingForfeit = null;
+let profileRequestVersion = 0;
+let googleButtonRenderKey = null;
+let authPopup = null;
 
 function currentDailyIdentity() {
   return createDailyIdentity({
@@ -91,12 +103,82 @@ function isDailyRunning() {
 function applyAuthSnapshot(snapshot) {
   state.authStatus = snapshot.status;
   state.authUserId = snapshot.userId;
+  state.authProviders = Array.isArray(snapshot.providers) ? [...snapshot.providers] : [];
+  state.authActiveProvider = snapshot.activeProvider ?? null;
   state.authError = snapshot.error;
+}
+
+function clearProfileState() {
+  profileRequestVersion += 1;
+  state.profileStatus = "unknown";
+  state.profileNickname = null;
+  state.profileError = null;
+}
+
+function applyProfileResult(result) {
+  state.profileStatus = result.status;
+  state.profileNickname = result.profile?.nickname ?? null;
+  state.profileError = result.error ?? null;
+}
+
+async function loadPlayerProfile() {
+  if (state.authStatus !== "signed-in" || !state.authUserId) {
+    clearProfileState();
+    return;
+  }
+
+  const requestVersion = ++profileRequestVersion;
+  state.profileStatus = "loading";
+  state.profileError = null;
+  renderGame();
+
+  const result = await playerProfile.loadOwnProfile();
+  if (requestVersion !== profileRequestVersion) return;
+
+  applyProfileResult(result);
+  renderGame();
+}
+
+async function saveLeaderboardName(nickname) {
+  if (state.authStatus !== "signed-in" || !state.authUserId) {
+    showToast("Sign in before choosing a leaderboard name.");
+    return;
+  }
+
+  const validation = validateNickname(nickname);
+  if (!validation.ok) {
+    state.profileStatus = "error";
+    state.profileError = validation.error;
+    renderGame();
+    return;
+  }
+
+  const requestVersion = ++profileRequestVersion;
+  state.profileStatus = "saving";
+  state.profileError = null;
+  renderGame();
+
+  const result = await playerProfile.createOwnProfile({
+    userId: state.authUserId,
+    nickname: validation.value,
+  });
+  if (requestVersion !== profileRequestVersion) return;
+
+  applyProfileResult(result);
+  renderGame();
+  if (result.status === "ready") {
+    showToast("Leaderboard name saved.");
+  }
 }
 
 function handleAuthStateChange(snapshot) {
   const previousStatus = state.authStatus;
   applyAuthSnapshot(snapshot);
+  if (snapshot.status === "signed-in") {
+    loadPlayerProfile();
+  } else {
+    clearProfileState();
+  }
 
   if (
     previousStatus === "signed-in" &&
@@ -126,6 +208,11 @@ function restoreAuthIntent(intent) {
 async function initializeAuth() {
   const result = await authSession.initialize();
   applyAuthSnapshot(result.snapshot);
+  if (result.snapshot.status === "signed-in") {
+    await loadPlayerProfile();
+  } else {
+    clearProfileState();
+  }
 
   if (result.snapshot.status === "signed-in" && result.intent) {
     restoreAuthIntent(result.intent);
@@ -139,12 +226,32 @@ async function initializeAuth() {
   renderGame();
 }
 
-async function beginGoogleSignIn() {
-  if (state.authStatus === "loading") {
-    showToast("Checking your account.");
+async function refreshAuthAfterPopup() {
+  const result = await authSession.refreshFromStorage();
+  applyAuthSnapshot(result.snapshot);
+  if (result.snapshot.status === "signed-in") {
+    await loadPlayerProfile();
+  } else {
+    clearProfileState();
+  }
+
+  if (result.snapshot.status === "signed-in" && result.intent) {
+    restoreAuthIntent(result.intent);
+    showToast("Signed in. Choose a leaderboard name before starting Daily.", 3600);
     return;
   }
 
+  if (result.snapshot.status === "error") {
+    showToast(result.snapshot.error, 3600);
+  }
+  renderGame();
+}
+
+async function beginGoogleSignIn() {
+  showToast("Use the Google button on the Daily Challenge screen.");
+}
+
+function createCurrentAuthIntent() {
   const intent = state.gameMode === "daily"
     ? createAuthIntent({
       mode: "daily",
@@ -154,10 +261,76 @@ async function beginGoogleSignIn() {
     })
     : null;
 
-  const result = await authSession.signInWithGoogle(intent);
+  return intent;
+}
+
+async function handleGoogleCredential({ credential, nonce }) {
+  if (state.authStatus === "loading") {
+    showToast("Checking your account.");
+    return;
+  }
+
+  const result = await authSession.signInWithGoogleIdToken({
+    credential,
+    nonce,
+    intent: createCurrentAuthIntent(),
+  });
   if (!result.ok) {
     showToast(result.error, 3600);
+    return;
   }
+
+  applyAuthSnapshot(result.snapshot);
+  await loadPlayerProfile();
+  if (result.intent) {
+    restoreAuthIntent(result.intent);
+  }
+  showToast("Signed in. Choose a leaderboard name before starting Daily.", 3600);
+}
+
+async function beginTwitchSignIn() {
+  if (state.authStatus === "loading") {
+    showToast("Checking your account.");
+    return;
+  }
+
+  authPopup?.close?.();
+  authPopup = window.open("about:blank", "darkenn-twitch-signin", AUTH_POPUP_FEATURES);
+  if (!authPopup) {
+    showToast("Allow popups to sign in with Twitch.", 3600);
+    return;
+  }
+
+  try {
+    authPopup.document?.write?.("<p style=\"font-family: sans-serif; padding: 24px;\">Opening Twitch sign-in...</p>");
+  } catch {
+    // Cross-window access can fail in hardened browsers; the popup URL will still be assigned below.
+  }
+
+  const result = await authSession.signInWithProvider(
+    AUTH_PROVIDERS.twitch,
+    createCurrentAuthIntent(),
+    {
+      callbackPath: "/auth-callback.html",
+      skipBrowserRedirect: true,
+    },
+  );
+
+  if (!result.ok) {
+    authPopup?.close?.();
+    authPopup = null;
+    showToast(result.error, 3600);
+    return;
+  }
+
+  if (!result.url) {
+    authPopup?.close?.();
+    authPopup = null;
+    showToast("Twitch sign-in could not open. Please try again.", 3600);
+    return;
+  }
+
+  authPopup.location.href = result.url;
 }
 
 async function signOut() {
@@ -212,6 +385,51 @@ function renderGame(animCtx = null) {
   renderDailySetupLocks(state);
   renderDailyResult(state);
   ritualMenu.sync();
+  syncGoogleSignInButton();
+}
+
+async function syncGoogleSignInButton() {
+  const container = document.querySelector("#google-signin-button");
+  if (!container) return;
+
+  const shouldShow =
+    state.gameMode === "daily" &&
+    state.dailyStatus === "idle" &&
+    state.authStatus !== "signed-in" &&
+    state.authStatus !== "loading" &&
+    state.authStatus !== "unavailable";
+
+  if (!shouldShow) {
+    googleButtonRenderKey = null;
+    container.replaceChildren();
+    return;
+  }
+
+  if (!isGoogleIdentityConfigured(SUPABASE_AUTH_CONFIG)) {
+    googleButtonRenderKey = "unavailable";
+    container.textContent = "Google sign-in unavailable";
+    return;
+  }
+
+  const renderKey = `${state.gridSize}:${state.difficulty}:${state.puzzleKey}:${state.authStatus}`;
+  if (googleButtonRenderKey === renderKey) return;
+  googleButtonRenderKey = renderKey;
+  container.textContent = "";
+
+  try {
+    const nonce = await createGoogleNoncePair();
+    if (googleButtonRenderKey !== renderKey) return;
+    await renderGoogleSignInButton({
+      container,
+      clientId: SUPABASE_AUTH_CONFIG.googleClientId,
+      nonce,
+      onCredential: handleGoogleCredential,
+    });
+  } catch {
+    if (googleButtonRenderKey === renderKey) {
+      container.textContent = "Google sign-in unavailable";
+    }
+  }
 }
 
 function startNewPuzzle() {
@@ -566,6 +784,18 @@ function wireActionButtons() {
   });
 }
 
+function wireDailyAuthControls() {
+  const twitchButton = document.querySelector("#twitch-signin-btn");
+  const profileForm = document.querySelector("#daily-profile-form");
+  const nicknameInput = document.querySelector("#leaderboard-name-input");
+
+  twitchButton?.addEventListener("click", beginTwitchSignIn);
+  profileForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveLeaderboardName(nicknameInput?.value ?? "");
+  });
+}
+
 function wireModalButtons() {
   bindModalHandlers({
     onClose: () => {
@@ -802,10 +1032,15 @@ function wireStartChallenge() {
       if (state.authStatus === "loading") {
         showToast("Checking your account.");
       } else if (state.authStatus === "unavailable") {
-        showToast(state.authError ?? "Google sign-in is not configured yet.", 3600);
+        showToast(state.authError ?? "Account sign-in is not configured yet.", 3600);
       } else {
-        await beginGoogleSignIn();
+        showToast("Sign in with Google or Twitch before revealing the Daily board.", 3600);
       }
+      return;
+    }
+
+    if (state.profileStatus !== "ready" || !state.profileNickname) {
+      showToast("Choose a leaderboard name before revealing the Daily board.", 3600);
       return;
     }
 
@@ -857,6 +1092,23 @@ function _updateSoundToggleUI(btn) {
   btn.classList.toggle("is-muted", !on);
 }
 
+function wireAuthPopupMessages() {
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data?.source !== "darkenn-auth") return;
+
+    authPopup?.close?.();
+    authPopup = null;
+
+    if (event.data.status === "success") {
+      refreshAuthAfterPopup();
+      return;
+    }
+
+    showToast("Sign-in did not finish. Please try again.", 3600);
+  });
+}
+
 function init() {
   const showOnboarding = onboarding.shouldShow();
 
@@ -866,11 +1118,13 @@ function init() {
   wireGridSizeButtons();
   wireDifficultyButtons();
   wireActionButtons();
+  wireDailyAuthControls();
   wireModalButtons();
   bindForfeitHandlers({ onContinue: cancelForfeit, onConfirm: confirmForfeitDaily });
   wireLotusMode();
   wireStartChallenge();
   wireSoundToggle();
+  wireAuthPopupMessages();
   if (showOnboarding) onboarding.start();
   renderGame();
   wirePanelHeightSync();

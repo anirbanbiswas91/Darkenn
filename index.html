@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=daily-auth-r4">
+  <link rel="stylesheet" href="styles.css?v=daily-auth-r4a-button-polish">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -94,8 +94,40 @@
             <div class="daily-overlay-inner">
               <div class="daily-overlay-ring" aria-hidden="true"></div>
               <h2 class="daily-overlay-title">Daily Challenge</h2>
-              <p class="daily-overlay-copy">The puzzle is hidden until you start.<br>Timer begins immediately on reveal.<br>Hints disabled for leaderboard fairness.<br>Daily Challenges are available from 4&times;4 Medium and above.</p>
+              <p class="daily-overlay-copy">Hidden until you start. Timer begins on reveal. Hints are disabled for leaderboard fairness. Daily begins at 4&times;4 Medium and above.</p>
               <p class="daily-overlay-auth" id="daily-overlay-auth" hidden></p>
+              <div class="daily-auth-options" id="daily-auth-options" hidden>
+                <div class="google-signin-button" id="google-signin-button" aria-label="Sign in with Google"></div>
+                <button class="daily-provider-btn daily-provider-btn--twitch" type="button" id="twitch-signin-btn">
+                  <svg class="twitch-provider-mark" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                    <path d="M5.1 3.2h15.2v10.6l-4.1 4.1h-3.7l-2.2 2.9H7.4v-2.9H3.8V6.2l1.3-3Z"></path>
+                    <path d="M7.2 5.2v9.9h3v2.1l2-2.1h3.1l2.9-2.9v-7H7.2Z" class="twitch-provider-cutout"></path>
+                    <path d="M11.2 7.9h1.7v4.5h-1.7V7.9Zm4.1 0H17v4.5h-1.7V7.9Z"></path>
+                  </svg>
+                  <span class="twitch-provider-copy">
+                    <span>Sign in with</span>
+                    <span class="twitch-wordmark">twitch</span>
+                  </span>
+                </button>
+              </div>
+              <form class="daily-profile-form" id="daily-profile-form" hidden>
+                <input
+                  id="leaderboard-name-input"
+                  name="nickname"
+                  type="text"
+                  inputmode="latin"
+                  autocomplete="username"
+                  minlength="4"
+                  maxlength="15"
+                  pattern="[A-Za-z0-9]{4,15}"
+                  placeholder="DarkennName"
+                  aria-label="Leaderboard name"
+                  aria-describedby="leaderboard-name-help"
+                >
+                <p id="leaderboard-name-help">4-15 letters or numbers. No symbols or space.</p>
+                <p class="daily-profile-error" id="daily-profile-error" role="alert" hidden></p>
+                <button class="daily-provider-btn" type="submit">Save leaderboard name</button>
+              </form>
               <p class="daily-overlay-result" id="daily-overlay-result" hidden></p>
               <button class="daily-start-btn" type="button" id="start-challenge-btn">Start Challenge</button>
             </div>
@@ -397,6 +429,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=daily-auth-r4"></script>
+  <script type="module" src="src/main.js?v=daily-auth-r4a-button-polish"></script>
 </body>
 </html>

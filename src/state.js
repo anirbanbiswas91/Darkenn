@@ -40,6 +40,11 @@ export function createInitialState() {
     dailyCompletionErrors: [],
     authStatus: "loading", // loading | signed-out | signed-in | unavailable | error
     authUserId: null,
+    authProviders: [],
+    authActiveProvider: null,
     authError: null,
+    profileStatus: "unknown", // unknown | loading | required | ready | saving | error
+    profileNickname: null,
+    profileError: null,
   };
 }

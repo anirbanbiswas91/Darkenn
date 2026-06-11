@@ -2738,9 +2738,10 @@ body.is-solving-transition::after {
 
 .daily-overlay-copy {
   margin: 0;
+  max-width: 44ch;
   font-family: var(--font-ui);
-  font-size: clamp(0.74rem, 1.6vw, 0.82rem);
-  line-height: 1.7;
+  font-size: clamp(0.72rem, 1.45vw, 0.8rem);
+  line-height: 1.55;
   color: var(--muted-dark);
   letter-spacing: 0.01em;
 }
@@ -2756,14 +2757,155 @@ body.is-solving-transition::after {
 
 .daily-overlay-auth {
   margin: 2px 0 0;
-  max-width: 31ch;
+  max-width: 43ch;
   color: rgba(245, 240, 232, 0.78);
   font-family: var(--font-ui);
-  font-size: clamp(0.74rem, 1.6vw, 0.82rem);
-  line-height: 1.55;
+  font-size: clamp(0.72rem, 1.45vw, 0.8rem);
+  line-height: 1.45;
 }
 
 /* "Start Challenge" — amber outline button matching the mockup */
+.daily-auth-options,
+.daily-profile-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(280px, 100%);
+}
+
+.daily-auth-options[hidden],
+.daily-profile-form[hidden],
+.daily-profile-error[hidden] {
+  display: none;
+}
+
+.google-signin-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 42px;
+  width: min(260px, 100%);
+}
+
+.daily-provider-btn {
+  width: min(260px, 100%);
+  min-height: 42px;
+  border: 1px solid rgba(201, 168, 76, 0.55);
+  border-radius: 12px;
+  background: rgba(16, 20, 20, 0.18);
+  color: var(--amber);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.daily-provider-btn:hover,
+.daily-provider-btn:focus-visible {
+  border-color: rgba(255, 207, 125, 0.78);
+  background: rgba(201, 168, 76, 0.12);
+}
+
+.daily-provider-btn:active {
+  transform: translateY(1px);
+}
+
+.daily-provider-btn--twitch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 16px);
+  min-height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #a658ff 0%, #9146ff 55%, #772ce8 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 2px 0 rgba(219, 192, 255, 0.42),
+    inset 0 -2px 0 rgba(70, 15, 143, 0.34);
+  font-size: clamp(0.83rem, 2.4vw, 0.95rem);
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.daily-provider-btn--twitch:hover,
+.daily-provider-btn--twitch:focus-visible {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #ad68ff 0%, #9952ff 55%, #7d35eb 100%);
+}
+
+.twitch-provider-mark {
+  width: clamp(23px, 7vw, 32px);
+  height: clamp(23px, 7vw, 32px);
+  fill: #fff;
+  filter: drop-shadow(0 5px 0 rgba(95, 32, 184, 0.42));
+}
+
+.twitch-provider-cutout {
+  fill: #9146ff;
+}
+
+.twitch-provider-copy {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35em;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(83, 24, 165, 0.36);
+}
+
+.twitch-wordmark {
+  font-size: 1.24em;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+}
+
+.daily-profile-form label {
+  color: #f5f0e8;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  letter-spacing: 0.03em;
+}
+
+.daily-profile-form input {
+  width: min(260px, 100%);
+  min-height: 42px;
+  border: 1px solid rgba(245, 240, 232, 0.28);
+  border-radius: 12px;
+  padding: 0 14px;
+  background: rgba(245, 240, 232, 0.08);
+  color: #f5f0e8;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  text-align: center;
+  outline: none;
+}
+
+.daily-profile-form input:focus {
+  border-color: rgba(255, 207, 125, 0.78);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
+}
+
+.daily-profile-form p {
+  margin: 0;
+  max-width: 30ch;
+  color: rgba(245, 240, 232, 0.62);
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.daily-profile-error {
+  color: #ffcf7d !important;
+}
+
 .daily-start-btn {
   display: inline-flex;
   align-items: center;
@@ -2789,6 +2931,10 @@ body.is-solving-transition::after {
   border-color: rgba(244, 186, 98, 0.75);
 }
 
+.daily-start-btn[hidden] {
+  display: none;
+}
+
 .daily-start-btn:active {
   background: rgba(244, 186, 98, 0.12);
   border-color: var(--amber);
@@ -2803,6 +2949,40 @@ body.is-solving-transition::after {
 .daily-start-btn.is-disabled:hover {
   border-color: rgba(245, 240, 232, 0.2);
   background: transparent;
+}
+
+.auth-callback-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(201, 168, 76, 0.16), transparent 34%),
+    var(--paper);
+  color: var(--ink);
+}
+
+.auth-callback-card {
+  width: min(420px, 100%);
+  padding: 40px 28px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: rgba(250, 247, 239, 0.92);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+}
+
+.auth-callback-card h1 {
+  margin: 14px 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 8vw, 2.35rem);
+  font-weight: 400;
+}
+
+.auth-callback-card p {
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--muted);
 }
 
 @media (max-width: 480px) {

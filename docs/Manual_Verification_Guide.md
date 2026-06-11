@@ -210,7 +210,7 @@ authenticated server attempt.
 7. Review `docs/Daily_Completion_Transport_Contract.md` and confirm the future DTO contains no client
    score, rank, minimum moves, solved flag, eligibility flag, hint flag, or solver flag.
 
-## Sprint 4 Google OAuth and session gate
+## Sprint 4a Google/Twitch Auth and player profile gate
 
 ### Fail-closed configuration
 
@@ -218,7 +218,7 @@ authenticated server attempt.
 2. Load Darkenn and confirm Casual remains playable.
 3. Select Daily and confirm:
    - the board remains hidden
-   - the overlay explains that Google sign-in is unavailable
+   - the overlay explains that account sign-in is unavailable
    - pressing the primary action does not reveal the board or consume a reveal
 4. Open the ritual menu and confirm account status never displays an email.
 
@@ -227,23 +227,50 @@ authenticated server attempt.
 Follow `docs/Google_OAuth_Setup.md`, then:
 
 1. Select a Daily bracket while signed out.
-2. Confirm the primary action reads Continue with Google.
-3. Start Google sign-in and inspect `sessionStorage["darkenn:auth-intent:v1"]`.
-4. Confirm it contains only mode, grid size, difficulty, and an internal return path.
-5. Complete OAuth and confirm:
+2. Confirm the overlay shows `Sign in for official ranking`.
+3. Confirm the official Google button renders.
+4. Complete Google sign-in and confirm:
    - the selected bracket is restored
    - the board remains hidden
-   - the action reads Start Challenge
+   - the profile form appears if no profile exists
    - no reveal record or attempt is created by the callback
-   - auth query parameters are removed from the address bar
-6. Refresh and confirm the session survives.
-7. Open the ritual menu and confirm it says Google account connected without showing an email.
-8. Sign out while Daily is idle and confirm the board stays hidden.
-9. Sign in, start a Daily, then open the ritual menu.
-10. Confirm About, First Light, and Sign out remain focusable but show
+5. Enter invalid names and confirm they are rejected:
+   - fewer than 4 characters
+   - more than 15 characters
+   - spaces
+   - punctuation
+   - non-ASCII characters
+6. Save a valid 4-15 character alphanumeric leaderboard name.
+7. Confirm the action reads `Start Challenge`.
+8. Refresh and confirm the session/profile survives.
+9. Open the ritual menu and confirm it says account connected without showing an email.
+10. Sign out while Daily is idle and confirm the board stays hidden.
+11. Sign in, start a Daily, then open the ritual menu.
+12. Confirm About, First Light, and Sign out remain focusable but show
     `Finish or forfeit the Daily Challenge first.` without changing the board.
-11. Cancel Google sign-in and confirm Darkenn remains usable and the Daily board stays hidden.
-12. Try an external or malformed return path and confirm it resolves to `/`.
+
+### Configured Twitch flow
+
+1. Select a Daily bracket while signed out.
+2. Click `Sign in with Twitch`.
+3. Confirm Twitch opens in a separate sign-in window and the main page remains on the Daily overlay.
+4. Inspect `sessionStorage["darkenn:auth-intent:v1"]` before completing sign-in if possible.
+5. Confirm it contains only mode, grid size, difficulty, and an internal return path.
+6. Complete Twitch sign-in and confirm:
+   - the popup returns through `/auth-callback.html` and closes
+   - the selected bracket is restored
+   - the board remains hidden
+   - the profile form appears if no profile exists
+   - no reveal record or attempt is created by the callback
+   - the main page address bar never receives auth query parameters
+7. Cancel Twitch sign-in and confirm Darkenn remains usable and the Daily board stays hidden.
+8. Try an external or malformed return path and confirm it resolves to `/`.
+
+### Email provider guard
+
+1. Confirm Darkenn shows no email/password, magic-link, OTP, or password-reset UI.
+2. Confirm Supabase Email provider is disabled for MVP, or document that email-only identities must
+   be rejected by the backend before Sprint 6 can pass.
 
 ### Automated auth checks
 
@@ -251,19 +278,20 @@ Follow `docs/Google_OAuth_Setup.md`, then:
 node --test tests/authIntent.test.mjs tests/authSession.test.mjs
 ```
 
-These tests freeze safe intent fields, path allowlisting, PKCE client options, signed-in restoration,
-configuration failure, sign-out, and OAuth URL cleanup.
+These tests freeze safe intent fields, path allowlisting, provider allowlisting, Google ID-token
+exchange shape, Twitch popup redirect shape, signed-in restoration, configuration failure, sign-out, profile
+validation, and OAuth URL cleanup.
 
 ## Current backend boundary
 
-- Google OAuth/session handling exists but needs external provider configuration for live testing.
+- Google/Twitch Auth and profile handling exist but need external provider configuration for live testing.
 - No official server attempt is created.
 - No score is submitted.
 - Global Leaderboard shows only the SOON/skeleton state.
 - `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
 
-The only active Supabase code must come from `src/authSession.js`. No table read/write or Edge
-Function request belongs in Sprint 4.
+The only active Supabase client code must come from `src/authSession.js` and `src/playerProfile.js`.
+No Daily attempt, score, or Edge Function request belongs in Sprint 4a.
 
 ---
 
@@ -274,11 +302,11 @@ Function request belongs in Sprint 4.
 - Refresh after reveal never restores official eligibility.
 - Storage failure marks the run practice-only.
 
-## Google OAuth
+## Google/Twitch Auth
 
 - Casual and leaderboard reads work signed out.
-- Daily board remains hidden until sign-in and explicit Start Challenge.
-- OAuth return does not reveal or commit an attempt.
+- Daily board remains hidden until sign-in, profile completion, and explicit Start Challenge.
+- OAuth return or Google ID-token exchange does not reveal or commit an attempt.
 
 ## Attempt service
 

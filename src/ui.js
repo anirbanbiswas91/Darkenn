@@ -24,6 +24,10 @@ const modalShareButton = document.querySelector("#modal-share");
 const toastElement = document.querySelector("#toast");
 const dailyOverlayElement = document.querySelector("#daily-overlay");
 const dailyOverlayAuthElement = document.querySelector("#daily-overlay-auth");
+const dailyAuthOptionsElement = document.querySelector("#daily-auth-options");
+const dailyProfileFormElement = document.querySelector("#daily-profile-form");
+const leaderboardNameInputElement = document.querySelector("#leaderboard-name-input");
+const dailyProfileErrorElement = document.querySelector("#daily-profile-error");
 const lotusOrnamentElement = document.querySelector("#lotus-ornament");
 const lotusModeSwitcherElement = document.querySelector("#lotus-mode-control");
 const modeOption1Element = document.querySelector("#mode-option-1");
@@ -169,6 +173,13 @@ export function renderDailyResult(state) {
     isDailyIdle &&
     Boolean(state.dailyPracticeOnly || state.dailyResult?.officialRevealConsumed);
   const signedIn = state.authStatus === "signed-in";
+  const profileReady = signedIn && state.profileStatus === "ready";
+  const profilePending =
+    signedIn &&
+    (state.profileStatus === "loading" ||
+      state.profileStatus === "required" ||
+      state.profileStatus === "saving" ||
+      state.profileStatus === "error");
 
   if (resultEl) {
     const messages = [];
@@ -189,28 +200,42 @@ export function renderDailyResult(state) {
     }
   }
   if (dailyOverlayAuthElement) {
-    const authMessage = {
-      loading: "Checking your account before Daily play.",
-      "signed-out": "Continue with Google before revealing the Daily board.",
-      error: "Google sign-in did not finish. Your Daily board is still hidden.",
-      unavailable: "Google sign-in is not configured yet. Casual play remains available.",
-    }[state.authStatus];
+    const authMessage = signedIn
+      ? {
+        loading: "Loading your leaderboard profile.",
+        required: "Choose a leaderboard name before revealing the Daily board.",
+        saving: "Saving your leaderboard name.",
+        error: "",
+      }[state.profileStatus]
+      : {
+        loading: "Checking your account before Daily play.",
+        "signed-out": "Sign in for official ranking. Darkenn displays only your chosen leaderboard name.",
+        error: state.authError ?? "Sign-in did not finish. Your Daily board is still hidden.",
+        unavailable: "Account sign-in is not configured yet. Casual play remains available.",
+      }[state.authStatus];
     dailyOverlayAuthElement.textContent = authMessage ?? "";
-    dailyOverlayAuthElement.hidden = signedIn || !isDailyIdle;
+    dailyOverlayAuthElement.hidden = !authMessage || !isDailyIdle;
+  }
+  if (dailyAuthOptionsElement) {
+    dailyAuthOptionsElement.hidden =
+      !isDailyIdle ||
+      signedIn ||
+      state.authStatus === "loading" ||
+      state.authStatus === "unavailable";
+  }
+  if (dailyProfileFormElement) {
+    dailyProfileFormElement.hidden = !isDailyIdle || !profilePending;
+  }
+  if (leaderboardNameInputElement && profilePending && document.activeElement !== leaderboardNameInputElement) {
+    leaderboardNameInputElement.value = state.profileNickname ?? "";
+  }
+  if (dailyProfileErrorElement) {
+    dailyProfileErrorElement.textContent = state.profileError ?? "";
+    dailyProfileErrorElement.hidden = !state.profileError || state.profileStatus !== "error";
   }
   if (startBtn) {
-    if (!signedIn) {
-      startBtn.textContent = state.authStatus === "loading"
-        ? "Checking Account"
-        : state.authStatus === "unavailable"
-          ? "Google Sign-in Unavailable"
-          : "Continue with Google";
-      const unavailable =
-        state.authStatus === "loading" ||
-        state.authStatus === "unavailable";
-      startBtn.classList.toggle("is-disabled", unavailable);
-      startBtn.setAttribute("aria-disabled", String(unavailable));
-    } else {
+    startBtn.hidden = !profileReady;
+    if (profileReady) {
       startBtn.textContent = practiceOnly
         ? "Start Practice"
         : completed
@@ -218,6 +243,9 @@ export function renderDailyResult(state) {
           : "Start Challenge";
       startBtn.classList.remove("is-disabled");
       startBtn.setAttribute("aria-disabled", "false");
+    } else {
+      startBtn.classList.add("is-disabled");
+      startBtn.setAttribute("aria-disabled", "true");
     }
   }
 }

@@ -135,7 +135,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs`
 
-### R4 - Add Google OAuth - IN REVIEW
+### R4 - Add Google OAuth - COMPLETE
 
 **Branch:** `sprint/daily-04-google-auth`
 
@@ -147,11 +147,27 @@ No network submission exists.
 
 **Verification:** `node --test tests/authIntent.test.mjs tests/authSession.test.mjs`
 
+### R4a - Add Twitch Auth and player profile - IN REVIEW
+
+**Branch:** `sprint/daily-04a-multi-provider-profile`
+
+- Keep Google and add Twitch as the two MVP official identity providers.
+- Exclude Discord, Email/password, anonymous, guest, and nickname-only Daily paths.
+- Use the official Google Identity Services rendered button and Supabase ID-token exchange.
+- Preserve Twitch redirect intent without revealing the board.
+- Add `players` profile with 4-15 character alphanumeric nickname.
+- Enforce case-insensitive nickname uniqueness with RLS.
+- Require profile completion before Start Challenge.
+- Keep provider email/profile names private.
+
+**Verification:** `node --test tests/authIntent.test.mjs tests/authSession.test.mjs tests/playerProfile.test.mjs`
+
 ### R5 - Add Supabase schema and RLS - TODO
 
 **Branch:** `sprint/daily-05-supabase-schema`
 
-- Add `players`, `daily_attempts`, `daily_scores`, and private audit storage.
+- Add `daily_attempts`, `daily_scores`, and private audit storage.
+- Preserve the `players` table from Sprint 4a.
 - Add official-bracket constraints and ranking index.
 - Allow safe public leaderboard reads.
 - Deny direct client writes.
@@ -162,7 +178,7 @@ No network submission exists.
 **Branch:** `sprint/daily-06-attempt-service`
 
 - Add `start-daily-attempt` Edge Function.
-- Atomically allow one official attempt per Google user and bracket.
+- Atomically allow one official attempt per signed-in Google/Twitch user and bracket.
 - Return practice-only for later attempts.
 - Reveal only after successful server commitment.
 - Handle concurrent tabs and network failure safely.
@@ -175,7 +191,7 @@ No network submission exists.
 - Replay and verify the move sequence.
 - Compute moves, minimum moves, and score server-side.
 - Enforce time sanity checks.
-- Upsert only a better personal result.
+- Accept only the first official attempt result; exact retries are idempotent and practice replays never improve global rank.
 - Return official rank.
 
 ### R8 - Add opt-in submission flow - TODO
@@ -183,7 +199,7 @@ No network submission exists.
 **Branch:** `sprint/daily-08-submit-flow`
 
 - Show submission only after an eligible official Daily solve.
-- Collect confirmed nickname and optional country.
+- Use the already confirmed server-owned leaderboard name.
 - Submit only to the validation Edge Function.
 - Add loading, success, error, and retry states.
 - Never submit Casual or practice runs.
