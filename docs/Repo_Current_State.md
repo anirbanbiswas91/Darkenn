@@ -246,7 +246,12 @@ The Global Leaderboard is not implemented.
   private audit storage, and the safe `daily_leaderboard` read view.
 - Sprint 6 adds the local `start-daily-attempt` Edge Function and client service.
 - Official Daily reveal now waits for a server attempt response before the board is shown.
-- Score submission Edge Functions do not exist yet, so solved Daily results are not submitted.
+- Sprint 7 adds the `submit-daily-score` Edge Function and validation helper migration on the
+  release branch. The function reconstructs `daily-v1`, replays submitted moves, computes minimum
+  moves and display score server-side, writes private audit diagnostics, and returns rank using the
+  same ordering as the public leaderboard view.
+- The client submission flow is still not wired. Solved Daily results are not submitted until Sprint
+  8 connects the browser to `submit-daily-score`.
 
 The final product will expose public leaderboard reads but require Google or Twitch sign-in plus a
 server-owned leaderboard name before revealing an official Daily board.

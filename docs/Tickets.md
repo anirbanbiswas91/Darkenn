@@ -187,7 +187,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/dailyAttemptService.test.mjs tests/startDailyAttemptFunction.test.mjs`
 
-### R7 - Validate and store Daily score - TODO
+### R7 - Validate and store Daily score - COMPLETE ON RELEASE BRANCH
 
 **Branch:** `sprint/daily-07-score-validator`
 
@@ -197,6 +197,10 @@ No network submission exists.
 - Enforce time sanity checks.
 - Accept only the first official attempt result; exact retries are idempotent and practice replays never improve global rank.
 - Return official rank.
+- Add the `submit-daily-score` Edge Function and score-validation helper migration.
+- Keep browser authority limited to move sequence, time, and the server-issued attempt id.
+
+**Verification:** `node --test tests/submitDailyScoreFunction.test.mjs`
 
 ### R8 - Add opt-in submission flow - TODO
 

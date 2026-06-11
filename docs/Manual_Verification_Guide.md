@@ -334,6 +334,14 @@ No Daily attempt, score, or Edge Function request belongs in Sprint 4a.
 - Server reconstructs the puzzle and replays moves.
 - Unsolved, malformed, wrong-bracket, impossible-time, and reused-attempt submissions fail.
 - Score, minimum moves, and rank are server-computed.
+- `submit-daily-score` requires a signed-in Google/Twitch user, an existing `players` nickname, and
+  a server-issued official `daily_attempts.id`.
+- The browser must never send score, minimum moves, rank, nickname, solved state, hint state, or
+  leaderboard eligibility as authoritative input.
+- Exact network retries return the existing accepted score; changed retries for the same attempt are
+  rejected and cannot improve the global leaderboard.
+- Practice replays do not have a submission-capable attempt id and cannot write `daily_scores`.
+- Until Sprint 8 is implemented, the live client still does not call `submit-daily-score`.
 
 ## Global Leaderboard
 
