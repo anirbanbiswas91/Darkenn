@@ -220,7 +220,7 @@ No network submission exists.
 
 **Branch:** `sprint/daily-09-leaderboard-ui`
 
-- Turn the left-pane Global Leaderboard area into a real clickable card branded as `Hall of Calm`.
+- Turn the left-pane Global Leaderboard area into a `Hall of Calm` preview with a real button link.
 - Show a compact top-five all-time preview with rank, player, and score.
 - Open a dedicated `leaderboard.html` rankings page.
 - Allow signed-out reads.

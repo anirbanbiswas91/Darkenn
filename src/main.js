@@ -26,7 +26,7 @@ import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentit
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
 import { createDailyScoreSubmissionService } from "./dailyScoreSubmissionService.js?v=daily-submit-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r2";
+import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r3";
 import {
   buildCasualSharePayload,
   buildDailySharePayload,
@@ -58,7 +58,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=mvp-leaderboard-r2";
+} from "./ui.js?v=mvp-leaderboard-r3";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
 import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";

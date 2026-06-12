@@ -16,7 +16,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=mvp-leaderboard-r2">
+  <link rel="stylesheet" href="styles.css?v=mvp-leaderboard-r3">
 </head>
 <body class="leaderboard-page">
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -25,6 +25,14 @@
 
   <main class="leaderboard-page-shell">
     <section class="leaderboard-page-hero" aria-labelledby="leaderboard-page-title">
+      <details class="leaderboard-info">
+        <summary aria-label="How the leaderboard score is calculated">i</summary>
+        <div class="leaderboard-info-panel">
+          <strong>Score formula</strong>
+          <p>Score rewards harder boards, fewer moves, and faster solves.</p>
+          <p>Darkenn computes it server-side from board size, difficulty, minimum moves, your moves, and time.</p>
+        </div>
+      </details>
       <div class="leaderboard-page-lotus" aria-hidden="true"></div>
       <h1 id="leaderboard-page-title">Global Leaderboard</h1>
       <p class="leaderboard-page-subtitle">Ranked by official score.</p>
@@ -66,6 +74,6 @@
     </a>
   </main>
 
-  <script type="module" src="src/leaderboardPage.js?v=mvp-leaderboard-r2"></script>
+  <script type="module" src="src/leaderboardPage.js?v=mvp-leaderboard-r3"></script>
 </body>
 </html>

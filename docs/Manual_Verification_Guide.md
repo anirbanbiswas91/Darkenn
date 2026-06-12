@@ -361,13 +361,15 @@ No client-side direct table writes belong in the release branch.
 
 - The left-pane Global Leaderboard card is branded as `Hall of Calm`.
 - The card shows a compact top-five all-time preview with `#`, `Player`, and `Score` columns.
-- Clicking anywhere on the card opens `leaderboard.html`.
+- The bottom `Global Leaderboard` button opens `leaderboard.html`.
 - Signed-out players can read it.
 - Opening it leaves the current game page through normal navigation rather than an overlay.
 - The MVP page has no visible date, grid, or difficulty filters.
+- The top-right info icon explains that score rewards harder boards, fewer moves, and faster solves.
 - Rows are ordered by score descending, then moves ascending, time_ms ascending, and created_at
   ascending.
 - Columns appear in this order: Rank, Player, Date, Grid, Difficulty, Moves, Time, Score.
+- Date values include the year.
 - Score is the final column and is visually highlighted.
 - Empty and loading states render without a Retry button.
 - The empty state says `No official scores yet.` and `Finish a Daily Challenge to place on the

@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=mvp-leaderboard-r2">
+  <link rel="stylesheet" href="styles.css?v=mvp-leaderboard-r3">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -65,17 +65,8 @@
           </section>
         </div>
 
-        <a
-          class="panel-block panel-block--leaderboard panel-block--last leaderboard-card"
-          id="leaderboard-trigger"
-          href="leaderboard.html"
-          aria-label="Open Global Leaderboard rankings"
-        >
-          <h2>
-            <span class="section-icon trophy-icon" aria-hidden="true"></span>
-            Global Leaderboard
-          </h2>
-          <p class="leaderboard-context" id="leaderboard-context">Hall of Calm</p>
+        <section class="panel-block panel-block--leaderboard panel-block--last leaderboard-card">
+          <h2 class="leaderboard-context" id="leaderboard-context">Hall of Calm</h2>
           <p class="lb-microcopy">Daily Challenge only.</p>
           <div class="leaderboard-preview" aria-label="Top five all-time Global Leaderboard scores">
             <div class="leaderboard-preview-header" aria-hidden="true">
@@ -87,7 +78,11 @@
               <li class="leaderboard-placeholder">Loading rankings.</li>
             </ol>
           </div>
-        </a>
+          <a class="leaderboard-trigger" id="leaderboard-trigger" href="leaderboard.html">
+            <span class="section-icon trophy-icon" aria-hidden="true"></span>
+            Global Leaderboard
+          </a>
+        </section>
       </aside>
 
       <section class="board-zone" aria-label="Puzzle board">
@@ -471,6 +466,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=mvp-leaderboard-r2"></script>
+  <script type="module" src="src/main.js?v=mvp-leaderboard-r3"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ const leaderboardPageSource = readFileSync(resolve(__dirname, "../src/leaderboar
 const mainSource = readFileSync(resolve(__dirname, "../src/main.js"), "utf8");
 const uiSource = readFileSync(resolve(__dirname, "../src/ui.js"), "utf8");
 
-test("Global Leaderboard card opens as a standalone page, not a modal", () => {
+test("Global Leaderboard card has Hall of Calm preview and a standalone page button", () => {
   assert.match(indexSource, /id="leaderboard-trigger"[^>]+href="leaderboard\.html"/);
   assert.match(indexSource, /Hall of Calm/);
   assert.match(indexSource, /Top five all-time/);
@@ -19,6 +19,7 @@ test("Global Leaderboard card opens as a standalone page, not a modal", () => {
   assert.match(indexSource, />Player</);
   assert.match(indexSource, />Score</);
   assert.doesNotMatch(indexSource, /Open rankings/);
+  assert.match(indexSource, /<a class="leaderboard-trigger"[^>]+>\s*<span[^>]+><\/span>\s*Global Leaderboard\s*<\/a>/);
   assert.doesNotMatch(indexSource, /id="leaderboard-modal"/);
   assert.doesNotMatch(indexSource, /id="leaderboard-close"/);
   assert.doesNotMatch(indexSource, /id="leaderboard-retry"/);
@@ -31,6 +32,9 @@ test("Global Leaderboard card opens as a standalone page, not a modal", () => {
 test("Global Leaderboard page has the MVP table and Back to Game controls", () => {
   assert.match(leaderboardSource, /<body class="leaderboard-page">/);
   assert.match(leaderboardSource, /leaderboard-page-lotus/);
+  assert.match(leaderboardSource, /leaderboard-info/);
+  assert.match(leaderboardSource, /Score formula/);
+  assert.match(leaderboardSource, /Score rewards harder boards, fewer moves, and faster solves\./);
   assert.match(leaderboardSource, /Global Leaderboard/);
   assert.doesNotMatch(leaderboardSource, /<p class="eyebrow">Global Leaderboard<\/p>/);
   assert.match(leaderboardSource, /Ranked by official score\./);
@@ -64,6 +68,7 @@ test("Global Leaderboard page has the simplified empty state and no retry", () =
 
 test("Leaderboard page renders rows safely and highlights score", () => {
   assert.match(leaderboardPageSource, /loadGlobalLeaderboard/);
+  assert.match(leaderboardPageSource, /year:\s*"numeric"/);
   assert.match(leaderboardPageSource, /formatInteger\(row\.score\)/);
   assert.match(leaderboardPageSource, /className = className/);
   assert.doesNotMatch(leaderboardPageSource, /innerHTML\s*=/);

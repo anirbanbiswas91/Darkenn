@@ -3,13 +3,14 @@ import {
   SUPABASE_BROWSER_MODULE_URL,
   isSupabaseAuthConfigured,
 } from "./authConfig.js";
-import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r1";
+import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r3";
 import { formatTimeMs } from "./timer.js";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
+  year: "numeric",
 });
 
 const statusElement = document.querySelector("#leaderboard-page-status");

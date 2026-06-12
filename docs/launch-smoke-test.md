@@ -196,7 +196,7 @@ Stop deployment immediately if any of these are true:
 ## 17. Leaderboard / Daily Challenge confirmation
 
 - [ ] **Global Leaderboard** card is visible in the left sidebar with **Hall of Calm** branding
-- [ ] Clicking the card opens `leaderboard.html`
+- [ ] Clicking the bottom **Global Leaderboard** button opens `leaderboard.html`
 - [ ] Rankings page shows loading, empty, loaded, and error states without private identity fields or a retry button
 - [ ] No "Daily Challenge" button, tab, or link anywhere on the page
 - [ ] No broken UI element that references online ranking or score submission
