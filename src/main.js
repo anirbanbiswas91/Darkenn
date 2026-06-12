@@ -26,6 +26,7 @@ import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentit
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
 import { createDailyScoreSubmissionService } from "./dailyScoreSubmissionService.js?v=daily-submit-r1";
+import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r2";
 import {
   buildCasualSharePayload,
   buildDailySharePayload,
@@ -52,11 +53,12 @@ import {
   renderDailySetupLocks,
   renderDailyResult,
   renderDailySubmissionPanel,
+  renderLeaderboardPreview,
   renderStats,
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=mvp-leaderboard-r1";
+} from "./ui.js?v=mvp-leaderboard-r2";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
 import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";
@@ -75,6 +77,9 @@ const dailyAttemptService = createDailyAttemptService({
   getClient: () => authSession.getClient(),
 });
 const dailyScoreSubmissionService = createDailyScoreSubmissionService({
+  getClient: () => authSession.getClient(),
+});
+const leaderboardService = createLeaderboardService({
   getClient: () => authSession.getClient(),
 });
 const AUTH_POPUP_FEATURES = "popup=yes,width=520,height=720,menubar=no,toolbar=no,location=yes,status=no,scrollbars=yes,resizable=yes";
@@ -98,6 +103,7 @@ const ritualMenu = createRitualMenu({
 // Holds the action to run once a forfeit is confirmed: { reason, followUp }.
 let pendingForfeit = null;
 let profileRequestVersion = 0;
+let leaderboardPreviewRequestVersion = 0;
 let googleButtonRenderKey = null;
 let authPopup = null;
 
@@ -127,6 +133,21 @@ function clearProfileState() {
   state.profileStatus = "unknown";
   state.profileNickname = null;
   state.profileError = null;
+}
+
+async function loadLeaderboardPreview() {
+  const requestVersion = ++leaderboardPreviewRequestVersion;
+  renderLeaderboardPreview({ status: "loading", rows: [] });
+
+  const result = await leaderboardService.loadGlobalLeaderboard({ limit: 5 });
+  if (requestVersion !== leaderboardPreviewRequestVersion) return;
+
+  if (!result.ok) {
+    renderLeaderboardPreview({ status: "error", rows: [] });
+    return;
+  }
+
+  renderLeaderboardPreview({ status: "loaded", rows: result.rows });
 }
 
 function applyProfileResult(result) {
@@ -232,6 +253,7 @@ async function initializeAuth() {
   if (result.snapshot.status === "signed-in" && result.intent) {
     restoreAuthIntent(result.intent);
     showToast("Signed in. Start the Daily when you are ready.", 3200);
+    void loadLeaderboardPreview();
     return;
   }
 
@@ -239,6 +261,7 @@ async function initializeAuth() {
     showToast(result.snapshot.error, 3600);
   }
   renderGame();
+  void loadLeaderboardPreview();
 }
 
 async function refreshAuthAfterPopup() {
@@ -616,6 +639,7 @@ async function submitDailyCompletion() {
     state.dailySubmissionStatus = result.status;
     state.dailySubmissionResult = result.result;
     state.dailySubmissionError = null;
+    void loadLeaderboardPreview();
   } else {
     state.dailySubmissionStatus =
       result.status === "retryable-error" ? "retryable-error" : "rejected";

@@ -396,50 +396,36 @@ button:focus-visible,
 
 /* ── Leaderboard panel block ─────────────────────────────────── */
 
-.leaderboard-context {
-  margin: -2px 0 6px;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  line-height: 1.45;
-}
-
-.leaderboard-trigger {
-  width: 100%;
-  min-height: 38px;
-  display: inline-grid;
-  place-items: center;
-  margin-top: 10px;
-  padding: 0 14px;
-  border: 1px solid rgba(77, 101, 72, 0.46);
-  border-radius: 12px;
-  background: rgba(77, 101, 72, 0.1);
-  color: var(--sage-dark);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-align: center;
+.leaderboard-card {
+  position: relative;
+  color: inherit;
   text-decoration: none;
-  text-transform: uppercase;
   cursor: pointer;
-  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+  border-radius: 18px;
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.leaderboard-trigger:hover {
-  border-color: rgba(77, 101, 72, 0.7);
-  background: rgba(77, 101, 72, 0.15);
+.leaderboard-card:hover {
   transform: translateY(-1px);
 }
 
-.leaderboard-trigger:focus-visible {
+.leaderboard-card:focus-visible {
   outline: 2px solid rgba(77, 101, 72, 0.65);
   outline-offset: 8px;
-  border-radius: 12px;
+}
+
+.leaderboard-context {
+  margin: -2px 0 2px;
+  color: var(--sage-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.05;
 }
 
 .lb-microcopy {
-  margin: 0 0 3px;
+  margin: 0 0 8px;
   color: var(--muted);
   font-size: 0.67rem;
   font-style: italic;
@@ -451,51 +437,78 @@ button:focus-visible,
   opacity: 0.75;
 }
 
+.leaderboard-preview {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(155, 146, 126, 0.24);
+}
+
+.leaderboard-preview-header {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(62px, auto);
+  gap: 8px;
+  color: rgba(77, 101, 72, 0.82);
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.leaderboard-preview-header span:last-child {
+  text-align: right;
+}
+
 .leaderboard-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 5px;
   position: relative;
   z-index: 1;
 }
 
 .leaderboard-row {
   display: grid;
-  grid-template-columns: 20px 1fr auto auto;
-  gap: 6px;
-  align-items: baseline;
-  font-size: 0.82rem;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(62px, auto);
+  gap: 8px;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 0;
+  color: var(--ink);
+  font-size: 0.76rem;
 }
 
 .lb-rank {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
+
 .lb-player {
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lb-moves {
+
+.lb-score {
   color: var(--sage-dark);
   font-variant-numeric: tabular-nums;
-  font-size: 0.82rem;
-}
-.lb-time {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-align: right;
 }
 
 .leaderboard-placeholder {
   color: var(--muted);
+  display: block;
   font-style: italic;
-  grid-template-columns: 20px 1fr;
+  font-size: 0.72rem;
+  line-height: 1.35;
 }
 
 /* Dedicated MVP Global Leaderboard page */

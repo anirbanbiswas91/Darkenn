@@ -287,7 +287,7 @@ validation, and OAuth URL cleanup.
 - Google/Twitch Auth and profile handling exist and require external provider configuration for live testing.
 - Official Daily reveal uses `start-daily-attempt`.
 - Official Daily solve uses `submit-daily-score`.
-- Global Leaderboard opens the public rankings dialog.
+- Global Leaderboard opens the public rankings page.
 - `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
 
 The only active browser Supabase client code must come from the new Auth/profile/Daily services.
@@ -359,7 +359,9 @@ No client-side direct table writes belong in the release branch.
 
 ## Global Leaderboard
 
-- Clicking the left-pane control opens `leaderboard.html`.
+- The left-pane Global Leaderboard card is branded as `Hall of Calm`.
+- The card shows a compact top-five all-time preview with `#`, `Player`, and `Score` columns.
+- Clicking anywhere on the card opens `leaderboard.html`.
 - Signed-out players can read it.
 - Opening it leaves the current game page through normal navigation rather than an overlay.
 - The MVP page has no visible date, grid, or difficulty filters.

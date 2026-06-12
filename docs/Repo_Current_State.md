@@ -241,7 +241,9 @@ deliberately reports auth as unavailable until configured. Setup is documented i
 Sprint 9 replaced the left-pane placeholder with public Global Leaderboard browsing. The MVP UI now
 uses a standalone `leaderboard.html` page instead of a modal.
 
-- `index.html` contains a real `#leaderboard-trigger` link to `leaderboard.html`.
+- `index.html` contains a real `#leaderboard-trigger` card link to `leaderboard.html`, branded
+  as `Hall of Calm`.
+- The left-pane card shows a compact top-five all-time preview with rank, player, and score.
 - `leaderboard.html` renders one Global Leaderboard table with no visible date/grid/difficulty
   filters.
 - `src/leaderboardService.js` reads only the safe `public.daily_leaderboard` view.

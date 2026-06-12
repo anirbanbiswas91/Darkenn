@@ -49,6 +49,7 @@ const forfeitModalElement = document.querySelector("#forfeit-modal");
 const forfeitContinueButton = document.querySelector("#forfeit-continue-btn");
 const forfeitConfirmButton = document.querySelector("#forfeit-confirm-btn");
 const forfeitDescriptionElement = forfeitModalElement?.querySelector(".modal-copy p:last-child");
+const leaderboardNumberFormatter = new Intl.NumberFormat("en-US");
 
 // DOM rendering helpers for the current playable Darkenn shell.
 
@@ -540,9 +541,62 @@ function renderLocalStats(state) {
 // the leaderboard has enough entries to make filtering useful.
 function renderLeaderboard() {
   if (leaderboardContextElement) {
-    leaderboardContextElement.textContent = "Best official Darkenn scores.";
+    leaderboardContextElement.textContent = "Hall of Calm";
   }
-  leaderboardListElement?.replaceChildren();
+}
+
+function createLeaderboardPreviewRow(row, index) {
+  const item = document.createElement("li");
+  item.className = "leaderboard-row";
+
+  const rank = document.createElement("span");
+  rank.className = "lb-rank";
+  rank.textContent = `#${row.rankPosition ?? index + 1}`;
+
+  const player = document.createElement("span");
+  player.className = "lb-player";
+  player.textContent = row.nickname ?? "Unknown";
+
+  const score = document.createElement("span");
+  score.className = "lb-score";
+  score.textContent = Number.isInteger(row.score)
+    ? leaderboardNumberFormatter.format(row.score)
+    : "\u2014";
+
+  item.append(rank, player, score);
+  return item;
+}
+
+function createLeaderboardPreviewMessage(text) {
+  const item = document.createElement("li");
+  item.className = "leaderboard-placeholder";
+  item.textContent = text;
+  return item;
+}
+
+export function renderLeaderboardPreview({ status = "loaded", rows = [] } = {}) {
+  if (!leaderboardListElement) return;
+
+  leaderboardListElement.replaceChildren();
+
+  if (status === "loading") {
+    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Loading rankings."));
+    return;
+  }
+
+  if (status === "error") {
+    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Rankings are resting."));
+    return;
+  }
+
+  if (!Array.isArray(rows) || rows.length === 0) {
+    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("No official scores yet."));
+    return;
+  }
+
+  rows.slice(0, 5).forEach((row, index) => {
+    leaderboardListElement.appendChild(createLeaderboardPreviewRow(row, index));
+  });
 }
 
 function updateSelectorStates(state) {

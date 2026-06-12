@@ -11,8 +11,14 @@ const leaderboardPageSource = readFileSync(resolve(__dirname, "../src/leaderboar
 const mainSource = readFileSync(resolve(__dirname, "../src/main.js"), "utf8");
 const uiSource = readFileSync(resolve(__dirname, "../src/ui.js"), "utf8");
 
-test("Global Leaderboard opens as a standalone page, not a modal", () => {
+test("Global Leaderboard card opens as a standalone page, not a modal", () => {
   assert.match(indexSource, /id="leaderboard-trigger"[^>]+href="leaderboard\.html"/);
+  assert.match(indexSource, /Hall of Calm/);
+  assert.match(indexSource, /Top five all-time/);
+  assert.match(indexSource, />#</);
+  assert.match(indexSource, />Player</);
+  assert.match(indexSource, />Score</);
+  assert.doesNotMatch(indexSource, /Open rankings/);
   assert.doesNotMatch(indexSource, /id="leaderboard-modal"/);
   assert.doesNotMatch(indexSource, /id="leaderboard-close"/);
   assert.doesNotMatch(indexSource, /id="leaderboard-retry"/);
@@ -26,6 +32,7 @@ test("Global Leaderboard page has the MVP table and Back to Game controls", () =
   assert.match(leaderboardSource, /<body class="leaderboard-page">/);
   assert.match(leaderboardSource, /leaderboard-page-lotus/);
   assert.match(leaderboardSource, /Global Leaderboard/);
+  assert.doesNotMatch(leaderboardSource, /<p class="eyebrow">Global Leaderboard<\/p>/);
   assert.match(leaderboardSource, /Ranked by official score\./);
   assert.match(leaderboardSource, /Daily Challenge scores only\./);
   assert.match(leaderboardSource, /Back to Game/);
@@ -62,4 +69,11 @@ test("Leaderboard page renders rows safely and highlights score", () => {
   assert.doesNotMatch(leaderboardPageSource, /innerHTML\s*=/);
   assert.match(leaderboardSource, /class="score-column"/);
   assert.match(uiSource, /TODO: Reintroduce grid\/difficulty filters/);
+});
+
+test("Global Leaderboard card preview renders top five rows safely", () => {
+  assert.match(mainSource, /loadGlobalLeaderboard\(\{ limit: 5 \}\)/);
+  assert.match(uiSource, /renderLeaderboardPreview/);
+  assert.match(uiSource, /leaderboardNumberFormatter\.format\(row\.score\)/);
+  assert.doesNotMatch(uiSource, /innerHTML\s*=/);
 });
