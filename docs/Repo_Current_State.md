@@ -11,12 +11,12 @@ Darkenn has two distinct states that must not be confused:
 
 - **Production `main`** is the shipped Casual game. It does not expose Daily Challenge or a real
   Global Leaderboard.
-- **`feature/daily-leaderboard-release-v2`** contains the unreleased Daily client through local
-  Sprint 4 completion. It is the long-lived integration branch for the future combined Daily +
-  Global Leaderboard release.
+- **`sprint/daily-12-production-release`** is the current release-candidate branch. It contains the
+  unreleased Daily client, Google/Twitch profile gate, server-owned attempts, validated score
+  submission, the simplified Global Leaderboard, and the temporary Cloudflare QA origin.
 
-The release branch must remain draft and must not be merged to production until Google OAuth,
-server-side attempt commitment, score validation, and the real leaderboard are complete.
+The release candidate must not be merged to production until the temporary Cloudflare QA URL passes
+Google, Twitch, Daily attempt, score submission, and public leaderboard verification.
 
 ## Stack and deployment
 
@@ -232,9 +232,9 @@ path. It never contains board state, move sequence, reveal state, eligibility, o
 After a successful callback the bracket is restored, the Daily board remains hidden, and the player
 must choose a leaderboard name if needed, then separately press Start Challenge.
 
-The committed publishable key and Google Web Client ID remain placeholders, so this checkout
-deliberately reports auth as unavailable until configured. Setup is documented in
-`docs/Google_OAuth_Setup.md`.
+The committed Supabase publishable key and Google Web Client ID are public browser configuration.
+Provider secrets and Supabase secret/service-role keys remain outside the repository. Setup is
+documented in `docs/Google_OAuth_Setup.md`.
 
 ## Global Leaderboard state
 
@@ -348,7 +348,9 @@ profileStatus, profileNickname, profileError
 
 - `main` at Sprint 0 creation: `069e04a`
 - Daily release baseline source: `feature/sprint-4-daily-completion` at `71da473`
-- Release branch: `feature/daily-leaderboard-release-v2`
+- Release candidate branch: `sprint/daily-12-production-release`
+- Temporary QA deployment: Cloudflare Pages project configured from the release-candidate branch
+  with its origin allowlisted in `src/authConfig.js`, Supabase Auth, and Google OAuth.
 - Existing draft stack:
   - PR #27: Daily mode foundation
   - PR #29: mode-toggle UI

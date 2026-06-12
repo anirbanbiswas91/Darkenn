@@ -7,6 +7,11 @@ static checks, Node's built-in test runner, Supabase dashboard checks, and brows
 ## Release posture
 
 - Daily Challenge and Global Leaderboard must ship together in one final production merge.
+- Sprint 12 is verified from a temporary, unadvertised Cloudflare Pages QA deployment before the
+  owner merges the final PR to `main`.
+- The QA deployment uses the production Supabase project for end-to-end Google/Twitch, attempt,
+  submission, and leaderboard verification. Test scores may enter production tables and must be
+  cleaned deliberately if needed.
 - Casual play, First Light, local stats, sound, and the ritual menu must remain stable signed out.
 - Official Daily requires a signed-in Google or Twitch identity, a saved leaderboard name, and a
   server-issued official attempt.
@@ -42,6 +47,10 @@ git diff --check
 ```
 
 Run manual browser verification on the approved production origin and local preview:
+
+- Temporary Cloudflare Pages QA origin: use the unadvertised Sprint 12 Pages project URL configured
+  in `src/authConfig.js` and provider allowlists. Do not publish this URL in public docs or UI.
+- Local preview: `http://127.0.0.1:8000`
 
 - First Light first visit and First Light Tutorial replay.
 - Casual puzzle generation, click toggles, hints, reset, timer, sound, local stats, and win modal.
@@ -123,3 +132,11 @@ This MVP validates identity, one official reveal, one accepted score per bracket
 minimum moves, time sanity, and server-owned scoring. It does not prove that a human solved the
 puzzle unaided off-device, and it does not stop screen recording, manual sharing, or external solver
 use. Treat rankings as fair enough for a small public MVP, not as tournament-grade anti-cheat.
+
+## Post-QA cleanup
+
+- Before or immediately after the production merge, remove the temporary QA origin from Google and
+  Supabase allowlists if the Pages project is not retained for future QA.
+- Remove the temporary QA origin from `src/authConfig.js` before a production cleanup release if the
+  QA project is deleted.
+- Delete or disable the temporary Cloudflare Pages project when it is no longer needed.

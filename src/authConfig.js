@@ -6,7 +6,10 @@ export const SUPABASE_AUTH_CONFIG = Object.freeze({
   publishableKey: "sb_publishable_Exa3O0VjZcmp-vZt0h8kLg_OLhI-wPm",
   googleClientId: "139019363353-li8504pbta6vjvntftl3p85f4ksdepbm.apps.googleusercontent.com",
   storageKey: "darkenn:auth:v1",
-  previewOrigins: ["https://darkenn.pages.dev"],
+  previewOrigins: [
+    "https://darkenn.pages.dev",
+    "https://darkenn-qa-87876585.pages.dev",
+  ],
 });
 
 const LOCAL_ORIGIN = "http://127.0.0.1:8000";

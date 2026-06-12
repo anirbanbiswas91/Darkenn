@@ -261,16 +261,16 @@ No network submission exists.
 
 **Verification:** `node --test tests/releaseHardening.test.mjs`
 
-### R12 - Final combined production release - TODO
+### R12 - Final combined production release - RELEASE CANDIDATE
 
 **Branch:** `sprint/daily-12-production-release`
 
-- Deploy migrations and Edge Functions before client release.
-- Integrate the latest `main`.
-- Verify production OAuth and CORS.
-- Verify the public leaderboard page remains wired.
+- Deploy and test a temporary Cloudflare Pages QA URL before client release.
+- Integrate the latest `main` into the release candidate without rewriting the Sprint stack.
+- Verify production OAuth, Supabase redirects, Google origins, and Twitch callback behavior on QA.
+- Verify the public leaderboard page remains wired and signed-out readable.
 - Close PRs #27, #29, and #30 as superseded.
-- Mark the one release PR ready.
+- Mark the one release PR ready only after QA passes.
 - Repository owner merges `feature/daily-leaderboard-release-v2` to `main`.
 
 ---
