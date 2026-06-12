@@ -404,7 +404,7 @@ button:focus-visible,
 
 .leaderboard-context {
   display: block;
-  margin: -3px 0 6px;
+  margin: -3px 0 13px;
   color: var(--sage-dark);
   font-family: var(--font-serif);
   font-size: clamp(2rem, 3.5vw, 2.45rem);
@@ -429,9 +429,9 @@ button:focus-visible,
 
 .leaderboard-preview {
   display: grid;
-  gap: 7px;
+  gap: 5px;
   margin-top: 0;
-  padding-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid rgba(155, 146, 126, 0.24);
 }
 
@@ -455,7 +455,7 @@ button:focus-visible,
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 5px;
+  gap: 3px;
   position: relative;
   z-index: 1;
 }
@@ -465,8 +465,8 @@ button:focus-visible,
   grid-template-columns: 34px minmax(0, 1fr) minmax(62px, auto);
   gap: 8px;
   align-items: center;
-  min-height: 26px;
-  padding: 3px 0;
+  min-height: 23px;
+  padding: 2px 0;
   color: var(--ink);
   font-size: 0.76rem;
 }
@@ -507,8 +507,8 @@ button:focus-visible,
   justify-content: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
-  margin-top: 16px;
+  min-height: 42px;
+  margin-top: 12px;
   padding: 0 14px;
   border: 1px solid rgba(77, 101, 72, 0.46);
   border-radius: 12px;
