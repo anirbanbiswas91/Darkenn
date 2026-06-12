@@ -216,7 +216,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/dailyScoreSubmissionService.test.mjs tests/dailySubmitFlow.test.mjs`
 
-### R9 - Add clickable Global Leaderboard - TODO
+### R9 - Add clickable Global Leaderboard - COMPLETE ON RELEASE BRANCH
 
 **Branch:** `sprint/daily-09-leaderboard-ui`
 
@@ -226,6 +226,10 @@ No network submission exists.
 - Add bracket-only filters that do not change the game setup.
 - Show loading, empty, loaded, and error states.
 - Rank by moves, then milliseconds, then creation time.
+- Highlight the signed-in player's public nickname row when present.
+- Keep private identity fields out of the browser query and UI.
+
+**Verification:** `node --test tests/leaderboardService.test.mjs tests/leaderboardUi.test.mjs`
 
 ### R10 - Add Daily sharing and safe deep links - TODO
 
@@ -252,7 +256,7 @@ No network submission exists.
 - Deploy migrations and Edge Functions before client release.
 - Integrate the latest `main`.
 - Verify production OAuth and CORS.
-- Remove the SOON/skeleton state.
+- Verify the public leaderboard dialog remains wired.
 - Close PRs #27, #29, and #30 as superseded.
 - Mark the one release PR ready.
 - Repository owner merges `feature/daily-leaderboard-release-v2` to `main`.

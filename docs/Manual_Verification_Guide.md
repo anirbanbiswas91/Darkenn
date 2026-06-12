@@ -287,7 +287,7 @@ validation, and OAuth URL cleanup.
 - Google/Twitch Auth and profile handling exist and require external provider configuration for live testing.
 - Official Daily reveal uses `start-daily-attempt`.
 - Official Daily solve uses `submit-daily-score`.
-- Global Leaderboard shows only the SOON/skeleton state.
+- Global Leaderboard opens the public rankings dialog.
 - `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
 
 The only active browser Supabase client code must come from the new Auth/profile/Daily services.
@@ -363,5 +363,8 @@ No client-side direct table writes belong in the release branch.
 - Opening it never pauses or changes gameplay.
 - Filters do not alter the active puzzle setup.
 - Rows are ordered by moves, time_ms, then created_at.
+- 4x4 Easy is unavailable.
+- Empty, loading, loaded, error, and retry states render without console errors.
+- No user_id, provider, email, attempt id, or move sequence appears in the UI or network payload.
 
 Record dated pass/fail results for every sprint beyond Sprint 0.

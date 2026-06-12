@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=daily-auth-r4a-button-polish">
+  <link rel="stylesheet" href="styles.css?v=daily-leaderboard-r1">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -69,12 +69,14 @@
           <h2>
             <span class="section-icon trophy-icon" aria-hidden="true"></span>
             Global Leaderboard
-            <span class="lb-soon-badge" aria-label="Launching soon">SOON</span>
           </h2>
           <p class="leaderboard-context" id="leaderboard-context">3×3 · EASY</p>
-          <p class="lb-microcopy">Verified rankings launching soon.</p>
+          <p class="lb-microcopy">Ranked by fewest moves, then fastest time.</p>
           <ol class="leaderboard-list" id="leaderboard-list" aria-live="polite" aria-label="Leaderboard preview">
           </ol>
+          <button class="leaderboard-trigger" type="button" id="leaderboard-trigger">
+            Open rankings
+          </button>
         </section>
       </aside>
 
@@ -315,6 +317,62 @@
     </section>
   </div>
 
+  <div class="leaderboard-modal" id="leaderboard-modal" aria-hidden="true" hidden>
+    <section
+      class="leaderboard-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="leaderboard-modal-title"
+    >
+      <button
+        class="leaderboard-close"
+        id="leaderboard-close"
+        type="button"
+        aria-label="Close Global Leaderboard"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+
+      <div class="modal-ornament leaderboard-ornament" aria-hidden="true"></div>
+      <p class="eyebrow">Global Leaderboard</p>
+      <h2 id="leaderboard-modal-title">Daily Rankings</h2>
+      <p class="leaderboard-modal-copy">Ranked by fewest moves, then fastest time.</p>
+
+      <div class="leaderboard-filter-panel" aria-label="Leaderboard filters">
+        <label class="leaderboard-date-field" for="leaderboard-date-input">
+          <span>Date</span>
+          <input id="leaderboard-date-input" type="date">
+        </label>
+
+        <div class="leaderboard-filter-group" aria-label="Leaderboard grid size">
+          <span>Grid</span>
+          <div class="leaderboard-filter-options">
+            <button type="button" data-leaderboard-grid-size="4">4&times;4</button>
+            <button type="button" data-leaderboard-grid-size="5">5&times;5</button>
+            <button type="button" data-leaderboard-grid-size="6">6&times;6</button>
+            <button type="button" data-leaderboard-grid-size="7">7&times;7</button>
+          </div>
+        </div>
+
+        <div class="leaderboard-filter-group" aria-label="Leaderboard difficulty">
+          <span>Difficulty</span>
+          <div class="leaderboard-filter-options">
+            <button type="button" data-leaderboard-difficulty="easy">Easy</button>
+            <button type="button" data-leaderboard-difficulty="medium">Medium</button>
+            <button type="button" data-leaderboard-difficulty="hard">Hard</button>
+            <button type="button" data-leaderboard-difficulty="expert">Expert</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="leaderboard-status" id="leaderboard-modal-status" role="status" aria-live="polite"></div>
+      <ol class="leaderboard-modal-list" id="leaderboard-modal-list" aria-label="Daily leaderboard rows"></ol>
+      <button class="ghost-button leaderboard-retry" type="button" id="leaderboard-retry" hidden>
+        Retry
+      </button>
+    </section>
+  </div>
+
   <svg id="ink-overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <!-- Outer bleed: very large smudges, heavily holed (board shows through), big blur -->
@@ -459,6 +517,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=daily-submit-r1"></script>
+  <script type="module" src="src/main.js?v=daily-leaderboard-r1"></script>
 </body>
 </html>

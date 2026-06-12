@@ -238,14 +238,15 @@ deliberately reports auth as unavailable until configured. Setup is documented i
 
 ## Global Leaderboard state
 
-The Global Leaderboard is not implemented.
+Sprint 9 replaces the left-pane placeholder with a public Global Leaderboard dialog.
 
-- `index.html` contains a `SOON` placeholder.
-- `src/ui.js#renderLeaderboard()` creates skeleton rows only.
-- No leaderboard data is fetched.
-- Public leaderboard browsing is not wired yet. Official Daily score submission is wired through
-  `submit-daily-score` after an eligible Daily solve.
-- Google/Twitch Auth client handling exists, but no public leaderboard data path uses it yet.
+- `index.html` contains a real `#leaderboard-trigger` and `#leaderboard-modal`.
+- `src/leaderboardService.js` reads only the safe `public.daily_leaderboard` view.
+- Public reads do not require sign-in.
+- Filters are dialog-local and never mutate the active puzzle setup.
+- Rows show rank, leaderboard name, moves, precise time, and secondary score.
+- Current signed-in player highlighting uses the public nickname, not private IDs.
+- Official Daily score submission remains wired through `submit-daily-score` after an eligible Daily solve.
 - Sprint 4a adds the `players` profile migration.
 - Sprint 5 adds the local competition schema migration for `daily_attempts`, `daily_scores`,
   private audit storage, and the safe `daily_leaderboard` read view.
@@ -258,9 +259,10 @@ The Global Leaderboard is not implemented.
 - Sprint 8 adds the browser submission bridge. A solved official Daily result auto-submits after the
   win flow starts, displays accepted/already-accepted/retry/rejected states in the win modal, and
   preserves local completion data if the network fails.
+- Sprint 9 adds signed-out-safe public leaderboard browsing from the left pane.
 
-The final product will expose public leaderboard reads but require Google or Twitch sign-in plus a
-server-owned leaderboard name before revealing an official Daily board.
+Public leaderboard reads are available signed out. Official Daily participation still requires Google
+or Twitch sign-in plus a server-owned leaderboard name before revealing an official Daily board.
 
 ## Obsolete dormant leaderboard scaffolding
 

@@ -55,7 +55,7 @@ patches classes/aria in place and runs WAAPI bounce animations for the changed c
 | `state.js` | `createInitialState` | The whole in-memory state shape |
 | `storage.js` | `loadLocalStats`, `saveLocalStats`, `updateStatsAfterSolve`, `getStatsKey`, `resetLocalStats` | Personal bests per `gridSize-difficulty`; all reads/writes guarded so storage failure never breaks play; hint runs don't set bests |
 | `timer.js` | `createTimer`, `formatTime` | `setInterval` seconds timer; DOM-free |
-| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Caches DOM refs at module load; owns the skeleton leaderboard + on-tap bounce |
+| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Caches DOM refs at module load; owns the public leaderboard dialog + on-tap bounce |
 | `onboarding.js` | `createOnboarding` | Self-contained tutorial: own `#onboarding-root` DOM, own 3×3 board, own phase machine (`intro → firstTap → solve → complete`). Never mutates real game state |
 | `sound.js` | `playSound`, `isSoundEnabled`, `toggleSound`, `setSoundEnabled`, `initSounds` | All audio config in one place; lazy `Audio` creation; clones the tile sound for rapid replays |
 | `inkTransition.js` | `playInkTransition`, `resetInkTransition` | Win bloom; SVG-filter version + GPU-cheap mobile variant |
@@ -183,7 +183,7 @@ internal identity is `auth.users.id`; Google email is never a public leaderboard
   `move_sequence`; verify solved; compute moves, min-moves, score; enforce the soft time guard; upsert
   personal best; return rank. Holds the `service_role` key — **never** ship it to the client.
 - **Submit modal + leaderboard UI:** opt-in after a clean Daily win (4×4+, no hint/solver); leaderboard
-  fetches public rows sorted moves→time. Replaces the skeleton in `ui.js`.
+  fetches public rows sorted moves→time through the safe public view.
 
 > ⚠️ The dormant `scoreSubmission.js`/`supabase.js` target the **old** casual schema (`time_secs`, no
 > mode/puzzle_key, client-side score). The Daily tickets rebuild this layer; don't extend the old code —

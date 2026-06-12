@@ -51,5 +51,10 @@ export function createInitialState() {
     profileStatus: "unknown", // unknown | loading | required | ready | saving | error
     profileNickname: null,
     profileError: null,
+    leaderboardOpen: false,
+    leaderboardStatus: "idle", // idle | loading | loaded | empty | error
+    leaderboardRows: [],
+    leaderboardError: null,
+    leaderboardFilters: null,
   };
 }

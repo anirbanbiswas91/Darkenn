@@ -101,11 +101,11 @@ Daily identity uses a UTC date. The app must not silently replace a puzzle durin
 
 ## Low
 
-### KI-9 - Skeleton leaderboard is intentionally not real - PLANNED
+### KI-9 - Placeholder leaderboard was intentionally not real - RESOLVED ON RELEASE BRANCH
 
-The left pane still displays a SOON badge and skeleton rows.
+Sprint 9 replaces the placeholder panel with a public, clickable Global Leaderboard dialog.
 
-**Action:** Sprint R9 replaces it with a public, clickable Global Leaderboard dialog.
+**Action:** keep signed-out public-read and privacy checks in hardening.
 
 ### KI-10 - `confetti.js` appears unused - OPEN
 

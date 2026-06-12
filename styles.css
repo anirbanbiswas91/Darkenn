@@ -405,22 +405,24 @@ button:focus-visible,
   text-transform: uppercase;
 }
 
-/* "SOON" badge inline with the leaderboard heading */
-.lb-soon-badge {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 5px;
-  font-size: 0.52rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--sage);
-  border: 1px solid var(--sage);
-  border-radius: 4px;
-  vertical-align: middle;
-  opacity: 0.8;
+.leaderboard-trigger {
+  width: 100%;
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-/* Coming-soon microcopy below context label */
+.leaderboard-trigger:focus-visible {
+  outline: 2px solid rgba(77, 101, 72, 0.65);
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+
 .lb-microcopy {
   margin: 0 0 3px;
   color: var(--muted);
@@ -450,22 +452,6 @@ button:focus-visible,
   gap: 6px;
   align-items: baseline;
   font-size: 0.82rem;
-}
-
-/* Skeleton rows — dimmed, non-interactive preview state */
-.leaderboard-row--skeleton {
-  opacity: 0.38;
-  pointer-events: none;
-}
-
-/* Skeleton bar replacing fake player name */
-.lb-skeleton-bar {
-  display: inline-block;
-  width: 64px;
-  height: 7px;
-  background: var(--line);
-  border-radius: 3px;
-  vertical-align: middle;
 }
 
 .lb-rank {
@@ -1974,6 +1960,261 @@ body.is-solving-transition::after {
 }
 
 /* ===== About Darkenn dialog ===== */
+
+.leaderboard-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(24, 30, 29, 0.58);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.leaderboard-modal[hidden] {
+  display: none;
+}
+
+.leaderboard-modal.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.leaderboard-dialog {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(86vh, 820px);
+  overflow: auto;
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid rgba(155, 146, 126, 0.42);
+  border-radius: 28px;
+  background:
+    linear-gradient(145deg, rgba(255, 252, 244, 0.98), rgba(241, 234, 219, 0.96));
+  box-shadow: 0 24px 68px rgba(24, 30, 29, 0.26);
+  color: var(--ink);
+}
+
+.leaderboard-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(155, 146, 126, 0.34);
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.74);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.leaderboard-close:focus-visible,
+.leaderboard-close:hover {
+  outline: 2px solid rgba(77, 101, 72, 0.45);
+  outline-offset: 2px;
+}
+
+.leaderboard-ornament {
+  margin: 0 auto 8px;
+}
+
+.leaderboard-dialog > .eyebrow,
+.leaderboard-dialog > h2,
+.leaderboard-modal-copy {
+  text-align: center;
+}
+
+.leaderboard-dialog > h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 500;
+}
+
+.leaderboard-modal-copy {
+  margin: 6px auto 22px;
+  max-width: 440px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.leaderboard-filter-panel {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) 1fr 1.15fr;
+  gap: 12px;
+  align-items: end;
+  padding: 14px;
+  border: 1px solid rgba(155, 146, 126, 0.24);
+  border-radius: 18px;
+  background: rgba(255, 252, 244, 0.54);
+}
+
+.leaderboard-date-field,
+.leaderboard-filter-group {
+  display: grid;
+  gap: 8px;
+}
+
+.leaderboard-date-field > span,
+.leaderboard-filter-group > span {
+  color: var(--sage-dark);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.leaderboard-date-field input {
+  min-height: 38px;
+  border: 1px solid rgba(155, 146, 126, 0.38);
+  border-radius: 10px;
+  background: rgba(255, 252, 244, 0.86);
+  color: var(--ink);
+  font: inherit;
+  padding: 0 10px;
+}
+
+.leaderboard-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.leaderboard-filter-options button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(155, 146, 126, 0.38);
+  border-radius: 10px;
+  background: rgba(255, 252, 244, 0.82);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.leaderboard-filter-options button.is-active {
+  border-color: rgba(77, 101, 72, 0.62);
+  background: rgba(77, 101, 72, 0.12);
+  color: var(--sage-dark);
+}
+
+.leaderboard-filter-options button.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.leaderboard-status {
+  min-height: 24px;
+  margin: 16px 0 10px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.leaderboard-modal-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaderboard-modal-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "rank name moves time"
+    "rank name score score";
+  gap: 2px 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid rgba(155, 146, 126, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 252, 244, 0.64);
+}
+
+.leaderboard-modal-row.is-own-row {
+  border-color: rgba(201, 168, 76, 0.72);
+  background: rgba(201, 168, 76, 0.12);
+}
+
+.leaderboard-modal-rank {
+  grid-area: rank;
+  color: var(--sage-dark);
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-modal-name {
+  grid-area: name;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-modal-moves {
+  grid-area: moves;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-modal-time {
+  grid-area: time;
+  color: var(--sage-dark);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-modal-score {
+  grid-area: score;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.leaderboard-retry {
+  width: 100%;
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+  .leaderboard-modal {
+    align-items: end;
+    padding: 12px;
+  }
+
+  .leaderboard-dialog {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 24px 24px 18px 18px;
+    padding: 26px 18px;
+  }
+
+  .leaderboard-filter-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .leaderboard-modal-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rank name time"
+      "rank moves score";
+    gap: 4px 10px;
+  }
+}
+
 .about-darkenn-modal {
   position: fixed;
   inset: 0;

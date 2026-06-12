@@ -12,6 +12,16 @@ const bestTimeElement = document.querySelector("#best-time-value");
 const totalSolvedElement = document.querySelector("#total-solved-value");
 const leaderboardContextElement = document.querySelector("#leaderboard-context");
 const leaderboardListElement = document.querySelector("#leaderboard-list");
+const leaderboardTriggerElement = document.querySelector("#leaderboard-trigger");
+const leaderboardModalElement = document.querySelector("#leaderboard-modal");
+const leaderboardDialogElement = document.querySelector(".leaderboard-dialog");
+const leaderboardCloseButton = document.querySelector("#leaderboard-close");
+const leaderboardDateInput = document.querySelector("#leaderboard-date-input");
+const leaderboardGridButtons = document.querySelectorAll("[data-leaderboard-grid-size]");
+const leaderboardDifficultyButtons = document.querySelectorAll("[data-leaderboard-difficulty]");
+const leaderboardModalStatusElement = document.querySelector("#leaderboard-modal-status");
+const leaderboardModalListElement = document.querySelector("#leaderboard-modal-list");
+const leaderboardRetryButton = document.querySelector("#leaderboard-retry");
 const gridSizeButtons = document.querySelectorAll("[data-grid-size]");
 const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 const winModalElement = document.querySelector("#win-modal");
@@ -531,37 +541,195 @@ function renderLocalStats(state) {
 }
 
 
-// Skeleton leaderboard - coming soon state.
-// Sprint R9 will replace this with a signed-out-safe read from daily_scores,
-// bracketed by date, grid, difficulty, and generator version, ordered by
-// moves, time_ms, then created_at.
+// Compact left-panel leaderboard context. The full dialog reads from the public
+// daily_leaderboard view by date, grid, difficulty, and generator version.
 function renderLeaderboard(state) {
-  const sizeLabel = `${state.gridSize}×${state.gridSize}`;
-  const diffLabel = formatDifficultyName(state.difficulty).toUpperCase();
-  leaderboardContextElement.textContent = `${sizeLabel} · ${diffLabel}`;
+  const filters = state.leaderboardFilters ?? {
+    puzzleKey: null,
+    gridSize: state.gameMode === "daily" ? Math.max(4, state.gridSize) : 4,
+    difficulty: state.gameMode === "daily" && !(state.gridSize === 4 && state.difficulty === "easy")
+      ? state.difficulty
+      : "medium",
+  };
+  const currentSizeLabel = `${filters.gridSize}\u00d7${filters.gridSize}`;
+  const currentDiffLabel = formatDifficultyName(filters.difficulty).toUpperCase();
+  const currentDateLabel = filters.puzzleKey ? "DAILY" : "TODAY";
+  if (leaderboardContextElement) {
+    leaderboardContextElement.textContent =
+      `${currentDateLabel} \u00b7 ${currentSizeLabel} \u00b7 ${currentDiffLabel}`;
+  }
+  leaderboardListElement?.replaceChildren();
+}
 
-  // 5 skeleton rows — no fake names, clearly preview-only
-  leaderboardListElement.replaceChildren();
-  for (let rank = 1; rank <= 3; rank++) {
-    const li = document.createElement("li");
-    li.className = "leaderboard-row leaderboard-row--skeleton";
-    li.setAttribute("aria-hidden", "true");
-    const rankEl = document.createElement("span");
-    rankEl.className = "lb-rank";
-    rankEl.textContent = String(rank);
-    const playerEl = document.createElement("span");
-    playerEl.className = "lb-player";
-    const skelBar = document.createElement("span");
-    skelBar.className = "lb-skeleton-bar";
-    playerEl.appendChild(skelBar);
-    const movesEl = document.createElement("span");
-    movesEl.className = "lb-moves";
-    movesEl.textContent = "—";
-    const timeEl = document.createElement("span");
-    timeEl.className = "lb-time";
-    timeEl.textContent = "—";
-    li.append(rankEl, playerEl, movesEl, timeEl);
-    leaderboardListElement.appendChild(li);
+export function showLeaderboardModal(state) {
+  if (!leaderboardModalElement) return;
+  leaderboardModalElement.hidden = false;
+  leaderboardModalElement.classList.add("is-visible");
+  leaderboardModalElement.setAttribute("aria-hidden", "false");
+  renderLeaderboardModal(state);
+  leaderboardCloseButton?.focus();
+}
+
+export function hideLeaderboardModal() {
+  if (!leaderboardModalElement) return;
+  leaderboardModalElement.classList.remove("is-visible");
+  leaderboardModalElement.setAttribute("aria-hidden", "true");
+  leaderboardModalElement.hidden = true;
+}
+
+export function renderLeaderboardModal(state) {
+  if (!leaderboardModalElement) return;
+  const filters = state.leaderboardFilters;
+  const rows = Array.isArray(state.leaderboardRows) ? state.leaderboardRows : [];
+  const status = state.leaderboardStatus ?? "idle";
+
+  if (leaderboardDateInput && filters?.puzzleKey) {
+    leaderboardDateInput.value = filters.puzzleKey;
+  }
+
+  leaderboardGridButtons.forEach((button) => {
+    const gridSize = Number(button.dataset.leaderboardGridSize);
+    const selected = gridSize === filters?.gridSize;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
+  leaderboardDifficultyButtons.forEach((button) => {
+    const difficulty = button.dataset.leaderboardDifficulty;
+    const locked = filters?.gridSize === 4 && difficulty === "easy";
+    const selected = difficulty === filters?.difficulty;
+    button.classList.toggle("is-active", selected);
+    button.classList.toggle("is-disabled", locked);
+    button.disabled = locked;
+    button.setAttribute("aria-pressed", String(selected));
+    if (locked) {
+      button.setAttribute("aria-disabled", "true");
+    } else {
+      button.removeAttribute("aria-disabled");
+    }
+  });
+
+  if (leaderboardModalStatusElement) {
+    leaderboardModalStatusElement.textContent =
+      getLeaderboardStatusText(status, state.leaderboardError, rows.length);
+  }
+
+  if (leaderboardModalListElement) {
+    leaderboardModalListElement.replaceChildren();
+    if (status === "loaded" || status === "empty") {
+      rows.forEach((row) => {
+        leaderboardModalListElement.appendChild(
+          createLeaderboardRow(row, state.profileNickname),
+        );
+      });
+    }
+  }
+
+  if (leaderboardRetryButton) {
+    leaderboardRetryButton.hidden = status !== "error";
+  }
+}
+
+export function bindLeaderboardHandlers(handlers) {
+  leaderboardTriggerElement?.addEventListener("click", handlers.onOpen);
+  leaderboardCloseButton?.addEventListener("click", handlers.onClose);
+  leaderboardRetryButton?.addEventListener("click", handlers.onRetry);
+
+  leaderboardDateInput?.addEventListener("change", () => {
+    handlers.onFilterChange?.({ puzzleKey: leaderboardDateInput.value });
+  });
+
+  leaderboardGridButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      handlers.onFilterChange?.({
+        gridSize: Number(button.dataset.leaderboardGridSize),
+      });
+    });
+  });
+
+  leaderboardDifficultyButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.disabled) return;
+      handlers.onFilterChange?.({
+        difficulty: button.dataset.leaderboardDifficulty,
+      });
+    });
+  });
+
+  leaderboardModalElement?.addEventListener("click", (event) => {
+    if (event.target === leaderboardModalElement) handlers.onClose?.();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!leaderboardModalElement?.classList.contains("is-visible")) return;
+    if (event.key === "Escape") {
+      handlers.onClose?.();
+      return;
+    }
+    if (event.key === "Tab") {
+      trapLeaderboardFocus(event);
+    }
+  });
+}
+
+function createLeaderboardRow(row, ownNickname) {
+  const item = document.createElement("li");
+  item.className = "leaderboard-modal-row";
+  const isOwnRow =
+    ownNickname &&
+    row.nickname?.toLowerCase?.() === ownNickname.toLowerCase();
+  if (isOwnRow) item.classList.add("is-own-row");
+
+  const rank = document.createElement("span");
+  rank.className = "leaderboard-modal-rank";
+  rank.textContent = row.rankPosition == null ? "-" : `#${row.rankPosition}`;
+
+  const name = document.createElement("span");
+  name.className = "leaderboard-modal-name";
+  name.textContent = row.nickname ?? "Unknown";
+
+  const moves = document.createElement("span");
+  moves.className = "leaderboard-modal-moves";
+  moves.textContent = `${row.moves} moves`;
+
+  const time = document.createElement("span");
+  time.className = "leaderboard-modal-time";
+  time.textContent = Number.isInteger(row.timeMs) ? formatTimeMs(row.timeMs) : "-";
+
+  const score = document.createElement("span");
+  score.className = "leaderboard-modal-score";
+  score.textContent = row.score == null ? "score -" : `score ${row.score}`;
+
+  item.append(rank, name, moves, time, score);
+  return item;
+}
+
+function getLeaderboardStatusText(status, error, rowCount) {
+  if (status === "loading") return "Loading rankings.";
+  if (status === "error") return error ?? "Global Leaderboard could not load.";
+  if (status === "empty") return "No official entries for this bracket yet.";
+  if (status === "loaded") return `${rowCount} official ${rowCount === 1 ? "entry" : "entries"}.`;
+  return "Choose a bracket to view rankings.";
+}
+
+function trapLeaderboardFocus(event) {
+  if (!leaderboardDialogElement) return;
+  const focusable = Array.from(
+    leaderboardDialogElement.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => !element.hidden && element.getAttribute("aria-hidden") !== "true");
+
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
   }
 }
 
