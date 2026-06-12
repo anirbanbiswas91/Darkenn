@@ -260,9 +260,15 @@ Sprint 9 replaces the left-pane placeholder with a public Global Leaderboard dia
   win flow starts, displays accepted/already-accepted/retry/rejected states in the win modal, and
   preserves local completion data if the network fails.
 - Sprint 9 adds signed-out-safe public leaderboard browsing from the left pane.
+- Sprint 10 adds no-spoiler Daily result sharing and safe bracket deep links. Daily links select the
+  requested Daily bracket with the board still hidden; they never authenticate, create a profile,
+  commit an attempt, reveal the board, or start the timer.
 
 Public leaderboard reads are available signed out. Official Daily participation still requires Google
 or Twitch sign-in plus a server-owned leaderboard name before revealing an official Daily board.
+
+Past Daily deep links are treated as ended historical brackets. They can be inspected, but they do not
+open the official attempt path.
 
 ## Obsolete dormant leaderboard scaffolding
 

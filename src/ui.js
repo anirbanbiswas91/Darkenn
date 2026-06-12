@@ -188,6 +188,7 @@ export function renderDailyResult(state) {
   const resultEl = document.querySelector("#daily-overlay-result");
   const startBtn = document.querySelector("#start-challenge-btn");
   const isDailyIdle = state.gameMode === 'daily' && state.dailyStatus === 'idle';
+  const historicalLink = isDailyIdle && state.dailyLinkStatus === "historical";
   const completed = isDailyIdle && Boolean(state.dailyResult?.completed);
   const practiceOnly =
     isDailyIdle &&
@@ -203,6 +204,9 @@ export function renderDailyResult(state) {
 
   if (resultEl) {
     const messages = [];
+    if (historicalLink) {
+      messages.push("That Daily has ended. Open today's Daily for official ranking.");
+    }
     if (completed && state.dailyResult.bestMoves != null) {
       messages.push(
         `Completed today. Best ${state.dailyResult.bestMoves} moves in ${formatTimeMs(state.dailyResult.bestTimeMs)}.`,
@@ -234,17 +238,18 @@ export function renderDailyResult(state) {
         unavailable: "Account sign-in is not configured yet. Casual play remains available.",
       }[state.authStatus];
     dailyOverlayAuthElement.textContent = authMessage ?? "";
-    dailyOverlayAuthElement.hidden = !authMessage || !isDailyIdle;
+    dailyOverlayAuthElement.hidden = historicalLink || !authMessage || !isDailyIdle;
   }
   if (dailyAuthOptionsElement) {
     dailyAuthOptionsElement.hidden =
       !isDailyIdle ||
+      historicalLink ||
       signedIn ||
       state.authStatus === "loading" ||
       state.authStatus === "unavailable";
   }
   if (dailyProfileFormElement) {
-    dailyProfileFormElement.hidden = !isDailyIdle || !profilePending;
+    dailyProfileFormElement.hidden = historicalLink || !isDailyIdle || !profilePending;
   }
   if (leaderboardNameInputElement && profilePending && document.activeElement !== leaderboardNameInputElement) {
     leaderboardNameInputElement.value = state.profileNickname ?? "";
@@ -254,7 +259,7 @@ export function renderDailyResult(state) {
     dailyProfileErrorElement.hidden = !state.profileError || state.profileStatus !== "error";
   }
   if (startBtn) {
-    startBtn.hidden = !profileReady;
+    startBtn.hidden = historicalLink || !profileReady;
     if (profileReady) {
       let startLabel = "Start Challenge";
       if (state.dailyStartPending) {
@@ -545,7 +550,7 @@ function renderLocalStats(state) {
 // daily_leaderboard view by date, grid, difficulty, and generator version.
 function renderLeaderboard(state) {
   const filters = state.leaderboardFilters ?? {
-    puzzleKey: null,
+    puzzleKey: state.gameMode === "daily" ? state.puzzleKey : null,
     gridSize: state.gameMode === "daily" ? Math.max(4, state.gridSize) : 4,
     difficulty: state.gameMode === "daily" && !(state.gridSize === 4 && state.difficulty === "easy")
       ? state.difficulty
@@ -553,7 +558,7 @@ function renderLeaderboard(state) {
   };
   const currentSizeLabel = `${filters.gridSize}\u00d7${filters.gridSize}`;
   const currentDiffLabel = formatDifficultyName(filters.difficulty).toUpperCase();
-  const currentDateLabel = filters.puzzleKey ? "DAILY" : "TODAY";
+  const currentDateLabel = filters.puzzleKey ?? "TODAY";
   if (leaderboardContextElement) {
     leaderboardContextElement.textContent =
       `${currentDateLabel} \u00b7 ${currentSizeLabel} \u00b7 ${currentDiffLabel}`;

@@ -367,4 +367,22 @@ No client-side direct table writes belong in the release branch.
 - Empty, loading, loaded, error, and retry states render without console errors.
 - No user_id, provider, email, attempt id, or move sequence appears in the UI or network payload.
 
+## Sprint 10 sharing and deep links
+
+1. Complete a Casual puzzle and press Share. Confirm the existing Casual share path still includes only
+   `grid` and `difficulty` URL parameters.
+2. Complete a Daily puzzle and press Share. Confirm the share text contains only date, grid size,
+   difficulty, moves, and time.
+3. Confirm the Daily share text and URL do not contain board data, solution data, move sequence, or a
+   minimum-move vector.
+4. Open a valid current Daily link such as
+   `/?mode=daily&date=YYYY-MM-DD&grid=5&difficulty=hard&generator=daily-v1`.
+5. Confirm the selected Daily bracket appears with the board hidden and no timer started.
+6. Confirm the link does not authenticate, create a profile, call `start-daily-attempt`, call
+   `submit-daily-score`, or consume local reveal eligibility.
+7. Open a past-date Daily link and confirm it shows an ended/historical message instead of an official
+   Start Challenge path.
+8. Open unsupported generator, future-date, and invalid 4x4 Easy Daily links. Confirm they fail closed
+   and do not reveal a board.
+
 Record dated pass/fail results for every sprint beyond Sprint 0.

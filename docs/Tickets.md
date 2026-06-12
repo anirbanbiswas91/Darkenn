@@ -231,7 +231,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/leaderboardService.test.mjs tests/leaderboardUi.test.mjs`
 
-### R10 - Add Daily sharing and safe deep links - TODO
+### R10 - Add Daily sharing and safe deep links - COMPLETE ON RELEASE BRANCH
 
 **Branch:** `sprint/daily-10-share-deep-link`
 
@@ -239,6 +239,9 @@ No network submission exists.
 - Add spoiler-free Daily result text.
 - Open the selected Daily bracket without revealing or consuming an attempt.
 - Validate malformed, past-date, and unsupported-version links.
+- Keep historical links out of the official attempt path.
+
+**Verification:** `node --test tests/share.test.mjs`
 
 ### R11 - Production hardening - TODO
 

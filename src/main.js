@@ -27,8 +27,14 @@ import { createPlayerProfileService, validateNickname } from "./playerProfile.js
 import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
 import { createDailyScoreSubmissionService } from "./dailyScoreSubmissionService.js?v=daily-submit-r1";
 import { createLeaderboardService } from "./leaderboardService.js?v=daily-leaderboard-r1";
+import {
+  buildCasualSharePayload,
+  buildDailySharePayload,
+  parseCasualSetupParams,
+  parseDailyDeepLink,
+} from "./share.js?v=daily-share-r1";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-submit-r1";
+import { createInitialState } from "./state.js?v=daily-share-r1";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -55,7 +61,7 @@ import {
   showLeaderboardModal,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-leaderboard-r1";
+} from "./ui.js?v=daily-share-r1";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
 import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";
@@ -219,6 +225,7 @@ function restoreAuthIntent(intent) {
   state.difficulty = intent.difficulty;
   state.gameMode = "daily";
   state.puzzleKey = getPuzzleKeyUTC();
+  state.dailyLinkStatus = null;
   enterDailyIdle();
   renderGame();
 }
@@ -853,10 +860,10 @@ function setGridSize(size) {
   if (!GRID_SIZE_OPTIONS.includes(size) || size === state.gridSize) return;
   // 3x3 is locked out of Daily entirely (below the eligible minimum).
   if (state.gameMode === 'daily' && size === 3) {
-    showToast('Daily Challenge starts at 4×4 Medium');
+    showToast('Daily Challenge starts at 4x4 Medium');
     return;
   }
-  // Changing setup mid-attempt would break fairness — confirm a forfeit first.
+  // Changing setup mid-attempt would break fairness - confirm a forfeit first.
   if (isDailyRunning()) {
     requestForfeitDaily('grid', () => applyGridSize(size));
     return;
@@ -882,7 +889,7 @@ function setDifficulty(difficulty) {
   if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty) || difficulty === state.difficulty) return;
   // Easy is locked out at 4x4 in Daily (below the eligible minimum).
   if (state.gameMode === 'daily' && !isValidDailyConfig(state.gridSize, difficulty)) {
-    showToast('Daily Challenge starts at 4×4 Medium');
+    showToast('Daily Challenge starts at 4x4 Medium');
     return;
   }
   if (isDailyRunning()) {
@@ -951,9 +958,9 @@ function handleDailyAction(action) {
     return;
   }
 
-  // dailyStatus === 'idle' — today's puzzle is fixed; never regenerate a Daily board.
+  // dailyStatus === 'idle' - today's puzzle is fixed; never regenerate a Daily board.
   if (action === "new-puzzle") {
-    showToast("Today’s Daily puzzle is fixed.");
+    showToast("Today's Daily puzzle is fixed.");
   }
   // reset in idle is a no-op (board is already hidden, nothing to restore).
 }
@@ -976,7 +983,7 @@ function showHint() {
 
   state.hintIndex = state.solutionMoves[0];
   state.usedHint = true;
-  // Freeze timer on first hint — hint runs don't count toward personal bests.
+  // Freeze timer on first hint - hint runs don't count toward personal bests.
   gameTimer.stop();
   state.timerSeconds = gameTimer.getSeconds();
   state.timerMs = gameTimer.getMs();
@@ -1013,6 +1020,56 @@ function wireDailyAuthControls() {
   });
 }
 
+function createCurrentSharePayload() {
+  const base = {
+    origin: window.location.origin,
+    pathname: window.location.pathname,
+  };
+
+  if (state.gameMode === "daily" && state.lastDailyCompletion) {
+    return buildDailySharePayload({
+      ...base,
+      puzzleKey: state.lastDailyCompletion.puzzleKey,
+      gridSize: state.lastDailyCompletion.gridSize,
+      difficulty: state.lastDailyCompletion.difficulty,
+      moves: state.lastDailyCompletion.moves,
+      timeMs: state.lastDailyCompletion.timeMs,
+      generatorVersion: state.lastDailyCompletion.generatorVersion,
+    });
+  }
+
+  return buildCasualSharePayload({
+    ...base,
+    gridSize: state.gridSize,
+    difficulty: state.difficulty,
+  });
+}
+
+async function shareCurrentPuzzle() {
+  const payload = createCurrentSharePayload();
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: payload.title,
+        text: payload.text,
+        url: payload.url,
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      // Any other native share failure falls through to clipboard.
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(payload.clipboardText);
+    showToast("Copied to clipboard");
+  } catch {
+    /* clipboard blocked (rare) - silently ignore */
+  }
+}
+
 function wireModalButtons() {
   bindModalHandlers({
     onClose: () => {
@@ -1028,28 +1085,7 @@ function wireModalButtons() {
       startNewPuzzle();
       renderGame();
     },
-    onShare: async () => {
-      const shareUrl = new URL(window.location.origin + window.location.pathname);
-      shareUrl.searchParams.set("grid", state.gridSize);
-      shareUrl.searchParams.set("difficulty", state.difficulty);
-      const url = shareUrl.toString();
-      const text = `Can you solve a ${state.gridSize}×${state.gridSize} ${state.difficulty} Darkenn puzzle? Turn every light off.`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "Darkenn", text, url });
-          return;                                       // native sheet shown — done
-        } catch (err) {
-          if (err && err.name === "AbortError") return; // user cancelled — no-op
-          // any other failure falls through to clipboard
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        showToast("Copied to clipboard");
-      } catch {
-        /* clipboard blocked (rare) — silently ignore */
-      }
-    },
+    onShare: shareCurrentPuzzle,
     onRetryDailySubmit: () => {
       void submitDailyCompletion();
     },
@@ -1070,12 +1106,27 @@ function wireLeaderboardControls() {
 
 function applyUrlParams() {
   const params = new URLSearchParams(window.location.search);
-  const gridParam = Number(params.get("grid"));
-  const diffParam = params.get("difficulty");
-  if (GRID_SIZE_OPTIONS.includes(gridParam)) state.gridSize = gridParam;
-  if (diffParam && Object.hasOwn(DIFFICULTY_CONFIG, diffParam)) state.difficulty = diffParam;
-  // Clean the address bar so params don't linger during play
-  if (params.has("grid") || params.has("difficulty")) {
+  const todayKey = getPuzzleKeyUTC();
+  const dailyLink = parseDailyDeepLink(params, {
+    todayKey,
+    generatorVersion: GENERATOR_VERSION,
+  });
+
+  if (dailyLink.ok) {
+    state.gameMode = "daily";
+    state.puzzleKey = dailyLink.value.puzzleKey;
+    state.gridSize = dailyLink.value.gridSize;
+    state.difficulty = dailyLink.value.difficulty;
+    state.dailyLinkStatus = dailyLink.value.historical ? "historical" : null;
+    enterDailyIdle({ regenerate: false });
+  } else {
+    const casualSetup = parseCasualSetupParams(params);
+    if (casualSetup.gridSize) state.gridSize = casualSetup.gridSize;
+    if (casualSetup.difficulty) state.difficulty = casualSetup.difficulty;
+  }
+
+  // Clean the address bar so params don't linger during play.
+  if ([...params.keys()].length > 0) {
     history.replaceState(null, "", window.location.pathname);
   }
 }
@@ -1162,6 +1213,7 @@ function doSetGameMode(mode) {
   state.gameMode = mode;
   if (mode === 'daily') {
     state.puzzleKey = getPuzzleKeyUTC();
+    state.dailyLinkStatus = null;
     // Entering Daily from a sub-minimum setup (3x3, or 4x4 Easy) serves 4x4 Medium.
     if (!isValidDailyConfig(state.gridSize, state.difficulty)) {
       state.gridSize = 4;
@@ -1173,6 +1225,7 @@ function doSetGameMode(mode) {
     state.dailyPracticeOnly = false;
     state.dailyStartPending = false;
     state.dailyAttemptId = null;
+    state.dailyLinkStatus = null;
     startNewPuzzle();
   }
   renderGame();
@@ -1210,7 +1263,7 @@ function confirmForfeitDaily() {
   followUp?.();
 }
 
-// "Continue Challenge" — close the dialog and leave the run exactly as it was.
+// "Continue Challenge" - close the dialog and leave the run exactly as it was.
 function cancelForfeit() {
   hideForfeitModal();
   pendingForfeit = null;
@@ -1244,7 +1297,7 @@ function wireLotusMode() {
       if (isDailyRunning()) {
         requestForfeitDaily('forfeit-button', returnToDailyIdle);
       } else {
-        setGameMode('casual'); // daily idle → switch back to casual
+        setGameMode('casual'); // daily idle -> switch back to casual
       }
     });
   }
@@ -1264,6 +1317,11 @@ function wireStartChallenge() {
   btn.addEventListener('click', async () => {
     // Only a fresh, idle Daily can be started (prevents double-start / re-reveal).
     if (state.gameMode !== 'daily' || state.dailyStatus !== 'idle') return;
+
+    if (state.dailyLinkStatus === "historical") {
+      showToast("That Daily has ended. Open today's Daily for official ranking.", 3600);
+      return;
+    }
 
     if (state.authStatus !== "signed-in" || !state.authUserId) {
       if (state.authStatus === "loading") {

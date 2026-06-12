@@ -43,6 +43,7 @@ export function createInitialState() {
     dailySubmissionError: null,
     dailySubmissionOwnerId: null,
     dailyCompletionErrors: [],
+    dailyLinkStatus: null, // null | historical
     authStatus: "loading", // loading | signed-out | signed-in | unavailable | error
     authUserId: null,
     authProviders: [],
