@@ -44,6 +44,12 @@ export function createInitialState() {
     dailySubmissionOwnerId: null,
     dailyCompletionErrors: [],
     dailyLinkStatus: null, // null | historical
+    dailyPuzzleReady: false,
+    dailyMinMoves: null,
+    dailyCalibrationMatched: null,
+    dailyCalibrationAttempt: null,
+    dailyPuzzleSeed: null,
+    dailyFallbackReason: null,
     authStatus: "loading", // loading | signed-out | signed-in | unavailable | error
     authUserId: null,
     authProviders: [],

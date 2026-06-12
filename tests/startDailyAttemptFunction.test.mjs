@@ -19,6 +19,7 @@ test("start-daily-attempt allows only Google and Twitch providers", () => {
 
 test("start-daily-attempt accepts only bracket identity fields from the browser", () => {
   assert.match(source, /const allowedKeys = \["difficulty", "generator_version", "grid_size", "puzzle_key"\]/);
+  assert.match(source, /new Set\(\["daily-v1", "daily-v2"\]\)/);
   assert.match(source, /unexpected_fields/);
   assert.doesNotMatch(source, /payload\.user_id/);
   assert.doesNotMatch(source, /payload\.attempt_id/);

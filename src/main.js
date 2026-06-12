@@ -1,10 +1,10 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-r1h";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-v2-r1";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
 import { generateSolvablePuzzle } from "./puzzleGenerator.js";
-import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js?v=daily-generator-r2";
+import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js?v=daily-v2-r1";
 import {
   consumeDailyReveal,
   createDailyIdentity,
@@ -26,7 +26,7 @@ import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentit
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
 import { createDailyScoreSubmissionService } from "./dailyScoreSubmissionService.js?v=daily-submit-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r3";
+import { createLeaderboardService } from "./leaderboardService.js?v=daily-v2-r1";
 import {
   buildCasualSharePayload,
   buildDailySharePayload,
@@ -34,7 +34,7 @@ import {
   parseDailyDeepLink,
 } from "./share.js?v=daily-share-r1";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-share-r1";
+import { createInitialState } from "./state.js?v=daily-v2-r1";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -473,7 +473,12 @@ async function syncGoogleSignInButton() {
 function startNewPuzzle() {
   resetInkTransition();
   hideWinModal();
-  const puzzle = state.gameMode === 'daily' && state.puzzleKey
+  const isDailyPuzzle = state.gameMode === 'daily' && state.puzzleKey;
+  if (isDailyPuzzle) {
+    state.dailyPuzzleReady = false;
+  }
+
+  const puzzle = isDailyPuzzle
     ? generateDailyPuzzle(
       state.puzzleKey,
       state.gridSize,
@@ -486,6 +491,21 @@ function startNewPuzzle() {
   state.board = puzzle.board;
   state.initialBoard = [...state.board];
   state.generatedMoveCount = puzzle.appliedMoves.length;
+  if (isDailyPuzzle) {
+    state.dailyPuzzleReady = true;
+    state.dailyMinMoves = puzzle.minMoves ?? null;
+    state.dailyCalibrationMatched = puzzle.calibrationMatched ?? null;
+    state.dailyCalibrationAttempt = puzzle.calibrationAttempt ?? null;
+    state.dailyPuzzleSeed = puzzle.puzzleSeed ?? null;
+    state.dailyFallbackReason = puzzle.fallbackReason ?? null;
+  } else {
+    state.dailyPuzzleReady = false;
+    state.dailyMinMoves = null;
+    state.dailyCalibrationMatched = null;
+    state.dailyCalibrationAttempt = null;
+    state.dailyPuzzleSeed = null;
+    state.dailyFallbackReason = null;
+  }
   resetLifecycle();
   updateSolutionInfo();
   state.initialSolutionMoveCount = state.solutionMoveCount;
@@ -1257,6 +1277,13 @@ function wireStartChallenge() {
     }
 
     if (state.dailyStartPending) return;
+    if (!state.dailyPuzzleReady || state.board.length !== state.gridSize * state.gridSize) {
+      state.dailyStartPending = true;
+      renderGame();
+      startNewPuzzle();
+      state.dailyStartPending = false;
+      renderGame();
+    }
 
     state.dailyStartPending = true;
     renderGame();

@@ -3,7 +3,7 @@ import {
   SUPABASE_BROWSER_MODULE_URL,
   isSupabaseAuthConfigured,
 } from "./authConfig.js";
-import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r3";
+import { createLeaderboardService } from "./leaderboardService.js?v=daily-v2-r1";
 import { formatTimeMs } from "./timer.js";
 
 const numberFormatter = new Intl.NumberFormat("en-US");

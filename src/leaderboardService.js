@@ -162,6 +162,7 @@ export function createLeaderboardService({
       .eq("grid_size", gridSize)
       .eq("difficulty", difficulty)
       .eq("generator_version", generatorVersion)
+      .order("score", { ascending: false })
       .order("moves", { ascending: true })
       .order("time_ms", { ascending: true })
       .order("created_at", { ascending: true })
