@@ -2,7 +2,7 @@
 
 A calm, elegant Lights Out-style puzzle game — turn every light off.
 
-🎮 **Live:** https://darkenn.pages.dev/ · **Repo:** https://github.com/anirbanbiswas91/Darkenn
+🎮 **Live:** https://darkenn.com · **Repo:** https://github.com/anirbanbiswas91/Darkenn
 
 ## Gameplay
 
