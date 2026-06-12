@@ -359,13 +359,17 @@ No client-side direct table writes belong in the release branch.
 
 ## Global Leaderboard
 
-- Clicking the left-pane control opens the leaderboard dialog.
+- Clicking the left-pane control opens `leaderboard.html`.
 - Signed-out players can read it.
-- Opening it never pauses or changes gameplay.
-- Filters do not alter the active puzzle setup.
-- Rows are ordered by moves, time_ms, then created_at.
-- 4x4 Easy is unavailable.
-- Empty, loading, loaded, error, and retry states render without console errors.
+- Opening it leaves the current game page through normal navigation rather than an overlay.
+- The MVP page has no visible date, grid, or difficulty filters.
+- Rows are ordered by score descending, then moves ascending, time_ms ascending, and created_at
+  ascending.
+- Columns appear in this order: Rank, Player, Date, Grid, Difficulty, Moves, Time, Score.
+- Score is the final column and is visually highlighted.
+- Empty and loading states render without a Retry button.
+- The empty state says `No official scores yet.` and `Finish a Daily Challenge to place on the
+  Global Leaderboard.`
 - No user_id, provider, email, attempt id, or move sequence appears in the UI or network payload.
 
 ## Sprint 10 sharing and deep links

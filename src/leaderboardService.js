@@ -70,10 +70,68 @@ function mapLeaderboardRow(row) {
   };
 }
 
+function compareGlobalRows(first, second) {
+  return (
+    Number(second.score ?? 0) - Number(first.score ?? 0) ||
+    Number(first.moves ?? Number.MAX_SAFE_INTEGER) - Number(second.moves ?? Number.MAX_SAFE_INTEGER) ||
+    Number(first.time_ms ?? Number.MAX_SAFE_INTEGER) - Number(second.time_ms ?? Number.MAX_SAFE_INTEGER) ||
+    String(first.created_at ?? "").localeCompare(String(second.created_at ?? ""))
+  );
+}
+
 export function createLeaderboardService({
   getClient,
   viewName = DAILY_LEADERBOARD_VIEW,
 } = {}) {
+  async function loadGlobalLeaderboard(options = {}) {
+    const limit = Number.isInteger(options.limit)
+      ? Math.min(Math.max(options.limit, 1), 100)
+      : DEFAULT_LIMIT;
+    const client = getClient?.();
+    if (!client?.from) {
+      return {
+        ok: false,
+        error: "Global Leaderboard is not ready yet.",
+        rows: [],
+      };
+    }
+
+    // MVP intentionally shows one global table. TODO: Reintroduce grid/difficulty
+    // filters after the leaderboard has enough entries to make filtering useful.
+    const { data, error } = await client
+      .from(viewName)
+      .select(PUBLIC_LEADERBOARD_COLUMNS)
+      .eq("mode", "daily")
+      .order("score", { ascending: false })
+      .order("moves", { ascending: true })
+      .order("time_ms", { ascending: true })
+      .order("created_at", { ascending: true })
+      .limit(limit);
+
+    if (error) {
+      return {
+        ok: false,
+        error: "Global Leaderboard could not load. Please try again.",
+        rows: [],
+      };
+    }
+
+    const rows = Array.isArray(data)
+      ? [...data]
+        .sort(compareGlobalRows)
+        .map((row, index) => ({
+          ...mapLeaderboardRow(row),
+          rankPosition: index + 1,
+        }))
+      : [];
+
+    return {
+      ok: true,
+      error: null,
+      rows,
+    };
+  }
+
   async function loadDailyLeaderboard(filters) {
     const normalized = normalizeFilters(filters);
     if (!normalized.ok) {
@@ -125,11 +183,13 @@ export function createLeaderboardService({
   }
 
   return {
+    loadGlobalLeaderboard,
     loadDailyLeaderboard,
   };
 }
 
 export const __leaderboardServiceTest = {
   normalizeFilters,
+  compareGlobalRows,
   PUBLIC_LEADERBOARD_COLUMNS,
 };

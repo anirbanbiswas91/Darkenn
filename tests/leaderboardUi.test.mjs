@@ -6,37 +6,60 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const indexSource = readFileSync(resolve(__dirname, "../index.html"), "utf8");
+const leaderboardSource = readFileSync(resolve(__dirname, "../leaderboard.html"), "utf8");
+const leaderboardPageSource = readFileSync(resolve(__dirname, "../src/leaderboardPage.js"), "utf8");
 const mainSource = readFileSync(resolve(__dirname, "../src/main.js"), "utf8");
 const uiSource = readFileSync(resolve(__dirname, "../src/ui.js"), "utf8");
 
-test("Global Leaderboard has a real trigger and accessible dialog", () => {
-  assert.match(indexSource, /id="leaderboard-trigger"/);
-  assert.doesNotMatch(indexSource, /lb-soon-badge/);
-  assert.match(indexSource, /id="leaderboard-modal"/);
-  assert.match(indexSource, /role="dialog"/);
-  assert.match(indexSource, /aria-labelledby="leaderboard-modal-title"/);
-  assert.match(indexSource, /id="leaderboard-retry"/);
+test("Global Leaderboard opens as a standalone page, not a modal", () => {
+  assert.match(indexSource, /id="leaderboard-trigger"[^>]+href="leaderboard\.html"/);
+  assert.doesNotMatch(indexSource, /id="leaderboard-modal"/);
+  assert.doesNotMatch(indexSource, /id="leaderboard-close"/);
+  assert.doesNotMatch(indexSource, /id="leaderboard-retry"/);
+  assert.doesNotMatch(indexSource, /data-leaderboard-grid-size/);
+  assert.doesNotMatch(indexSource, /data-leaderboard-difficulty/);
+  assert.doesNotMatch(indexSource, /leaderboard-date-input/);
+  assert.doesNotMatch(mainSource, /showLeaderboardModal|hideLeaderboardModal|renderLeaderboardModal/);
 });
 
-test("Leaderboard dialog supports independent filters without changing game setup", () => {
-  assert.match(mainSource, /leaderboardFilters/);
-  assert.match(mainSource, /updateLeaderboardFilters/);
-  assert.match(mainSource, /loadDailyLeaderboard\(filters\)/);
-  assert.doesNotMatch(mainSource, /state\.gridSize = patch\.gridSize/);
-  assert.doesNotMatch(mainSource, /state\.difficulty = patch\.difficulty/);
+test("Global Leaderboard page has the MVP table and Back to Game controls", () => {
+  assert.match(leaderboardSource, /<body class="leaderboard-page">/);
+  assert.match(leaderboardSource, /leaderboard-page-lotus/);
+  assert.match(leaderboardSource, /Global Leaderboard/);
+  assert.match(leaderboardSource, /Ranked by official score\./);
+  assert.match(leaderboardSource, /Daily Challenge scores only\./);
+  assert.match(leaderboardSource, /Back to Game/);
+
+  const columnOrder = [
+    "Rank",
+    "Player",
+    "Date",
+    "Grid",
+    "Difficulty",
+    "Moves",
+    "Time",
+    "Score",
+  ];
+  let previousIndex = -1;
+  for (const column of columnOrder) {
+    const index = leaderboardSource.indexOf(`>${column}<`);
+    assert.ok(index > previousIndex, `${column} should appear after the previous column`);
+    previousIndex = index;
+  }
 });
 
-test("Leaderboard UI has close, Escape, focus trap, stale response guard, and safe row creation", () => {
-  assert.match(uiSource, /trapLeaderboardFocus/);
-  assert.match(uiSource, /event\.key === "Escape"/);
-  assert.match(uiSource, /textContent = row\.nickname/);
-  assert.doesNotMatch(uiSource, /innerHTML\s*=/);
-  assert.match(mainSource, /requestVersion !== leaderboardRequestVersion/);
-  assert.match(mainSource, /!state\.leaderboardOpen/);
+test("Global Leaderboard page has the simplified empty state and no retry", () => {
+  assert.match(leaderboardSource, /No official scores yet\./);
+  assert.match(leaderboardSource, /Finish a Daily Challenge to place on the Global Leaderboard\./);
+  assert.doesNotMatch(leaderboardSource, /Retry/);
+  assert.doesNotMatch(leaderboardSource, /No official entries for this bracket/);
 });
 
-test("Leaderboard own-row highlight uses public nickname, not private ids", () => {
-  assert.match(uiSource, /is-own-row/);
-  assert.match(uiSource, /state\.profileNickname/);
-  assert.doesNotMatch(uiSource, /user_id|attempt_id|provider|email/);
+test("Leaderboard page renders rows safely and highlights score", () => {
+  assert.match(leaderboardPageSource, /loadGlobalLeaderboard/);
+  assert.match(leaderboardPageSource, /formatInteger\(row\.score\)/);
+  assert.match(leaderboardPageSource, /className = className/);
+  assert.doesNotMatch(leaderboardPageSource, /innerHTML\s*=/);
+  assert.match(leaderboardSource, /class="score-column"/);
+  assert.match(uiSource, /TODO: Reintroduce grid\/difficulty filters/);
 });

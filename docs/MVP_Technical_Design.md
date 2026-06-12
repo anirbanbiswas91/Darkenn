@@ -55,7 +55,7 @@ patches classes/aria in place and runs WAAPI bounce animations for the changed c
 | `state.js` | `createInitialState` | The whole in-memory state shape |
 | `storage.js` | `loadLocalStats`, `saveLocalStats`, `updateStatsAfterSolve`, `getStatsKey`, `resetLocalStats` | Personal bests per `gridSize-difficulty`; all reads/writes guarded so storage failure never breaks play; hint runs don't set bests |
 | `timer.js` | `createTimer`, `formatTime` | `setInterval` seconds timer; DOM-free |
-| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Caches DOM refs at module load; owns the public leaderboard dialog + on-tap bounce |
+| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Caches DOM refs at module load; owns core game rendering and on-tap bounce |
 | `onboarding.js` | `createOnboarding` | Self-contained tutorial: own `#onboarding-root` DOM, own 3×3 board, own phase machine (`intro → firstTap → solve → complete`). Never mutates real game state |
 | `sound.js` | `playSound`, `isSoundEnabled`, `toggleSound`, `setSoundEnabled`, `initSounds` | All audio config in one place; lazy `Audio` creation; clones the tile sound for rapid replays |
 | `inkTransition.js` | `playInkTransition`, `resetInkTransition` | Win bloom; SVG-filter version + GPU-cheap mobile variant |
