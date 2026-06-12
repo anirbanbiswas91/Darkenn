@@ -5,6 +5,7 @@ const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
 const DAILY_GENERATOR_VERSION = "daily-v1";
 const VALIDATION_VERSION = "daily-validator-v1";
 const MAX_TIME_MS = 24 * 60 * 60 * 1000;
+const MAX_REQUEST_BYTES = 8192;
 
 const DIFFICULTY_CONFIG: Record<string, number> = {
   easy: 0.25,
@@ -69,6 +70,19 @@ function getBearerToken(request: Request) {
   const header = request.headers.get("authorization") ?? "";
   const match = header.match(/^Bearer\s+(.+)$/i);
   return match?.[1] ?? null;
+}
+
+function getContentLengthBytes(request: Request) {
+  const header = request.headers.get("content-length");
+  if (!header) return null;
+
+  const value = Number(header);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function isRequestTooLarge(request: Request) {
+  const contentLength = getContentLengthBytes(request);
+  return contentLength !== null && contentLength > MAX_REQUEST_BYTES;
 }
 
 function getSupabaseSecretKey() {
@@ -834,6 +848,10 @@ Deno.serve(async (request) => {
   const token = getBearerToken(request);
   if (!token) {
     return jsonResponse({ ok: false, error: "Sign in before submitting Daily.", code: "signed_out" }, 401);
+  }
+
+  if (isRequestTooLarge(request)) {
+    return jsonResponse({ ok: false, error: "Daily score request is too large.", code: "request_too_large" }, 413);
   }
 
   const userResult = await getVerifiedUser(supabase, token);

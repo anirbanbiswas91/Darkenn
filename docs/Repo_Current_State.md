@@ -263,6 +263,10 @@ Sprint 9 replaces the left-pane placeholder with a public Global Leaderboard dia
 - Sprint 10 adds no-spoiler Daily result sharing and safe bracket deep links. Daily links select the
   requested Daily bracket with the board still hidden; they never authenticate, create a profile,
   commit an attempt, reveal the board, or start the timer.
+- Sprint 11 adds release hardening checks, request-size guards on Daily Edge Functions, log hygiene,
+  `supabase/migrations/202606120002_harden_daily_release_schema.sql`, and
+  `docs/Production_Release_Runbook.md` for security, provider, concurrency, rollback, and anti-cheat
+  verification before the final combined release.
 
 Public leaderboard reads are available signed out. Official Daily participation still requires Google
 or Twitch sign-in plus a server-owned leaderboard name before revealing an official Daily board.
@@ -366,10 +370,12 @@ node --check src/timer.js
 node --check src/authConfig.js
 node --check src/authIntent.js
 node --check src/authSession.js
+node --check src/share.js
 node --test tests/dailyPersistence.test.mjs
 node --test tests/dailyGenerator.test.mjs
 node --test tests/timer.test.mjs tests/dailyCompletion.test.mjs
 node --test tests/authIntent.test.mjs tests/authSession.test.mjs
+node --test tests/*.test.mjs
 git diff --check
 ```
 

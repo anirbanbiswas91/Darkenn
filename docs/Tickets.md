@@ -243,7 +243,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/share.test.mjs`
 
-### R11 - Production hardening - TODO
+### R11 - Production hardening - COMPLETE ON RELEASE BRANCH
 
 **Branch:** `sprint/daily-11-hardening`
 
@@ -251,6 +251,14 @@ No network submission exists.
 - Test all Daily lifecycle and refresh paths.
 - Run full Casual, onboarding, sound, mobile, keyboard, and reduced-motion regression.
 - Add production and rollback runbooks.
+- Add executable hardening checks for client secret exposure, metadata authorization, RLS/direct-write
+  posture, public leaderboard fields, nickname format, request-size bounds, log hygiene, and obsolete
+  scaffold isolation.
+- Add a schema hardening migration for the Supabase advisor findings: security-invoker leaderboard
+  view, safe column-level public score reads, optimized player RLS policies, and a composite Daily
+  score foreign-key index.
+
+**Verification:** `node --test tests/releaseHardening.test.mjs`
 
 ### R12 - Final combined production release - TODO
 

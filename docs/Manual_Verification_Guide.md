@@ -316,8 +316,9 @@ No client-side direct table writes belong in the release branch.
 
 ## Sprint 6 start-daily-attempt
 
-1. Deploy `supabase/functions/start-daily-attempt` with `SUPABASE_URL` and
-   `SUPABASE_SERVICE_ROLE_KEY` available only as Supabase function secrets.
+1. Deploy `supabase/functions/start-daily-attempt` with `SUPABASE_URL` and Supabase server secrets
+   available only inside Edge Functions. Current projects expose `SUPABASE_SECRET_KEYS`; older
+   projects may still use the legacy `SUPABASE_SERVICE_ROLE_KEY` fallback.
 2. Sign in with Google or Twitch and confirm Start Challenge keeps the board hidden while the request
    is pending.
 3. Confirm the first valid request returns an official attempt id, reveals the board, and starts the
@@ -384,5 +385,22 @@ No client-side direct table writes belong in the release branch.
    Start Challenge path.
 8. Open unsupported generator, future-date, and invalid 4x4 Easy Daily links. Confirm they fail closed
    and do not reveal a board.
+
+## Sprint 11 release hardening
+
+1. Run `node --test tests/*.test.mjs` and confirm the release hardening tests pass.
+2. Confirm Google and Twitch sign-in success, cancellation/error recovery, expired-session recovery,
+   and sign-out. Email-only and anonymous sessions must not start official Daily.
+3. Confirm browser source contains no Supabase service-role key, provider client secret, or debug log
+   that prints Daily completion objects, move sequences, emails, provider profile names, or tokens.
+4. Confirm `start-daily-attempt` and `submit-daily-score` reject oversized requests and unexpected
+   fields, and `submit-daily-score` rejects overlong move sequences.
+5. Confirm direct browser writes to `daily_attempts` and `daily_scores` fail, while signed-out reads
+   of the public leaderboard still work.
+6. Confirm two tabs starting the same Daily produce only one official attempt and one practice-only
+   replay.
+7. Confirm exact score retries are idempotent and changed retries for the same attempt are rejected.
+8. Confirm sign-out/sign-in as another user cannot submit a previous user's solved attempt.
+9. Confirm `docs/Production_Release_Runbook.md` is reviewed before Sprint 12.
 
 Record dated pass/fail results for every sprint beyond Sprint 0.

@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.1";
 const ALLOWED_PROVIDERS = new Set(["google", "twitch"]);
 const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
 const GENERATOR_VERSION = "daily-v1";
+const MAX_REQUEST_BYTES = 2048;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +29,19 @@ function getBearerToken(request: Request) {
   const header = request.headers.get("authorization") ?? "";
   const match = header.match(/^Bearer\s+(.+)$/i);
   return match?.[1] ?? null;
+}
+
+function getContentLengthBytes(request: Request) {
+  const header = request.headers.get("content-length");
+  if (!header) return null;
+
+  const value = Number(header);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function isRequestTooLarge(request: Request) {
+  const contentLength = getContentLengthBytes(request);
+  return contentLength !== null && contentLength > MAX_REQUEST_BYTES;
 }
 
 function getProviders(user: any) {
@@ -183,6 +197,10 @@ Deno.serve(async (request) => {
   const token = getBearerToken(request);
   if (!token) {
     return jsonResponse({ ok: false, error: "Sign in before starting Daily.", code: "signed_out" }, 401);
+  }
+
+  if (isRequestTooLarge(request)) {
+    return jsonResponse({ ok: false, error: "Daily request is too large.", code: "request_too_large" }, 413);
   }
 
   let body: unknown;

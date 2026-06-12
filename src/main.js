@@ -792,7 +792,6 @@ function handleCellClick(index) {
           validation.errors,
         );
       }
-      console.debug('[Darkenn] Daily completion recorded:', completion);
     }
     updateLocalStatsAfterSolve();
   }
@@ -1282,7 +1281,6 @@ function forfeitDaily(reason) {
   state.dailyCompletionErrors = [];
   state.dailyResult =
     saveDailyAttemptStatus(currentDailyIdentity(), "forfeited") ?? state.dailyResult;
-  console.debug(`[Darkenn] Daily forfeited (${reason ?? 'unknown'})`);
 }
 
 function wireLotusMode() {
