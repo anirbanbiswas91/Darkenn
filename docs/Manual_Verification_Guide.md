@@ -284,14 +284,14 @@ validation, and OAuth URL cleanup.
 
 ## Current backend boundary
 
-- Google/Twitch Auth and profile handling exist but need external provider configuration for live testing.
-- No official server attempt is created.
-- No score is submitted.
+- Google/Twitch Auth and profile handling exist and require external provider configuration for live testing.
+- Official Daily reveal uses `start-daily-attempt`.
+- Official Daily solve uses `submit-daily-score`.
 - Global Leaderboard shows only the SOON/skeleton state.
 - `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
 
-The only active Supabase client code must come from `src/authSession.js` and `src/playerProfile.js`.
-No Daily attempt, score, or Edge Function request belongs in Sprint 4a.
+The only active browser Supabase client code must come from the new Auth/profile/Daily services.
+No client-side direct table writes belong in the release branch.
 
 ---
 
@@ -341,7 +341,20 @@ No Daily attempt, score, or Edge Function request belongs in Sprint 4a.
 - Exact network retries return the existing accepted score; changed retries for the same attempt are
   rejected and cannot improve the global leaderboard.
 - Practice replays do not have a submission-capable attempt id and cannot write `daily_scores`.
-- Until Sprint 8 is implemented, the live client still does not call `submit-daily-score`.
+
+## Sprint 8 Daily submission flow
+
+1. Sign in with Google or Twitch, choose a leaderboard name, and start an official Daily.
+2. Solve the Daily and confirm the win modal shows a Daily leaderboard submission state.
+3. Accepted results show nickname, rank if available, moves, time, and score.
+4. Refresh or trigger the exact same retry path and confirm the UI treats idempotent responses as
+   already accepted, not as a second score.
+5. Simulate a network/function failure and confirm local completion remains visible with a retry
+   button.
+6. Sign out after a retryable solved Daily, sign in as a different account, and confirm retry does not
+   submit the old attempt.
+7. Confirm Casual solves, First Light, practice Daily replays, forfeits, and assisted/ineligible runs
+   never call `submit-daily-score`.
 
 ## Global Leaderboard
 

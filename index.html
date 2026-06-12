@@ -259,6 +259,36 @@
 
       <div class="modal-lotus-divider" aria-hidden="true"></div>
 
+      <div class="daily-submit-panel" id="daily-submit-panel" aria-live="polite" hidden>
+        <p class="daily-submit-eyebrow" id="daily-submit-status">Daily leaderboard</p>
+        <p class="daily-submit-message" id="daily-submit-message">Submitting official result.</p>
+        <div class="daily-submit-result" id="daily-submit-result" hidden>
+          <div>
+            <span>Name</span>
+            <strong id="daily-submit-nickname">-</strong>
+          </div>
+          <div>
+            <span>Rank</span>
+            <strong id="daily-submit-rank">-</strong>
+          </div>
+          <div>
+            <span>Moves</span>
+            <strong id="daily-submit-moves">-</strong>
+          </div>
+          <div>
+            <span>Time</span>
+            <strong id="daily-submit-time">-</strong>
+          </div>
+          <div class="daily-submit-score">
+            <span>Score</span>
+            <strong id="daily-submit-score">-</strong>
+          </div>
+        </div>
+        <button class="ghost-button daily-submit-retry" type="button" id="daily-submit-retry" hidden>
+          Retry Submission
+        </button>
+      </div>
+
       <div class="modal-actions">
         <button class="primary-button" type="button" id="modal-new-puzzle">New Puzzle</button>
         <button class="ghost-button" type="button" id="modal-share">Share</button>
@@ -429,6 +459,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=daily-auth-r4a-button-polish"></script>
+  <script type="module" src="src/main.js?v=daily-submit-r1"></script>
 </body>
 </html>

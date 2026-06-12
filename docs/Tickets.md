@@ -202,7 +202,7 @@ No network submission exists.
 
 **Verification:** `node --test tests/submitDailyScoreFunction.test.mjs`
 
-### R8 - Add opt-in submission flow - TODO
+### R8 - Add official Daily submission flow - COMPLETE ON RELEASE BRANCH
 
 **Branch:** `sprint/daily-08-submit-flow`
 
@@ -211,6 +211,10 @@ No network submission exists.
 - Submit only to the validation Edge Function.
 - Add loading, success, error, and retry states.
 - Never submit Casual or practice runs.
+- Preserve local completion if the network fails.
+- Prevent a different signed-in identity from retrying an old solved attempt.
+
+**Verification:** `node --test tests/dailyScoreSubmissionService.test.mjs tests/dailySubmitFlow.test.mjs`
 
 ### R9 - Add clickable Global Leaderboard - TODO
 

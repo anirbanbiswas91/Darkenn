@@ -21,6 +21,16 @@ const modalMovesElement = document.querySelector("#modal-moves");
 const modalTimeElement = document.querySelector("#modal-time");
 const modalNewPuzzleButton = document.querySelector("#modal-new-puzzle");
 const modalShareButton = document.querySelector("#modal-share");
+const dailySubmitPanelElement = document.querySelector("#daily-submit-panel");
+const dailySubmitStatusElement = document.querySelector("#daily-submit-status");
+const dailySubmitMessageElement = document.querySelector("#daily-submit-message");
+const dailySubmitResultElement = document.querySelector("#daily-submit-result");
+const dailySubmitNicknameElement = document.querySelector("#daily-submit-nickname");
+const dailySubmitRankElement = document.querySelector("#daily-submit-rank");
+const dailySubmitMovesElement = document.querySelector("#daily-submit-moves");
+const dailySubmitTimeElement = document.querySelector("#daily-submit-time");
+const dailySubmitScoreElement = document.querySelector("#daily-submit-score");
+const dailySubmitRetryButton = document.querySelector("#daily-submit-retry");
 const toastElement = document.querySelector("#toast");
 const dailyOverlayElement = document.querySelector("#daily-overlay");
 const dailyOverlayAuthElement = document.querySelector("#daily-overlay-auth");
@@ -374,8 +384,46 @@ export function showWinModal(state) {
     modalTimeElement.textContent = timeDisplay;
   }
 
+  renderDailySubmissionPanel(state);
+
   winModalElement.classList.add("is-visible");
   winModalElement.setAttribute("aria-hidden", "false");
+}
+
+export function renderDailySubmissionPanel(state) {
+  if (!dailySubmitPanelElement) return;
+
+  const isDailySolve = state.gameMode === "daily" && state.dailyStatus === "solved";
+  const status = state.dailySubmissionStatus ?? "idle";
+  const showPanel =
+    isDailySolve &&
+    !["idle", "skipped"].includes(status);
+
+  dailySubmitPanelElement.hidden = !showPanel;
+  if (!showPanel) return;
+
+  dailySubmitPanelElement.dataset.status = status;
+  dailySubmitStatusElement.textContent = getDailySubmissionTitle(status);
+  dailySubmitMessageElement.textContent = getDailySubmissionMessage(status, state.dailySubmissionError);
+
+  const result = state.dailySubmissionResult;
+  const hasResult = Boolean(result);
+  dailySubmitResultElement.hidden = !hasResult;
+  if (hasResult) {
+    dailySubmitNicknameElement.textContent = result.nickname ?? "-";
+    dailySubmitRankElement.textContent = result.rankPosition == null
+      ? "-"
+      : `#${result.rankPosition}`;
+    dailySubmitMovesElement.textContent = String(result.moves ?? "-");
+    dailySubmitTimeElement.textContent = Number.isInteger(result.timeMs)
+      ? formatTimeMs(result.timeMs)
+      : "-";
+    dailySubmitScoreElement.textContent = result.score == null
+      ? "-"
+      : String(result.score);
+  }
+
+  dailySubmitRetryButton.hidden = status !== "retryable-error";
 }
 
 export function hideWinModal() {
@@ -386,6 +434,29 @@ export function hideWinModal() {
 export function bindModalHandlers(handlers) {
   modalNewPuzzleButton.addEventListener("click", handlers.onNewPuzzle);
   if (handlers.onShare) modalShareButton.addEventListener("click", handlers.onShare);
+  if (handlers.onRetryDailySubmit) {
+    dailySubmitRetryButton?.addEventListener("click", handlers.onRetryDailySubmit);
+  }
+}
+
+function getDailySubmissionTitle(status) {
+  if (status === "ready") return "Daily leaderboard ready";
+  if (status === "submitting") return "Submitting official result";
+  if (status === "accepted") return "Official result accepted";
+  if (status === "already-accepted") return "Official result already accepted";
+  if (status === "retryable-error") return "Submission paused";
+  if (status === "rejected") return "Submission not accepted";
+  return "Daily leaderboard";
+}
+
+function getDailySubmissionMessage(status, error) {
+  if (status === "ready") return "Darkenn is preparing your official result.";
+  if (status === "submitting") return "Validating your solve securely.";
+  if (status === "accepted") return "Your first official attempt is now on the Daily leaderboard.";
+  if (status === "already-accepted") return "This result was already recorded safely.";
+  if (status === "retryable-error") return error ?? "Network issue. Your result is preserved here for retry.";
+  if (status === "rejected") return error ?? "The validator rejected this submission.";
+  return "";
 }
 
 // ----- Daily forfeit confirmation modal -----

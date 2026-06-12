@@ -38,6 +38,10 @@ export function createInitialState() {
     dailyAttemptId: null, // future server-issued attempt identifier
     dailyStartPending: false,
     dailySubmissionCandidate: null,
+    dailySubmissionStatus: "idle", // idle | ready | submitting | accepted | already-accepted | retryable-error | rejected | skipped
+    dailySubmissionResult: null,
+    dailySubmissionError: null,
+    dailySubmissionOwnerId: null,
     dailyCompletionErrors: [],
     authStatus: "loading", // loading | signed-out | signed-in | unavailable | error
     authUserId: null,

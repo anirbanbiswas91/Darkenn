@@ -154,9 +154,11 @@ Solve and forfeit sample the timer before visual transitions. Practice runs can 
 results but never produce a submission candidate.
 
 The exact transport boundary is documented in `docs/Daily_Completion_Transport_Contract.md`. The DTO
-contains only identity, ordered moves, elapsed milliseconds, and a future server-issued attempt ID.
+contains only identity, ordered moves, elapsed milliseconds, and a server-issued attempt ID.
 It excludes client score, rank, minimum moves, solved state, eligibility, hint state, and solver state.
-No attempt service exists yet, so `dailySubmissionCandidate` remains `null` in the live client.
+Sprint 8 wires eligible solved Daily attempts to `submit-daily-score` through
+`src/dailyScoreSubmissionService.js`. Casual, tutorial, practice, forfeited, assisted, and ineligible
+runs stay local-only.
 
 ### Move sequence and completion
 
@@ -180,7 +182,9 @@ On a Daily solve, `src/dailyResult.js#buildDailyCompletion()` creates:
 }
 ```
 
-This object is local preparation for a future Edge Function. It is not submitted anywhere.
+This object remains the local audit/completion record. If the solve is official and eligible,
+`createDailySubmissionCandidate()` derives the smaller canonical network DTO and `main.js` submits
+that DTO to the validator Edge Function.
 
 ### Local Daily results
 
@@ -239,7 +243,8 @@ The Global Leaderboard is not implemented.
 - `index.html` contains a `SOON` placeholder.
 - `src/ui.js#renderLeaderboard()` creates skeleton rows only.
 - No leaderboard data is fetched.
-- No score is submitted.
+- Public leaderboard browsing is not wired yet. Official Daily score submission is wired through
+  `submit-daily-score` after an eligible Daily solve.
 - Google/Twitch Auth client handling exists, but no public leaderboard data path uses it yet.
 - Sprint 4a adds the `players` profile migration.
 - Sprint 5 adds the local competition schema migration for `daily_attempts`, `daily_scores`,
@@ -250,8 +255,9 @@ The Global Leaderboard is not implemented.
   release branch. The function reconstructs `daily-v1`, replays submitted moves, computes minimum
   moves and display score server-side, writes private audit diagnostics, and returns rank using the
   same ordering as the public leaderboard view.
-- The client submission flow is still not wired. Solved Daily results are not submitted until Sprint
-  8 connects the browser to `submit-daily-score`.
+- Sprint 8 adds the browser submission bridge. A solved official Daily result auto-submits after the
+  win flow starts, displays accepted/already-accepted/retry/rejected states in the win modal, and
+  preserves local completion data if the network fails.
 
 The final product will expose public leaderboard reads but require Google or Twitch sign-in plus a
 server-owned leaderboard name before revealing an official Daily board.
@@ -298,7 +304,9 @@ gameMode, challengeStarted, challengeStartedAt, usedSolver,
 leaderboardEligible, puzzleKey, dailyStatus, dailyAttemptCommitted,
 runStartedAt, runEndedAt, moveSequence, dailyResult,
 lastDailyCompletion, dailyPracticeOnly, dailyAttemptId,
-dailyStartPending, dailySubmissionCandidate, dailyCompletionErrors,
+dailyStartPending, dailySubmissionCandidate, dailySubmissionStatus,
+dailySubmissionResult, dailySubmissionError, dailySubmissionOwnerId,
+dailyCompletionErrors,
 authStatus, authUserId, authProviders, authActiveProvider, authError,
 profileStatus, profileNickname, profileError
 ```

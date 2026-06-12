@@ -25,8 +25,9 @@ import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=daily-auth
 import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
+import { createDailyScoreSubmissionService } from "./dailyScoreSubmissionService.js?v=daily-submit-r1";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-auth-r4a-button-polish";
+import { createInitialState } from "./state.js?v=daily-submit-r1";
 import {
   loadLocalStats,
   saveLocalStats,
@@ -44,12 +45,12 @@ import {
   renderDailyActionStates,
   renderDailySetupLocks,
   renderDailyResult,
+  renderDailySubmissionPanel,
   renderStats,
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-auth-r4a-button-polish";
-// import { ensurePlayer, submitScore } from "./scoreSubmission.js"; // leaderboard disabled for launch
+} from "./ui.js?v=daily-submit-r1";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
 import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";
@@ -65,6 +66,9 @@ const playerProfile = createPlayerProfileService({
   getClient: () => authSession.getClient(),
 });
 const dailyAttemptService = createDailyAttemptService({
+  getClient: () => authSession.getClient(),
+});
+const dailyScoreSubmissionService = createDailyScoreSubmissionService({
   getClient: () => authSession.getClient(),
 });
 const AUTH_POPUP_FEATURES = "popup=yes,width=520,height=720,menubar=no,toolbar=no,location=yes,status=no,scrollbars=yes,resizable=yes";
@@ -191,7 +195,7 @@ function handleAuthStateChange(snapshot) {
   ) {
     state.leaderboardEligible = false;
     state.dailyPracticeOnly = true;
-    state.dailySubmissionCandidate = null;
+    resetDailySubmissionState();
     showToast("Your account session ended. This run is now practice-only.", 3600);
   }
 
@@ -479,8 +483,140 @@ function resetLifecycle() {
   state.lastDailyCompletion = null;
   state.dailyStartPending = false;
   state.dailyAttemptId = null;
-  state.dailySubmissionCandidate = null;
+  resetDailySubmissionState();
   state.dailyCompletionErrors = [];
+}
+
+function resetDailySubmissionState() {
+  state.dailySubmissionCandidate = null;
+  state.dailySubmissionStatus = "idle";
+  state.dailySubmissionResult = null;
+  state.dailySubmissionError = null;
+  state.dailySubmissionOwnerId = null;
+}
+
+function markDailySubmissionReady(candidate) {
+  if (candidate?.ready && state.authStatus === "signed-in" && state.authUserId) {
+    state.dailySubmissionCandidate = candidate.dto;
+    state.dailySubmissionStatus = "ready";
+    state.dailySubmissionResult = null;
+    state.dailySubmissionError = null;
+    state.dailySubmissionOwnerId = state.authUserId;
+    return;
+  }
+
+  state.dailySubmissionCandidate = null;
+  state.dailySubmissionStatus = "skipped";
+  state.dailySubmissionResult = null;
+  state.dailySubmissionError = candidate?.errors?.[0] ?? null;
+  state.dailySubmissionOwnerId = null;
+}
+
+function validateDailySubmissionState() {
+  if (state.gameMode !== "daily" || state.dailyStatus !== "solved") {
+    return {
+      ok: false,
+      status: "skipped",
+      error: null,
+    };
+  }
+
+  if (!state.dailySubmissionCandidate) {
+    return {
+      ok: false,
+      status: "skipped",
+      error: null,
+    };
+  }
+
+  if (state.dailyPracticeOnly || !state.leaderboardEligible) {
+    return {
+      ok: false,
+      status: "skipped",
+      error: null,
+    };
+  }
+
+  if (state.authStatus !== "signed-in" || !state.authUserId) {
+    return {
+      ok: false,
+      status: "retryable-error",
+      error: "Sign in with the same account to submit this Daily result.",
+    };
+  }
+
+  if (state.authUserId !== state.dailySubmissionOwnerId) {
+    return {
+      ok: false,
+      status: "rejected",
+      error: "This Daily result belongs to a different signed-in account.",
+    };
+  }
+
+  if (state.profileStatus !== "ready" || !state.profileNickname) {
+    return {
+      ok: false,
+      status: "retryable-error",
+      error: "Choose a leaderboard name before submitting Daily.",
+    };
+  }
+
+  return {
+    ok: true,
+    status: null,
+    error: null,
+  };
+}
+
+async function submitDailyCompletion() {
+  if (
+    state.dailySubmissionStatus === "submitting" ||
+    state.dailySubmissionStatus === "accepted" ||
+    state.dailySubmissionStatus === "already-accepted"
+  ) {
+    return;
+  }
+
+  const guard = validateDailySubmissionState();
+  if (!guard.ok) {
+    state.dailySubmissionStatus = guard.status;
+    state.dailySubmissionError = guard.error;
+    state.dailySubmissionResult = null;
+    renderDailySubmissionPanel(state);
+    return;
+  }
+
+  state.dailySubmissionStatus = "submitting";
+  state.dailySubmissionError = null;
+  state.dailySubmissionResult = null;
+  renderDailySubmissionPanel(state);
+
+  const submissionCandidate = state.dailySubmissionCandidate;
+  const submissionOwnerId = state.dailySubmissionOwnerId;
+  const result = await dailyScoreSubmissionService.submitDailyScore(
+    submissionCandidate,
+  );
+
+  if (
+    state.dailySubmissionCandidate !== submissionCandidate ||
+    state.dailySubmissionOwnerId !== submissionOwnerId ||
+    state.dailySubmissionStatus !== "submitting"
+  ) {
+    return;
+  }
+
+  if (result.ok) {
+    state.dailySubmissionStatus = result.status;
+    state.dailySubmissionResult = result.result;
+    state.dailySubmissionError = null;
+  } else {
+    state.dailySubmissionStatus =
+      result.status === "retryable-error" ? "retryable-error" : "rejected";
+    state.dailySubmissionResult = null;
+    state.dailySubmissionError = result.error;
+  }
+
+  renderDailySubmissionPanel(state);
 }
 
 function handleCellClick(index) {
@@ -539,7 +675,7 @@ function handleCellClick(index) {
 
       state.lastDailyCompletion = completion;
       state.dailyCompletionErrors = validation.errors;
-      state.dailySubmissionCandidate = candidate.ready ? candidate.dto : null;
+      markDailySubmissionReady(candidate);
 
       if (validation.valid) {
         state.dailyResult = saveDailyResult(completion) ?? state.dailyResult;
@@ -553,7 +689,6 @@ function handleCellClick(index) {
       console.debug('[Darkenn] Daily completion recorded:', completion);
     }
     updateLocalStatsAfterSolve();
-    // handleScoreSubmission(); // leaderboard disabled for launch
   }
 
   updateSolutionInfo();
@@ -561,6 +696,9 @@ function handleCellClick(index) {
 
   if (state.solved) {
     playSound("solved"); // dark-wave calm on solve
+    if (state.gameMode === "daily") {
+      void submitDailyCompletion();
+    }
     playInkTransition(() => showWinModal(state));
   }
 }
@@ -576,31 +714,6 @@ function updateSolutionInfo() {
 
   state.solutionMoves = result?.moveIndexes ?? [];
   state.solutionMoveCount = result?.moveCount ?? null;
-}
-
-async function handleScoreSubmission() {
-  // Leaderboard opt-in modal comes in Day 3. For now this fires silently to verify DB connectivity.
-  // Remove the early return once the nickname modal is in place.
-  if (state.usedHint || state.usedSolver) return;
-
-  try {
-    // Day 3 replaces "Dev" with the nickname the player enters in the modal.
-    const playerId = await ensurePlayer({ nickname: 'Dev' });
-    const result = await submitScore({
-      playerId,
-      nickname: 'Dev',
-      gridSize: state.gridSize,
-      difficulty: state.difficulty,
-      moves: state.moves,
-      minMoves: state.initialSolutionMoveCount ?? state.moves,
-      timeSecs: state.timerSeconds || 1,
-      usedHint: state.usedHint,
-      usedSolver: false,
-    });
-    console.log('[Darkenn] Score submitted:', result.score, result.row);
-  } catch (err) {
-    console.warn('[Darkenn] Score submission failed (non-fatal):', err.message);
-  }
 }
 
 function updateLocalStatsAfterSolve() {
@@ -838,6 +951,9 @@ function wireModalButtons() {
         /* clipboard blocked (rare) — silently ignore */
       }
     },
+    onRetryDailySubmit: () => {
+      void submitDailyCompletion();
+    },
   });
 }
 
@@ -919,6 +1035,7 @@ function enterDailyIdle({ regenerate = true } = {}) {
   state.runStartedAt = null;
   state.runEndedAt = null;
   state.moveSequence = [];
+  resetDailySubmissionState();
   // Surface whether today's puzzle (this exact setup) was already completed.
   state.dailyResult = loadDailyResult(currentDailyIdentity());
   state.dailyPracticeOnly = Boolean(state.dailyResult?.officialRevealConsumed);
@@ -997,7 +1114,7 @@ function forfeitDaily(reason) {
   state.leaderboardEligible = false;
   state.runEndedAt = Date.now();
   state.lastDailyCompletion = null;
-  state.dailySubmissionCandidate = null;
+  resetDailySubmissionState();
   state.dailyCompletionErrors = [];
   state.dailyResult =
     saveDailyAttemptStatus(currentDailyIdentity(), "forfeited") ?? state.dailyResult;
@@ -1086,7 +1203,7 @@ function wireStartChallenge() {
     state.moveSequence = [];
     state.lastDailyCompletion = null;
     state.dailyAttemptId = attempt.official ? attempt.attemptId : null;
-    state.dailySubmissionCandidate = null;
+    resetDailySubmissionState();
     state.dailyCompletionErrors = [];
     state.usedHint = false;
     state.usedSolver = false;
