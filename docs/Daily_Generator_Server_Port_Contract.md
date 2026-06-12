@@ -1,18 +1,19 @@
 # Daily Generator Server Port Contract
 
-_Contract version: `daily-v1`_
+_Contract versions: `daily-v1`, `daily-v2`_
 
-This document freezes the deterministic Darkenn Daily generator so a future
-Supabase Edge Function can reproduce the browser's board exactly. The committed
-fixtures in `tests/fixtures/daily-v1.json` are the authoritative compatibility
-check.
+This document freezes deterministic Darkenn Daily generators so Supabase Edge
+Functions can reproduce the browser's board exactly. The committed fixtures in
+`tests/fixtures/daily-v1.json` are the authoritative compatibility check for
+the frozen original generator. `daily-v2` is the calibrated active Daily
+generator.
 
 ## Versioning rule
 
-Never change the behavior described below under the name `daily-v1`. Any change
-to identity fields, seed text, hashing, PRNG arithmetic, shuffle order, move
-count, retry behavior, board indexing, or toggle rules requires a new generator
-version and new fixtures.
+Never change the behavior described below under an existing generator version.
+Any change to identity fields, seed text, hashing, PRNG arithmetic, shuffle
+order, move count, retry behavior, board indexing, or toggle rules requires a
+new generator version and new fixtures.
 
 ## Canonical identity
 
@@ -34,6 +35,8 @@ Rules:
 - `gridSize` is the base-10 integer with no padding.
 - `difficulty` is the lowercase key: `easy`, `medium`, `hard`, or `expert`.
 - `generatorVersion` is exactly `daily-v1`.
+- New Daily Challenge attempts use `daily-v2`; `daily-v1` remains supported for
+  already-created attempts and compatibility checks.
 - Fields are joined by the ASCII pipe character with no whitespace.
 
 ## daily-v1 seed compatibility
@@ -146,6 +149,49 @@ It is possible for source moves to cancel into an all-zero board.
    `floor(random() * cellCount)`.
 
 Do not reset the PRNG between attempts.
+
+## daily-v2 calibrated generation
+
+`daily-v2` keeps the same board indexing, toggle rules, djb2 hash, and
+mulberry32 PRNG implementation. It changes the seed and candidate-selection
+process so selected Daily difficulty reflects actual minimum solution length.
+
+Candidate seed input:
+
+```text
+darkenn-daily-v2:<puzzleKey>:<gridSize>:<difficulty>:<attemptIndex>
+```
+
+For each candidate:
+
+1. Pick the configured source move target for the bracket.
+2. Apply those unique source moves to an all-off board.
+3. Solve the generated board with the GF(2) solver.
+4. Accept the first candidate whose minimum solution length is inside the
+   configured bracket band.
+
+Daily v2 minimum-move bands:
+
+| Grid | Easy | Medium | Hard | Expert |
+| --- | ---: | ---: | ---: | ---: |
+| 4x4 | 2-3 | 4 | 5-6 | 7 |
+| 5x5 | 5-6 | 7-9 | 10-11 | 12-15 |
+| 6x6 | 8-10 | 14-17 | 21-24 | 28-31 |
+| 7x7 | 11-13 | 20-23 | 30-34 | 37-42 |
+
+Daily v2 source move targets:
+
+| Grid | Easy | Medium | Hard | Expert |
+| --- | ---: | ---: | ---: | ---: |
+| 4x4 | 3 | 4 | 6 | 7 |
+| 5x5 | 6 | 9 | 11 | 13 |
+| 6x6 | 9 | 16 | 23 | 29 |
+| 7x7 | 12 | 22 | 32 | 39 |
+
+Use up to 80 candidate attempts, except `4x4 expert`, which uses 256 because
+maximum-distance boards are rarer. If no candidate matches, return the closest
+candidate and mark the calibration metadata as a fallback. The fallback remains
+deterministic and must be validated server-side.
 
 ## Diagnostic puzzle hash
 

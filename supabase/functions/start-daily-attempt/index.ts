@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.1";
 
 const ALLOWED_PROVIDERS = new Set(["google", "twitch"]);
 const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
-const GENERATOR_VERSION = "daily-v1";
+const ALLOWED_GENERATOR_VERSIONS = new Set(["daily-v1", "daily-v2"]);
 const MAX_REQUEST_BYTES = 2048;
 
 const corsHeaders = {
@@ -105,7 +105,7 @@ function validatePayload(value: unknown) {
   if (gridSize === 4 && difficulty === "easy") {
     return { ok: false, error: "Daily Challenge starts at 4x4 Medium.", code: "invalid_bracket" };
   }
-  if (generatorVersion !== GENERATOR_VERSION) {
+  if (typeof generatorVersion !== "string" || !ALLOWED_GENERATOR_VERSIONS.has(generatorVersion)) {
     return { ok: false, error: "Unsupported Daily generator.", code: "unsupported_generator" };
   }
 

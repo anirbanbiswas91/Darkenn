@@ -2,7 +2,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.1";
 
 const ALLOWED_PROVIDERS = new Set(["google", "twitch"]);
 const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
-const DAILY_GENERATOR_VERSION = "daily-v1";
+const DAILY_GENERATOR_V1 = "daily-v1";
+const DAILY_GENERATOR_VERSION = "daily-v2";
+const ALLOWED_GENERATOR_VERSIONS = new Set([DAILY_GENERATOR_V1, DAILY_GENERATOR_VERSION]);
 const VALIDATION_VERSION = "daily-validator-v1";
 const MAX_TIME_MS = 24 * 60 * 60 * 1000;
 const MAX_REQUEST_BYTES = 8192;
@@ -14,18 +16,59 @@ const DIFFICULTY_CONFIG: Record<string, number> = {
   expert: 0.80,
 };
 
-const GRID_SCORE_FACTORS: Record<number, number> = {
-  4: 1.5,
-  5: 2.2,
-  6: 3.0,
-  7: 4.0,
+const GRID_SCORE_WEIGHTS: Record<number, number> = {
+  4: 1.0,
+  5: 2.4,
+  6: 5.0,
+  7: 9.0,
 };
 
-const DIFFICULTY_SCORE_FACTORS: Record<string, number> = {
-  easy: 1.0,
-  medium: 1.8,
-  hard: 2.8,
-  expert: 4.0,
+const DIFFICULTY_SCORE_WEIGHTS: Record<string, number> = {
+  easy: 0.75,
+  medium: 1.0,
+  hard: 1.45,
+  expert: 2.1,
+};
+
+const EXPECTED_TIME_SECONDS: Record<number, Record<string, number>> = {
+  4: { easy: 20, medium: 35, hard: 55, expert: 75 },
+  5: { easy: 45, medium: 80, hard: 130, expert: 180 },
+  6: { easy: 90, medium: 160, hard: 260, expert: 360 },
+  7: { easy: 180, medium: 300, hard: 480, expert: 720 },
+};
+
+const DAILY_MIN_MOVE_BANDS: Record<number, Record<string, { min: number; max: number }>> = {
+  4: {
+    easy: { min: 2, max: 3 },
+    medium: { min: 4, max: 4 },
+    hard: { min: 5, max: 6 },
+    expert: { min: 7, max: 7 },
+  },
+  5: {
+    easy: { min: 5, max: 6 },
+    medium: { min: 7, max: 9 },
+    hard: { min: 10, max: 11 },
+    expert: { min: 12, max: 15 },
+  },
+  6: {
+    easy: { min: 8, max: 10 },
+    medium: { min: 14, max: 17 },
+    hard: { min: 21, max: 24 },
+    expert: { min: 28, max: 31 },
+  },
+  7: {
+    easy: { min: 11, max: 13 },
+    medium: { min: 20, max: 23 },
+    hard: { min: 30, max: 34 },
+    expert: { min: 37, max: 42 },
+  },
+};
+
+const DAILY_SOURCE_MOVE_TARGETS: Record<number, Record<string, number>> = {
+  4: { easy: 3, medium: 4, hard: 6, expert: 7 },
+  5: { easy: 6, medium: 9, hard: 11, expert: 13 },
+  6: { easy: 9, medium: 16, hard: 23, expert: 29 },
+  7: { easy: 12, medium: 22, hard: 32, expert: 39 },
 };
 
 const corsHeaders = {
@@ -202,7 +245,7 @@ function validatePayload(value: unknown) {
   if (gridSize === 4 && difficulty === "easy") {
     return fail("Daily Challenge starts at 4x4 Medium.", "invalid_bracket");
   }
-  if (generatorVersion !== DAILY_GENERATOR_VERSION) {
+  if (typeof generatorVersion !== "string" || !ALLOWED_GENERATOR_VERSIONS.has(generatorVersion)) {
     return fail("Unsupported Daily generator.", "unsupported_generator");
   }
   if (!Array.isArray(moveSequence)) {
@@ -255,6 +298,34 @@ function getPuzzleMoveCount(gridSize: number, difficulty: string) {
   return Math.max(1, Math.round(gridSize * gridSize * difficultyPercent));
 }
 
+function getDailyMinMoveBand(gridSize: number, difficulty: string) {
+  return DAILY_MIN_MOVE_BANDS[Number(gridSize)]?.[String(difficulty)] ?? null;
+}
+
+function getDailyCalibrationAttemptLimit(gridSize: number, difficulty: string) {
+  return Number(gridSize) === 4 && String(difficulty) === "expert" ? 256 : 80;
+}
+
+function getDailySourceMoveTarget(gridSize: number, difficulty: string) {
+  return DAILY_SOURCE_MOVE_TARGETS[Number(gridSize)]?.[String(difficulty)] ?? null;
+}
+
+function isMinMovesInBand(minMoves: number, band: { min: number; max: number } | null) {
+  return (
+    Number.isInteger(minMoves) &&
+    band !== null &&
+    minMoves >= band.min &&
+    minMoves <= band.max
+  );
+}
+
+function getBandDistance(minMoves: number, band: { min: number; max: number } | null) {
+  if (!Number.isInteger(minMoves) || !band) return Number.POSITIVE_INFINITY;
+  if (minMoves < band.min) return band.min - minMoves;
+  if (minMoves > band.max) return minMoves - band.max;
+  return 0;
+}
+
 function serializeDailyIdentity({
   puzzleKey,
   gridSize,
@@ -280,18 +351,26 @@ function getDailySeedInput({
   gridSize,
   difficulty,
   generatorVersion = DAILY_GENERATOR_VERSION,
+  attemptIndex = null,
 }: {
   puzzleKey: string;
   gridSize: number;
   difficulty: string;
   generatorVersion?: string;
+  attemptIndex?: number | null;
 }) {
-  return [
+  const fields = [
     `darkenn-${String(generatorVersion)}`,
     String(puzzleKey),
     Number(gridSize),
     String(difficulty),
-  ].join(":");
+  ];
+
+  if (generatorVersion !== DAILY_GENERATOR_V1 && attemptIndex !== null) {
+    fields.push(Number(attemptIndex));
+  }
+
+  return fields.join(":");
 }
 
 function hashString32(value: unknown) {
@@ -399,10 +478,23 @@ function generateDailyPuzzle(
   difficulty: string,
   generatorVersion = DAILY_GENERATOR_VERSION,
 ) {
-  if (generatorVersion !== DAILY_GENERATOR_VERSION) {
-    throw new Error(`Unsupported Daily generator version: ${generatorVersion}`);
+  if (generatorVersion === DAILY_GENERATOR_V1) {
+    return generateDailyV1Puzzle(puzzleKey, gridSize, difficulty);
   }
 
+  if (generatorVersion === DAILY_GENERATOR_VERSION) {
+    return generateDailyV2Puzzle({ puzzleKey, gridSize, difficulty });
+  }
+
+  throw new Error(`Unsupported Daily generator version: ${generatorVersion}`);
+}
+
+function generateDailyV1Puzzle(
+  puzzleKey: string,
+  gridSize: number,
+  difficulty: string,
+) {
+  const generatorVersion = DAILY_GENERATOR_V1;
   const identity = {
     puzzleKey,
     gridSize,
@@ -433,6 +525,79 @@ function generateDailyPuzzle(
   return buildPuzzleResult(identity, board, appliedMoves);
 }
 
+function generateDailyV2Puzzle({
+  puzzleKey,
+  gridSize,
+  difficulty,
+  maxAttempts = getDailyCalibrationAttemptLimit(gridSize, difficulty),
+}: {
+  puzzleKey: string;
+  gridSize: number;
+  difficulty: string;
+  maxAttempts?: number;
+}) {
+  const generatorVersion = DAILY_GENERATOR_VERSION;
+  const identity = {
+    puzzleKey,
+    gridSize,
+    difficulty,
+    generatorVersion,
+  };
+  const band = getDailyMinMoveBand(gridSize, difficulty);
+
+  if (!band) {
+    throw new Error(`Unsupported Daily v2 bracket: ${gridSize} ${difficulty}`);
+  }
+
+  const moveCount = getDailySourceMoveTarget(gridSize, difficulty) ?? getPuzzleMoveCount(gridSize, difficulty);
+  let closestCandidate: { result: any; bandDistance: number } | null = null;
+
+  for (let attemptIndex = 0; attemptIndex < maxAttempts; attemptIndex += 1) {
+    const seedInput = getDailySeedInput({ ...identity, attemptIndex });
+    const random = createSeededRandom(hashString32(seedInput));
+    const appliedMoves = pickUniqueRandomIndexes(moveCount, gridSize, random);
+    const board = applyMovesToSolvedBoard(gridSize, appliedMoves);
+    const solverResult = solveBoard(board, gridSize);
+
+    if (!solverResult || isBoardSolved(board)) continue;
+
+    const minMoves = solverResult.moveCount;
+    const candidate = buildPuzzleResult(identity, board, appliedMoves, {
+      minMoves,
+      solution: solverResult.moveIndexes,
+      calibrationMatched: isMinMovesInBand(minMoves, band),
+      calibrationAttempt: attemptIndex + 1,
+      puzzleSeed: seedInput,
+    });
+    const distance = getBandDistance(minMoves, band);
+
+    if (
+      !closestCandidate ||
+      distance < closestCandidate.bandDistance ||
+      (
+        distance === closestCandidate.bandDistance &&
+        candidate.minMoves > closestCandidate.result.minMoves
+      )
+    ) {
+      closestCandidate = { result: candidate, bandDistance: distance };
+    }
+
+    if (candidate.calibrationMatched) {
+      return candidate;
+    }
+  }
+
+  if (!closestCandidate) {
+    throw new Error("Daily v2 calibration could not produce a solvable puzzle");
+  }
+
+  return {
+    ...closestCandidate.result,
+    calibrationMatched: false,
+    fallbackReason: "closest_min_moves",
+  };
+}
+
 function buildPuzzleResult(
   identity: {
     puzzleKey: string;
@@ -442,12 +607,14 @@ function buildPuzzleResult(
   },
   board: number[],
   appliedMoves: number[],
+  metadata: Record<string, unknown> = {},
 ) {
   return {
     board,
     appliedMoves,
     puzzleHash: createPuzzleHash(board),
     canonicalIdentity: serializeDailyIdentity(identity),
+    ...metadata,
   };
 }
 
@@ -655,15 +822,29 @@ function validateTimeMs(timeMs: number, moves: number) {
   return timeMs >= minimumTimeMs && timeMs <= MAX_TIME_MS;
 }
 
-function computeScore(gridSize: number, difficulty: string, moves: number, minMoves: number, timeMs: number) {
-  const gridFactor = GRID_SCORE_FACTORS[gridSize];
-  const difficultyFactor = DIFFICULTY_SCORE_FACTORS[difficulty];
-  const base = gridFactor * difficultyFactor * 10000;
-  const moveEfficiency = minMoves / moves;
-  const timeSeconds = timeMs / 1000;
-  const timeEfficiency = 1 / Math.log2(timeSeconds + 2);
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
 
-  return Math.max(0, Math.round(base * moveEfficiency * timeEfficiency));
+function computeScore(gridSize: number, difficulty: string, moves: number, minMoves: number, timeMs: number) {
+  const gridWeight = GRID_SCORE_WEIGHTS[gridSize];
+  const difficultyWeight = DIFFICULTY_SCORE_WEIGHTS[difficulty];
+  const expectedTimeSeconds = EXPECTED_TIME_SECONDS[gridSize]?.[difficulty];
+  const timeSeconds = timeMs / 1000;
+  const moveEfficiency = clamp(minMoves / moves, 0, 1);
+  const timeBonus = clamp(expectedTimeSeconds / timeSeconds, 0.75, 1.25);
+
+  return Math.max(
+    0,
+    Math.round(
+      1000 *
+      gridWeight *
+      difficultyWeight *
+      Math.sqrt(minMoves) *
+      moveEfficiency *
+      timeBonus,
+    ),
+  );
 }
 
 function buildSubmissionSignature(payload: SubmissionPayload) {
@@ -778,6 +959,7 @@ async function loadRank(supabase: any, scoreRow: any) {
     .eq("grid_size", scoreRow.grid_size)
     .eq("difficulty", scoreRow.difficulty)
     .eq("generator_version", scoreRow.generator_version)
+    .order("score", { ascending: false })
     .order("moves", { ascending: true })
     .order("time_ms", { ascending: true })
     .order("created_at", { ascending: true })

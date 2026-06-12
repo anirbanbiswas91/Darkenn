@@ -43,6 +43,7 @@ const playersMigration = read("supabase/migrations/202606110001_create_players_p
 const competitionMigration = read("supabase/migrations/202606110002_create_daily_competition_schema.sql");
 const auditMigration = read("supabase/migrations/202606120001_add_daily_score_validation_helpers.sql");
 const schemaHardeningMigration = read("supabase/migrations/202606120002_harden_daily_release_schema.sql");
+const dailyV2Migration = read("supabase/migrations/202606130001_add_daily_v2_calibrated_generator.sql");
 const startAttemptFunction = read("supabase/functions/start-daily-attempt/index.ts");
 const submitScoreFunction = read("supabase/functions/submit-daily-score/index.ts");
 
@@ -87,7 +88,7 @@ test("Daily functions bound request bodies and move sequences", () => {
 });
 
 test("RLS and grants keep direct browser writes blocked", () => {
-  const schema = `${playersMigration}\n${competitionMigration}\n${auditMigration}\n${schemaHardeningMigration}`;
+  const schema = `${playersMigration}\n${competitionMigration}\n${auditMigration}\n${schemaHardeningMigration}\n${dailyV2Migration}`;
 
   assert.match(schema, /alter table public\.players enable row level security/i);
   assert.match(schema, /alter table public\.daily_attempts enable row level security/i);
@@ -117,7 +118,7 @@ test("schema hardening addresses Supabase advisor findings", () => {
 });
 
 test("public leaderboard read surface contains only approved fields", () => {
-  const viewMatch = competitionMigration.match(/create view public\.daily_leaderboard[\s\S]+?from public\.daily_scores;/i);
+  const viewMatch = dailyV2Migration.match(/create or replace view public\.daily_leaderboard[\s\S]+?from public\.daily_scores;/i);
   assert.ok(viewMatch, "daily_leaderboard view definition should exist");
   const viewSql = viewMatch[0];
 
@@ -148,6 +149,9 @@ test("public leaderboard read surface contains only approved fields", () => {
   ]) {
     assert.match(viewSql, approved);
   }
+
+  assert.match(viewSql, /order by score desc, moves asc, time_ms asc, created_at asc, id asc/i);
+  assert.match(dailyV2Migration, /generator_version in \('daily-v1', 'daily-v2'\)/i);
 });
 
 test("nickname validation is exactly 4-15 ASCII alphanumeric across client and schema", () => {

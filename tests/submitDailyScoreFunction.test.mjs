@@ -35,6 +35,11 @@ test("submit-daily-score verifies Google or Twitch identity before validation", 
 
 test("submit-daily-score reconstructs and solves the frozen Daily puzzle server-side", () => {
   assert.match(source, /function generateDailyPuzzle/);
+  assert.match(source, /const ALLOWED_GENERATOR_VERSIONS = new Set\(\[DAILY_GENERATOR_V1, DAILY_GENERATOR_VERSION\]\)/);
+  assert.match(source, /function generateDailyV1Puzzle/);
+  assert.match(source, /function generateDailyV2Puzzle/);
+  assert.match(source, /DAILY_MIN_MOVE_BANDS/);
+  assert.match(source, /getDailySourceMoveTarget/);
   assert.match(source, /function createSeededRandom/);
   assert.match(source, /function hashString32/);
   assert.match(source, /function solveBoard/);
@@ -46,6 +51,9 @@ test("submit-daily-score derives score fields from replayed server data", () => 
   assert.match(source, /const moves = payload\.moveSequence\.length/);
   assert.match(source, /const minMoves = solverResult\.moveCount/);
   assert.match(source, /computeScore\(payload\.gridSize, payload\.difficulty, moves, minMoves, payload\.timeMs\)/);
+  assert.match(source, /Math\.sqrt\(minMoves\)/);
+  assert.match(source, /moveEfficiency/);
+  assert.match(source, /timeBonus/);
   assert.match(source, /nickname: profile\.nickname/);
   assert.match(source, /validateTimeMs/);
   assert.match(source, /moves \* 120/);
@@ -60,6 +68,7 @@ test("submit-daily-score preserves first official score and idempotent retry bou
 });
 
 test("submit-daily-score ranks with the same order as the SQL leaderboard view", () => {
+  assert.match(source, /\.order\("score", \{ ascending: false \}\)/);
   assert.match(source, /\.order\("moves", \{ ascending: true \}\)/);
   assert.match(source, /\.order\("time_ms", \{ ascending: true \}\)/);
   assert.match(source, /\.order\("created_at", \{ ascending: true \}\)/);

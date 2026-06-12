@@ -5,12 +5,17 @@ import { readFileSync } from "node:fs";
 import { isBoardSolved } from "../src/board.js";
 import { DIFFICULTY_CONFIG, GENERATOR_VERSION } from "../src/config.js";
 import {
+  DAILY_GENERATOR_V1,
   DAILY_GENERATOR_VERSION,
   createPuzzleHash,
   generateDailyPuzzle,
   getDailySeedInput,
   serializeDailyIdentity,
 } from "../src/dailyPuzzleGenerator.js";
+import {
+  getDailyMinMoveBand,
+  isMinMovesInBand,
+} from "../src/dailyDifficulty.js";
 import { applySolution, solveBoard } from "../src/solver.js";
 
 const fixtureDocument = JSON.parse(
@@ -38,7 +43,9 @@ test("daily-v1 identity and seed serialization are frozen", () => {
     generatorVersion: "daily-v1",
   };
 
+  assert.equal(DAILY_GENERATOR_V1, "daily-v1");
   assert.equal(GENERATOR_VERSION, DAILY_GENERATOR_VERSION);
+  assert.equal(DAILY_GENERATOR_VERSION, "daily-v2");
   assert.equal(
     serializeDailyIdentity(identity),
     "daily|2026-01-01|5|hard|daily-v1",
@@ -50,7 +57,7 @@ test("daily-v1 identity and seed serialization are frozen", () => {
 });
 
 test("daily-v1 fixture outputs have not drifted", async (context) => {
-  assert.equal(fixtureDocument.generatorVersion, DAILY_GENERATOR_VERSION);
+  assert.equal(fixtureDocument.generatorVersion, DAILY_GENERATOR_V1);
 
   for (const fixture of fixtureDocument.fixtures) {
     await context.test(
@@ -141,11 +148,71 @@ test("unknown generator versions are rejected instead of drifting", () => {
   const fixture = fixtureDocument.fixtures[0];
 
   assert.throws(
-    () => generate({ ...fixture, generatorVersion: "daily-v2" }),
+    () => generate({ ...fixture, generatorVersion: "daily-v3" }),
     /Unsupported Daily generator version/,
   );
   assert.throws(
     () => createPuzzleHash([0, 1, 2]),
     /binary board/,
   );
+});
+
+test("daily-v2 generates calibrated deterministic puzzles", () => {
+  const puzzleKey = "2026-06-13";
+  const brackets = [
+    { gridSize: 4, difficulty: "medium" },
+    { gridSize: 4, difficulty: "expert" },
+    { gridSize: 5, difficulty: "hard" },
+    { gridSize: 7, difficulty: "expert" },
+  ];
+
+  for (const bracket of brackets) {
+    const result = generateDailyPuzzle(
+      puzzleKey,
+      bracket.gridSize,
+      bracket.difficulty,
+      DIFFICULTY_CONFIG,
+      DAILY_GENERATOR_VERSION,
+    );
+    const repeated = generateDailyPuzzle(
+      puzzleKey,
+      bracket.gridSize,
+      bracket.difficulty,
+      DIFFICULTY_CONFIG,
+      DAILY_GENERATOR_VERSION,
+    );
+    const band = getDailyMinMoveBand(bracket.gridSize, bracket.difficulty);
+
+    assert.deepEqual(result, repeated);
+    assert.equal(result.calibrationMatched, true);
+    assert.equal(result.fallbackReason, undefined);
+    assert.ok(result.calibrationAttempt >= 1);
+    assert.ok(isMinMovesInBand(result.minMoves, band));
+    assert.deepEqual(result.solution, solveBoard(result.board, bracket.gridSize).moveIndexes);
+    assert.equal(
+      result.canonicalIdentity,
+      serializeDailyIdentity({
+        puzzleKey,
+        ...bracket,
+        generatorVersion: DAILY_GENERATOR_VERSION,
+      }),
+    );
+    assert.match(result.puzzleSeed, /^darkenn-daily-v2:/);
+  }
+});
+
+test("daily-v2 fixture outputs do not reuse daily-v1 boards", () => {
+  const fixture = fixtureDocument.fixtures[2];
+  const v1 = generate(fixture);
+  const v2 = generateDailyPuzzle(
+    fixture.puzzleKey,
+    fixture.gridSize,
+    fixture.difficulty,
+    DIFFICULTY_CONFIG,
+    DAILY_GENERATOR_VERSION,
+  );
+
+  assert.notEqual(v2.puzzleHash, v1.puzzleHash);
+  assert.notDeepEqual(v2.board, v1.board);
+  assert.equal(v2.canonicalIdentity.endsWith("|daily-v2"), true);
 });

@@ -3,9 +3,18 @@ import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
+import {
+  getBandDistance,
+  getDailyCalibrationAttemptLimit,
+  getDailyMinMoveBand,
+  getDailySourceMoveTarget,
+  getPuzzleHardness,
+  isMinMovesInBand,
+} from "./dailyDifficulty.js";
 import { getPuzzleMoveCount } from "./puzzleGenerator.js";
 
-export const DAILY_GENERATOR_VERSION = "daily-v1";
+export const DAILY_GENERATOR_V1 = "daily-v1";
+export const DAILY_GENERATOR_VERSION = "daily-v2";
 
 // Canonical identity shared by diagnostics, fixtures, storage, and the future
 // server port. It is intentionally separate from daily-v1's legacy seed input.
@@ -24,20 +33,25 @@ export function serializeDailyIdentity({
   ].join("|");
 }
 
-// daily-v1 must retain this exact seed text forever. Changing it would create a
-// different official puzzle and therefore requires a new generator version.
 export function getDailySeedInput({
   puzzleKey,
   gridSize,
   difficulty,
-  generatorVersion = DAILY_GENERATOR_VERSION,
+  generatorVersion = DAILY_GENERATOR_V1,
+  attemptIndex = null,
 }) {
-  return [
+  const fields = [
     `darkenn-${String(generatorVersion)}`,
     String(puzzleKey),
     Number(gridSize),
     String(difficulty),
-  ].join(":");
+  ];
+
+  if (generatorVersion !== DAILY_GENERATOR_V1 && attemptIndex !== null) {
+    fields.push(Number(attemptIndex));
+  }
+
+  return fields.join(":");
 }
 
 // Dependency-free unsigned 32-bit djb2 hash. This is deterministic diagnostics
@@ -122,10 +136,34 @@ export function generateDailyPuzzle(
   difficultyConfig,
   generatorVersion = DAILY_GENERATOR_VERSION,
 ) {
-  if (generatorVersion !== DAILY_GENERATOR_VERSION) {
-    throw new Error(`Unsupported Daily generator version: ${generatorVersion}`);
+  if (generatorVersion === DAILY_GENERATOR_V1) {
+    return generateDailyV1Puzzle(
+      puzzleKey,
+      gridSize,
+      difficulty,
+      difficultyConfig,
+    );
   }
 
+  if (generatorVersion === DAILY_GENERATOR_VERSION) {
+    return generateDailyV2Puzzle({
+      puzzleKey,
+      gridSize,
+      difficulty,
+      difficultyConfig,
+    });
+  }
+
+  throw new Error(`Unsupported Daily generator version: ${generatorVersion}`);
+}
+
+function generateDailyV1Puzzle(
+  puzzleKey,
+  gridSize,
+  difficulty,
+  difficultyConfig,
+) {
+  const generatorVersion = DAILY_GENERATOR_V1;
   const identity = {
     puzzleKey,
     gridSize,
@@ -165,11 +203,91 @@ export function generateDailyPuzzle(
   return buildPuzzleResult(identity, board, appliedMoves);
 }
 
-function buildPuzzleResult(identity, board, appliedMoves) {
+function generateDailyV2Puzzle({
+  puzzleKey,
+  gridSize,
+  difficulty,
+  difficultyConfig,
+  maxAttempts = getDailyCalibrationAttemptLimit(gridSize, difficulty),
+}) {
+  const generatorVersion = DAILY_GENERATOR_VERSION;
+  const identity = {
+    puzzleKey,
+    gridSize,
+    difficulty,
+    generatorVersion,
+  };
+  const band = getDailyMinMoveBand(gridSize, difficulty);
+
+  if (!band) {
+    throw new Error(`Unsupported Daily v2 bracket: ${gridSize} ${difficulty}`);
+  }
+
+  const moveCount = getDailySourceMoveTarget(gridSize, difficulty) ?? getPuzzleMoveCount(
+    gridSize,
+    difficulty,
+    difficultyConfig,
+  );
+  let closestCandidate = null;
+
+  for (let attemptIndex = 0; attemptIndex < maxAttempts; attemptIndex += 1) {
+    const seedInput = getDailySeedInput({ ...identity, attemptIndex });
+    const random = createSeededRandom(hashString32(seedInput));
+    const appliedMoves = pickUniqueRandomIndexes(
+      moveCount,
+      gridSize,
+      random,
+    );
+    const board = applyMovesToSolvedBoard(gridSize, appliedMoves);
+
+    const hardness = getPuzzleHardness(board, gridSize);
+
+    if (!hardness.isSolvable || isBoardSolved(board)) {
+      continue;
+    }
+
+    const candidate = buildPuzzleResult(identity, board, appliedMoves, {
+      minMoves: hardness.minMoves,
+      solution: hardness.minSolution,
+      calibrationMatched: isMinMovesInBand(hardness.minMoves, band),
+      calibrationAttempt: attemptIndex + 1,
+      puzzleSeed: seedInput,
+    });
+    const distance = getBandDistance(hardness.minMoves, band);
+
+    if (
+      !closestCandidate ||
+      distance < closestCandidate.bandDistance ||
+      (
+        distance === closestCandidate.bandDistance &&
+        candidate.minMoves > closestCandidate.result.minMoves
+      )
+    ) {
+      closestCandidate = { result: candidate, bandDistance: distance };
+    }
+
+    if (candidate.calibrationMatched) {
+      return candidate;
+    }
+  }
+
+  if (!closestCandidate) {
+    throw new Error("Daily v2 calibration could not produce a solvable puzzle");
+  }
+
+  return {
+    ...closestCandidate.result,
+    calibrationMatched: false,
+    fallbackReason: "closest_min_moves",
+  };
+}
+
+function buildPuzzleResult(identity, board, appliedMoves, metadata = {}) {
   return {
     board,
     appliedMoves,
     puzzleHash: createPuzzleHash(board),
     canonicalIdentity: serializeDailyIdentity(identity),
+    ...metadata,
   };
 }
