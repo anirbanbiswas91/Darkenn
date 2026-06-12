@@ -61,7 +61,7 @@ function createRow(row) {
   const tr = document.createElement("tr");
 
   tr.append(
-    createCell(row.rankPosition == null ? "-" : `#${row.rankPosition}`, "rank-cell"),
+    createCell(row.rankPosition == null ? "-" : String(row.rankPosition), "rank-cell"),
     createCell(row.nickname ?? "Unknown", "player-cell"),
     createCell(formatDate(row.puzzleKey), "date-cell"),
     createCell(formatGrid(row.gridSize), "grid-cell"),

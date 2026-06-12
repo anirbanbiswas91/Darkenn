@@ -419,7 +419,7 @@ export function renderDailySubmissionPanel(state) {
     dailySubmitNicknameElement.textContent = result.nickname ?? "-";
     dailySubmitRankElement.textContent = result.rankPosition == null
       ? "-"
-      : `#${result.rankPosition}`;
+      : String(result.rankPosition);
     dailySubmitMovesElement.textContent = String(result.moves ?? "-");
     dailySubmitTimeElement.textContent = Number.isInteger(result.timeMs)
       ? formatTimeMs(result.timeMs)
@@ -551,7 +551,7 @@ function createLeaderboardPreviewRow(row, index) {
 
   const rank = document.createElement("span");
   rank.className = "lb-rank";
-  rank.textContent = `#${row.rankPosition ?? index + 1}`;
+  rank.textContent = String(row.rankPosition ?? index + 1);
 
   const player = document.createElement("span");
   player.className = "lb-player";

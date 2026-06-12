@@ -58,7 +58,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=mvp-leaderboard-r3";
+} from "./ui.js?v=mvp-leaderboard-r5";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
 import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";

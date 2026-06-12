@@ -1613,6 +1613,7 @@ body.is-solving-transition::after {
 }
 
 .daily-submit-panel {
+  position: relative;
   margin: 0 0 14px;
   padding: 16px 18px;
   border: 1px solid rgba(201, 168, 76, 0.18);
@@ -1624,6 +1625,10 @@ body.is-solving-transition::after {
 
 .daily-submit-panel[hidden] {
   display: none;
+}
+
+.daily-submit-panel[data-status="retryable-error"] {
+  padding-right: 58px;
 }
 
 .daily-submit-eyebrow {
@@ -1694,9 +1699,49 @@ body.is-solving-transition::after {
 }
 
 .daily-submit-retry {
-  width: 100%;
-  min-height: 42px;
-  margin-top: 14px;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  color: #f0c36a;
+  border: 1px solid rgba(240, 195, 106, 0.36);
+  border-radius: 999px;
+  background:
+    linear-gradient(145deg, rgba(255, 251, 238, 0.09), rgba(201, 168, 76, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+
+.daily-submit-retry[hidden] {
+  display: none !important;
+}
+
+.daily-submit-retry svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.daily-submit-retry:hover,
+.daily-submit-retry:focus-visible {
+  color: #f6d583;
+  border-color: rgba(246, 213, 131, 0.58);
+  transform: translateY(-1px);
+}
+
+.daily-submit-retry:focus-visible {
+  outline: 2px solid rgba(246, 213, 131, 0.42);
+  outline-offset: 3px;
 }
 
 .modal-actions {
