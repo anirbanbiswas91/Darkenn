@@ -37,8 +37,8 @@ test("Global Leaderboard page has the MVP table and Back to Game controls", () =
   assert.match(leaderboardSource, /Score rewards harder boards, fewer moves, and faster solves\./);
   assert.match(leaderboardSource, /Global Leaderboard/);
   assert.doesNotMatch(leaderboardSource, /<p class="eyebrow">Global Leaderboard<\/p>/);
-  assert.match(leaderboardSource, /Ranked by official score\./);
-  assert.match(leaderboardSource, /Daily Challenge scores only\./);
+  assert.match(leaderboardSource, /Ranked by official score\. <span>Daily Challenge scores only\.<\/span>/);
+  assert.doesNotMatch(leaderboardSource, /leaderboard-page-helper/);
   assert.match(leaderboardSource, /Back to Game/);
 
   const columnOrder = [

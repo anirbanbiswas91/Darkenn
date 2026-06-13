@@ -646,13 +646,14 @@ button:focus-visible,
 }
 
 .leaderboard-page-lotus {
-  width: clamp(84px, 12vw, 144px);
-  aspect-ratio: 1;
-  margin-bottom: 4px;
+  width: clamp(150px, 18vw, 240px);
+  height: clamp(46px, 5.8vw, 76px);
+  margin: 0 0 5px;
+  padding: 5px 0;
   background-image: var(--art-lotus-ornament);
   background-repeat: no-repeat;
   background-position: center;
-  background-size: contain;
+  background-size: 112% auto;
   opacity: 0.72;
   pointer-events: none;
 }
@@ -671,6 +672,12 @@ button:focus-visible,
   color: var(--sage-dark);
   font-size: clamp(0.92rem, 1.5vw, 1.08rem);
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.leaderboard-page-subtitle span {
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .leaderboard-page-helper {
@@ -844,6 +851,17 @@ button:focus-visible,
     padding-top: 22px;
   }
 
+  .leaderboard-page-lotus {
+    width: clamp(126px, 46vw, 180px);
+    height: clamp(40px, 14vw, 58px);
+  }
+
+  .leaderboard-page-subtitle {
+    max-width: min(34ch, 100%);
+    line-height: 1.45;
+    white-space: normal;
+  }
+
   .leaderboard-table-card {
     padding: 10px;
     border-radius: 22px;
@@ -949,11 +967,8 @@ button:focus-visible,
 }
 
 .option-grid--difficulty {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.option-grid--difficulty .option-button:last-child {
-  grid-column: 2;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 0.9vw, 12px);
 }
 
 .option-button {
@@ -3403,11 +3418,12 @@ body.is-solving-transition::after {
 
 .daily-profile-form p {
   margin: 0;
-  max-width: 30ch;
+  max-width: min(38ch, 100%);
   color: rgba(245, 240, 232, 0.62);
   font-family: var(--font-ui);
   font-size: 0.68rem;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .daily-profile-error {
@@ -3500,5 +3516,10 @@ body.is-solving-transition::after {
 
   .daily-overlay-copy {
     font-size: 0.72rem;
+  }
+
+  .daily-profile-form p {
+    max-width: 30ch;
+    white-space: normal;
   }
 }

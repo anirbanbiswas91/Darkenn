@@ -249,6 +249,8 @@ uses a standalone `leaderboard.html` page instead of a modal.
 - `src/leaderboardService.js` reads only the safe `public.daily_leaderboard` view.
 - Public reads do not require sign-in.
 - Rows show rank, leaderboard name, date, grid, difficulty, moves, precise time, and score.
+- Country display is intentionally deferred; the current browser/Supabase flow has no trustworthy
+  country source, so any future country column needs a dedicated privacy-aware data-source sprint.
 - MVP sorting is score descending, then moves ascending, then time ascending, then accepted timestamp.
 - Official Daily score submission remains wired through `submit-daily-score` after an eligible Daily solve.
 - Sprint 4a adds the `players` profile migration.
