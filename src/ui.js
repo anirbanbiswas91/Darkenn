@@ -436,7 +436,7 @@ export function hideWinModal() {
 }
 
 export function bindModalHandlers(handlers) {
-  modalNewPuzzleButton.addEventListener("click", handlers.onClose);
+  modalNewPuzzleButton.addEventListener("click", handlers.onNewPuzzle);
   if (handlers.onShare) modalShareButton.addEventListener("click", handlers.onShare);
   if (handlers.onRetryDailySubmit) {
     dailySubmitRetryButton?.addEventListener("click", handlers.onRetryDailySubmit);

@@ -46,8 +46,8 @@ test("Win modal exposes a retry-only surface for retryable submission errors", (
   assert.match(mainSource, /bindModalHandlers/);
 });
 
-test("Win modal returns to the completed game instead of starting a new puzzle", () => {
+test("Win modal primary action is relabeled but keeps the new-puzzle flow", () => {
   assert.match(indexSource, /id="modal-new-puzzle">Back to Game<\/button>/);
-  assert.match(uiSource, /modalNewPuzzleButton\.addEventListener\("click", handlers\.onClose\)/);
-  assert.match(mainSource, /onClose:\s*\(\) => \{[\s\S]*hideWinModal\(\);[\s\S]*resetInkTransition\(\);[\s\S]*\}/);
+  assert.match(uiSource, /modalNewPuzzleButton\.addEventListener\("click", handlers\.onNewPuzzle\)/);
+  assert.match(mainSource, /onNewPuzzle:\s*\(\) => \{[\s\S]*hideWinModal\(\);[\s\S]*startNewPuzzle\(\);[\s\S]*renderGame\(\);[\s\S]*\}/);
 });

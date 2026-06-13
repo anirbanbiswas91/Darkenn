@@ -968,14 +968,18 @@ button:focus-visible,
 }
 
 .option-grid--difficulty {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 0.9vw, 12px);
+  grid-template-columns:
+    minmax(52px, 0.9fr)
+    minmax(68px, 1.12fr)
+    minmax(54px, 0.92fr)
+    minmax(66px, 1.1fr);
+  gap: clamp(9px, 0.95vw, 13px);
 }
 
 .option-grid--difficulty .option-button {
-  padding-inline: clamp(2px, 0.42vw, 6px);
-  font-size: clamp(0.56rem, 0.6vw, 0.72rem);
-  letter-spacing: 0.02em;
+  padding-inline: clamp(5px, 0.55vw, 8px);
+  font-size: clamp(0.66rem, 0.7vw, 0.78rem);
+  letter-spacing: 0.025em;
 }
 
 .option-button {
