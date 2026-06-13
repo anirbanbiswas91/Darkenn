@@ -1018,6 +1018,7 @@ function wireModalButtons() {
   bindModalHandlers({
     onClose: () => {
       hideWinModal();
+      resetInkTransition();
     },
     onNewPuzzle: () => {
       hideWinModal();

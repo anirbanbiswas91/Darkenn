@@ -49,4 +49,5 @@ test("Win modal exposes a retry-only surface for retryable submission errors", (
 test("Win modal returns to the completed game instead of starting a new puzzle", () => {
   assert.match(indexSource, /id="modal-new-puzzle">Back to Game<\/button>/);
   assert.match(uiSource, /modalNewPuzzleButton\.addEventListener\("click", handlers\.onClose\)/);
+  assert.match(mainSource, /onClose:\s*\(\) => \{[\s\S]*hideWinModal\(\);[\s\S]*resetInkTransition\(\);[\s\S]*\}/);
 });
