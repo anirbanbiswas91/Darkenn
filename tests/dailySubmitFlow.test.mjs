@@ -8,6 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const mainSource = readFileSync(resolve(__dirname, "../src/main.js"), "utf8");
 const stateSource = readFileSync(resolve(__dirname, "../src/state.js"), "utf8");
 const indexSource = readFileSync(resolve(__dirname, "../index.html"), "utf8");
+const uiSource = readFileSync(resolve(__dirname, "../src/ui.js"), "utf8");
 
 test("Daily submit flow uses the verified submission service, not legacy score scaffolding", () => {
   assert.match(mainSource, /createDailyScoreSubmissionService/);
@@ -43,4 +44,9 @@ test("Win modal exposes a retry-only surface for retryable submission errors", (
   assert.doesNotMatch(indexSource, />Rank</);
   assert.match(mainSource, /onRetryDailySubmit/);
   assert.match(mainSource, /bindModalHandlers/);
+});
+
+test("Win modal returns to the completed game instead of starting a new puzzle", () => {
+  assert.match(indexSource, /id="modal-new-puzzle">Back to Game<\/button>/);
+  assert.match(uiSource, /modalNewPuzzleButton\.addEventListener\("click", handlers\.onClose\)/);
 });

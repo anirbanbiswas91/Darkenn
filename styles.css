@@ -50,6 +50,7 @@
   --art-lotus-ornament: url("./assets/theme-zen/art/lotus-ornament.webp");
   --art-brand-top-ring: url("./assets/theme-zen/art/brand-top-ring.webp");
   --art-paper-grain: url("./assets/theme-zen/art/paper-grain-overlay.webp");
+  --art-stats-heading-icon: url("./assets/theme-zen/art/stats-heading-icon.png");
 }
 
 * {
@@ -646,14 +647,14 @@ button:focus-visible,
 }
 
 .leaderboard-page-lotus {
-  width: clamp(150px, 18vw, 240px);
-  height: clamp(46px, 5.8vw, 76px);
-  margin: 0 0 5px;
+  width: clamp(140px, 17vw, 220px);
+  height: clamp(78px, 8.6vw, 112px);
+  margin: 0 0 -6px;
   padding: 5px 0;
   background-image: var(--art-lotus-ornament);
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 112% auto;
+  background-size: contain;
   opacity: 0.72;
   pointer-events: none;
 }
@@ -852,8 +853,8 @@ button:focus-visible,
   }
 
   .leaderboard-page-lotus {
-    width: clamp(126px, 46vw, 180px);
-    height: clamp(40px, 14vw, 58px);
+    width: clamp(120px, 40vw, 170px);
+    height: clamp(66px, 22vw, 90px);
   }
 
   .leaderboard-page-subtitle {
@@ -971,13 +972,19 @@ button:focus-visible,
   gap: clamp(8px, 0.9vw, 12px);
 }
 
+.option-grid--difficulty .option-button {
+  padding-inline: clamp(2px, 0.42vw, 6px);
+  font-size: clamp(0.56rem, 0.6vw, 0.72rem);
+  letter-spacing: 0.02em;
+}
+
 .option-button {
   min-width: 0;
   min-height: var(--option-button-height);
-  padding: 0 clamp(6px, 0.85vw, 10px);
+  padding: 0 clamp(4px, 0.62vw, 8px);
   overflow: hidden;
-  font-size: clamp(0.74rem, 0.78vw, 0.82rem);
-  letter-spacing: 0.06em;
+  font-size: clamp(0.64rem, 0.68vw, 0.78rem);
+  letter-spacing: 0.035em;
   line-height: 1;
   text-overflow: clip;
   white-space: nowrap;
@@ -1268,13 +1275,11 @@ button:focus-visible,
 
 .stats-icon::before {
   content: "";
-  width: 16px;
-  height: 16px;
-  background:
-    linear-gradient(135deg, transparent 0 45%, currentColor 46% 54%, transparent 55%),
-    radial-gradient(circle at 22% 72%, currentColor 0 2px, transparent 2.5px),
-    radial-gradient(circle at 50% 44%, currentColor 0 2px, transparent 2.5px),
-    radial-gradient(circle at 77% 24%, currentColor 0 2px, transparent 2.5px);
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--art-stats-heading-icon) center / 150% 150% no-repeat;
+  mask: var(--art-stats-heading-icon) center / 150% 150% no-repeat;
 }
 
 .decor-sprig::before {
