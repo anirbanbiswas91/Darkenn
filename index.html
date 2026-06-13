@@ -31,7 +31,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=about-title-r1-20260610">
+  <link rel="stylesheet" href="styles.css?v=launch-polish-r2">
 </head>
 <body>
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -65,16 +65,22 @@
           </section>
         </div>
 
-        <section class="panel-block panel-block--leaderboard panel-block--last">
-          <h2>
+        <section class="panel-block panel-block--leaderboard panel-block--last leaderboard-card">
+          <h2 class="leaderboard-context" id="leaderboard-context">Hall of Calm</h2>
+          <div class="leaderboard-preview" aria-label="Top five all-time Global Leaderboard scores">
+            <div class="leaderboard-preview-header" aria-hidden="true">
+              <span>#</span>
+              <span>Player</span>
+              <span>Score</span>
+            </div>
+            <ol class="leaderboard-list" id="leaderboard-list" aria-live="polite" aria-label="Top five all-time players">
+              <li class="leaderboard-placeholder">Loading rankings.</li>
+            </ol>
+          </div>
+          <a class="leaderboard-trigger" id="leaderboard-trigger" href="leaderboard.html">
             <span class="section-icon trophy-icon" aria-hidden="true"></span>
             Global Leaderboard
-            <span class="lb-soon-badge" aria-label="Launching soon">SOON</span>
-          </h2>
-          <p class="leaderboard-context" id="leaderboard-context">3×3 · EASY</p>
-          <p class="lb-microcopy">Verified rankings launching soon.</p>
-          <ol class="leaderboard-list" id="leaderboard-list" aria-live="polite" aria-label="Leaderboard preview">
-          </ol>
+          </a>
         </section>
       </aside>
 
@@ -90,6 +96,48 @@
         </div>
 
         <div class="board-frame">
+          <div class="daily-overlay" id="daily-overlay" hidden>
+            <div class="daily-overlay-inner">
+              <div class="daily-overlay-ring" aria-hidden="true"></div>
+              <h2 class="daily-overlay-title">Daily Challenge</h2>
+              <p class="daily-overlay-copy">Hidden until you start. Timer begins on reveal. Hints are disabled for leaderboard fairness. Daily begins at 4&times;4 Medium and above.</p>
+              <p class="daily-overlay-auth" id="daily-overlay-auth" hidden></p>
+              <div class="daily-auth-options" id="daily-auth-options" hidden>
+                <div class="google-signin-button" id="google-signin-button" aria-label="Sign in with Google"></div>
+                <button class="daily-provider-btn daily-provider-btn--twitch" type="button" id="twitch-signin-btn">
+                  <svg class="twitch-provider-mark" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                    <path d="M5.1 3.2h15.2v10.6l-4.1 4.1h-3.7l-2.2 2.9H7.4v-2.9H3.8V6.2l1.3-3Z"></path>
+                    <path d="M7.2 5.2v9.9h3v2.1l2-2.1h3.1l2.9-2.9v-7H7.2Z" class="twitch-provider-cutout"></path>
+                    <path d="M11.2 7.9h1.7v4.5h-1.7V7.9Zm4.1 0H17v4.5h-1.7V7.9Z"></path>
+                  </svg>
+                  <span class="twitch-provider-copy">
+                    <span>Sign in with</span>
+                    <span class="twitch-wordmark">twitch</span>
+                  </span>
+                </button>
+              </div>
+              <form class="daily-profile-form" id="daily-profile-form" hidden>
+                <input
+                  id="leaderboard-name-input"
+                  name="nickname"
+                  type="text"
+                  inputmode="latin"
+                  autocomplete="username"
+                  minlength="4"
+                  maxlength="15"
+                  pattern="[A-Za-z0-9]{4,15}"
+                  placeholder="DarkennName"
+                  aria-label="Leaderboard name"
+                  aria-describedby="leaderboard-name-help"
+                >
+                <p id="leaderboard-name-help">4-15 letters or numbers. No symbols or space.</p>
+                <p class="daily-profile-error" id="daily-profile-error" role="alert" hidden></p>
+                <button class="daily-provider-btn" type="submit">Save leaderboard name</button>
+              </form>
+              <p class="daily-overlay-result" id="daily-overlay-result" hidden></p>
+              <button class="daily-start-btn" type="button" id="start-challenge-btn">Start Challenge</button>
+            </div>
+          </div>
           <div id="board" class="board-placeholder" aria-live="polite" hidden>
             <span>Board ready</span>
           </div>
@@ -98,7 +146,7 @@
         <nav class="quick-actions" aria-label="Quick actions">
           <button class="primary-button" type="button" data-action="new-puzzle">
             <span class="button-icon" aria-hidden="true">+</span>
-            New Puzzle
+            <span class="action-label">New Puzzle</span>
           </button>
           <button class="ghost-button" type="button" data-action="reset">
             <span class="button-icon" aria-hidden="true">&#8634;</span>
@@ -110,8 +158,16 @@
           </button>
         </nav>
 
-        <p class="board-caption">With each move, bring calm to the dark.</p>
-        <div class="decor-lotus" aria-hidden="true"></div>
+        <div class="lotus-container is-shifted" id="lotus-container" hidden>
+          <div class="lotus-ornament" id="lotus-ornament" aria-hidden="true">
+            <span class="decor-lotus" aria-hidden="true"></span>
+          </div>
+          <div class="lotus-mode-control" id="lotus-mode-control" role="group" aria-label="Game mode" data-selected="left">
+            <div class="toggle-slider" aria-hidden="true"></div>
+            <button class="lotus-mode-option" type="button" id="mode-option-1" aria-pressed="true">Casual Mode</button>
+            <button class="lotus-mode-option" type="button" id="mode-option-2" aria-pressed="false">Daily Challenge</button>
+          </div>
+        </div>
       </section>
 
       <aside class="info-panel" aria-label="Game information">
@@ -123,7 +179,7 @@
           <div class="action-stack">
             <button class="primary-button" type="button" data-action="new-puzzle">
               <span class="button-icon" aria-hidden="true">+</span>
-              New Puzzle
+              <span class="action-label">New Puzzle</span>
             </button>
             <button class="ghost-button" type="button" data-action="reset">
               <span class="button-icon" aria-hidden="true">&#8634;</span>
@@ -209,9 +265,59 @@
 
       <div class="modal-lotus-divider" aria-hidden="true"></div>
 
+      <div class="daily-submit-panel" id="daily-submit-panel" aria-live="polite" hidden>
+        <p class="daily-submit-eyebrow" id="daily-submit-status">Daily leaderboard</p>
+        <p class="daily-submit-message" id="daily-submit-message">Submitting official result.</p>
+        <div class="daily-submit-result" id="daily-submit-result" hidden>
+          <div>
+            <span>Name</span>
+            <strong id="daily-submit-nickname">-</strong>
+          </div>
+          <div>
+            <span>Moves</span>
+            <strong id="daily-submit-moves">-</strong>
+          </div>
+          <div>
+            <span>Time</span>
+            <strong id="daily-submit-time">-</strong>
+          </div>
+          <div class="daily-submit-score">
+            <span>Score</span>
+            <strong id="daily-submit-score">-</strong>
+          </div>
+        </div>
+        <button class="daily-submit-retry" type="button" id="daily-submit-retry" aria-label="Retry submission" title="Retry submission" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+            <path d="M20 11a8 8 0 0 0-14.7-4.4L3 9" />
+            <path d="M3 4v5h5" />
+            <path d="M4 13a8 8 0 0 0 14.7 4.4L21 15" />
+            <path d="M21 20v-5h-5" />
+          </svg>
+        </button>
+      </div>
+
       <div class="modal-actions">
-        <button class="primary-button" type="button" id="modal-new-puzzle">New Puzzle</button>
+        <button class="primary-button" type="button" id="modal-new-puzzle">Back to Game</button>
         <button class="ghost-button" type="button" id="modal-share">Share</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="forfeit-modal" aria-hidden="true">
+    <section class="win-modal forfeit-modal" role="dialog" aria-modal="true" aria-labelledby="forfeit-modal-title">
+      <div class="modal-ornament" aria-hidden="true"></div>
+
+      <div class="modal-copy">
+        <p class="eyebrow">Daily Challenge</p>
+        <h2 id="forfeit-modal-title">Daily attempt in progress</h2>
+        <p>Forfeiting ends today&rsquo;s leaderboard-eligible run.</p>
+      </div>
+
+      <div class="modal-lotus-divider" aria-hidden="true"></div>
+
+      <div class="modal-actions">
+        <button class="primary-button" type="button" id="forfeit-continue-btn">Continue Challenge</button>
+        <button class="ghost-button daily-forfeit-action" type="button" id="forfeit-confirm-btn">Forfeit Daily</button>
       </div>
     </section>
   </div>
@@ -294,8 +400,8 @@
 
         <section>
           <h3>Daily leaderboard</h3>
-          <p>Daily rankings prioritize fewer moves first, with faster completion time used to break ties.</p>
-          <p>Every grid size and difficulty from 4&times;4 upward has its own separate daily leaderboard.</p>
+          <p>Daily rankings use the official server-computed score first, with moves and time as tie-breakers.</p>
+          <p>The MVP Global Leaderboard combines official Daily Challenge scores into one table.</p>
         </section>
 
         <section>
@@ -343,6 +449,14 @@
         <button class="ritual-menu-action" type="button" data-ritual-action="first-light">
           First Light Tutorial
         </button>
+        <div class="ritual-menu-account">
+          <p class="ritual-menu-account-status" id="ritual-account-status">
+            Checking account
+          </p>
+          <button class="ritual-menu-action" type="button" data-ritual-action="account">
+            Checking account
+          </button>
+        </div>
       </div>
     </div>
 
@@ -352,6 +466,6 @@
     </button>
   </div>
 
-  <script type="module" src="src/main.js?v=ritual-menu-r1-20260610"></script>
+  <script type="module" src="src/main.js?v=launch-polish-r2"></script>
 </body>
 </html>

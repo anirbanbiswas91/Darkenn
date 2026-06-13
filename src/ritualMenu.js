@@ -6,12 +6,18 @@ const FOCUSABLE_SELECTOR = [
 
 export function createRitualMenu({
   isLocked,
+  getAuthState,
   onReplayFirstLight,
+  onContinueWithGoogle,
+  onSignOut,
+  onAuthUnavailable,
   onBlocked,
 }) {
   const trigger = document.querySelector("#ritual-menu-button");
   const popover = document.querySelector("#ritual-menu-popover");
   const actions = Array.from(document.querySelectorAll("[data-ritual-action]"));
+  const accountStatus = document.querySelector("#ritual-account-status");
+  const accountAction = document.querySelector('[data-ritual-action="account"]');
   const aboutModal = document.querySelector("#about-darkenn-modal");
   const aboutDialog = aboutModal?.querySelector(".about-darkenn-dialog");
   const aboutClose = document.querySelector("#about-darkenn-close");
@@ -32,9 +38,32 @@ export function createRitualMenu({
   function sync() {
     const menuLocked = locked();
     actions.forEach((action) => {
-      action.classList.toggle("is-disabled", menuLocked);
-      action.setAttribute("aria-disabled", String(menuLocked));
+      const authStatus = getAuthState?.().status ?? "unavailable";
+      const authUnavailable =
+        action === accountAction &&
+        (authStatus === "loading" || authStatus === "unavailable");
+      const disabled = menuLocked || authUnavailable;
+      action.classList.toggle("is-disabled", disabled);
+      action.setAttribute("aria-disabled", String(disabled));
     });
+
+    const authState = getAuthState?.() ?? { status: "unavailable" };
+    if (accountStatus) {
+      accountStatus.textContent = {
+        "signed-in": "Account connected",
+        "signed-out": "No account connected",
+        error: "Account sign-in needs attention",
+        loading: "Checking account",
+        unavailable: "Account sign-in unavailable",
+      }[authState.status] ?? "Account sign-in unavailable";
+    }
+    if (accountAction) {
+      accountAction.textContent = authState.status === "signed-in"
+        ? "Sign out"
+        : authState.status === "loading"
+          ? "Checking account"
+          : "Sign in from Daily";
+    }
   }
 
   function openMenu() {
@@ -99,6 +128,18 @@ export function createRitualMenu({
 
     if (action === "first-light") {
       onReplayFirstLight?.();
+      return;
+    }
+
+    if (action === "account") {
+      const authState = getAuthState?.() ?? { status: "unavailable" };
+      if (authState.status === "signed-in") {
+        onSignOut?.();
+      } else if (authState.status === "signed-out" || authState.status === "error") {
+        onContinueWithGoogle?.();
+      } else {
+        onAuthUnavailable?.();
+      }
     }
   }
 

@@ -15,7 +15,7 @@ DOM, store library, or build step — just functions and a hand-rolled render ca
 index.html ──► src/main.js (orchestrator)
                  │
    pure logic ───┼─ board.js · puzzleGenerator.js · solver.js · state.js · storage.js · timer.js
-   side effects ─┼─ ui.js (render/DOM) · onboarding.js (own DOM) · sound.js · inkTransition.js
+   side effects ─┼─ ui.js · onboarding.js · sound.js · inkTransition.js · authSession.js
    dormant ──────┴─ scoreSubmission.js · supabase.js · confetti.js
 ```
 
@@ -55,10 +55,13 @@ patches classes/aria in place and runs WAAPI bounce animations for the changed c
 | `state.js` | `createInitialState` | The whole in-memory state shape |
 | `storage.js` | `loadLocalStats`, `saveLocalStats`, `updateStatsAfterSolve`, `getStatsKey`, `resetLocalStats` | Personal bests per `gridSize-difficulty`; all reads/writes guarded so storage failure never breaks play; hint runs don't set bests |
 | `timer.js` | `createTimer`, `formatTime` | `setInterval` seconds timer; DOM-free |
-| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Caches DOM refs at module load; owns the skeleton leaderboard + on-tap bounce |
+| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Caches DOM refs at module load; owns core game rendering and on-tap bounce |
 | `onboarding.js` | `createOnboarding` | Self-contained tutorial: own `#onboarding-root` DOM, own 3×3 board, own phase machine (`intro → firstTap → solve → complete`). Never mutates real game state |
 | `sound.js` | `playSound`, `isSoundEnabled`, `toggleSound`, `setSoundEnabled`, `initSounds` | All audio config in one place; lazy `Audio` creation; clones the tile sound for rapid replays |
 | `inkTransition.js` | `playInkTransition`, `resetInkTransition` | Win bloom; SVG-filter version + GPU-cheap mobile variant |
+| `authConfig.js` | Supabase URL, public-key placeholder, redirect allowlist | No secrets; exact preview origins only |
+| `authIntent.js` | Safe OAuth intent storage and path validation | Stores bracket intent only; never board/attempt/eligibility |
+| `authSession.js` | Supabase PKCE session lifecycle | Dynamically loads pinned `@supabase/supabase-js@2.108.1` |
 | `main.js` | — (entry) | Wires buttons, input, render, lifecycle, share, panel-height sync, onboarding handoff |
 
 ## 4. Puzzle generation & solving
@@ -117,19 +120,33 @@ and start the ms timer → hints/solver disabled → on solve, freeze, assemble 
 
 ## D2. Deterministic generation
 
-Replace `Math.random()` for Daily with a **seeded PRNG** keyed on
-`darkenn-${generator_version}:${puzzle_key}:${grid_size}:${difficulty}` (e.g. a small mulberry32/xmur3
-hash→PRNG, ~10 lines, no dependency). The same seed must produce the same board in browser and in the
-Edge Function (share the function or port it 1:1). Casual keeps unseeded random. Add `generator_version`
-(`'daily-v1'`).
+Daily uses the canonical identity
+`daily|YYYY-MM-DD|grid|difficulty|daily-v1`. To preserve the original output, the frozen `daily-v1`
+PRNG seed input remains
+`darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficulty}`. The browser uses dependency-free unsigned
+32-bit `djb2` and exact `mulberry32` arithmetic. Casual keeps unseeded random.
+
+`tests/fixtures/daily-v1.json` freezes exact boards, ordered source moves, and diagnostic hashes for
+representative 4x4 through 7x7 brackets. The future Edge Function must pass every fixture under the
+rules in `Daily_Generator_Server_Port_Contract.md`. Any algorithm change requires a new generator
+version rather than editing `daily-v1`.
 
 ## D3. Millisecond timer + move sequence
 
-Refactor the timer to track `performance.now()` deltas and expose `time_ms`; keep `formatTime` for
-display, add a `42.37s`-style formatter. Daily timer starts on reveal and cannot double-start. Record
-every clicked index into `moveSequence` for replay.
+The timer tracks `performance.now()` deltas and exposes `time_ms`; `Date.now()` is audit metadata
+only. Casual starts on the first valid tile click. Daily starts only after reveal commitment. Solve
+and forfeit stop and sample the timer before visual transitions. Duplicate starts cannot create
+multiple intervals.
+
+Every Daily index is validated before board mutation. `moves` derives from the ordered
+`moveSequence`, so `moves === moveSequence.length` is an invariant.
 
 ## D4. Completion payload (still no backend)
+
+`src/dailyCompletion.js` validates the local solved run and serializes the future snake_case network
+DTO. The DTO contains only mode, Daily identity, ordered moves, elapsed milliseconds, and a
+server-issued attempt ID. It excludes client score, rank, minimum moves, solved state, eligibility,
+and assistance flags. See `Daily_Completion_Transport_Contract.md`.
 
 On a clean Daily win, build and (for now) log/store locally:
 
@@ -140,20 +157,33 @@ On a clean Daily win, build and (for now) log/store locally:
 }
 ```
 
-Persist Daily completion locally under `darkenn:daily:v1:<date>:<grid>:<difficulty>`. MVP choice:
-allow multiple local attempts, submit only the best clean run later.
+Persist reveal consumption, attempt status, and local bests under:
+
+```text
+darkenn:daily:v2:<date>:<grid>:<difficulty>:<generator_version>
+```
+
+The reveal-consumed flag is written before board visibility. Only the first durable reveal is locally
+official; later attempts and any storage-failure path are practice-only. Existing
+`darkenn:daily:v1:<date>:<grid>:<difficulty>` completion records migrate as already consumed.
 
 ## D5. Backend (final PRs)
 
-- **Schema** (`players`, `scores`) using the **Daily** shape: `time_ms`, `mode`, `puzzle_key`,
-  `grid_size 4–7`, `move_sequence int[]`, unique `(player_id, mode, puzzle_key, grid_size, difficulty)`,
-  rank index on `(mode, puzzle_key, grid_size, difficulty, moves, time_ms, created_at)` filtered to
+Before the data model, Sprint R4 adds Google Auth as the identity boundary. Casual and future public
+leaderboard reads remain signed-out. Daily may be selected while signed out, but its hidden board
+cannot be revealed. OAuth persists only a validated bracket and internal return path; successful
+callback restores that setup and still requires a separate Start Challenge action. The stable
+internal identity is `auth.users.id`; Google email is never a public leaderboard identifier.
+
+- **Schema** (`players`, `daily_attempts`, `daily_scores`) using the **Daily** shape: `time_ms`, `mode`, `puzzle_key`,
+  `grid_size 4–7`, `move_sequence int[]`, unique `(player_id, mode, puzzle_key, grid_size, difficulty, generator_version)`,
+  rank index on `(mode, puzzle_key, grid_size, difficulty, generator_version, moves, time_ms, created_at)` filtered to
   non-hint/non-solver rows. RLS: public read; **writes only via Edge Function**.
 - **Submit Edge Function:** reject `grid_size = 3`; recreate the daily board from the seed; replay
   `move_sequence`; verify solved; compute moves, min-moves, score; enforce the soft time guard; upsert
   personal best; return rank. Holds the `service_role` key — **never** ship it to the client.
 - **Submit modal + leaderboard UI:** opt-in after a clean Daily win (4×4+, no hint/solver); leaderboard
-  fetches public rows sorted moves→time. Replaces the skeleton in `ui.js`.
+  fetches public rows sorted moves→time through the safe public view.
 
 > ⚠️ The dormant `scoreSubmission.js`/`supabase.js` target the **old** casual schema (`time_secs`, no
 > mode/puzzle_key, client-side score). The Daily tickets rebuild this layer; don't extend the old code —

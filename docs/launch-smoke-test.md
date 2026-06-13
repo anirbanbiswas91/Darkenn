@@ -29,7 +29,7 @@ Stop deployment immediately if any of these are true:
 - [ ] Title shows **Darkenn** in the browser tab
 - [ ] Zen background art (bamboo, mist, stones) renders correctly
 - [ ] Left panel: **Grid Size** and **Difficulty** selectors visible
-- [ ] Left panel: **Global Leaderboard** section visible with "SOON" badge and skeleton rows — no live data, no spinner
+- [ ] Left panel: **Global Leaderboard** card visible with **Hall of Calm** and a top-five preview
 - [ ] Right panel: **New Puzzle**, **Reset**, **Hint** buttons visible
 - [ ] Right panel: **Stats** shows Moves `0`, Timer `00:00`, Best Moves `—`, Best Time `—`, Total Solved `0`
 - [ ] **Onboarding tutorial** appears on first visit (a locked board with "Tap a light" prompt)
@@ -195,8 +195,9 @@ Stop deployment immediately if any of these are true:
 
 ## 17. Leaderboard / Daily Challenge confirmation
 
-- [ ] **Global Leaderboard** panel is visible in the left sidebar with skeleton rows and "SOON" badge
-- [ ] No spinner, no loading state, no error message in the leaderboard area
+- [ ] **Global Leaderboard** card is visible in the left sidebar with **Hall of Calm** branding
+- [ ] Clicking the bottom **Global Leaderboard** button opens `leaderboard.html`
+- [ ] Rankings page shows loading, empty, loaded, and error states without private identity fields or a retry button
 - [ ] No "Daily Challenge" button, tab, or link anywhere on the page
 - [ ] No broken UI element that references online ranking or score submission
 - [ ] Console shows no failed Supabase requests

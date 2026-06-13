@@ -50,6 +50,7 @@
   --art-lotus-ornament: url("./assets/theme-zen/art/lotus-ornament.webp");
   --art-brand-top-ring: url("./assets/theme-zen/art/brand-top-ring.webp");
   --art-paper-grain: url("./assets/theme-zen/art/paper-grain-overlay.webp");
+  --art-stats-heading-icon: url("./assets/theme-zen/art/stats-heading-icon.png");
 }
 
 * {
@@ -205,7 +206,7 @@ button:focus-visible,
 
 .decor-stones-bottom-left {
   left: clamp(-40px, -1.5vw, -10px);
-  bottom: -5px;
+  bottom: -15px;
   width: clamp(540px, 50vw, 760px);
   height: clamp(420px, 40vw, 580px);
   opacity: 0.95;
@@ -373,15 +374,15 @@ button:focus-visible,
 
 .bar-icon::before {
   content: "";
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   background:
-    linear-gradient(to top, var(--sage) 0 35%, transparent 35%),
-    linear-gradient(to top, transparent 0 24%, var(--sage) 24% 68%, transparent 68%),
-    linear-gradient(to top, transparent 0 12%, var(--sage) 12% 100%);
-  background-position: 1px 0, 6px 0, 11px 0;
+    linear-gradient(var(--sage), var(--sage)),
+    linear-gradient(var(--sage), var(--sage)),
+    linear-gradient(var(--sage), var(--sage));
+  background-position: 2px 12px, 8px 8px, 14px 4px;
   background-repeat: no-repeat;
-  background-size: 3px 100%;
+  background-size: 3px 5px, 3px 9px, 3px 13px;
 }
 
 .trophy-icon::before {
@@ -396,35 +397,45 @@ button:focus-visible,
 
 /* ── Leaderboard panel block ─────────────────────────────────── */
 
+.leaderboard-card {
+  position: relative;
+  color: inherit;
+  border-radius: 18px;
+}
+
 .leaderboard-context {
-  margin: -2px 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: -3px 0 13px;
+  color: var(--sage-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.5vw, 2.45rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 0.98;
+  text-align: center;
+  text-transform: none;
+}
+
+.leaderboard-context::before {
+  content: "";
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 247, 204, 0.95) 0 3px, transparent 3.5px),
+    linear-gradient(145deg, rgba(201, 168, 76, 0.95), rgba(77, 101, 72, 0.82));
+  clip-path: polygon(50% 0, 88% 28%, 74% 100%, 50% 82%, 26% 100%, 12% 28%);
+  filter: drop-shadow(0 2px 4px rgba(65, 58, 45, 0.16));
+}
+
+.lb-microcopy {
+  margin: 0 0 18px;
   color: var(--muted);
   font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-/* "SOON" badge inline with the leaderboard heading */
-.lb-soon-badge {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 5px;
-  font-size: 0.52rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--sage);
-  border: 1px solid var(--sage);
-  border-radius: 4px;
-  vertical-align: middle;
-  opacity: 0.8;
-}
-
-/* Coming-soon microcopy below context label */
-.lb-microcopy {
-  margin: 0 0 3px;
-  color: var(--muted);
-  font-size: 0.67rem;
   font-style: italic;
   line-height: 1.4;
 }
@@ -434,67 +445,437 @@ button:focus-visible,
   opacity: 0.75;
 }
 
+.leaderboard-preview {
+  display: grid;
+  gap: 5px;
+  margin-top: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(155, 146, 126, 0.24);
+}
+
+.leaderboard-preview-header {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(62px, auto);
+  gap: 8px;
+  color: rgba(77, 101, 72, 0.82);
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.leaderboard-preview-header span:last-child {
+  text-align: right;
+}
+
 .leaderboard-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 3px;
   position: relative;
   z-index: 1;
 }
 
 .leaderboard-row {
   display: grid;
-  grid-template-columns: 20px 1fr auto auto;
-  gap: 6px;
-  align-items: baseline;
-  font-size: 0.82rem;
-}
-
-/* Skeleton rows — dimmed, non-interactive preview state */
-.leaderboard-row--skeleton {
-  opacity: 0.38;
-  pointer-events: none;
-}
-
-/* Skeleton bar replacing fake player name */
-.lb-skeleton-bar {
-  display: inline-block;
-  width: 64px;
-  height: 7px;
-  background: var(--line);
-  border-radius: 3px;
-  vertical-align: middle;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(62px, auto);
+  gap: 8px;
+  align-items: center;
+  min-height: 23px;
+  padding: 2px 0;
+  color: var(--ink);
+  font-size: 0.76rem;
 }
 
 .lb-rank {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
+
 .lb-player {
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lb-moves {
+
+.lb-score {
   color: var(--sage-dark);
   font-variant-numeric: tabular-nums;
-  font-size: 0.82rem;
-}
-.lb-time {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-align: right;
 }
 
 .leaderboard-placeholder {
   color: var(--muted);
+  display: block;
   font-style: italic;
-  grid-template-columns: 20px 1fr;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.leaderboard-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid rgba(77, 101, 72, 0.46);
+  border-radius: 12px;
+  background: rgba(77, 101, 72, 0.08);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.leaderboard-trigger:hover {
+  border-color: rgba(77, 101, 72, 0.7);
+  background: rgba(77, 101, 72, 0.13);
+  transform: translateY(-1px);
+}
+
+.leaderboard-trigger:focus-visible {
+  outline: 2px solid rgba(77, 101, 72, 0.65);
+  outline-offset: 4px;
+}
+
+/* Dedicated MVP Global Leaderboard page */
+
+.leaderboard-page {
+  min-height: 100vh;
+}
+
+.leaderboard-page-shell {
+  position: relative;
+  z-index: 2;
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: clamp(8px, 3.6vw, 44px) 0 clamp(68px, 8vw, 96px);
+}
+
+.leaderboard-page-hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  margin: 0 auto clamp(18px, 3vw, 34px);
+}
+
+.leaderboard-info {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+}
+
+.leaderboard-info summary {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(77, 101, 72, 0.38);
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.86);
+  color: var(--sage-dark);
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--shadow-soft);
+  list-style: none;
+}
+
+.leaderboard-info summary::-webkit-details-marker {
+  display: none;
+}
+
+.leaderboard-info summary:hover,
+.leaderboard-info summary:focus-visible {
+  border-color: rgba(77, 101, 72, 0.7);
+  background: rgba(77, 101, 72, 0.1);
+  outline: none;
+}
+
+.leaderboard-info-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(310px, calc(100vw - 40px));
+  padding: 16px 18px;
+  border: 1px solid rgba(155, 146, 126, 0.36);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 252, 244, 0.98), rgba(242, 235, 222, 0.96));
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.leaderboard-info-panel strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--sage-dark);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.leaderboard-info-panel p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.leaderboard-info-panel p + p {
+  margin-top: 8px;
+}
+
+.leaderboard-page-lotus {
+  width: clamp(140px, 17vw, 220px);
+  height: clamp(78px, 8.6vw, 112px);
+  margin: 0 0 -6px;
+  padding: 5px 0;
+  background-image: var(--art-lotus-ornament);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.leaderboard-page-hero h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 7vw, 5.6rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: 0;
+}
+
+.leaderboard-page-subtitle {
+  margin: 12px 0 0;
+  color: var(--sage-dark);
+  font-size: clamp(0.92rem, 1.5vw, 1.08rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.leaderboard-page-subtitle span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.leaderboard-page-helper {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.leaderboard-back-link {
+  min-height: 42px;
+  display: inline-grid;
+  place-items: center;
+  margin-top: 20px;
+  padding: 0 20px;
+  border: 1px solid rgba(77, 101, 72, 0.48);
+  border-radius: 999px;
+  background: rgba(251, 247, 239, 0.82);
+  color: var(--sage-dark);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-soft);
+}
+
+.leaderboard-back-link:hover,
+.leaderboard-back-link:focus-visible {
+  border-color: rgba(77, 101, 72, 0.74);
+  background: rgba(77, 101, 72, 0.1);
+  outline: none;
+}
+
+.leaderboard-table-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid rgba(155, 146, 126, 0.34);
+  border-radius: clamp(20px, 3vw, 30px);
+  background:
+    linear-gradient(145deg, rgba(255, 252, 244, 0.96), rgba(242, 235, 222, 0.92));
+  box-shadow: var(--shadow);
+}
+
+.leaderboard-page-status {
+  min-height: 24px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.leaderboard-empty-state {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: clamp(28px, 6vw, 56px);
+  color: var(--muted);
+  text-align: center;
+}
+
+.leaderboard-empty-state[hidden] {
+  display: none;
+}
+
+.leaderboard-empty-state strong {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 500;
+}
+
+.leaderboard-table-scroll {
+  overflow-x: auto;
+  scrollbar-color: rgba(77, 101, 72, 0.34) transparent;
+}
+
+.leaderboard-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 13px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.leaderboard-table th {
+  color: var(--sage-dark);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.leaderboard-table tbody tr {
+  background: rgba(255, 252, 244, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(155, 146, 126, 0.22);
+}
+
+.leaderboard-table tbody tr td:first-child {
+  border-radius: 14px 0 0 14px;
+}
+
+.leaderboard-table tbody tr td:last-child {
+  border-radius: 0 14px 14px 0;
+}
+
+.rank-cell,
+.moves-cell,
+.time-cell,
+.score-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-cell {
+  color: var(--sage-dark);
+  font-weight: 900;
+}
+
+.player-cell {
+  max-width: 190px;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date-cell,
+.grid-cell,
+.difficulty-cell,
+.moves-cell,
+.time-cell {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.score-column,
+.score-cell {
+  text-align: right;
+}
+
+.score-cell {
+  color: var(--sage-dark);
+  font-weight: 900;
+}
+
+.score-cell::before {
+  content: "";
+}
+
+.leaderboard-table tbody .score-cell {
+  background: linear-gradient(135deg, rgba(244, 186, 98, 0.28), rgba(88, 108, 84, 0.13));
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.28);
+}
+
+.leaderboard-back-link--bottom {
+  display: flex;
+  width: fit-content;
+  margin: clamp(18px, 3vw, 28px) auto 0;
+}
+
+@media (max-width: 620px) {
+  .leaderboard-page-shell {
+    width: min(100% - 18px, 1120px);
+    padding-top: 22px;
+  }
+
+  .leaderboard-page-lotus {
+    width: clamp(120px, 40vw, 170px);
+    height: clamp(66px, 22vw, 90px);
+  }
+
+  .leaderboard-page-subtitle {
+    max-width: min(34ch, 100%);
+    line-height: 1.45;
+    white-space: normal;
+  }
+
+  .leaderboard-table-card {
+    padding: 10px;
+    border-radius: 22px;
+  }
+
+  .leaderboard-table {
+    min-width: 740px;
+  }
+
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: 11px 12px;
+  }
 }
 
 .action-stack,
@@ -586,21 +967,34 @@ button:focus-visible,
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.option-grid--difficulty {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+#grid-size-options {
+  grid-template-columns: repeat(3, minmax(72px, 84px));
+  justify-content: center;
 }
 
-.option-grid--difficulty .option-button:last-child {
-  grid-column: 2;
+.option-grid--difficulty {
+  grid-template-columns:
+    minmax(52px, 58px)
+    minmax(68px, 74px)
+    minmax(54px, 60px)
+    minmax(66px, 72px);
+  justify-content: center;
+  gap: clamp(8px, 0.8vw, 11px);
+}
+
+.option-grid--difficulty .option-button {
+  padding-inline: clamp(5px, 0.55vw, 8px);
+  font-size: clamp(0.66rem, 0.7vw, 0.78rem);
+  letter-spacing: 0.025em;
 }
 
 .option-button {
   min-width: 0;
   min-height: var(--option-button-height);
-  padding: 0 clamp(6px, 0.85vw, 10px);
+  padding: 0 clamp(4px, 0.62vw, 8px);
   overflow: hidden;
-  font-size: clamp(0.74rem, 0.78vw, 0.82rem);
-  letter-spacing: 0.06em;
+  font-size: clamp(0.64rem, 0.68vw, 0.78rem);
+  letter-spacing: 0.035em;
   line-height: 1;
   text-overflow: clip;
   white-space: nowrap;
@@ -618,7 +1012,7 @@ button:focus-visible,
 .board-zone {
   display: grid;
   justify-items: center;
-  gap: clamp(6px, 0.8vw, 8px);
+  gap: 6px;
   min-width: 0;
   margin-top: 0;
 }
@@ -804,10 +1198,10 @@ button:focus-visible,
 }
 
 .decor-lotus {
-  width: clamp(165px, 12.75vw, 216px);
-  height: clamp(90px, 7vw, 118px);
-  margin-top: -29px;
-  margin-bottom: clamp(8px, 1vw, 14px);
+  width: clamp(58px, 4.46vw, 76px);
+  height: clamp(32px, 2.45vw, 41px);
+  margin-top: 0;
+  margin-bottom: clamp(3px, 0.35vw, 5px);
   opacity: 1;
   filter: contrast(1.71) saturate(2.5) brightness(0.80);
   mix-blend-mode: multiply;
@@ -848,10 +1242,18 @@ button:focus-visible,
 .card-heading {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 22px;
 }
 
+.card-heading h2 {
+  gap: 0;
+}
+
 .card-icon {
+  flex: 0 0 auto;
   border: 1px solid currentColor;
   border-radius: 50%;
 }
@@ -883,13 +1285,11 @@ button:focus-visible,
 
 .stats-icon::before {
   content: "";
-  width: 16px;
-  height: 16px;
-  background:
-    linear-gradient(135deg, transparent 0 45%, currentColor 46% 54%, transparent 55%),
-    radial-gradient(circle at 22% 72%, currentColor 0 2px, transparent 2.5px),
-    radial-gradient(circle at 50% 44%, currentColor 0 2px, transparent 2.5px),
-    radial-gradient(circle at 77% 24%, currentColor 0 2px, transparent 2.5px);
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--art-stats-heading-icon) center / 150% 150% no-repeat;
+  mask: var(--art-stats-heading-icon) center / 150% 150% no-repeat;
 }
 
 .decor-sprig::before {
@@ -1256,18 +1656,151 @@ body.is-solving-transition::after {
   color: #d96a6a;
 }
 
-/* Lotus divider between stats and action button */
+/* Lotus divider between stats and action button.
+   Transparent padding is now only 6px (image cropped) — no negative margins needed. */
 .modal-lotus-divider {
-  width: 158px;    /* 350% × 1.25 = 437.5% of original 36px */
-  height: 114px;   /* 350% × 1.25 = 437.5% of original 26px */
-  /*
-   * Negative margins cancel the webp's transparent padding (~25px top, ~33px bottom)
-   * so the visible flower sits ~5px from the Time row above and ~5px from New Puzzle below.
-   */
-  margin: -20px auto -28px;
+  width: 158px;
+  height: 58px;
+  margin: 5px auto;
   background: url('./assets/theme-zen/art/lotus-ornament.webp') center / contain no-repeat;
   opacity: 0.55;
   filter: sepia(1) saturate(2.5) brightness(1.3);
+}
+
+.daily-submit-panel {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 16px 18px;
+  border: 1px solid rgba(201, 168, 76, 0.18);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 251, 238, 0.08), rgba(201, 168, 76, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.daily-submit-panel[hidden] {
+  display: none;
+}
+
+.daily-submit-panel[data-status="retryable-error"] {
+  padding-right: 58px;
+}
+
+.daily-submit-eyebrow {
+  margin: 0 0 6px;
+  color: #e8c97a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.daily-submit-message {
+  margin: 0;
+  color: rgba(245, 237, 211, 0.76);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.daily-submit-message[hidden] {
+  display: none;
+}
+
+.daily-submit-panel[data-status="accepted"] .daily-submit-eyebrow,
+.daily-submit-panel[data-status="already-accepted"] .daily-submit-eyebrow {
+  color: #b7c29a;
+}
+
+.daily-submit-panel[data-status="retryable-error"] .daily-submit-eyebrow {
+  color: #f0c36a;
+}
+
+.daily-submit-panel[data-status="rejected"] .daily-submit-eyebrow {
+  color: #e29c86;
+}
+
+.daily-submit-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 168, 76, 0.12);
+}
+
+.daily-submit-result[hidden] {
+  display: none;
+}
+
+.daily-submit-result div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.daily-submit-result span {
+  color: rgba(201, 168, 76, 0.58);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.daily-submit-result strong {
+  color: #f2dfaa;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.daily-submit-result .daily-submit-score strong {
+  color: rgba(245, 237, 211, 0.74);
+  font-size: 0.92rem;
+}
+
+.daily-submit-retry {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  color: #f0c36a;
+  border: 1px solid rgba(240, 195, 106, 0.36);
+  border-radius: 999px;
+  background:
+    linear-gradient(145deg, rgba(255, 251, 238, 0.09), rgba(201, 168, 76, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+
+.daily-submit-retry[hidden] {
+  display: none !important;
+}
+
+.daily-submit-retry svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.daily-submit-retry:hover,
+.daily-submit-retry:focus-visible {
+  color: #f6d583;
+  border-color: rgba(246, 213, 131, 0.58);
+  transform: translateY(-1px);
+}
+
+.daily-submit-retry:focus-visible {
+  outline: 2px solid rgba(246, 213, 131, 0.42);
+  outline-offset: 3px;
 }
 
 .modal-actions {
@@ -1290,6 +1823,28 @@ body.is-solving-transition::after {
 .win-modal .modal-actions .primary-button:hover {
   background: linear-gradient(135deg, #e0be64 0%, #c9a84c 100%);
   border-color: #e0be64;
+}
+
+/* Daily forfeit confirmation: "Continue Challenge" inherits the prominent gold
+   primary; "Forfeit Daily" is a restrained amber-outline secondary (no red). */
+.forfeit-modal .modal-actions {
+  flex-wrap: wrap;
+}
+
+.forfeit-modal .modal-actions .ghost-button {
+  min-width: 150px;
+  width: auto;
+  padding: 0 24px;
+  background: transparent;
+  border-color: rgba(244, 186, 98, 0.5);
+  color: var(--amber);
+  box-shadow: none;
+}
+
+.forfeit-modal .modal-actions .ghost-button:hover {
+  transform: translateY(-1px);
+  background: rgba(244, 186, 98, 0.08);
+  border-color: var(--amber);
 }
 
 @media (max-width: 1120px) {
@@ -1369,12 +1924,9 @@ body.is-solving-transition::after {
     display: contents;
   }
 
-  /* Pull the first card up under the lotus. The lotus webp has ~29% transparent padding
-     below the visible flower, so the *perceived* gap (flower -> card) was ~34px even with a
-     small structural gap. This negative margin closes the dead transparent band, leaving an
-     ~8px gap (~75% less) without touching the flower. Only this gap is affected. */
+  /* The compact lotus no longer needs the old large-image padding correction. */
   .decor-lotus {
-    margin-bottom: -36px;
+    margin-bottom: 0;
   }
 
   /* Target order: Board(+Quick Actions) -> Puzzle Setup -> Stats -> Leaderboard */
@@ -1808,6 +2360,19 @@ body.is-solving-transition::after {
   cursor: not-allowed;
 }
 
+.ritual-menu-account {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(92, 82, 66, 0.14);
+}
+
+.ritual-menu-account-status {
+  margin: 4px 12px 2px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
 .sound-toggle {
   position: relative;
   padding: 0;
@@ -1858,6 +2423,7 @@ body.is-solving-transition::after {
 }
 
 /* ===== About Darkenn dialog ===== */
+
 .about-darkenn-modal {
   position: fixed;
   inset: 0;
@@ -2493,5 +3059,482 @@ body.is-solving-transition::after {
   .tutorial-tap-label,
   .tutorial-plus-preview {
     animation: none;
+  }
+}
+
+/* ===== Daily Challenge — lotus mode control (segmented toggle below board) ===== */
+
+.lotus-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.lotus-container[hidden] {
+  display: none;
+}
+
+/* Equal 6px gap above the lotus-container, matching the board-zone grid gap. */
+.lotus-container.is-shifted {
+  margin-top: 0;
+}
+
+/* The lotus is purely decorative — no longer interactive. */
+.lotus-ornament {
+  display: block;
+  padding: 5px 0;
+  line-height: 0;
+}
+
+.lotus-ornament .decor-lotus {
+  display: block;
+  transition: filter 320ms ease;
+}
+
+/* Committed Daily run — deep shadow grounds the lotus, conveying an active attempt. */
+.lotus-ornament.is-committed .decor-lotus {
+  filter: contrast(1.3) brightness(0.76)
+    drop-shadow(0 0 5px rgba(20, 28, 26, 0.72))
+    drop-shadow(0 3px 10px rgba(20, 28, 26, 0.48));
+}
+
+/* Slider track — ivory pill with a calm border. Thin and symmetrical:
+   fixed width, both slots flex to equal size. Position relative anchors the
+   sliding thumb. */
+.lotus-mode-control {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 340px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(247, 242, 233, 0.78));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 14px rgba(65, 58, 45, 0.06);
+}
+
+/* Sliding pill — absolutely positioned, transitions between left and right slot. */
+.toggle-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 5px);
+  background: linear-gradient(180deg, #6c7e65, var(--sage-dark));
+  border-radius: calc(var(--radius-md) - 5px);
+  border: 1px solid rgba(64, 83, 63, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(64, 83, 63, 0.2);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Slide the pill to the right slot. */
+.lotus-mode-control[data-selected="right"] .toggle-slider {
+  transform: translateX(calc(100% + 4px));
+}
+
+.lotus-mode-option {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: calc(var(--radius-md) - 5px);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 150ms ease;
+}
+
+/* Selected slot (under the pill): ivory text, non-interactive. */
+.lotus-mode-control[data-selected="left"] #mode-option-1,
+.lotus-mode-control[data-selected="right"] #mode-option-2 {
+  color: #fbf7ee;
+  cursor: default;
+}
+
+/* Non-selected slot: dark ink so both options are clearly readable. */
+.lotus-mode-control[data-selected="left"] #mode-option-2,
+.lotus-mode-control[data-selected="right"] #mode-option-1 {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Forfeit action: amber text overrides the muted default. */
+.lotus-mode-option.is-forfeit {
+  color: var(--amber);
+  cursor: pointer;
+}
+
+.lotus-mode-option.is-forfeit:hover {
+  color: var(--amber-deep);
+}
+
+.lotus-mode-option:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* New Puzzle relabeled to "Forfeit Daily" during a running Daily attempt:
+   dark sage/charcoal base with warm amber text — deliberately not red. */
+.primary-button.daily-forfeit-action {
+  background: linear-gradient(180deg, #34403a, var(--charcoal));
+  border-color: rgba(244, 186, 98, 0.45);
+  color: var(--amber);
+  box-shadow: 0 12px 24px rgba(32, 38, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.primary-button.daily-forfeit-action:hover {
+  border-color: var(--amber);
+  box-shadow: 0 14px 26px rgba(32, 38, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Controls locked out by Daily: Reset & Hint while running, and the sub-minimum
+   setup options (3×3 grid, 4×4 Easy). Shown elegantly disabled, still clickable
+   so a click can explain why via a toast. */
+.ghost-button.daily-control-locked,
+.option-button.daily-control-locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ghost-button.daily-control-locked:hover {
+  transform: none;
+  border-color: rgba(152, 146, 130, 0.4);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(252, 249, 242, 0.82));
+}
+
+.option-button.daily-control-locked:hover {
+  transform: none;
+  border-color: rgba(152, 146, 130, 0.4);
+}
+
+/* ===== Daily Challenge — pre-start board overlay ===== */
+
+.daily-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(16, 20, 20, 0.82);
+  padding: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 36px);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.daily-overlay[hidden] {
+  display: none;
+}
+
+.daily-overlay-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 320px;
+}
+
+/* Reuse the brand enso ring from the win modal */
+.daily-overlay-ring {
+  width: 58px;
+  height: 58px;
+  background: url('./assets/theme-zen/art/brand-top-ring.webp') center / contain no-repeat;
+  filter: brightness(1.1) sepia(0.25) saturate(1.6);
+  opacity: 0.88;
+  flex-shrink: 0;
+}
+
+.daily-overlay-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.55rem, 4.5vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: #f5f0e8;
+  line-height: 1.1;
+}
+
+.daily-overlay-copy {
+  margin: 0;
+  max-width: 44ch;
+  font-family: var(--font-ui);
+  font-size: clamp(0.72rem, 1.45vw, 0.8rem);
+  line-height: 1.55;
+  color: var(--muted-dark);
+  letter-spacing: 0.01em;
+}
+
+/* "Completed today" summary — shown above Start when this setup is already done */
+.daily-overlay-result {
+  margin: 2px 0 0;
+  font-family: var(--font-ui);
+  font-size: clamp(0.74rem, 1.6vw, 0.82rem);
+  color: var(--amber);
+  letter-spacing: 0.02em;
+}
+
+.daily-overlay-auth {
+  margin: 2px 0 0;
+  max-width: 43ch;
+  color: rgba(245, 240, 232, 0.78);
+  font-family: var(--font-ui);
+  font-size: clamp(0.72rem, 1.45vw, 0.8rem);
+  line-height: 1.45;
+}
+
+/* "Start Challenge" — amber outline button matching the mockup */
+.daily-auth-options,
+.daily-profile-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(280px, 100%);
+}
+
+.daily-auth-options[hidden],
+.daily-profile-form[hidden],
+.daily-profile-error[hidden] {
+  display: none;
+}
+
+.google-signin-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 42px;
+  width: min(260px, 100%);
+}
+
+.daily-provider-btn {
+  width: min(260px, 100%);
+  min-height: 42px;
+  border: 1px solid rgba(201, 168, 76, 0.55);
+  border-radius: 12px;
+  background: rgba(16, 20, 20, 0.18);
+  color: var(--amber);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.daily-provider-btn:hover,
+.daily-provider-btn:focus-visible {
+  border-color: rgba(255, 207, 125, 0.78);
+  background: rgba(201, 168, 76, 0.12);
+}
+
+.daily-provider-btn:active {
+  transform: translateY(1px);
+}
+
+.daily-provider-btn--twitch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 16px);
+  min-height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #a658ff 0%, #9146ff 55%, #772ce8 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 2px 0 rgba(219, 192, 255, 0.42),
+    inset 0 -2px 0 rgba(70, 15, 143, 0.34);
+  font-size: clamp(0.83rem, 2.4vw, 0.95rem);
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.daily-provider-btn--twitch:hover,
+.daily-provider-btn--twitch:focus-visible {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #ad68ff 0%, #9952ff 55%, #7d35eb 100%);
+}
+
+.twitch-provider-mark {
+  width: clamp(23px, 7vw, 32px);
+  height: clamp(23px, 7vw, 32px);
+  fill: #fff;
+  filter: drop-shadow(0 5px 0 rgba(95, 32, 184, 0.42));
+}
+
+.twitch-provider-cutout {
+  fill: #9146ff;
+}
+
+.twitch-provider-copy {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35em;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(83, 24, 165, 0.36);
+}
+
+.twitch-wordmark {
+  font-size: 1.24em;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+}
+
+.daily-profile-form label {
+  color: #f5f0e8;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  letter-spacing: 0.03em;
+}
+
+.daily-profile-form input {
+  width: min(260px, 100%);
+  min-height: 42px;
+  border: 1px solid rgba(245, 240, 232, 0.28);
+  border-radius: 12px;
+  padding: 0 14px;
+  background: rgba(245, 240, 232, 0.08);
+  color: #f5f0e8;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  text-align: center;
+  outline: none;
+}
+
+.daily-profile-form input:focus {
+  border-color: rgba(255, 207, 125, 0.78);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
+}
+
+.daily-profile-form p {
+  margin: 0;
+  max-width: min(38ch, 100%);
+  color: rgba(245, 240, 232, 0.62);
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.daily-profile-error {
+  color: #ffcf7d !important;
+}
+
+.daily-start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 11px 26px;
+  border: 1px solid rgba(244, 186, 98, 0.48);
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--amber);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.daily-start-btn:hover {
+  background: rgba(244, 186, 98, 0.07);
+  border-color: rgba(244, 186, 98, 0.75);
+}
+
+.daily-start-btn[hidden] {
+  display: none;
+}
+
+.daily-start-btn:active {
+  background: rgba(244, 186, 98, 0.12);
+  border-color: var(--amber);
+}
+
+.daily-start-btn.is-disabled {
+  border-color: rgba(245, 240, 232, 0.2);
+  color: rgba(245, 240, 232, 0.42);
+  cursor: not-allowed;
+}
+
+.daily-start-btn.is-disabled:hover {
+  border-color: rgba(245, 240, 232, 0.2);
+  background: transparent;
+}
+
+.auth-callback-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(201, 168, 76, 0.16), transparent 34%),
+    var(--paper);
+  color: var(--ink);
+}
+
+.auth-callback-card {
+  width: min(420px, 100%);
+  padding: 40px 28px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: rgba(250, 247, 239, 0.92);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+}
+
+.auth-callback-card h1 {
+  margin: 14px 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 8vw, 2.35rem);
+  font-weight: 400;
+}
+
+.auth-callback-card p {
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .daily-overlay-title {
+    font-size: 1.4rem;
+  }
+
+  .daily-overlay-copy {
+    font-size: 0.72rem;
+  }
+
+  .daily-profile-form p {
+    max-width: 30ch;
+    white-space: normal;
   }
 }

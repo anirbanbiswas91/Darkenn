@@ -21,26 +21,32 @@ python -m http.server 8000 --bind 127.0.0.1
 npx wrangler deploy
 ```
 
-There is **no test runner and no linter** wired up. "Verification" means following
-[docs/Manual_Verification_Guide.md](docs/Manual_Verification_Guide.md) in a browser. Do not invent
-`npm test` / `npm run build` commands — they do not exist.
+There is no npm test script and no linter wired up. Focused pure-module checks use the built-in
+`node --test` runner, while browser behavior follows
+[docs/Manual_Verification_Guide.md](docs/Manual_Verification_Guide.md). Do not invent `npm test` or
+`npm run build` commands; they do not exist.
 
 ## Hard rules
 
-1. **No build tooling, no dependencies, no framework.** Do not add React/Vue/Vite/webpack/Tailwind
-   or a `package.json` dependency tree. If a change seems to need a build step, stop and ask.
+1. **No build tooling, no dependency tree, no framework.** Do not add React/Vue/Vite/webpack/Tailwind
+   or a `package.json` dependency tree. The one narrow exception is the exact-version Supabase
+   JavaScript v2 browser ESM import owned by `authSession.js`; keep it pinned and do not generalize
+   that exception. If another change seems to need a build step or remote package, stop and ask.
 2. **Bump the cache-bust token on every CSS/JS change.** Browsers and Cloudflare cache aggressively.
    - CSS: `index.html` → `styles.css?v=…`
    - Entry JS: `index.html` → `src/main.js?v=…`
    - A changed module imported with `?v=…` (e.g. `./onboarding.js?v=r12`, `./ui.js?v=share-r2`):
      bump that token in the importing file too.
    - Forgetting this ships stale assets and is the #1 source of "it works locally but not live."
-3. **Never commit secrets.** `src/supabase.js` holds a publishable anon key placeholder
-   (`PASTE_YOUR_ANON_KEY_HERE`). The anon key is safe to expose; the `service_role` key must **never**
-   appear in client code — Edge Functions only. Never commit `.env*`.
+3. **Never commit secrets.** `src/authConfig.js` contains the public Supabase project URL and a
+   publishable-key placeholder. A Supabase publishable key is designed for browser use; Google
+   client secrets and the `service_role` key must **never** appear in client code. `src/supabase.js`
+   is obsolete scaffolding and must not be configured or imported. Never commit `.env*`.
 4. **Branch, don't push to `main`.** Create `feature/…` or `fix/…`, commit, push, open a PR.
    Cloudflare deploys `main` automatically, so a bad merge is a live bug. `gh` CLI is **not installed** —
    give the user the PR compare URL to open manually.
+   - Daily + Global Leaderboard exception: sprint branches start from and target
+     `feature/daily-leaderboard-release-v2`. Only the final reviewed release PR targets `main`.
 5. **Respect `prefers-reduced-motion`.** Every animation must have an `animation: none` (or skipped
    WAAPI) path under the existing `@media (prefers-reduced-motion: reduce)` block. The lesson/feedback
    must never depend on motion alone.
@@ -90,6 +96,9 @@ There is **no test runner and no linter** wired up. "Verification" means followi
 | `src/sound.js` | All audio (paths, volumes, mute pref) |
 | `src/inkTransition.js` | Win "ink bloom" transition |
 | `src/confetti.js` | Confetti effect (verify if still wired before editing) |
+| `src/authConfig.js` | Public Supabase Auth configuration and approved redirect origins |
+| `src/authIntent.js` | Safe pre-OAuth Daily bracket intent; no board or eligibility state |
+| `src/authSession.js` | Pinned Supabase client loading, PKCE session lifecycle, URL cleanup |
 | `src/scoreSubmission.js`, `src/supabase.js` | **Dormant** leaderboard scaffolding — not called in the live game |
 
 Full architecture: [docs/MVP_Technical_Design.md](docs/MVP_Technical_Design.md).

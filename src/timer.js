@@ -1,40 +1,56 @@
 // DOM-free timer controller for Darkenn puzzle sessions.
 
-export function createTimer() {
-  let seconds = 0;
+export function createTimer(options = {}) {
+  const now = options.now ?? (() => performance.now());
+  const scheduleInterval = options.setIntervalFn ?? setInterval;
+  const cancelInterval = options.clearIntervalFn ?? clearInterval;
+  const tickIntervalMs = options.tickIntervalMs ?? 1000;
+  let startMs = null;
+  let frozenMs = 0;
   let intervalId = null;
   let running = false;
 
   function stopTimer() {
-    if (!running) return;
+    if (!running) return frozenMs;
 
-    clearInterval(intervalId);
+    frozenMs = Math.max(0, now() - startMs);
+    cancelInterval(intervalId);
     intervalId = null;
     running = false;
+    return frozenMs;
   }
 
   return {
     start(onTick) {
-      if (running) return;
+      if (running) return false;
 
+      startMs = now();
+      frozenMs = 0;
       running = true;
-      intervalId = setInterval(() => {
-        seconds += 1;
+      intervalId = scheduleInterval(() => {
         onTick?.();
-      }, 1000);
+      }, tickIntervalMs);
+      return true;
     },
 
     stop() {
-      stopTimer();
+      return stopTimer();
     },
 
     reset() {
       stopTimer();
-      seconds = 0;
+      startMs = null;
+      frozenMs = 0;
+      return frozenMs;
+    },
+
+    getMs() {
+      if (running) return Math.max(0, now() - startMs);
+      return frozenMs;
     },
 
     getSeconds() {
-      return seconds;
+      return Math.floor(this.getMs() / 1000);
     },
 
     isRunning() {
@@ -48,4 +64,8 @@ export function formatTime(totalSeconds) {
   const seconds = totalSeconds % 60;
 
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function formatTimeMs(ms) {
+  return `${(ms / 1000).toFixed(2)}s`;
 }

@@ -67,8 +67,10 @@ export async function submitScore({
 //   import('/src/scoreSubmission.js').then(m => m.testConnection())
 export async function testConnection() {
   const { data, error } = await supabase.from('scores').select('id').limit(1);
-  if (error) { console.error('[Darkenn] Supabase connection failed:', error.message); return; }
-  console.log('[Darkenn] Supabase connected. scores rows visible:', data);
+  return {
+    ok: !error,
+    rowCount: Array.isArray(data) ? data.length : 0,
+  };
 }
 
 function computeScore(gridSize, difficulty, moves, minMoves, timeSecs) {
