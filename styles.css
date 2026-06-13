@@ -2168,6 +2168,13 @@ body.is-solving-transition::after {
     flex: 1;
     min-width: 0;
   }
+
+  .win-modal .modal-actions #modal-new-puzzle {
+    padding-inline: 12px;
+    font-size: clamp(0.82rem, 3.6vw, 0.98rem);
+    letter-spacing: 0.12em;
+    line-height: 1.08;
+  }
 }
 
 /* Transient status toast — bottom-centre pill, sits above the win modal */
