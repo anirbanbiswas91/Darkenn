@@ -14,6 +14,50 @@ const migration = readFileSync(
   "utf8",
 );
 
+const GRID_SCORE_WEIGHTS = {
+  4: 1.0,
+  5: 2.4,
+  6: 5.0,
+  7: 9.0,
+};
+
+const DIFFICULTY_SCORE_WEIGHTS = {
+  easy: 0.75,
+  medium: 1.0,
+  hard: 1.45,
+  expert: 2.1,
+};
+
+const EXPECTED_TIME_SECONDS = {
+  4: { easy: 20, medium: 35, hard: 55, expert: 75 },
+  5: { easy: 45, medium: 80, hard: 130, expert: 180 },
+  6: { easy: 90, medium: 160, hard: 260, expert: 360 },
+  7: { easy: 180, medium: 300, hard: 480, expert: 720 },
+};
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function calculateDailyScoreV21({ gridSize, difficulty, minMoves, moves, timeMs }) {
+  const gridWeight = GRID_SCORE_WEIGHTS[gridSize];
+  const difficultyWeight = DIFFICULTY_SCORE_WEIGHTS[difficulty];
+  const expectedTimeSeconds = EXPECTED_TIME_SECONDS[gridSize]?.[difficulty];
+  const timeSeconds = Math.max(timeMs / 1000, 1);
+  const moveEfficiency = clamp(minMoves / moves, 0.35, 1.0);
+  const rawTimeBonus = Math.pow(expectedTimeSeconds / timeSeconds, 0.165);
+  const timeBonus = clamp(rawTimeBonus, 0.85, 1.15);
+
+  return Math.round(
+    1000 *
+      gridWeight *
+      difficultyWeight *
+      Math.sqrt(minMoves) *
+      moveEfficiency *
+      timeBonus,
+  );
+}
+
 test("submit-daily-score accepts only the canonical untrusted DTO fields", () => {
   assert.match(source, /"attempt_id"/);
   assert.match(source, /"move_sequence"/);
@@ -48,15 +92,61 @@ test("submit-daily-score reconstructs and solves the frozen Daily puzzle server-
 });
 
 test("submit-daily-score derives score fields from replayed server data", () => {
+  assert.match(source, /const VALIDATION_VERSION = "daily-validator-v2\.1"/);
   assert.match(source, /const moves = payload\.moveSequence\.length/);
   assert.match(source, /const minMoves = solverResult\.moveCount/);
   assert.match(source, /computeScore\(payload\.gridSize, payload\.difficulty, moves, minMoves, payload\.timeMs\)/);
   assert.match(source, /Math\.sqrt\(minMoves\)/);
-  assert.match(source, /moveEfficiency/);
-  assert.match(source, /timeBonus/);
+  assert.match(source, /clamp\(minMoves \/ moves, 0\.35, 1\.0\)/);
+  assert.match(source, /Math\.pow\(expectedTimeSeconds \/ timeSeconds, 0\.165\)/);
+  assert.match(source, /clamp\(rawTimeBonus, 0\.85, 1\.15\)/);
+  assert.match(source, /score_unavailable/);
   assert.match(source, /nickname: profile\.nickname/);
   assert.match(source, /validateTimeMs/);
   assert.match(source, /moves \* 120/);
+});
+
+test("Daily score formula v2.1 fixtures match expected leaderboard values", () => {
+  assert.equal(
+    calculateDailyScoreV21({
+      gridSize: 4,
+      difficulty: "medium",
+      minMoves: 4,
+      moves: 6,
+      timeMs: 6141,
+    }),
+    1533,
+  );
+  assert.equal(
+    calculateDailyScoreV21({
+      gridSize: 5,
+      difficulty: "medium",
+      minMoves: 11,
+      moves: 11,
+      timeMs: 96188,
+    }),
+    7722,
+  );
+  assert.equal(
+    calculateDailyScoreV21({
+      gridSize: 5,
+      difficulty: "easy",
+      minMoves: 6,
+      moves: 54,
+      timeMs: 188550,
+    }),
+    1312,
+  );
+  assert.equal(
+    calculateDailyScoreV21({
+      gridSize: 4,
+      difficulty: "expert",
+      minMoves: 3,
+      moves: 3,
+      timeMs: 3771,
+    }),
+    4183,
+  );
 });
 
 test("submit-daily-score preserves first official score and idempotent retry boundaries", () => {

@@ -5,7 +5,7 @@ const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
 const DAILY_GENERATOR_V1 = "daily-v1";
 const DAILY_GENERATOR_VERSION = "daily-v2";
 const ALLOWED_GENERATOR_VERSIONS = new Set([DAILY_GENERATOR_V1, DAILY_GENERATOR_VERSION]);
-const VALIDATION_VERSION = "daily-validator-v1";
+const VALIDATION_VERSION = "daily-validator-v2.1";
 const MAX_TIME_MS = 24 * 60 * 60 * 1000;
 const MAX_REQUEST_BYTES = 8192;
 
@@ -830,9 +830,25 @@ function computeScore(gridSize: number, difficulty: string, moves: number, minMo
   const gridWeight = GRID_SCORE_WEIGHTS[gridSize];
   const difficultyWeight = DIFFICULTY_SCORE_WEIGHTS[difficulty];
   const expectedTimeSeconds = EXPECTED_TIME_SECONDS[gridSize]?.[difficulty];
-  const timeSeconds = timeMs / 1000;
-  const moveEfficiency = clamp(minMoves / moves, 0, 1);
-  const timeBonus = clamp(expectedTimeSeconds / timeSeconds, 0.75, 1.25);
+
+  if (
+    !gridWeight ||
+    !difficultyWeight ||
+    !expectedTimeSeconds ||
+    !Number.isFinite(moves) ||
+    !Number.isFinite(minMoves) ||
+    !Number.isFinite(timeMs) ||
+    moves <= 0 ||
+    minMoves <= 0 ||
+    timeMs <= 0
+  ) {
+    throw new Error("Invalid Daily score input.");
+  }
+
+  const timeSeconds = Math.max(timeMs / 1000, 1);
+  const moveEfficiency = clamp(minMoves / moves, 0.35, 1.0);
+  const rawTimeBonus = Math.pow(expectedTimeSeconds / timeSeconds, 0.165);
+  const timeBonus = clamp(rawTimeBonus, 0.85, 1.15);
 
   return Math.max(
     0,
@@ -1150,7 +1166,18 @@ Deno.serve(async (request) => {
   }
 
   const minMoves = solverResult.moveCount;
-  const score = computeScore(payload.gridSize, payload.difficulty, moves, minMoves, payload.timeMs);
+  let score: number;
+  try {
+    score = computeScore(payload.gridSize, payload.difficulty, moves, minMoves, payload.timeMs);
+  } catch {
+    return rejectWithAudit(
+      supabase,
+      "Daily score could not be calculated.",
+      "score_unavailable",
+      500,
+      { attempt, payload, details: { moves, min_moves: minMoves } },
+    );
+  }
   const { data: profile, error: profileError } = await supabase
     .from("players")
     .select("nickname")
