@@ -34,7 +34,7 @@ test("Global Leaderboard page has the MVP table and Back to Game controls", () =
   assert.match(leaderboardSource, /leaderboard-page-lotus/);
   assert.match(leaderboardSource, /leaderboard-info/);
   assert.match(leaderboardSource, /Score formula/);
-  assert.match(leaderboardSource, /Score rewards harder boards, fewer moves, and faster solves\./);
+  assert.match(leaderboardSource, /Score combines board value, puzzle hardness, move efficiency, and a small time bonus\./);
   assert.match(leaderboardSource, /Global Leaderboard/);
   assert.doesNotMatch(leaderboardSource, /<p class="eyebrow">Global Leaderboard<\/p>/);
   assert.match(leaderboardSource, /Ranked by official score\. <span>Daily Challenge scores only\.<\/span>/);

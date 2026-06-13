@@ -14,18 +14,11 @@ const migration = readFileSync(
   "utf8",
 );
 
-const GRID_SCORE_WEIGHTS = {
-  4: 1.0,
-  5: 2.4,
-  6: 5.0,
-  7: 9.0,
-};
-
-const DIFFICULTY_SCORE_WEIGHTS = {
-  easy: 0.75,
-  medium: 1.0,
-  hard: 1.45,
-  expert: 2.1,
+const BASE_SCORE_TABLE = {
+  4: { easy: 900, medium: 1200, hard: 1600, expert: 2100 },
+  5: { easy: 1800, medium: 2600, hard: 3400, expert: 4300 },
+  6: { easy: 3300, medium: 4500, hard: 5800, expert: 7200 },
+  7: { easy: 5200, medium: 6800, hard: 8300, expert: 10000 },
 };
 
 const EXPECTED_TIME_SECONDS = {
@@ -39,23 +32,15 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-function calculateDailyScoreV21({ gridSize, difficulty, minMoves, moves, timeMs }) {
-  const gridWeight = GRID_SCORE_WEIGHTS[gridSize];
-  const difficultyWeight = DIFFICULTY_SCORE_WEIGHTS[difficulty];
+function calculateDailyScoreV3({ gridSize, difficulty, minMoves, moves, timeMs }) {
+  const baseScore = BASE_SCORE_TABLE[gridSize]?.[difficulty];
   const expectedTimeSeconds = EXPECTED_TIME_SECONDS[gridSize]?.[difficulty];
-  const timeSeconds = Math.max(timeMs / 1000, 1);
-  const moveEfficiency = clamp(minMoves / moves, 0.35, 1.0);
-  const rawTimeBonus = Math.pow(expectedTimeSeconds / timeSeconds, 0.165);
-  const timeBonus = clamp(rawTimeBonus, 0.85, 1.15);
+  const actualTimeSeconds = Math.max(timeMs / 1000, 1);
+  const hardnessBonus = minMoves * 25;
+  const moveBonus = 400 * clamp(minMoves / moves, 0, 1);
+  const timeBonus = 200 * expectedTimeSeconds / (expectedTimeSeconds + actualTimeSeconds);
 
-  return Math.round(
-    1000 *
-      gridWeight *
-      difficultyWeight *
-      Math.sqrt(minMoves) *
-      moveEfficiency *
-      timeBonus,
-  );
+  return Math.round(baseScore + hardnessBonus + moveBonus + timeBonus);
 }
 
 test("submit-daily-score accepts only the canonical untrusted DTO fields", () => {
@@ -92,61 +77,74 @@ test("submit-daily-score reconstructs and solves the frozen Daily puzzle server-
 });
 
 test("submit-daily-score derives score fields from replayed server data", () => {
-  assert.match(source, /const VALIDATION_VERSION = "daily-validator-v2\.1"/);
+  assert.match(source, /const VALIDATION_VERSION = "daily-validator-v3"/);
   assert.match(source, /const moves = payload\.moveSequence\.length/);
   assert.match(source, /const minMoves = solverResult\.moveCount/);
   assert.match(source, /computeScore\(payload\.gridSize, payload\.difficulty, moves, minMoves, payload\.timeMs\)/);
-  assert.match(source, /Math\.sqrt\(minMoves\)/);
-  assert.match(source, /clamp\(minMoves \/ moves, 0\.35, 1\.0\)/);
-  assert.match(source, /Math\.pow\(expectedTimeSeconds \/ timeSeconds, 0\.165\)/);
-  assert.match(source, /clamp\(rawTimeBonus, 0\.85, 1\.15\)/);
+  assert.match(source, /const BASE_SCORE_TABLE/);
+  assert.match(source, /const hardnessBonus = minMoves \* 25/);
+  assert.match(source, /const moveBonus = 400 \* clamp\(minMoves \/ moves, 0, 1\)/);
+  assert.match(source, /const timeBonus = 200 \* expectedTimeSeconds \/ \(expectedTimeSeconds \+ actualTimeSeconds\)/);
   assert.match(source, /score_unavailable/);
   assert.match(source, /nickname: profile\.nickname/);
   assert.match(source, /validateTimeMs/);
   assert.match(source, /moves \* 120/);
 });
 
-test("Daily score formula v2.1 fixtures match expected leaderboard values", () => {
+test("Daily score formula v3 fixtures match expected leaderboard values", () => {
   assert.equal(
-    calculateDailyScoreV21({
+    calculateDailyScoreV3({
       gridSize: 4,
       difficulty: "medium",
       minMoves: 4,
       moves: 6,
       timeMs: 6141,
     }),
-    1533,
+    1737,
   );
   assert.equal(
-    calculateDailyScoreV21({
+    calculateDailyScoreV3({
       gridSize: 5,
       difficulty: "medium",
       minMoves: 11,
       moves: 11,
       timeMs: 96188,
     }),
-    7722,
+    3366,
   );
   assert.equal(
-    calculateDailyScoreV21({
+    calculateDailyScoreV3({
       gridSize: 5,
       difficulty: "easy",
       minMoves: 6,
       moves: 54,
       timeMs: 188550,
     }),
-    1312,
+    2033,
   );
   assert.equal(
-    calculateDailyScoreV21({
+    calculateDailyScoreV3({
       gridSize: 4,
       difficulty: "expert",
       minMoves: 3,
       moves: 3,
       timeMs: 3771,
     }),
-    4183,
+    2765,
   );
+});
+
+test("Daily score formula v3 differentiates equal-move solves by time", () => {
+  const sharedSolve = {
+    gridSize: 4,
+    difficulty: "medium",
+    minMoves: 6,
+    moves: 6,
+  };
+
+  assert.equal(calculateDailyScoreV3({ ...sharedSolve, timeMs: 4640 }), 1927);
+  assert.equal(calculateDailyScoreV3({ ...sharedSolve, timeMs: 6560 }), 1918);
+  assert.equal(calculateDailyScoreV3({ ...sharedSolve, timeMs: 9320 }), 1908);
 });
 
 test("submit-daily-score preserves first official score and idempotent retry boundaries", () => {

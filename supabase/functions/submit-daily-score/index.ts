@@ -5,7 +5,7 @@ const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
 const DAILY_GENERATOR_V1 = "daily-v1";
 const DAILY_GENERATOR_VERSION = "daily-v2";
 const ALLOWED_GENERATOR_VERSIONS = new Set([DAILY_GENERATOR_V1, DAILY_GENERATOR_VERSION]);
-const VALIDATION_VERSION = "daily-validator-v2.1";
+const VALIDATION_VERSION = "daily-validator-v3";
 const MAX_TIME_MS = 24 * 60 * 60 * 1000;
 const MAX_REQUEST_BYTES = 8192;
 
@@ -16,18 +16,11 @@ const DIFFICULTY_CONFIG: Record<string, number> = {
   expert: 0.80,
 };
 
-const GRID_SCORE_WEIGHTS: Record<number, number> = {
-  4: 1.0,
-  5: 2.4,
-  6: 5.0,
-  7: 9.0,
-};
-
-const DIFFICULTY_SCORE_WEIGHTS: Record<string, number> = {
-  easy: 0.75,
-  medium: 1.0,
-  hard: 1.45,
-  expert: 2.1,
+const BASE_SCORE_TABLE: Record<number, Record<string, number>> = {
+  4: { easy: 900, medium: 1200, hard: 1600, expert: 2100 },
+  5: { easy: 1800, medium: 2600, hard: 3400, expert: 4300 },
+  6: { easy: 3300, medium: 4500, hard: 5800, expert: 7200 },
+  7: { easy: 5200, medium: 6800, hard: 8300, expert: 10000 },
 };
 
 const EXPECTED_TIME_SECONDS: Record<number, Record<string, number>> = {
@@ -827,13 +820,11 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function computeScore(gridSize: number, difficulty: string, moves: number, minMoves: number, timeMs: number) {
-  const gridWeight = GRID_SCORE_WEIGHTS[gridSize];
-  const difficultyWeight = DIFFICULTY_SCORE_WEIGHTS[difficulty];
+  const baseScore = BASE_SCORE_TABLE[gridSize]?.[difficulty];
   const expectedTimeSeconds = EXPECTED_TIME_SECONDS[gridSize]?.[difficulty];
 
   if (
-    !gridWeight ||
-    !difficultyWeight ||
+    !baseScore ||
     !expectedTimeSeconds ||
     !Number.isFinite(moves) ||
     !Number.isFinite(minMoves) ||
@@ -845,21 +836,14 @@ function computeScore(gridSize: number, difficulty: string, moves: number, minMo
     throw new Error("Invalid Daily score input.");
   }
 
-  const timeSeconds = Math.max(timeMs / 1000, 1);
-  const moveEfficiency = clamp(minMoves / moves, 0.35, 1.0);
-  const rawTimeBonus = Math.pow(expectedTimeSeconds / timeSeconds, 0.165);
-  const timeBonus = clamp(rawTimeBonus, 0.85, 1.15);
+  const actualTimeSeconds = Math.max(timeMs / 1000, 1);
+  const hardnessBonus = minMoves * 25;
+  const moveBonus = 400 * clamp(minMoves / moves, 0, 1);
+  const timeBonus = 200 * expectedTimeSeconds / (expectedTimeSeconds + actualTimeSeconds);
 
   return Math.max(
     0,
-    Math.round(
-      1000 *
-      gridWeight *
-      difficultyWeight *
-      Math.sqrt(minMoves) *
-      moveEfficiency *
-      timeBonus,
-    ),
+    Math.round(baseScore + hardnessBonus + moveBonus + timeBonus),
   );
 }
 
