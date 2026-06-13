@@ -17,6 +17,8 @@ const PRODUCTION_ORIGINS = new Set([
   "https://darkenn.com",
   "https://www.darkenn.com",
 ]);
+const QA_PAGES_HOST = "darkenn-qa-87876585.pages.dev";
+const QA_DEPLOYMENT_HOST_PATTERN = new RegExp(`^[a-f0-9]{8}\\.${QA_PAGES_HOST.replaceAll(".", "\\.")}$`);
 
 export function isSupabaseAuthConfigured(config = SUPABASE_AUTH_CONFIG) {
   return Boolean(
@@ -46,8 +48,19 @@ export function getApprovedAuthRedirectUrl(
   const approved =
     origin === LOCAL_ORIGIN ||
     PRODUCTION_ORIGINS.has(origin) ||
-    previewOrigins.has(origin);
+    previewOrigins.has(origin) ||
+    isApprovedQaDeploymentOrigin(origin);
 
   if (!approved) return null;
   return `${origin}${redirectPath}`;
+}
+
+function isApprovedQaDeploymentOrigin(origin) {
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" &&
+      QA_DEPLOYMENT_HOST_PATTERN.test(url.hostname);
+  } catch {
+    return false;
+  }
 }

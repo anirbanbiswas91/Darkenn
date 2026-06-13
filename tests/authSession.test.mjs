@@ -7,6 +7,7 @@ import {
   createAuthSession,
   hasAllowedAuthProvider,
 } from "../src/authSession.js";
+import { getApprovedAuthRedirectUrl } from "../src/authConfig.js";
 
 const TEST_CONFIG = {
   url: "https://project.supabase.co",
@@ -273,6 +274,21 @@ test("unapproved origins cannot start OAuth", async () => {
 
   assert.equal(result.ok, false);
   assert.equal(fake.calls.oauth.length, 0);
+});
+
+test("Cloudflare QA deployment URLs can start OAuth", () => {
+  assert.equal(
+    getApprovedAuthRedirectUrl({
+      origin: "https://faa9c77a.darkenn-qa-87876585.pages.dev",
+    }, TEST_CONFIG, { path: "/auth-callback.html" }),
+    "https://faa9c77a.darkenn-qa-87876585.pages.dev/auth-callback.html",
+  );
+  assert.equal(
+    getApprovedAuthRedirectUrl({
+      origin: "https://evil.darkenn-qa-87876585.pages.dev",
+    }, TEST_CONFIG, { path: "/auth-callback.html" }),
+    null,
+  );
 });
 
 test("Casual account sign-in clears an abandoned Daily intent", async () => {
