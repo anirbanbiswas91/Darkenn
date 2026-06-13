@@ -39,6 +39,8 @@ test("Daily solve prepares the candidate and auto-submits after solve", () => {
 test("Win modal exposes a retry-only surface for retryable submission errors", () => {
   assert.match(indexSource, /id="daily-submit-panel"/);
   assert.match(indexSource, /id="daily-submit-retry"/);
+  assert.doesNotMatch(indexSource, /id="daily-submit-rank"/);
+  assert.doesNotMatch(indexSource, />Rank</);
   assert.match(mainSource, /onRetryDailySubmit/);
   assert.match(mainSource, /bindModalHandlers/);
 });

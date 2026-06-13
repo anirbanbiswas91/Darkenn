@@ -7,10 +7,9 @@ import { createLeaderboardService } from "./leaderboardService.js?v=daily-v2-r1"
 import { formatTimeMs } from "./timer.js";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
+const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
-  day: "numeric",
-  year: "numeric",
+  timeZone: "UTC",
 });
 
 const statusElement = document.querySelector("#leaderboard-page-status");
@@ -34,7 +33,7 @@ function formatDate(value) {
   const date = new Date(dateValue);
 
   if (Number.isNaN(date.getTime())) return value;
-  return dateFormatter.format(date);
+  return `${date.getUTCDate()} ${monthFormatter.format(date)}, ${date.getUTCFullYear()}`;
 }
 
 function formatGrid(gridSize) {

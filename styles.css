@@ -403,7 +403,11 @@ button:focus-visible,
 }
 
 .leaderboard-context {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
   margin: -3px 0 13px;
   color: var(--sage-dark);
   font-family: var(--font-serif);
@@ -411,7 +415,20 @@ button:focus-visible,
   font-weight: 600;
   letter-spacing: 0;
   line-height: 0.98;
+  text-align: center;
   text-transform: none;
+}
+
+.leaderboard-context::before {
+  content: "";
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 247, 204, 0.95) 0 3px, transparent 3.5px),
+    linear-gradient(145deg, rgba(201, 168, 76, 0.95), rgba(77, 101, 72, 0.82));
+  clip-path: polygon(50% 0, 88% 28%, 74% 100%, 50% 82%, 26% 100%, 12% 28%);
+  filter: drop-shadow(0 2px 4px rgba(65, 58, 45, 0.16));
 }
 
 .lb-microcopy {
@@ -545,7 +562,7 @@ button:focus-visible,
   z-index: 2;
   width: min(1120px, calc(100% - 32px));
   margin: 0 auto;
-  padding: clamp(28px, 5vw, 64px) 0 clamp(68px, 8vw, 96px);
+  padding: clamp(8px, 3.6vw, 44px) 0 clamp(68px, 8vw, 96px);
 }
 
 .leaderboard-page-hero {
@@ -629,9 +646,9 @@ button:focus-visible,
 }
 
 .leaderboard-page-lotus {
-  width: clamp(42px, 6vw, 72px);
+  width: clamp(84px, 12vw, 144px);
   aspect-ratio: 1;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
   background-image: var(--art-lotus-ornament);
   background-repeat: no-repeat;
   background-position: center;
@@ -1193,10 +1210,18 @@ button:focus-visible,
 .card-heading {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 22px;
 }
 
+.card-heading h2 {
+  gap: 0;
+}
+
 .card-icon {
+  flex: 0 0 auto;
   border: 1px solid currentColor;
   border-radius: 50%;
 }
@@ -1606,7 +1631,7 @@ body.is-solving-transition::after {
 .modal-lotus-divider {
   width: 158px;
   height: 58px;
-  margin: 0 auto;
+  margin: 5px auto;
   background: url('./assets/theme-zen/art/lotus-ornament.webp') center / contain no-repeat;
   opacity: 0.55;
   filter: sepia(1) saturate(2.5) brightness(1.3);
@@ -1645,6 +1670,10 @@ body.is-solving-transition::after {
   color: rgba(245, 237, 211, 0.76);
   font-size: 0.9rem;
   line-height: 1.45;
+}
+
+.daily-submit-message[hidden] {
+  display: none;
 }
 
 .daily-submit-panel[data-status="accepted"] .daily-submit-eyebrow,
@@ -3024,6 +3053,7 @@ body.is-solving-transition::after {
 /* The lotus is purely decorative — no longer interactive. */
 .lotus-ornament {
   display: block;
+  padding: 5px 0;
   line-height: 0;
 }
 

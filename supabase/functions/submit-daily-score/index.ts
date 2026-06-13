@@ -966,28 +966,7 @@ async function loadExistingScore(supabase: any, attempt: any) {
   return { ok: true, score: byBracket.data ?? null };
 }
 
-async function loadRank(supabase: any, scoreRow: any) {
-  const { data, error } = await supabase
-    .from("daily_scores")
-    .select("id")
-    .eq("mode", scoreRow.mode)
-    .eq("puzzle_key", scoreRow.puzzle_key)
-    .eq("grid_size", scoreRow.grid_size)
-    .eq("difficulty", scoreRow.difficulty)
-    .eq("generator_version", scoreRow.generator_version)
-    .order("score", { ascending: false })
-    .order("moves", { ascending: true })
-    .order("time_ms", { ascending: true })
-    .order("created_at", { ascending: true })
-    .order("id", { ascending: true });
-
-  if (error || !Array.isArray(data)) return null;
-
-  const index = data.findIndex((row: any) => row.id === scoreRow.id);
-  return index === -1 ? null : index + 1;
-}
-
-function scoreResponse(scoreRow: any, rankPosition: number | null, idempotent = false) {
+function scoreResponse(scoreRow: any, idempotent = false) {
   return jsonResponse({
     ok: true,
     accepted: true,
@@ -1006,7 +985,6 @@ function scoreResponse(scoreRow: any, rankPosition: number | null, idempotent = 
       puzzle_hash: scoreRow.puzzle_hash,
       validation_version: scoreRow.validation_version,
       created_at: scoreRow.created_at,
-      rank_position: rankPosition,
     },
   });
 }
@@ -1096,8 +1074,7 @@ Deno.serve(async (request) => {
   }
   if (existingResult.score) {
     if (existingResult.score.submission_signature === submissionSignature) {
-      const rankPosition = await loadRank(supabase, existingResult.score);
-      return scoreResponse(existingResult.score, rankPosition, true);
+      return scoreResponse(existingResult.score, true);
     }
 
     return rejectWithAudit(
@@ -1220,8 +1197,7 @@ Deno.serve(async (request) => {
       const duplicateResult = await loadExistingScore(supabase, attempt);
       if (duplicateResult.ok && duplicateResult.score) {
         if (duplicateResult.score.submission_signature === submissionSignature) {
-          const rankPosition = await loadRank(supabase, duplicateResult.score);
-          return scoreResponse(duplicateResult.score, rankPosition, true);
+          return scoreResponse(duplicateResult.score, true);
         }
       }
 
@@ -1264,6 +1240,5 @@ Deno.serve(async (request) => {
     .eq("user_id", userResult.user.id)
     .eq("status", "revealed");
 
-  const rankPosition = await loadRank(supabase, insertedScore);
-  return scoreResponse(insertedScore, rankPosition, false);
+  return scoreResponse(insertedScore, false);
 });

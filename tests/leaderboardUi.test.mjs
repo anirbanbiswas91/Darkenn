@@ -68,7 +68,8 @@ test("Global Leaderboard page has the simplified empty state and no retry", () =
 
 test("Leaderboard page renders rows safely and highlights score", () => {
   assert.match(leaderboardPageSource, /loadGlobalLeaderboard/);
-  assert.match(leaderboardPageSource, /year:\s*"numeric"/);
+  assert.match(leaderboardPageSource, /getUTCDate\(\)/);
+  assert.match(leaderboardPageSource, /\$\{monthFormatter\.format\(date\)\}, \$\{date\.getUTCFullYear\(\)\}/);
   assert.match(leaderboardPageSource, /formatInteger\(row\.score\)/);
   assert.match(leaderboardPageSource, /className = className/);
   assert.doesNotMatch(leaderboardPageSource, /innerHTML\s*=/);

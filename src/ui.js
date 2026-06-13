@@ -26,7 +26,6 @@ const dailySubmitStatusElement = document.querySelector("#daily-submit-status");
 const dailySubmitMessageElement = document.querySelector("#daily-submit-message");
 const dailySubmitResultElement = document.querySelector("#daily-submit-result");
 const dailySubmitNicknameElement = document.querySelector("#daily-submit-nickname");
-const dailySubmitRankElement = document.querySelector("#daily-submit-rank");
 const dailySubmitMovesElement = document.querySelector("#daily-submit-moves");
 const dailySubmitTimeElement = document.querySelector("#daily-submit-time");
 const dailySubmitScoreElement = document.querySelector("#daily-submit-score");
@@ -410,16 +409,15 @@ export function renderDailySubmissionPanel(state) {
 
   dailySubmitPanelElement.dataset.status = status;
   dailySubmitStatusElement.textContent = getDailySubmissionTitle(status);
-  dailySubmitMessageElement.textContent = getDailySubmissionMessage(status, state.dailySubmissionError);
+  const message = getDailySubmissionMessage(status, state.dailySubmissionError);
+  dailySubmitMessageElement.textContent = message;
+  dailySubmitMessageElement.hidden = message.length === 0;
 
   const result = state.dailySubmissionResult;
   const hasResult = Boolean(result);
   dailySubmitResultElement.hidden = !hasResult;
   if (hasResult) {
     dailySubmitNicknameElement.textContent = result.nickname ?? "-";
-    dailySubmitRankElement.textContent = result.rankPosition == null
-      ? "-"
-      : String(result.rankPosition);
     dailySubmitMovesElement.textContent = String(result.moves ?? "-");
     dailySubmitTimeElement.textContent = Number.isInteger(result.timeMs)
       ? formatTimeMs(result.timeMs)
@@ -458,7 +456,7 @@ function getDailySubmissionTitle(status) {
 function getDailySubmissionMessage(status, error) {
   if (status === "ready") return "Darkenn is preparing your official result.";
   if (status === "submitting") return "Validating your solve securely.";
-  if (status === "accepted") return "Your first official attempt is now on the Daily leaderboard.";
+  if (status === "accepted") return "";
   if (status === "already-accepted") return "This result was already recorded safely.";
   if (status === "retryable-error") return error ?? "Network issue. Your result is preserved here for retry.";
   if (status === "rejected") return error ?? "The validator rejected this submission.";

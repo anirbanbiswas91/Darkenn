@@ -157,12 +157,10 @@ test("submit-daily-score preserves first official score and idempotent retry bou
   assert.match(source, /idempotent/);
 });
 
-test("submit-daily-score ranks with the same order as the SQL leaderboard view", () => {
-  assert.match(source, /\.order\("score", \{ ascending: false \}\)/);
-  assert.match(source, /\.order\("moves", \{ ascending: true \}\)/);
-  assert.match(source, /\.order\("time_ms", \{ ascending: true \}\)/);
-  assert.match(source, /\.order\("created_at", \{ ascending: true \}\)/);
-  assert.match(source, /\.order\("id", \{ ascending: true \}\)/);
+test("submit-daily-score does not wait on synchronous rank lookup", () => {
+  assert.doesNotMatch(source, /function loadRank/);
+  assert.doesNotMatch(source, /rank_position/);
+  assert.match(source, /function scoreResponse\(scoreRow: any, idempotent = false\)/);
 });
 
 test("daily score validation helper keeps audit private and service-role-only", () => {

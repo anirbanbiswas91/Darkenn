@@ -48,7 +48,6 @@ test("submitDailyScore sends only canonical completion fields", async () => {
               puzzle_hash: "djb2-12345678",
               validation_version: "daily-validator-v2.1",
               created_at: "2026-06-12T00:00:00.000Z",
-              rank_position: 4,
             },
           },
           error: null,
@@ -63,6 +62,7 @@ test("submitDailyScore sends only canonical completion fields", async () => {
   assert.equal(result.ok, true);
   assert.equal(result.status, "accepted");
   assert.equal(result.result.nickname, "Anirban91");
+  assert.equal(result.result.rankPosition, null);
   assert.deepEqual(calls, [{
     name: "submit-daily-score",
     options: {
@@ -99,12 +99,12 @@ test("idempotent retry is surfaced as already accepted", () => {
       puzzle_hash: "djb2-12345678",
       validation_version: "daily-validator-v2.1",
       created_at: "2026-06-12T00:00:00.000Z",
-      rank_position: 4,
     },
   });
 
   assert.equal(result.ok, true);
   assert.equal(result.status, "already-accepted");
+  assert.equal(result.result.rankPosition, null);
 });
 
 test("function errors are retryable and do not expose tokens", async () => {
