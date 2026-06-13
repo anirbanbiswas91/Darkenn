@@ -206,7 +206,7 @@ button:focus-visible,
 
 .decor-stones-bottom-left {
   left: clamp(-40px, -1.5vw, -10px);
-  bottom: -5px;
+  bottom: -15px;
   width: clamp(540px, 50vw, 760px);
   height: clamp(420px, 40vw, 580px);
   opacity: 0.95;
@@ -374,15 +374,15 @@ button:focus-visible,
 
 .bar-icon::before {
   content: "";
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   background:
-    linear-gradient(to top, var(--sage) 0 35%, transparent 35%),
-    linear-gradient(to top, transparent 0 24%, var(--sage) 24% 68%, transparent 68%),
-    linear-gradient(to top, transparent 0 12%, var(--sage) 12% 100%);
-  background-position: 1px 0, 6px 0, 11px 0;
+    linear-gradient(var(--sage), var(--sage)),
+    linear-gradient(var(--sage), var(--sage)),
+    linear-gradient(var(--sage), var(--sage));
+  background-position: 2px 12px, 8px 8px, 14px 4px;
   background-repeat: no-repeat;
-  background-size: 3px 100%;
+  background-size: 3px 5px, 3px 9px, 3px 13px;
 }
 
 .trophy-icon::before {
@@ -967,13 +967,19 @@ button:focus-visible,
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+#grid-size-options {
+  grid-template-columns: repeat(3, minmax(72px, 84px));
+  justify-content: center;
+}
+
 .option-grid--difficulty {
   grid-template-columns:
-    minmax(52px, 0.9fr)
-    minmax(68px, 1.12fr)
-    minmax(54px, 0.92fr)
-    minmax(66px, 1.1fr);
-  gap: clamp(9px, 0.95vw, 13px);
+    minmax(52px, 58px)
+    minmax(68px, 74px)
+    minmax(54px, 60px)
+    minmax(66px, 72px);
+  justify-content: center;
+  gap: clamp(8px, 0.8vw, 11px);
 }
 
 .option-grid--difficulty .option-button {
