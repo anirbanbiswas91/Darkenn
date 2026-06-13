@@ -220,13 +220,14 @@ No network submission exists.
 
 **Branch:** `sprint/daily-09-leaderboard-ui`
 
-- Turn the left-pane Global Leaderboard area into a real button/card.
-- Open an accessible dialog or mobile sheet.
+- Turn the left-pane Global Leaderboard area into a `Hall of Calm` preview with a real button link.
+- Show a compact top-five all-time preview with rank, player, and score.
+- Open a dedicated `leaderboard.html` rankings page.
 - Allow signed-out reads.
-- Add bracket-only filters that do not change the game setup.
-- Show loading, empty, loaded, and error states.
-- Rank by moves, then milliseconds, then creation time.
-- Highlight the signed-in player's public nickname row when present.
+- Use one MVP table with no visible date/grid/difficulty filters.
+- Show loading, empty, loaded, and error states without a Retry button.
+- Rank by official score, then moves, milliseconds, and creation time.
+- Show rank, player, date, grid, difficulty, moves, time, and highlighted score.
 - Keep private identity fields out of the browser query and UI.
 
 **Verification:** `node --test tests/leaderboardService.test.mjs tests/leaderboardUi.test.mjs`
@@ -267,7 +268,7 @@ No network submission exists.
 - Deploy migrations and Edge Functions before client release.
 - Integrate the latest `main`.
 - Verify production OAuth and CORS.
-- Verify the public leaderboard dialog remains wired.
+- Verify the public leaderboard page remains wired.
 - Close PRs #27, #29, and #30 as superseded.
 - Mark the one release PR ready.
 - Repository owner merges `feature/daily-leaderboard-release-v2` to `main`.

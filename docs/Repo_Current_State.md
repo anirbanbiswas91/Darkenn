@@ -238,14 +238,18 @@ deliberately reports auth as unavailable until configured. Setup is documented i
 
 ## Global Leaderboard state
 
-Sprint 9 replaces the left-pane placeholder with a public Global Leaderboard dialog.
+Sprint 9 replaced the left-pane placeholder with public Global Leaderboard browsing. The MVP UI now
+uses a standalone `leaderboard.html` page instead of a modal.
 
-- `index.html` contains a real `#leaderboard-trigger` and `#leaderboard-modal`.
+- `index.html` contains a real `#leaderboard-trigger` button link to `leaderboard.html`, beneath
+  the `Hall of Calm` preview.
+- The left-pane card shows a compact top-five all-time preview with rank, player, and score.
+- `leaderboard.html` renders one Global Leaderboard table with no visible date/grid/difficulty
+  filters.
 - `src/leaderboardService.js` reads only the safe `public.daily_leaderboard` view.
 - Public reads do not require sign-in.
-- Filters are dialog-local and never mutate the active puzzle setup.
-- Rows show rank, leaderboard name, moves, precise time, and secondary score.
-- Current signed-in player highlighting uses the public nickname, not private IDs.
+- Rows show rank, leaderboard name, date, grid, difficulty, moves, precise time, and score.
+- MVP sorting is score descending, then moves ascending, then time ascending, then accepted timestamp.
 - Official Daily score submission remains wired through `submit-daily-score` after an eligible Daily solve.
 - Sprint 4a adds the `players` profile migration.
 - Sprint 5 adds the local competition schema migration for `daily_attempts`, `daily_scores`,
@@ -259,7 +263,8 @@ Sprint 9 replaces the left-pane placeholder with a public Global Leaderboard dia
 - Sprint 8 adds the browser submission bridge. A solved official Daily result auto-submits after the
   win flow starts, displays accepted/already-accepted/retry/rejected states in the win modal, and
   preserves local completion data if the network fails.
-- Sprint 9 adds signed-out-safe public leaderboard browsing from the left pane.
+- Sprint 9 adds signed-out-safe public leaderboard browsing from the left pane. The current MVP
+  presentation opens the dedicated `leaderboard.html` rankings page.
 - Sprint 10 adds no-spoiler Daily result sharing and safe bracket deep links. Daily links select the
   requested Daily bracket with the board still hidden; they never authenticate, create a profile,
   commit an attempt, reveal the board, or start the timer.

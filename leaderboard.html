@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Leaderboard | Darkenn</title>
+  <meta name="description" content="Darkenn Global Leaderboard. Official Daily Challenge scores ranked by score.">
+
+  <link rel="icon" type="image/webp" href="./assets/theme-zen/art/brand-top-ring.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
+  </noscript>
+  <link rel="stylesheet" href="styles.css?v=mvp-leaderboard-r3">
+</head>
+<body class="leaderboard-page">
+  <div class="decor decor-bamboo" aria-hidden="true"></div>
+  <div class="decor decor-mist-left" aria-hidden="true"></div>
+  <div class="decor decor-mist-right" aria-hidden="true"></div>
+
+  <main class="leaderboard-page-shell">
+    <section class="leaderboard-page-hero" aria-labelledby="leaderboard-page-title">
+      <details class="leaderboard-info">
+        <summary aria-label="How the leaderboard score is calculated">i</summary>
+        <div class="leaderboard-info-panel">
+          <strong>Score formula</strong>
+          <p>Score rewards harder boards, fewer moves, and faster solves.</p>
+          <p>Darkenn computes it server-side from board size, difficulty, minimum moves, your moves, and time.</p>
+        </div>
+      </details>
+      <div class="leaderboard-page-lotus" aria-hidden="true"></div>
+      <h1 id="leaderboard-page-title">Global Leaderboard</h1>
+      <p class="leaderboard-page-subtitle">Ranked by official score.</p>
+      <p class="leaderboard-page-helper">Daily Challenge scores only.</p>
+      <a class="leaderboard-back-link" href="index.html" id="leaderboard-back-top">Back to Game</a>
+    </section>
+
+    <section class="leaderboard-table-card" aria-label="Official Darkenn rankings">
+      <div class="leaderboard-page-status" id="leaderboard-page-status" role="status" aria-live="polite">
+        Loading rankings.
+      </div>
+
+      <div class="leaderboard-empty-state" id="leaderboard-empty-state" hidden>
+        <strong>No official scores yet.</strong>
+        <span>Finish a Daily Challenge to place on the Global Leaderboard.</span>
+      </div>
+
+      <div class="leaderboard-table-scroll">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Player</th>
+              <th scope="col">Date</th>
+              <th scope="col">Grid</th>
+              <th scope="col">Difficulty</th>
+              <th scope="col">Moves</th>
+              <th scope="col">Time</th>
+              <th scope="col" class="score-column">Score</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-page-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <a class="leaderboard-back-link leaderboard-back-link--bottom" href="index.html" id="leaderboard-back-bottom">
+      Back to Game
+    </a>
+  </main>
+
+  <script type="module" src="src/leaderboardPage.js?v=mvp-leaderboard-r3"></script>
+</body>
+</html>

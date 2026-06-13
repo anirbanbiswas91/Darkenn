@@ -86,9 +86,14 @@ so puzzle logic can evolve without retroactively changing past days' boards.
 ## 6. Scoring & ranking (leaderboard model)
 
 Ranking is **moves-first** — this is a logic puzzle, so an efficient solve should beat a sloppy-but-fast
-one. The numeric score is a *display* number, not the primary sort key.
+one. For the MVP Global Leaderboard, the numeric score is the primary sort key across all official Daily entries.
 
 **Sort order (within a bracket):** `moves ASC → time_ms ASC → completed_at ASC`.
+
+**MVP global sort order:** `score DESC -> moves ASC -> time_ms ASC -> completed_at ASC`.
+
+Future per-bracket views may reintroduce moves-first ranking inside a single puzzle bracket, where
+grid size and difficulty are already fixed.
 
 **Display score:**
 

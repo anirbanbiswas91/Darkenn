@@ -26,7 +26,7 @@ import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentit
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
 import { createDailyScoreSubmissionService } from "./dailyScoreSubmissionService.js?v=daily-submit-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=daily-leaderboard-r1";
+import { createLeaderboardService } from "./leaderboardService.js?v=mvp-leaderboard-r3";
 import {
   buildCasualSharePayload,
   buildDailySharePayload,
@@ -44,24 +44,21 @@ import { createTimer } from "./timer.js?v=daily-completion-r3";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
-  bindLeaderboardHandlers,
   hideWinModal,
   showForfeitModal,
   hideForfeitModal,
-  hideLeaderboardModal,
   renderBoard,
   renderModeToggle,
   renderDailyActionStates,
   renderDailySetupLocks,
   renderDailyResult,
-  renderLeaderboardModal,
   renderDailySubmissionPanel,
+  renderLeaderboardPreview,
   renderStats,
   setStatusText,
-  showLeaderboardModal,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-share-r1";
+} from "./ui.js?v=mvp-leaderboard-r3";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
 import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";
@@ -106,10 +103,9 @@ const ritualMenu = createRitualMenu({
 // Holds the action to run once a forfeit is confirmed: { reason, followUp }.
 let pendingForfeit = null;
 let profileRequestVersion = 0;
+let leaderboardPreviewRequestVersion = 0;
 let googleButtonRenderKey = null;
 let authPopup = null;
-let leaderboardRequestVersion = 0;
-let leaderboardReturnFocus = null;
 
 function currentDailyIdentity() {
   return createDailyIdentity({
@@ -137,6 +133,21 @@ function clearProfileState() {
   state.profileStatus = "unknown";
   state.profileNickname = null;
   state.profileError = null;
+}
+
+async function loadLeaderboardPreview() {
+  const requestVersion = ++leaderboardPreviewRequestVersion;
+  renderLeaderboardPreview({ status: "loading", rows: [] });
+
+  const result = await leaderboardService.loadGlobalLeaderboard({ limit: 5 });
+  if (requestVersion !== leaderboardPreviewRequestVersion) return;
+
+  if (!result.ok) {
+    renderLeaderboardPreview({ status: "error", rows: [] });
+    return;
+  }
+
+  renderLeaderboardPreview({ status: "loaded", rows: result.rows });
 }
 
 function applyProfileResult(result) {
@@ -242,6 +253,7 @@ async function initializeAuth() {
   if (result.snapshot.status === "signed-in" && result.intent) {
     restoreAuthIntent(result.intent);
     showToast("Signed in. Start the Daily when you are ready.", 3200);
+    void loadLeaderboardPreview();
     return;
   }
 
@@ -249,6 +261,7 @@ async function initializeAuth() {
     showToast(result.snapshot.error, 3600);
   }
   renderGame();
+  void loadLeaderboardPreview();
 }
 
 async function refreshAuthAfterPopup() {
@@ -626,6 +639,7 @@ async function submitDailyCompletion() {
     state.dailySubmissionStatus = result.status;
     state.dailySubmissionResult = result.result;
     state.dailySubmissionError = null;
+    void loadLeaderboardPreview();
   } else {
     state.dailySubmissionStatus =
       result.status === "retryable-error" ? "retryable-error" : "rejected";
@@ -634,95 +648,6 @@ async function submitDailyCompletion() {
   }
 
   renderDailySubmissionPanel(state);
-}
-
-function getDefaultLeaderboardFilters() {
-  let gridSize = 4;
-  let difficulty = "medium";
-
-  if (state.gameMode === "daily") {
-    gridSize = Math.max(4, state.gridSize);
-    difficulty = state.difficulty;
-    if (!isValidDailyConfig(gridSize, difficulty)) {
-      gridSize = 4;
-      difficulty = "medium";
-    }
-  }
-
-  return {
-    puzzleKey: state.puzzleKey ?? getPuzzleKeyUTC(),
-    gridSize,
-    difficulty,
-    generatorVersion: GENERATOR_VERSION,
-  };
-}
-
-function normalizeLeaderboardFilterPatch(patch) {
-  const next = {
-    ...(state.leaderboardFilters ?? getDefaultLeaderboardFilters()),
-    ...patch,
-  };
-
-  if (!isValidDailyConfig(next.gridSize, next.difficulty)) {
-    next.gridSize = Math.max(4, next.gridSize);
-    next.difficulty = "medium";
-  }
-
-  return next;
-}
-
-function openLeaderboard() {
-  leaderboardReturnFocus = document.activeElement;
-  state.leaderboardOpen = true;
-  state.leaderboardFilters = getDefaultLeaderboardFilters();
-  state.leaderboardRows = [];
-  state.leaderboardError = null;
-  state.leaderboardStatus = "loading";
-  showLeaderboardModal(state);
-  void loadLeaderboardRows();
-}
-
-function closeLeaderboard() {
-  state.leaderboardOpen = false;
-  leaderboardRequestVersion += 1;
-  hideLeaderboardModal();
-  leaderboardReturnFocus?.focus?.();
-  leaderboardReturnFocus = null;
-}
-
-function updateLeaderboardFilters(patch) {
-  if (!state.leaderboardOpen) return;
-  state.leaderboardFilters = normalizeLeaderboardFilterPatch(patch);
-  state.leaderboardRows = [];
-  state.leaderboardError = null;
-  state.leaderboardStatus = "loading";
-  renderLeaderboardModal(state);
-  renderGame();
-  void loadLeaderboardRows();
-}
-
-async function loadLeaderboardRows() {
-  const requestVersion = ++leaderboardRequestVersion;
-  const filters = state.leaderboardFilters ?? getDefaultLeaderboardFilters();
-
-  state.leaderboardStatus = "loading";
-  state.leaderboardError = null;
-  renderLeaderboardModal(state);
-
-  const result = await leaderboardService.loadDailyLeaderboard(filters);
-  if (requestVersion !== leaderboardRequestVersion || !state.leaderboardOpen) return;
-
-  if (result.ok) {
-    state.leaderboardRows = result.rows;
-    state.leaderboardError = null;
-    state.leaderboardStatus = result.rows.length > 0 ? "loaded" : "empty";
-  } else {
-    state.leaderboardRows = [];
-    state.leaderboardError = result.error;
-    state.leaderboardStatus = "error";
-  }
-
-  renderLeaderboardModal(state);
 }
 
 function handleCellClick(index) {
@@ -1092,15 +1017,9 @@ function wireModalButtons() {
 }
 
 function wireLeaderboardControls() {
-  bindLeaderboardHandlers({
-    onOpen: openLeaderboard,
-    onClose: closeLeaderboard,
-    onRetry: () => {
-      if (!state.leaderboardOpen) return;
-      void loadLeaderboardRows();
-    },
-    onFilterChange: updateLeaderboardFilters,
-  });
+  document
+    .querySelector("#leaderboard-trigger")
+    ?.setAttribute("href", "leaderboard.html");
 }
 
 function applyUrlParams() {

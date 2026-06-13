@@ -287,7 +287,7 @@ validation, and OAuth URL cleanup.
 - Google/Twitch Auth and profile handling exist and require external provider configuration for live testing.
 - Official Daily reveal uses `start-daily-attempt`.
 - Official Daily solve uses `submit-daily-score`.
-- Global Leaderboard opens the public rankings dialog.
+- Global Leaderboard opens the public rankings page.
 - `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
 
 The only active browser Supabase client code must come from the new Auth/profile/Daily services.
@@ -359,13 +359,21 @@ No client-side direct table writes belong in the release branch.
 
 ## Global Leaderboard
 
-- Clicking the left-pane control opens the leaderboard dialog.
+- The left-pane Global Leaderboard card is branded as `Hall of Calm`.
+- The card shows a compact top-five all-time preview with `#`, `Player`, and `Score` columns.
+- The bottom `Global Leaderboard` button opens `leaderboard.html`.
 - Signed-out players can read it.
-- Opening it never pauses or changes gameplay.
-- Filters do not alter the active puzzle setup.
-- Rows are ordered by moves, time_ms, then created_at.
-- 4x4 Easy is unavailable.
-- Empty, loading, loaded, error, and retry states render without console errors.
+- Opening it leaves the current game page through normal navigation rather than an overlay.
+- The MVP page has no visible date, grid, or difficulty filters.
+- The top-right info icon explains that score rewards harder boards, fewer moves, and faster solves.
+- Rows are ordered by score descending, then moves ascending, time_ms ascending, and created_at
+  ascending.
+- Columns appear in this order: Rank, Player, Date, Grid, Difficulty, Moves, Time, Score.
+- Date values include the year.
+- Score is the final column and is visually highlighted.
+- Empty and loading states render without a Retry button.
+- The empty state says `No official scores yet.` and `Finish a Daily Challenge to place on the
+  Global Leaderboard.`
 - No user_id, provider, email, attempt id, or move sequence appears in the UI or network payload.
 
 ## Sprint 10 sharing and deep links
