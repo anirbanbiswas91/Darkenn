@@ -2654,11 +2654,11 @@ body.is-solving-transition::after {
 
 .onboarding-heading {
   margin: 0;
-  max-width: 24ch;
+  max-width: 34ch;
   font-family: var(--font-heading);
   font-weight: 500;
-  font-size: clamp(1.5rem, 3.6vw, 2.15rem);
-  line-height: 1.22;
+  font-size: clamp(1.22rem, 3vw, 1.88rem);
+  line-height: 1.18;
   color: #fbf7ee;
   letter-spacing: 0.005em;
 }

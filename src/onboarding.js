@@ -154,7 +154,7 @@ export function createOnboarding({ onExit }) {
 
   function renderIntro() {
     const heading = el("p", "onboarding-heading");
-    heading.innerHTML = "Tap a light.<br>It flips itself<br>and its neighbors.";
+    heading.innerHTML = "Tap a light.<br>It flips itself<br>and its four nearest neighbors:<br>Above, Below, Left, and Right.<br>Diagonal lights stay untouched.";
 
     const button = el("button", "onboarding-light-button", "Tap your first light");
     button.type = "button";
