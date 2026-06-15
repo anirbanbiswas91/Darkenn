@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.1";
 
 const ALLOWED_PROVIDERS = new Set(["google", "twitch"]);
 const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
+const DAILY_GENERATOR_VERSION = "daily-v2";
 const ALLOWED_GENERATOR_VERSIONS = new Set(["daily-v1", "daily-v2"]);
 const MAX_REQUEST_BYTES = 2048;
 
@@ -73,6 +74,18 @@ function isAnonymousUser(user: any) {
   return user?.is_anonymous === true || getProviders(user).includes("anonymous");
 }
 
+function resolveDailyGeneratorVersion({
+  puzzleKey: _puzzleKey,
+  gridSize: _gridSize,
+  difficulty: _difficulty,
+}: {
+  puzzleKey: string;
+  gridSize: number;
+  difficulty: string;
+}) {
+  return DAILY_GENERATOR_VERSION;
+}
+
 function validatePayload(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { ok: false, error: "Invalid Daily request.", code: "invalid_payload" };
@@ -106,6 +119,14 @@ function validatePayload(value: unknown) {
     return { ok: false, error: "Daily Challenge starts at 4x4 Medium.", code: "invalid_bracket" };
   }
   if (typeof generatorVersion !== "string" || !ALLOWED_GENERATOR_VERSIONS.has(generatorVersion)) {
+    return { ok: false, error: "Unsupported Daily generator.", code: "unsupported_generator" };
+  }
+  const resolvedGeneratorVersion = resolveDailyGeneratorVersion({
+    puzzleKey,
+    gridSize,
+    difficulty,
+  });
+  if (generatorVersion !== resolvedGeneratorVersion) {
     return { ok: false, error: "Unsupported Daily generator.", code: "unsupported_generator" };
   }
 

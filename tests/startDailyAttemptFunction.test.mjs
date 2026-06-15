@@ -25,6 +25,13 @@ test("start-daily-attempt accepts only bracket identity fields from the browser"
   assert.doesNotMatch(source, /payload\.attempt_id/);
 });
 
+test("start-daily-attempt rejects a client generator mismatch", () => {
+  assert.match(source, /function resolveDailyGeneratorVersion/);
+  assert.match(source, /const DAILY_GENERATOR_VERSION = "daily-v2"/);
+  assert.match(source, /generatorVersion !== resolvedGeneratorVersion/);
+  assert.match(source, /unsupported_generator/);
+});
+
 test("start-daily-attempt inserts the unique server-owned attempt row", () => {
   assert.match(source, /\.from\("daily_attempts"\)/);
   assert.match(source, /\.insert\(row\)/);

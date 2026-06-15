@@ -76,6 +76,13 @@ test("submit-daily-score reconstructs and solves the frozen Daily puzzle server-
   assert.match(source, /Daily move sequence does not solve the board/);
 });
 
+test("submit-daily-score rejects a client generator mismatch", () => {
+  assert.match(source, /function resolveDailyGeneratorVersion/);
+  assert.match(source, /const DAILY_GENERATOR_VERSION = "daily-v2"/);
+  assert.match(source, /generatorVersion !== resolvedGeneratorVersion/);
+  assert.match(source, /unsupported_generator/);
+});
+
 test("submit-daily-score derives score fields from replayed server data", () => {
   assert.match(source, /const VALIDATION_VERSION = "daily-validator-v3"/);
   assert.match(source, /const moves = payload\.moveSequence\.length/);

@@ -52,14 +52,12 @@ export function buildDailySharePayload({
   difficulty,
   moves,
   timeMs,
-  generatorVersion = GENERATOR_VERSION,
 }) {
   const url = createUrl(origin, pathname);
   url.searchParams.set("mode", "daily");
   url.searchParams.set("date", puzzleKey);
   url.searchParams.set("grid", String(gridSize));
   url.searchParams.set("difficulty", difficulty);
-  url.searchParams.set("generator", generatorVersion);
 
   const gridLabel = `${gridSize}×${gridSize}`;
   const difficultyLabel = getDifficultyLabel(difficulty);
@@ -78,6 +76,14 @@ export function buildDailySharePayload({
   };
 }
 
+export function resolveDailyGeneratorVersion({
+  puzzleKey: _puzzleKey,
+  gridSize: _gridSize,
+  difficulty: _difficulty,
+} = {}) {
+  return GENERATOR_VERSION;
+}
+
 export function parseDailyDeepLink(search, {
   todayKey,
   generatorVersion = GENERATOR_VERSION,
@@ -90,7 +96,6 @@ export function parseDailyDeepLink(search, {
   const difficulty = params.get("difficulty");
   const version = params.get("generator");
 
-  if (version !== generatorVersion) return { ok: false, reason: "unsupported-version" };
   if (!isValidPuzzleKey(puzzleKey)) return { ok: false, reason: "invalid-date" };
   if (!GRID_SIZE_OPTIONS.includes(gridSize)) return { ok: false, reason: "invalid-grid" };
   if (!difficulty || !Object.hasOwn(DIFFICULTY_CONFIG, difficulty)) {
@@ -103,6 +108,18 @@ export function parseDailyDeepLink(search, {
     return { ok: false, reason: "future-date" };
   }
 
+  const resolvedGeneratorVersion = resolveDailyGeneratorVersion({
+    puzzleKey,
+    gridSize,
+    difficulty,
+  });
+  if (version !== null && version !== resolvedGeneratorVersion) {
+    return { ok: false, reason: "unsupported-version" };
+  }
+  if (resolvedGeneratorVersion !== generatorVersion) {
+    return { ok: false, reason: "unsupported-version" };
+  }
+
   return {
     ok: true,
     value: {
@@ -110,7 +127,7 @@ export function parseDailyDeepLink(search, {
       puzzleKey,
       gridSize,
       difficulty,
-      generatorVersion: version,
+      generatorVersion: resolvedGeneratorVersion,
       historical: Boolean(todayKey && puzzleKey < todayKey),
     },
   };
@@ -133,4 +150,5 @@ export const __shareTest = {
   isValidPuzzleKey,
   parseDailyDeepLink,
   parseCasualSetupParams,
+  resolveDailyGeneratorVersion,
 };

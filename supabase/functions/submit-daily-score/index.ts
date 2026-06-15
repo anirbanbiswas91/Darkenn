@@ -169,6 +169,18 @@ function isAnonymousUser(user: any) {
   return user?.is_anonymous === true || getProviders(user).includes("anonymous");
 }
 
+function resolveDailyGeneratorVersion({
+  puzzleKey: _puzzleKey,
+  gridSize: _gridSize,
+  difficulty: _difficulty,
+}: {
+  puzzleKey: string;
+  gridSize: number;
+  difficulty: string;
+}) {
+  return DAILY_GENERATOR_VERSION;
+}
+
 async function getVerifiedUser(supabase: any, token: string) {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data?.user) {
@@ -239,6 +251,14 @@ function validatePayload(value: unknown) {
     return fail("Daily Challenge starts at 4x4 Medium.", "invalid_bracket");
   }
   if (typeof generatorVersion !== "string" || !ALLOWED_GENERATOR_VERSIONS.has(generatorVersion)) {
+    return fail("Unsupported Daily generator.", "unsupported_generator");
+  }
+  const resolvedGeneratorVersion = resolveDailyGeneratorVersion({
+    puzzleKey,
+    gridSize,
+    difficulty,
+  });
+  if (generatorVersion !== resolvedGeneratorVersion) {
     return fail("Unsupported Daily generator.", "unsupported_generator");
   }
   if (!Array.isArray(moveSequence)) {

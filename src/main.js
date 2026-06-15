@@ -32,7 +32,7 @@ import {
   buildDailySharePayload,
   parseCasualSetupParams,
   parseDailyDeepLink,
-} from "./share.js?v=daily-share-r1";
+} from "./share.js?v=daily-share-r2";
 import { solveBoard } from "./solver.js";
 import { createInitialState } from "./state.js?v=daily-v2-r1";
 import {
