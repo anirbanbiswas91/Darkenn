@@ -16,6 +16,7 @@ export function createRitualMenu({
   const trigger = document.querySelector("#ritual-menu-button");
   const popover = document.querySelector("#ritual-menu-popover");
   const actions = Array.from(document.querySelectorAll("[data-ritual-action]"));
+  const links = Array.from(popover?.querySelectorAll("a[href]") ?? []);
   const accountStatus = document.querySelector("#ritual-account-status");
   const accountAction = document.querySelector('[data-ritual-action="account"]');
   const aboutModal = document.querySelector("#about-darkenn-modal");
@@ -173,6 +174,9 @@ export function createRitualMenu({
 
   actions.forEach((action) => {
     action.addEventListener("click", () => handleAction(action.dataset.ritualAction));
+  });
+  links.forEach((link) => {
+    link.addEventListener("click", () => closeMenu());
   });
 
   aboutClose?.addEventListener("click", closeAbout);
