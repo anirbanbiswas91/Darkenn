@@ -3547,3 +3547,19 @@ body.is-solving-transition::after {
     white-space: normal;
   }
 }
+
+/* ── CrazyGames Basic Launch build ─────────────────────────────────────────
+   Hide every external surface that Basic Launch forbids: the global leaderboard
+   card + redirect, sign-in/account UI, the Support (Ko-fi) link, and the Daily
+   auth + leaderboard-submission panels. Toggled by `is-crazygames` on <body>
+   (set in main.js when PLATFORM.isCrazyGames). The matching JS/network paths are
+   already inert via the blank authConfig, so this is purely visual cleanup. */
+body.is-crazygames .panel-block--leaderboard,
+body.is-crazygames .ritual-menu-link,
+body.is-crazygames .ritual-menu-account,
+body.is-crazygames #daily-overlay-auth,
+body.is-crazygames #daily-auth-options,
+body.is-crazygames #daily-profile-form,
+body.is-crazygames #daily-submit-panel {
+  display: none !important;
+}

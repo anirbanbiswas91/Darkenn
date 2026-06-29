@@ -4,9 +4,9 @@
 const SOUND_KEY = "darkenn:sound:v1";
 
 const SOUNDS = {
-  tile:   { src: "/assets/theme-zen/audio/darkenn-tile-toggle.mp3",               volume: 0.20 },
-  solved: { src: "/assets/theme-zen/audio/darkenn-puzzle-solved-dark-wave-calm.mp3", volume: 0.32 },
-  start:  { src: "/assets/theme-zen/audio/darkenn-start-calm-cave-wind-v2.mp3",   volume: 0.28 },
+  tile:   { src: "assets/theme-zen/audio/darkenn-tile-toggle.mp3",               volume: 0.20 },
+  solved: { src: "assets/theme-zen/audio/darkenn-puzzle-solved-dark-wave-calm.mp3", volume: 0.32 },
+  start:  { src: "assets/theme-zen/audio/darkenn-start-calm-cave-wind-v2.mp3",   volume: 0.28 },
 };
 
 // Lazily-created base HTMLAudioElement for each sound.

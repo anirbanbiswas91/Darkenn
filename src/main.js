@@ -1,4 +1,4 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-v2-r1";
+import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION, PLATFORM } from "./config.js?v=crazygames-r1";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
@@ -136,6 +136,10 @@ function clearProfileState() {
 }
 
 async function loadLeaderboardPreview() {
+  // CrazyGames build: no external leaderboard. The preview card is hidden via the
+  // is-crazygames body class, and the backend client is null, so skip entirely.
+  if (!PLATFORM.enableExternalLeaderboard) return;
+
   const requestVersion = ++leaderboardPreviewRequestVersion;
   renderLeaderboardPreview({ status: "loading", rows: [] });
 
@@ -1366,6 +1370,11 @@ function wireAuthPopupMessages() {
 }
 
 function init() {
+  // CrazyGames build: hide every external surface (leaderboard card + redirect,
+  // sign-in/account, Support/Ko-fi link, daily auth + leaderboard-submit panels)
+  // via CSS. Auth/backend are already inert (blank authConfig → null client).
+  if (PLATFORM.isCrazyGames) document.body.classList.add("is-crazygames");
+
   const showOnboarding = onboarding.shouldShow();
 
   applyLocalStats(loadLocalStats());
