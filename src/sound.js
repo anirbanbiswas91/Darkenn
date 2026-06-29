@@ -69,8 +69,29 @@ export function playSound(name) {
 // ── Preload ──────────────────────────────────────────────────────────────────
 
 // Call once after any user gesture (click/tap) to warm up all audio elements.
-// Browsers unlock the audio context on first interaction; preloading here
-// avoids a perceptible delay on the very first sound.
+// On iOS, HTMLAudioElements stay locked until a gesture-initiated play() runs,
+// so we prime each base element with a muted play()/pause() inside that gesture.
+// This both unlocks iOS playback and avoids a delay on the very first real sound.
 export function initSounds() {
-  Object.keys(SOUNDS).forEach(name => _getBase(name));
+  Object.keys(SOUNDS).forEach((name) => {
+    const audio = _getBase(name);
+    if (!audio) return;
+    const wasMuted = audio.muted;
+    audio.muted = true;
+    try {
+      const played = audio.play();
+      const restore = () => {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = wasMuted;
+      };
+      if (played && typeof played.then === "function") {
+        played.then(restore).catch(() => { audio.muted = wasMuted; });
+      } else {
+        restore();
+      }
+    } catch {
+      audio.muted = wasMuted;
+    }
+  });
 }

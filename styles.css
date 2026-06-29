@@ -1,3 +1,33 @@
+/* Self-hosted fonts (latin variable subsets) so the CrazyGames build makes zero
+   external requests. Replaces the Google Fonts <link> formerly in index.html. */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(assets/fonts/cormorant-garamond-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin.woff2) format('woff2');
+}
+
+/* Mobile/web touch hygiene (CrazyGames): no double-tap zoom, no text selection
+   or magnifier on tap, no blue tap highlight on interactive elements. */
+button,
+.board-cell,
+.board-grid button {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 :root {
   color-scheme: light;
   --page: #f4efe5;

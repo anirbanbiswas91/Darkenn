@@ -1409,6 +1409,20 @@ function init() {
 
   applyLocalStats(loadLocalStats());
   applyUrlParams();
+
+  // CrazyGames build opens on Daily Challenge (retention), unless a deep link or
+  // casual setup param already chose a mode. Mirrors the deep-link path: set up a
+  // hidden, idle Daily; the startNewPuzzle() below performs the single generation.
+  if (PLATFORM.isCrazyGames && state.gameMode === 'casual') {
+    state.gameMode = 'daily';
+    state.puzzleKey = getPuzzleKeyUTC();
+    if (!isValidDailyConfig(state.gridSize, state.difficulty)) {
+      state.gridSize = 4;
+      state.difficulty = 'medium';
+    }
+    enterDailyIdle({ regenerate: false });
+  }
+
   startNewPuzzle();
   wireGridSizeButtons();
   wireDifficultyButtons();
