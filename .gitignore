@@ -10,6 +10,8 @@ node_modules/
 dist/
 build/
 .output/
+dist-crazygames/
+darkenn-crazygames.zip
 
 # Test / coverage output
 coverage/
