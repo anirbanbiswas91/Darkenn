@@ -1,5 +1,10 @@
 import { getStatsKey } from "./storage.js";
 import { formatTime, formatTimeMs } from "./timer.js";
+import { PLATFORM } from "./config.js?v=crazygames-r1";
+
+// CrazyGames local build: Daily has no sign-in or leaderboard, so the overlay's
+// Start Challenge button must be reachable without an auth/profile gate.
+const DAILY_LOCAL_ONLY = !PLATFORM.enableOnlineScoreSubmission;
 
 const boardElement = document.querySelector("#board");
 const selectedGridSizeElement = document.querySelector("#selected-grid-size");
@@ -202,7 +207,7 @@ export function renderDailyResult(state) {
         `Completed today. Best ${state.dailyResult.bestMoves} moves in ${formatTimeMs(state.dailyResult.bestTimeMs)}.`,
       );
     }
-    if (practiceOnly) {
+    if (practiceOnly && !DAILY_LOCAL_ONLY) {
       messages.push("Practice run. Today's official attempt has already been revealed.");
     }
 
@@ -212,6 +217,22 @@ export function renderDailyResult(state) {
     } else {
       resultEl.hidden = true;
     }
+  }
+  if (DAILY_LOCAL_ONLY) {
+    // Local build: no auth/profile surfaces in the Daily overlay (also CSS-hidden).
+    if (dailyOverlayAuthElement) dailyOverlayAuthElement.hidden = true;
+    if (dailyAuthOptionsElement) dailyAuthOptionsElement.hidden = true;
+    if (dailyProfileFormElement) dailyProfileFormElement.hidden = true;
+    if (startBtn) {
+      startBtn.hidden = historicalLink;
+      startBtn.disabled = Boolean(state.dailyStartPending);
+      startBtn.classList.toggle("is-disabled", Boolean(state.dailyStartPending));
+      startBtn.setAttribute("aria-disabled", state.dailyStartPending ? "true" : "false");
+      startBtn.textContent = state.dailyStartPending
+        ? "Preparing..."
+        : (completed ? "Play Again" : "Start Challenge");
+    }
+    return;
   }
   if (dailyOverlayAuthElement) {
     const authMessage = signedIn

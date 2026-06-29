@@ -58,7 +58,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=mvp-leaderboard-r6";
+} from "./ui.js?v=crazygames-r1";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
 import { createOnboarding } from "./onboarding.js?v=r14";
 import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";
@@ -623,6 +623,13 @@ function validateDailySubmissionState() {
 }
 
 async function submitDailyCompletion() {
+  // CrazyGames / local-only build: there is no leaderboard to submit to. The
+  // completion is already saved locally (saveDailyResult); skip the backend.
+  if (!PLATFORM.enableOnlineScoreSubmission) {
+    state.dailySubmissionStatus = "skipped";
+    return;
+  }
+
   if (
     state.dailySubmissionStatus === "submitting" ||
     state.dailySubmissionStatus === "accepted" ||
@@ -1252,6 +1259,44 @@ function wireLotusMode() {
   }
 }
 
+// Ensures today's deterministic Daily board is generated before reveal.
+function ensureDailyBoardReady() {
+  if (!state.dailyPuzzleReady || state.board.length !== state.gridSize * state.gridSize) {
+    state.dailyStartPending = true;
+    renderGame();
+    startNewPuzzle();
+    state.dailyStartPending = false;
+    renderGame();
+  }
+}
+
+// Consumes the local reveal and starts the running Daily attempt. `official`
+// (online builds only) marks a leaderboard-eligible, server-tracked attempt; the
+// CrazyGames build always passes official=false (no backend, no leaderboard).
+function beginDailyRun({ official, attemptId, practiceOnly }) {
+  const reveal = consumeDailyReveal(currentDailyIdentity());
+  state.dailyResult = reveal.record;
+  state.dailyPracticeOnly = practiceOnly;
+  state.dailyStatus = 'running';
+  state.challengeStarted = true;
+  state.dailyAttemptCommitted = official;
+  state.runStartedAt = Date.now();
+  state.challengeStartedAt = state.runStartedAt;
+  state.runEndedAt = null;
+  state.moveSequence = [];
+  state.lastDailyCompletion = null;
+  state.dailyAttemptId = official ? attemptId : null;
+  resetDailySubmissionState();
+  state.dailyCompletionErrors = [];
+  state.usedHint = false;
+  state.usedSolver = false;
+  state.started = true;
+  state.leaderboardEligible =
+    official && isValidDailyConfig(state.gridSize, state.difficulty);
+  startTimer();
+  renderGame();
+}
+
 function wireStartChallenge() {
   const btn = document.querySelector('#start-challenge-btn');
   if (!btn) return;
@@ -1261,6 +1306,15 @@ function wireStartChallenge() {
 
     if (state.dailyLinkStatus === "historical") {
       showToast("That Daily has ended. Open today's Daily for official ranking.", 3600);
+      return;
+    }
+
+    // CrazyGames / local-only build: no sign-in, no backend attempt, no leaderboard.
+    // Reveal today's deterministic board locally and start the run immediately.
+    if (!PLATFORM.enableOnlineScoreSubmission) {
+      if (state.dailyStartPending) return;
+      ensureDailyBoardReady();
+      beginDailyRun({ official: false, attemptId: null, practiceOnly: false });
       return;
     }
 
@@ -1281,13 +1335,7 @@ function wireStartChallenge() {
     }
 
     if (state.dailyStartPending) return;
-    if (!state.dailyPuzzleReady || state.board.length !== state.gridSize * state.gridSize) {
-      state.dailyStartPending = true;
-      renderGame();
-      startNewPuzzle();
-      state.dailyStartPending = false;
-      renderGame();
-    }
+    ensureDailyBoardReady();
 
     state.dailyStartPending = true;
     renderGame();
@@ -1307,29 +1355,11 @@ function wireStartChallenge() {
       return;
     }
 
-    const reveal = consumeDailyReveal(currentDailyIdentity());
-    state.dailyResult = reveal.record;
-    state.dailyPracticeOnly = attempt.practiceOnly;
-
-    state.dailyStatus = 'running';
-    state.challengeStarted = true;
-    state.dailyAttemptCommitted = attempt.official;
-    state.runStartedAt = Date.now();
-    state.challengeStartedAt = state.runStartedAt;
-    state.runEndedAt = null;
-    state.moveSequence = [];
-    state.lastDailyCompletion = null;
-    state.dailyAttemptId = attempt.official ? attempt.attemptId : null;
-    resetDailySubmissionState();
-    state.dailyCompletionErrors = [];
-    state.usedHint = false;
-    state.usedSolver = false;
-    state.started = true;
-    state.leaderboardEligible =
-      attempt.official && isValidDailyConfig(state.gridSize, state.difficulty);
-
-    startTimer();
-    renderGame();
+    beginDailyRun({
+      official: attempt.official,
+      attemptId: attempt.attemptId,
+      practiceOnly: attempt.practiceOnly,
+    });
     if (state.dailyPracticeOnly) {
       showToast("Practice run. Today's official attempt has already been revealed.", 3600);
     }
