@@ -46,6 +46,7 @@ The following behavior is shipped on `main` and remains present on the release b
 - Local best moves, best time, and total solved.
 - First Light three-step onboarding.
 - Ritual menu and About Darkenn dialog.
+- The ritual menu contains About Darkenn, First Light Tutorial, and account controls; donation links have been removed.
 - Sound effects and persisted mute preference.
 - Ink-bloom win transition and win modal.
 - Casual result sharing.

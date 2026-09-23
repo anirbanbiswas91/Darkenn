@@ -34,6 +34,13 @@ location.reload();
 
 ---
 
+## Ritual menu donation-link removal
+
+- Open the Darkenn menu on desktop and mobile.
+- Confirm it contains About Darkenn, First Light Tutorial, and account controls, with no Support Darkenn entry or donation link.
+- Use Tab to navigate the remaining controls and verify About Darkenn and First Light Tutorial still open.
+- Confirm closing the menu with Escape still works.
+
 # Sprint 0 release baseline
 
 ## Git ancestry
