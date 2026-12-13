@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Global Leaderboard | Darkenn</title>
-  <meta name="description" content="Darkenn Global Leaderboard. Official Daily Challenge scores ranked by score.">
+  <meta name="description" content="Darkenn Global Leaderboard for the Full Light and Half Light Daily Challenges.">
 
   <link rel="icon" type="image/webp" href="./assets/theme-zen/art/brand-top-ring.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,30 +16,54 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=launch-polish-r3">
+  <link rel="stylesheet" href="styles.css?v=dot-folds-r3">
 </head>
-<body class="leaderboard-page">
+<body class="leaderboard-page" data-play-view="daily">
   <div class="decor decor-bamboo" aria-hidden="true"></div>
   <div class="decor decor-mist-left" aria-hidden="true"></div>
   <div class="decor decor-mist-right" aria-hidden="true"></div>
+  <div class="decor decor-stones-bottom-left" aria-hidden="true"></div>
 
   <main class="leaderboard-page-shell">
     <section class="leaderboard-page-hero" aria-labelledby="leaderboard-page-title">
-      <details class="leaderboard-info">
-        <summary aria-label="How the leaderboard score is calculated">i</summary>
+      <details class="leaderboard-info" id="leaderboard-scoring-info">
+        <summary aria-label="How Daily scoring works">i</summary>
         <div class="leaderboard-info-panel">
-          <strong>Score formula</strong>
-          <p>Score combines board value, puzzle hardness, move efficiency, and a small time bonus.</p>
-          <p>Darkenn computes it server-side from board size, difficulty, minimum moves, your moves, and time.</p>
+          <strong>Daily scoring</strong>
+          <p>Par is the fewest taps needed to clear the Daily puzzle. Folds and unfolds in Half Light are free.</p>
+          <p>Each grid has a base score. Solving with fewer taps and in less time earns more points.</p>
+          <p>Fewer taps rank higher. Faster ranked time breaks tap ties.</p>
         </div>
       </details>
       <div class="leaderboard-page-lotus" aria-hidden="true"></div>
-      <h1 id="leaderboard-page-title">Global Leaderboard</h1>
-      <p class="leaderboard-page-subtitle">Ranked by official score. <span>Daily Challenge scores only.</span></p>
-      <a class="leaderboard-back-link" href="index.html" id="leaderboard-back-top">Back to Game</a>
+      <h1 id="leaderboard-page-title">
+        <svg class="outline-icon leaderboard-title-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="10" r="9.3" />
+          <ellipse cx="10" cy="10" rx="4.2" ry="9.3" />
+          <path d="M1 10h18" />
+        </svg>
+        <span>Global Leaderboard</span>
+      </h1>
+      <p class="leaderboard-page-subtitle" id="leaderboard-page-subtitle">Daily Challenge</p>
+      <a class="leaderboard-back-link" href="index.html" id="leaderboard-back">Back to Game</a>
     </section>
 
-    <section class="leaderboard-table-card" aria-label="Official Darkenn rankings">
+    <section class="leaderboard-table-card" aria-label="Darkenn rankings">
+      <div class="ranked-leaderboard-controls">
+        <div class="lotus-mode-control" id="leaderboard-ruleset" role="group" aria-label="Puzzle style" data-selected="left">
+          <div class="toggle-slider" aria-hidden="true"></div>
+          <button class="lotus-mode-option" type="button" data-rank-ruleset="full-light" aria-pressed="true">Full Light</button>
+          <button class="lotus-mode-option" type="button" data-rank-ruleset="half-light" aria-pressed="false">Half Light</button>
+        </div>
+        <div class="daily-size-picker" id="leaderboard-size-picker" role="group" aria-label="Daily grid size" hidden>
+          <button class="option-button" type="button" data-rank-size="4" aria-pressed="true">4&times;4</button>
+          <button class="option-button" type="button" data-rank-size="5" aria-pressed="false">5&times;5</button>
+          <button class="option-button" type="button" data-rank-size="6" aria-pressed="false">6&times;6</button>
+          <button class="option-button" type="button" data-rank-size="7" aria-pressed="false">7&times;7</button>
+          <button class="option-button" type="button" data-rank-size="8" aria-pressed="false">8&times;8</button>
+        </div>
+      </div>
+
       <div class="leaderboard-page-status" id="leaderboard-page-status" role="status" aria-live="polite">
         Loading rankings.
       </div>
@@ -50,17 +74,16 @@
       </div>
 
       <div class="leaderboard-table-scroll">
-        <table class="leaderboard-table">
+        <table class="leaderboard-table" id="leaderboard-table" data-view="daily" aria-label="Full Light Daily scores">
           <thead>
-            <tr>
+            <tr id="leaderboard-page-columns">
               <th scope="col">Rank</th>
               <th scope="col">Player</th>
-              <th scope="col">Date</th>
-              <th scope="col">Grid</th>
-              <th scope="col">Difficulty</th>
-              <th scope="col">Moves</th>
-              <th scope="col">Time</th>
               <th scope="col" class="score-column">Score</th>
+              <th scope="col">Grid</th>
+              <th scope="col">Taps</th>
+              <th scope="col">Par</th>
+              <th scope="col">Ranked time</th>
             </tr>
           </thead>
           <tbody id="leaderboard-page-body"></tbody>
@@ -68,11 +91,8 @@
       </div>
     </section>
 
-    <a class="leaderboard-back-link leaderboard-back-link--bottom" href="index.html" id="leaderboard-back-bottom">
-      Back to Game
-    </a>
   </main>
 
-  <script type="module" src="src/leaderboardPage.js?v=mvp-leaderboard-r7"></script>
+  <script type="module" src="src/leaderboardPage.js?v=release-origin-r1"></script>
 </body>
 </html>

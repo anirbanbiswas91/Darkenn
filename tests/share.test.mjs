@@ -1,127 +1,43 @@
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { buildCampaignSharePayload, buildRankedDailySharePayload, isValidPuzzleKey, parseRankedDailyLink } from "../src/share.js";
 
-import {
-  buildCasualSharePayload,
-  buildDailySharePayload,
-  __shareTest,
-} from "../src/share.js";
+const urlOptions = { origin: "https://darkenn.com", pathname: "/" };
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-test("Daily share payload contains result identity but no spoilers", () => {
-  const payload = buildDailySharePayload({
-    origin: "https://darkenn.com",
-    pathname: "/",
-    puzzleKey: "2026-06-12",
-    gridSize: 5,
-    difficulty: "hard",
-    moves: 12,
-    timeMs: 84567,
-    generatorVersion: "daily-v2",
-  });
-
-  assert.equal(payload.title, "Darkenn Daily");
-  assert.match(payload.text, /2026-06-12/);
-  assert.match(payload.text, /5×5 Hard/);
-  assert.match(payload.text, /12 moves/);
-  assert.match(payload.text, /84\.57s/);
-  assert.match(payload.url, /mode=daily/);
-  assert.match(payload.url, /date=2026-06-12/);
-  assert.match(payload.url, /grid=5/);
-  assert.match(payload.url, /difficulty=hard/);
-  assert.doesNotMatch(payload.url, /generator=/);
-  assert.doesNotMatch(payload.clipboardText, /generator=/);
-
-  const combined = `${payload.text}\n${payload.url}\n${payload.clipboardText}`.toLowerCase();
-  assert.doesNotMatch(combined, /board/);
-  assert.doesNotMatch(combined, /solution/);
-  assert.doesNotMatch(combined, /move_sequence|movesequence/);
-  assert.doesNotMatch(combined, /minimum|vector/);
+test("campaign share links identify the stage without including solution data or eligibility", () => {
+  for (const [ruleset, id] of [["full-light", "full-3-s12"], ["half-light", "fold-8-s60"]]) {
+    const payload = buildCampaignSharePayload({ ...urlOptions, ruleset,
+      stage: { id, size: 4, initialBoard: [1], solution: [3] }, moves: 2 });
+    const params = new URL(payload.url).searchParams;
+    assert.deepEqual([...params.keys()], ruleset === "half-light" ? ["mode", "stage"] : ["stage"]);
+    assert.equal(params.get("stage"), id);
+    assert.doesNotMatch(payload.clipboardText, /solution|difficulty|preview/);
+  }
 });
 
-test("Casual share payload preserves the simple grid and difficulty link", () => {
-  const payload = buildCasualSharePayload({
-    origin: "https://darkenn.com",
-    pathname: "/play",
-    gridSize: 3,
-    difficulty: "easy",
-  });
-
-  assert.equal(payload.title, "Darkenn");
-  assert.equal(payload.url, "https://darkenn.com/play?grid=3&difficulty=easy");
-  assert.equal(payload.clipboardText, payload.url);
-  assert.match(payload.text, /3×3 easy Darkenn puzzle/);
+test("ranked share links identify both styles by UTC day and grid and redact the board", () => {
+  for (const [ruleset, size] of [["full-light", 7], ["half-light", 8]]) {
+    const date = "2026-12-08";
+    const payload = buildRankedDailySharePayload({ ...urlOptions,
+      challenge: { date, ruleset, size, boardHash: "private" },
+      result: { id: "private", board: [1, 1, 0], moves: 7, par: 7, elapsedMs: 40_128, score: 7234 } });
+    const params = new URL(payload.url).searchParams;
+    assert.deepEqual([...params.keys()], ["mode", "ruleset", "date", "size"]);
+    assert.deepEqual(parseRankedDailyLink(params), { date, ruleset, gridSize: size });
+    assert.doesNotMatch(payload.clipboardText, /private|boardHash|difficulty/);
+    assert.match(payload.clipboardText, /Score 7234/);
+  }
+  assert.equal(isValidPuzzleKey("2028-02-29"), true);
+  assert.equal(isValidPuzzleKey("2026-02-29"), false);
+  assert.equal(parseRankedDailyLink(new URLSearchParams("mode=casual&ruleset=half-light&size=4")), null);
 });
 
-test("Daily deep links validate bracket, date, and optional generator version", () => {
-  const valid = __shareTest.parseDailyDeepLink(
-    "?mode=daily&date=2026-06-12&grid=5&difficulty=hard",
-    { todayKey: "2026-06-12", generatorVersion: "daily-v2" },
-  );
-
-  assert.deepEqual(valid, {
-    ok: true,
-    value: {
-      mode: "daily",
-      puzzleKey: "2026-06-12",
-      gridSize: 5,
-      difficulty: "hard",
-      generatorVersion: "daily-v2",
-      historical: false,
-    },
-  });
-
-  const oldStyle = __shareTest.parseDailyDeepLink(
-    "?mode=daily&date=2026-06-12&grid=5&difficulty=hard&generator=daily-v2",
-    { todayKey: "2026-06-12", generatorVersion: "daily-v2" },
-  );
-  assert.equal(oldStyle.ok, true);
-  assert.equal(oldStyle.value.generatorVersion, "daily-v2");
-
-  const historical = __shareTest.parseDailyDeepLink(
-    "?mode=daily&date=2026-06-11&grid=5&difficulty=hard",
-    { todayKey: "2026-06-12", generatorVersion: "daily-v2" },
-  );
-  assert.equal(historical.ok, true);
-  assert.equal(historical.value.historical, true);
-
-  assert.equal(
-    __shareTest.parseDailyDeepLink(
-      "?mode=daily&date=2026-06-12&grid=5&difficulty=hard&generator=daily-v1",
-      { todayKey: "2026-06-12", generatorVersion: "daily-v2" },
-    ).reason,
-    "unsupported-version",
-  );
-  assert.equal(
-    __shareTest.parseDailyDeepLink(
-      "?mode=daily&date=2026-06-12&grid=4&difficulty=easy",
-      { todayKey: "2026-06-12", generatorVersion: "daily-v2" },
-    ).reason,
-    "invalid-daily-bracket",
-  );
-  assert.equal(
-    __shareTest.parseDailyDeepLink(
-      "?mode=daily&date=2026-06-13&grid=5&difficulty=hard",
-      { todayKey: "2026-06-12", generatorVersion: "daily-v2" },
-    ).reason,
-    "future-date",
-  );
-});
-
-test("main applies Daily links without revealing or committing attempts", () => {
-  const mainSource = readFileSync(resolve(__dirname, "../src/main.js"), "utf8");
-
-  assert.match(mainSource, /parseDailyDeepLink/);
-  assert.match(mainSource, /enterDailyIdle\(\{ regenerate: false \}\)/);
-  assert.match(mainSource, /state\.dailyLinkStatus = dailyLink\.value\.historical \? "historical" : null/);
-  assert.match(mainSource, /state\.dailyLinkStatus === "historical"/);
-
-  const applyUrlParamsBody = mainSource.match(/function applyUrlParams\(\) \{[\s\S]+?\n\}/)?.[0] ?? "";
-  assert.doesNotMatch(applyUrlParamsBody, /startDailyAttempt/);
-  assert.doesNotMatch(applyUrlParamsBody, /consumeDailyReveal/);
-  assert.doesNotMatch(applyUrlParamsBody, /startTimer/);
+test("the homepage expires prelaunch standard links and loads links with the board covered", () => {
+  const source = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
+  const applyUrl = source.match(/function applyUrlParams\(\) \{[\s\S]+?\n\}/)?.[0] ?? "";
+  assert.match(applyUrl, /parseRankedDailyLink/);
+  assert.match(applyUrl, /rankedDaily\.enter\(retired \? null : rankedLink\?\.date/);
+  assert.match(applyUrl, /That Daily link has expired/);
+  assert.doesNotMatch(applyUrl, /startDailyAttempt|consumeDailyReveal|parseDailyDeepLink|startTimer/);
 });

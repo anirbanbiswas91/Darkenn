@@ -2,7 +2,6 @@
 export function createInitialState() {
   return {
     gridSize: 3,
-    difficulty: "easy",
     board: [],
     initialBoard: [],
     moves: 0,
@@ -12,44 +11,24 @@ export function createInitialState() {
     usedHint: false,
     timerSeconds: 0,
     timerMs: 0,
-    generatedMoveCount: 0,
     solutionMoves: [],
     solutionMoveCount: null,
-    initialSolutionMoveCount: null,
-    bestMoves: {},
-    bestTimes: {},
-    totalSolved: 0,
+    casualCampaign: null,
+    campaignUnlock: "",
     gameMode: 'casual',
-    challengeStarted: false,
-    challengeStartedAt: null,
-    usedSolver: false,
+    ruleset: "full-light",
+    rankedDaily: null,
+    dailyFoldGame: null,
+    dailyInputPaused: false,
+    foldGame: null,
     leaderboardEligible: false,
     puzzleKey: null,
-    // Daily fairness state machine (Sprint 1b)
-    dailyStatus: 'idle', // 'idle' | 'running' | 'solved' | 'forfeited'
+    dailyStatus: "idle",
     dailyAttemptCommitted: false,
-    runStartedAt: null,
-    runEndedAt: null,
-    moveSequence: [],
-    // Daily completion (Sprint 4)
-    dailyResult: null,        // persisted record for the current daily setup (Phase 5)
-    lastDailyCompletion: null, // in-memory payload of the most recent solve (Phase 4)
     dailyPracticeOnly: false,
-    dailyAttemptId: null, // future server-issued attempt identifier
+    dailyAttemptId: null,
     dailyStartPending: false,
-    dailySubmissionCandidate: null,
-    dailySubmissionStatus: "idle", // idle | ready | submitting | accepted | already-accepted | retryable-error | rejected | skipped
-    dailySubmissionResult: null,
-    dailySubmissionError: null,
-    dailySubmissionOwnerId: null,
-    dailyCompletionErrors: [],
-    dailyLinkStatus: null, // null | historical
-    dailyPuzzleReady: false,
-    dailyMinMoves: null,
-    dailyCalibrationMatched: null,
-    dailyCalibrationAttempt: null,
-    dailyPuzzleSeed: null,
-    dailyFallbackReason: null,
+    dailyLinkStatus: null,
     authStatus: "loading", // loading | signed-out | signed-in | unavailable | error
     authUserId: null,
     authProviders: [],

@@ -1,5 +1,8 @@
 # Darkenn Daily and Global Leaderboard Production Runbook
 
+> Historical release only. For V3 use the [current launch plan](../tasks/production-launch-readiness.md).
+> Do not use the older production-linked QA workflow below for V3.
+
 This runbook belongs to the unreleased Daily + Global Leaderboard release branch. It is a final safety
 check before the combined production merge. Darkenn still has no build command; verification uses
 static checks, Node's built-in test runner, Supabase dashboard checks, and browser smoke tests.
@@ -66,7 +69,7 @@ Run manual browser verification on the approved production origin and local prev
 
 Confirm in the Supabase dashboard or SQL editor:
 
-- `supabase/migrations/202606120002_harden_daily_release_schema.sql` has been applied before
+- `supabase/migrations/20261213153243_harden_daily_release_schema.sql` has been applied before
   releasing the Daily client.
 - RLS is enabled on `public.players`, `public.daily_attempts`, `public.daily_scores`, and
   `private.daily_score_audit`.

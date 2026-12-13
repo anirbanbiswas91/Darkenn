@@ -1,0 +1,42 @@
+[
+  {
+    "section": "audit helper",
+    "items": 1,
+    "fingerprint": "affff31a44936e979d275504da6a64687e114e47db63ff0144e1a50c5f1c5bc6"
+  },
+  {
+    "section": "column grants",
+    "items": 22,
+    "fingerprint": "ddeed70b5fa6ef1699ce80feebccd7a175745f1001542604f8a6d92743e08c74"
+  },
+  {
+    "section": "columns",
+    "items": 58,
+    "fingerprint": "988853cedffc769f3fd952724ef7c83e1c4893d8edfc94945fe800fc2585c36a"
+  },
+  {
+    "section": "constraints",
+    "items": 33,
+    "fingerprint": "a9814627e9a4daebbaafb2a455e3c174e71a83e5af93f901bf7ee03531f94ec2"
+  },
+  {
+    "section": "grants",
+    "items": 34,
+    "fingerprint": "af2a99870b990bb83b03d971f595184bde253ae55a438e58fdbec44b40f24a20"
+  },
+  {
+    "section": "indexes",
+    "items": 14,
+    "fingerprint": "8843a9da01a6478a47a670cb086c04ffbaf48d5764d3c82bd1673df6d1f748f2"
+  },
+  {
+    "section": "objects",
+    "items": 5,
+    "fingerprint": "e99aa4dd8723e678f0251144d827159532dd1a6145c21e0407d1014d3428755d"
+  },
+  {
+    "section": "policies",
+    "items": 6,
+    "fingerprint": "80a8ff5a8104087568b5b85247c7e6afaeadbdf57bb76dd84308113ad65ec16c"
+  }
+]

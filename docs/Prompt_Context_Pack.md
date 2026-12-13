@@ -15,6 +15,11 @@ dependencies, or build command. Run locally from the repository root:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
+**Liquid Light on the feature branch** uses the [450 ms Luminous Wave](Repo_Current_State.md#liquid-light-in-the-game)
+for both styles in Casual, ranked Daily and Practice. `liquidField.js` computes the moving light and
+`liquidLight.js` draws it over the board. First Light keeps its own animation. Playback controls
+remain in the [local preview](Repo_Current_State.md#liquid-light-preview).
+
 **Release model:** production `main` contains the shipped Casual game.
 `feature/daily-leaderboard-release-v2` is an unreleased integration branch. Daily Challenge and the
 Global Leaderboard must reach production together through one final PR from that branch to `main`.
@@ -24,7 +29,19 @@ Intermediate sprint PRs target the release branch, not `main`.
 puzzles, GF(2) hints/minimum moves, first-click timer, local personal bests, First Light onboarding,
 ritual/About menu, sound, ink win transition, sharing, mobile and accessibility support.
 
-**Unreleased Daily client currently implemented:**
+**Half Light feature branch:** a third homepage mode at `/?mode=fold` reuses the Darkenn board
+and controls for a 120-puzzle 4×4–8×8 chapter with sequential unlocks, simultaneous folding from
+puzzle 13, Fold hints, replay, and local best moves. `foldGame.js` owns the chapter and session,
+`foldHints.js` chooses the next action, and
+`foldInput.js` maps swipes. For branch status and the persistence key, see
+[current Half Light state](Repo_Current_State.md#half-light-feature-branch). For preview QA, see the
+[Half Light playtest](Manual_Verification_Guide.md#half-light).
+
+**Ranked Daily feature branch:** Full Light offers 4×4 through 7×7 and Half Light offers 4×4 through
+8×8. Both give each account one ranked attempt per style, grid, and UTC date. The private schedule and
+per-grid standings are documented in [current ranked Daily state](Repo_Current_State.md#ranked-daily-challenge).
+
+**Legacy Daily client baseline:**
 
 - Casual/Daily segmented mode control.
 - Daily begins at 4x4 Medium; 3x3 and 4x4 Easy are excluded.

@@ -97,3 +97,16 @@ test("reset stops the timer and returns elapsed time to zero", () => {
   assert.equal(harness.timer.getMs(), 0);
   assert.equal(harness.activeIntervals, 0);
 });
+
+test("a resumed timer excludes the milliseconds it spent paused", () => {
+  const harness = createTimerHarness();
+  harness.timer.start();
+  harness.advance(1750);
+  const elapsedMs = harness.timer.stop();
+  harness.advance(30000);
+
+  harness.timer.start(null, elapsedMs);
+  harness.advance(1400);
+  assert.equal(harness.timer.stop(), 3150);
+  assert.equal(harness.timer.getSeconds(), 3);
+});

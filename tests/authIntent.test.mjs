@@ -24,7 +24,8 @@ test("Daily auth intent contains only bracket and internal return data", () => {
     createAuthIntent({
       mode: "daily",
       gridSize: 5,
-      difficulty: "hard",
+      ruleset: "full-light",
+      date: null,
       returnPath: "/index.html?code=secret",
       board: [1, 0, 1],
       leaderboardEligible: true,
@@ -32,7 +33,8 @@ test("Daily auth intent contains only bracket and internal return data", () => {
     {
       mode: "daily",
       gridSize: 5,
-      difficulty: "hard",
+      ruleset: "full-light",
+      date: null,
       returnPath: "/index.html",
     },
   );
@@ -42,13 +44,15 @@ test("invalid or ineligible Daily brackets are rejected", () => {
   assert.equal(createAuthIntent({
     mode: "casual",
     gridSize: 5,
-    difficulty: "hard",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   }), null);
   assert.equal(createAuthIntent({
     mode: "daily",
     gridSize: 3,
-    difficulty: "hard",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   }), null);
   assert.equal(createAuthIntent({
@@ -67,12 +71,25 @@ test("return paths cannot leave Darkenn", () => {
   assert.equal(sanitizeReturnPath("/admin"), "/");
 });
 
+test("ranked auth intent restores the selected Half Light size without attempt data", () => {
+  const input = { mode: "daily", ruleset: "half-light", date: "2026-12-08", gridSize: 8,
+    board: [1], attemptId: "private", returnPath: "/index.html?code=private" };
+  const storage = createMemoryStorage();
+  assert.equal(saveAuthIntent(storage, input), true);
+  assert.deepEqual(consumeAuthIntent(storage), { mode: "daily", ruleset: "half-light", date: "2026-12-08",
+    gridSize: 8, returnPath: "/index.html" });
+  assert.equal(createAuthIntent({ ...input, gridSize: 9 }), null);
+  assert.equal(createAuthIntent({ ...input, ruleset: "full-light" }), null);
+  assert.equal(createAuthIntent({ ...input, ruleset: "full-light", gridSize: 7 }).gridSize, 7);
+});
+
 test("saved intent is consumed exactly once", () => {
   const storage = createMemoryStorage();
   const intent = {
     mode: "daily",
     gridSize: 6,
-    difficulty: "expert",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
     board: [1, 0, 1],
     leaderboardEligible: true,
@@ -82,7 +99,8 @@ test("saved intent is consumed exactly once", () => {
   const safeIntent = {
     mode: "daily",
     gridSize: 6,
-    difficulty: "expert",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   };
   assert.deepEqual(loadAuthIntent(storage), safeIntent);

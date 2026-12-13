@@ -1,112 +1,64 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createLeaderboardService } from "../src/leaderboardService.js";
 
-import {
-  __leaderboardServiceTest,
-  createLeaderboardService,
-} from "../src/leaderboardService.js";
-
-function filters(overrides = {}) {
-  return {
-    puzzleKey: "2026-06-12",
-    gridSize: 5,
-    difficulty: "hard",
-    generatorVersion: "daily-v1",
-    ...overrides,
-  };
-}
-
-test("global leaderboard query reads safe public columns sorted by score", async () => {
+function rankedService(data) {
   const calls = [];
   const query = {
-    select(columns) {
-      calls.push(["select", columns]);
-      return this;
-    },
-    eq(column, value) {
-      calls.push(["eq", column, value]);
-      return this;
-    },
-    order(column, options) {
-      calls.push(["order", column, options]);
-      return this;
-    },
-    async limit(value) {
-      calls.push(["limit", value]);
-      return {
-        data: [
-          {
-            rank_position: 7,
-            nickname: "Second9",
-            moves: 10,
-            time_ms: 32000,
-            score: 1800,
-            created_at: "2026-06-12T00:00:00.000Z",
-            mode: "daily",
-            puzzle_key: "2026-06-12",
-            grid_size: 5,
-            difficulty: "hard",
-            generator_version: "daily-v1",
-          },
-          {
-            rank_position: 2,
-            nickname: "First9",
-            moves: 15,
-            time_ms: 45000,
-            score: 98000,
-            created_at: "2026-06-11T00:00:00.000Z",
-            mode: "daily",
-            puzzle_key: "2026-06-11",
-            grid_size: 7,
-            difficulty: "expert",
-            generator_version: "daily-v1",
-          },
-        ],
-        error: null,
-      };
-    },
+    select(columns) { calls.push(["select", columns]); return this; },
+    eq(column, value) { calls.push(["eq", column, value]); return this; },
+    order(column, options) { calls.push(["order", column, options]); return this; },
+    async limit(value) { calls.push(["limit", value]); return { data, error: null }; },
   };
-  const service = createLeaderboardService({
-    getClient: () => ({
-      from(name) {
-        calls.push(["from", name]);
-        return query;
-      },
-    }),
-  });
+  const service = createLeaderboardService({ getClient: () => ({
+    from(name) { calls.push(["from", name]); return query; },
+  }) });
+  return { service, calls };
+}
 
-  const result = await service.loadGlobalLeaderboard();
+test("ranked Daily filters Half Light to its grid and preserves millisecond timing", async () => {
+  const row = { ruleset: "half-light", puzzle_date: "2026-12-07", grid_size: 4,
+    nickname: "Moss", moves: 3, par: 3, elapsed_ms: 24_017, rank_position: "2", score: "3189" };
+  const { service, calls } = rankedService([row, { ...row, nickname: "Pine" }]);
 
+  const result = await service.loadRankedLeaderboard({ ruleset: "half-light", date: "2026-12-07", limit: 5 });
   assert.equal(result.ok, true);
-  assert.equal(result.rows[0].nickname, "First9");
-  assert.equal(result.rows[0].rankPosition, 1);
-  assert.equal(result.rows[1].rankPosition, 2);
-  assert.deepEqual(calls.slice(0, 8), [
-    ["from", "daily_leaderboard"],
-    ["select", __leaderboardServiceTest.PUBLIC_LEADERBOARD_COLUMNS],
-    ["eq", "mode", "daily"],
-    ["order", "score", { ascending: false }],
-    ["order", "moves", { ascending: true }],
-    ["order", "time_ms", { ascending: true }],
-    ["order", "created_at", { ascending: true }],
-    ["limit", 50],
+  assert.deepEqual(result.rows.map(({ rankPosition }) => rankPosition), [2, 2]);
+  assert.equal(result.rows[0].timeMs, 24_017);
+  assert.equal(result.rows[0].par, 3);
+  assert.equal(result.rows[0].score, 3189);
+  assert.deepEqual(calls, [
+    ["from", "daily_launch_leaderboard"],
+    ["select", "ruleset,puzzle_date,grid_size,nickname,moves,par,elapsed_ms,rank_position,score"],
+    ["eq", "ruleset", "half-light"],
+    ["eq", "puzzle_date", "2026-12-07"],
+    ["eq", "grid_size", 4],
+    ["order", "rank_position", { ascending: true }],
+    ["limit", 5],
   ]);
-  assert.doesNotMatch(__leaderboardServiceTest.PUBLIC_LEADERBOARD_COLUMNS, /user_id|attempt_id|email|provider|move_sequence/);
+
+  calls.length = 0;
+  assert.equal((await service.loadRankedLeaderboard({ ruleset: "half-light", date: "2026-12-07", gridSize: 8 })).ok, true);
+  assert.deepEqual(calls.find(([, field]) => field === "grid_size"), ["eq", "grid_size", 8]);
+  calls.length = 0;
+  assert.equal((await service.loadRankedLeaderboard({ ruleset: "half-light", date: "2026-12-07", gridSize: 3 })).ok, false);
+  assert.deepEqual(calls, []);
 });
 
-test("legacy leaderboard filters reject unavailable Daily brackets for future filter reintroduction", () => {
-  assert.equal(__leaderboardServiceTest.normalizeFilters(filters({ gridSize: 3 })).ok, false);
-  assert.equal(__leaderboardServiceTest.normalizeFilters(filters({ gridSize: 4, difficulty: "easy" })).ok, false);
-  assert.equal(__leaderboardServiceTest.normalizeFilters(filters({ puzzleKey: "bad-date" })).ok, false);
-  assert.equal(__leaderboardServiceTest.normalizeFilters(filters({ difficulty: "casual" })).ok, false);
-});
+test("Full Light rankings require a single valid Daily date and grid", async () => {
+  const { service, calls } = rankedService([]);
+  for (const badFilters of [
+    { ruleset: "casual", season: "2026-12" },
+    { ruleset: "full-light", season: "2026-12", date: "2026-12-07" },
+    { ruleset: "full-light", date: "2026-02-29" },
+    { ruleset: "half-light", season: "2026-13" },
+  ]) assert.equal((await service.loadRankedLeaderboard(badFilters)).ok, false);
+  assert.deepEqual(calls, []);
 
-test("missing client returns a calm public-read error", async () => {
-  const service = createLeaderboardService({ getClient: () => null });
-
-  const result = await service.loadDailyLeaderboard(filters());
-
-  assert.equal(result.ok, false);
-  assert.equal(result.rows.length, 0);
-  assert.equal(result.error, "Global Leaderboard is not ready yet.");
+  const result = await service.loadRankedLeaderboard({ ruleset: "full-light", date: "2026-12-07", gridSize: 7 });
+  assert.equal(result.ok, true);
+  assert.deepEqual(calls.filter(([method]) => method === "eq"), [
+    ["eq", "ruleset", "full-light"], ["eq", "puzzle_date", "2026-12-07"], ["eq", "grid_size", 7],
+  ]);
+  assert.equal((await service.loadRankedLeaderboard({ ruleset: "full-light", date: "2026-12-07", gridSize: 8 })).ok, false);
 });

@@ -3,20 +3,15 @@
 > The source of truth for what exists in the checked-out code. Product intentions belong in the
 > design documents; unfinished work belongs in Tickets.md.
 
-_Last verified: 2026-06-10 on `sprint/daily-04-google-auth`._
+_Reviewed 2026-12-07 on `feature/fold-the-night-prototype`. Liquid Light and Half Light updated 2026-12-13._
 
 ## Release status
 
-Darkenn has two distinct states that must not be confused:
-
-- **Production `main`** is the shipped Casual game. It does not expose Daily Challenge or a real
-  Global Leaderboard.
-- **`sprint/daily-12-production-release`** is the current release-candidate branch. It contains the
-  unreleased Daily client, Google/Twitch profile gate, server-owned attempts, validated score
-  submission, the simplified Global Leaderboard, and the temporary Cloudflare QA origin.
-
-The release candidate must not be merged to production until the temporary Cloudflare QA URL passes
-Google, Twitch, Daily attempt, score submission, and public leaderboard verification.
+The feature branch contains both 300-stage Casual campaigns and one Daily standings bracket per style,
+grid, and UTC date. On 13 December 2026 [Phase 4](../tasks/phase-4-backend.md) installed the nine
+December migrations and `daily-ranked` v1 in the existing Supabase project. V3 has no schedule or
+release state. The public site still uses the previous service. The [launch plan](../tasks/production-launch-readiness.md)
+tracks remaining review, hosted testing, private import, reset and frontend deployment.
 
 ## Stack and deployment
 
@@ -30,28 +25,143 @@ Google, Twitch, Daily attempt, score submission, and public leaderboard verifica
   python -m http.server 8000 --bind 127.0.0.1
   ```
 
-- Cloudflare serves the repository as static assets.
+- Wrangler serves the repository root with a default-deny `.assetsignore` list. Keep its explicit
+  paths aligned with the three HTML entry points and their dependencies. Run
+  `node --test tests/releaseAssets.test.mjs` after changing browser assets.
 - A push to `main` can deploy production, so feature branches must not be pushed or merged directly
   into `main`.
 
-## Production Casual features
+## Liquid Light in the game
 
-The following behavior is shipped on `main` and remains present on the release branch:
+On this branch, accepted taps play the 450 ms Luminous Wave in Casual, Daily Challenge and Daily
+Practice for both styles. Every layout uses Directional Flow with Shared Edge Glow. One line per
+affected neighbor fades in over the bulbs starting 31.5 ms after the tap. Light travels toward
+a neighbor that gains lit bulbs and away from one that loses them. If the count stays the same,
+the line shimmers in place. Each shared edge glows briefly. Folded stacks retain their radial
+change at the tap and curved waves in neighboring layers.
+Playing boards use 8% stronger highlights and shadows to give the bulbs more depth.
+First Light retains its original styling and animation.
+
+The board, tap count and timer update independently of the animation. A winning tap gives the final
+drain 180 ms before the ink bloom. Ranked wins also wait for confirmation. Finishing by unfolding
+uses the fold sequence. Reduced motion skips the wave and its lead time. See the
+[game checks](Manual_Verification_Guide.md#luminous-wave-in-the-game).
+
+## Liquid Light preview
+
+`prototypes/liquid-light/` remains a local comparison using public Casual puzzles. Open
+`?study=final` for the [selected animation](Manual_Verification_Guide.md#luminous-wave-reference)
+or `?study=folded` for the [folded alternatives](Manual_Verification_Guide.md#folded-light-comparison).
+The preview never opens an account, reads a Daily schedule, records scores or changes saved progress.
+The root `.assetsignore` excludes it and its playback controls from deployment.
+
+## Ranked Daily Challenge
+
+- **Play** chooses Casual or Daily Challenge, and **Puzzle style** chooses Full Light or Half Light.
+  The two controls sit above the board, side by side on desktop and stacked on phones. The default is
+  Casual · Full Light. Casual retains the in-progress board for each style while the page stays open.
+- Daily uses inverted scenery on a slate and teal background, including on the start screen. The
+  Stats card uses light text on slate, and the board, control boxes, and lotus keep their original
+  colors. Both switch groups have accessible names.
+- The standings preview and Global Leaderboard link appear in Daily only. Stats, Puzzle, and both
+  leaderboard icons use circular line art alongside the Controls icon.
+- Loopback preview unlocks both Casual campaigns. Only the exact HTTPS origins darkenn.com
+  and www.darkenn.com initialize live Supabase. Local and hosted previews use offline Practice
+  when the Daily service is unavailable. Real ranked QA requires an isolated test configuration.
+- Each UTC date has four Full Light grids and five Half Light grids. Players choose only the size.
+  Full Light uses the V3 chase gates and cycles its 32 eligible 4×4 boards. Half Light tests fixed-layout
+  chasing with exact pars of 5, 5, 6, and 7 taps on the larger grids. Its 4×4 schedule includes the
+  Saturday double-fold requirement. Casual progression does not gate Daily grids.
+- The schedule author certifies par and separates ranked, Practice, and public campaign patterns.
+  The Full Light 4×4 rotation can reuse ranked patterns across cycles. Scheduled boards and alternate
+  Practice boards live in private storage. The original Daily can be replayed after its UTC close.
+- When the server cannot be reached, undated Daily Practice uses a public campaign board at the selected size.
+- `daily-ranked` supplies the server date, schedule, available sizes, and the selected grid’s attempt
+  status without revealing the board. After sign-in and profile setup, each style permits one ranked
+  attempt per account, grid, and UTC date. In the lobby, players can select any scheduled grid.
+  Resume restores that grid’s board, fold axes, taps, and running clock. The same tab also remembers
+  which sides moved when session storage is available. A pending Start or Forfeit locks the selectors.
+  Either switch prompts for confirmation when it would leave a running ranked attempt.
+- The server accepts numbered tap and fold actions in order and preserves the first submission of an
+  action across identical retries. During reconnection the clock keeps running and the board waits for
+  reconciliation. Folds add zero taps. Half Light is solved when dark and unfolded, and the result is
+  recorded at the solving action before the win animation.
+- Ranked date, style, and size travel in share links and sign-in intent. Undated lobbies
+  follow the server day. A linked date stays selected while switching styles, and older Half Light
+  links default to 4×4. See the [ranked Daily playtest](Manual_Verification_Guide.md#ranked-daily-challenge).
+
+## Half Light campaign
+
+Choose **Casual** and **Half Light** on the homepage. Open
+`/?mode=fold` on the local static server. The former `/prototypes/fold-the-night/` preview redirects
+to that entry point. Half Light uses the homepage board, controls, stats, and win modal.
+
+- Half Light contains 300 ordered stages across 4×4 through 8×8. Each size has 60 stages in five pages
+  of 12. A first clear opens the next stage, and 12 distinct clears open the next size. The 120 original
+  boards keep their IDs. Authoring targets are exact at 4×4 and verified achievable at larger sizes.
+- Casual and Daily share four **Dot folds** buttons in Left, Right, Top, Bottom order.
+  Half Light uses Full Light’s title size, ornament and vertical spacing. The four buttons
+  are evenly spaced across the middle 75% of the board, with at least 8px between buttons.
+  Each 46px charcoal circle shows a 4×4 grid of dots. The gold half marks the edge to fold.
+  On a fold, the gold dots move to the opposite half and a gold ring marks the active button.
+  Select it again to unfold. The opposite button stays disabled until that edge opens.
+  Hover or keyboard focus shows the current action in a charcoal tooltip with a gold light.
+  Disabled controls explain the restriction on hover and through their accessible descriptions.
+  Enabled controls highlight the matching board edge. Swipe right to fold Left, left to fold Right, down to fold Top or
+  up to fold Bottom. Reverse the swipe to unfold.
+- On 4×4, stages 1–5 allow Left or Right, 6–8 allow Top or Bottom, and 9–12 allow either
+  pair one at a time. From stage 13 and on larger grids, both axes can fold in either order.
+  Taps flip every layer in the visible cross. Only taps count toward Moves. A dark board
+  finishes when fully unfolded.
+- A recessed matte hinge marks each available fold axis. It forms a narrow seam on even boards
+  and spans the fixed center row or column on 5×5 and 7×7. The 200 ms fold pivots through the
+  center of the hinge. With reduced motion enabled, the layout changes immediately.
+- `foldView.js` maps visible stacks to the same engine indices from either side. Hints,
+  screen-reader coordinates and golden light follow the displayed stacks. Ranked actions still
+  use the original axes and tap indices, with unchanged timing and scoring. Casual and Daily
+  wait quietly for the final unfold. Swipe outside the board to scroll and pinch to zoom.
+- Both Casual modes show Moves, Timer, Best Moves, Best Time, and Total Solved. Half Light shows
+  the player's own Best Moves for the active puzzle after a clear. The campaign timer starts on
+  the first tap, pauses when switching modes, and freezes when using Hint. A hint-free clear can
+  set a Best Time for the active puzzle.
+- `darkenn:campaign:half-light:v1` stores stage completions, bests, and the active stage. The active
+  board stays in memory during mode switches. If browser storage is unavailable, progress lasts for the tab.
+- Loopback preview opens all 300 stages and keeps demo solves separate from saved progress.
+  Add `preview=off` to the URL to check normal unlocks.
+- Casual Half Light plays signed out and records campaign results locally.
+
+See the [Half Light playtest](Manual_Verification_Guide.md#half-light) for the controls and
+expected results.
+
+## Casual Full Light
+
+The original Lights Out rules are available as **Casual · Full Light**:
 
 - Cell presses toggle the selected cell and its four orthogonal neighbours.
-- Grid sizes 3x3 through 7x7 and Easy, Medium, Hard, Expert difficulties.
-- Random, guaranteed-solvable Casual puzzle generation.
+- Grid sizes 3×3 through 7×7 with 60 authored stages per size. The shared picker uses the same
+  unlock milestones as Half Light with separate progress. Each chapter is ordered by exact par.
 - GF(2) solver, minimum-move calculation, and hints.
+- The shared game board draws the hint outline above adjacent tiles. The violet outline pulses
+  three times and stays visible. With reduced motion the outline is static.
 - Casual timer starts on the first valid tile press.
 - Local best moves, best time, and total solved.
-- First Light three-step onboarding.
-- Ritual menu and About Darkenn dialog.
+- First Light three-step onboarding uses the shared violet outline for the target tile and a
+  softer sage cue on the tiles that will toggle alongside it. The guide tracks the three taps
+  and previews the highlighted move with static Before and After boards. It keeps the last pair
+  on completion. The guide sits beside the board on desktop and below it on phones. With motion
+  enabled, the main board highlights Before and After in time with the preview. Game controls
+  stay disabled throughout First Light. The completion board shows “You’re ready.” with
+  Start Darkenn and Replay Tutorial. Replay restarts the lesson in place.
+- Ritual menu with About Darkenn, First Light Tutorial, and account controls.
 - Sound effects and persisted mute preference.
 - Ink-bloom win transition and win modal.
 - Casual result sharing.
 - Keyboard, ARIA, mobile, and reduced-motion behavior.
 
-## Unreleased Daily client on this branch
+## Legacy Daily Challenge
+
+This section records the bracket-based Daily client and its compatibility paths. New ranked dates
+use the server-owned flow above.
 
 ### Mode and lifecycle
 
@@ -80,8 +190,8 @@ Daily idle -> Daily running -> Daily solved
 - Later reveals, including after refresh, are explicitly practice-only.
 - Unavailable, unreadable, or unwritable storage fails closed into practice mode.
 
-This remains a client-side fairness layer. Google sign-in is now the client identity boundary, but
-authoritative server-side attempt commitment has not been implemented.
+The early releases used this local fairness layer. The legacy `start-daily-attempt` function later
+added authenticated attempt commitment for its bracket-based competition.
 
 ### Deterministic puzzle generation
 
@@ -103,10 +213,10 @@ The frozen `daily-v1` seed input remains:
 darkenn-daily-v1:${puzzleKey}:${gridSize}:${difficulty}
 ```
 
-Current generator version:
+Legacy generator versions:
 
 ```text
-daily-v1
+daily-v1, daily-v2
 ```
 
 The module exports the canonical serializer, legacy-compatible seed serializer, unsigned 32-bit
@@ -209,7 +319,7 @@ Existing `darkenn:daily:v1` completion records migrate on read. A migrated compl
 having already consumed its official reveal. Corrupt records also fail closed instead of granting a
 fresh eligible attempt. Local Daily records remain separate from Casual personal statistics.
 
-### Google and Twitch account session plus player profile
+## Daily sign-in and player profile
 
 `src/authConfig.js`, `src/authIntent.js`, `src/authSession.js`, `src/googleIdentity.js`, and
 `src/playerProfile.js` own the new auth/profile boundary:
@@ -227,9 +337,10 @@ fresh eligible attempt. Local Daily records remain separate from Casual personal
 - internal return-path allowlist
 - unsupported providers, anonymous sessions, and email-only identities are not official Daily identities
 
-Before redirect, `sessionStorage` contains only mode, grid size, difficulty, and an allowlisted return
-path. It never contains board state, move sequence, reveal state, eligibility, or an attempt ID.
-After a successful callback the bracket is restored, the Daily board remains hidden, and the player
+Before redirect, `sessionStorage` holds mode, an allowlisted return path, and either the selected
+ranked style, UTC date, and optional Half Light size or a legacy grid and difficulty. It carries no
+board or attempt state.
+After a successful callback the selection is restored, the Daily board remains hidden, and the player
 must choose a leaderboard name if needed, then separately press Start Challenge.
 
 The committed Supabase publishable key and Google Web Client ID are public browser configuration.
@@ -238,48 +349,14 @@ documented in `docs/Google_OAuth_Setup.md`.
 
 ## Global Leaderboard state
 
-Sprint 9 replaced the left-pane placeholder with public Global Leaderboard browsing. The MVP UI now
-uses a standalone `leaderboard.html` page instead of a modal.
-
-- `index.html` contains a real `#leaderboard-trigger` button link to `leaderboard.html`, beneath
-  the `Hall of Calm` preview.
-- The left-pane card shows a compact top-five all-time preview with rank, player, and score.
-- `leaderboard.html` renders one Global Leaderboard table with no visible date/grid/difficulty
-  filters.
-- `src/leaderboardService.js` reads only the safe `public.daily_leaderboard` view.
-- Public reads do not require sign-in.
-- Rows show rank, leaderboard name, date, grid, difficulty, moves, precise time, and score.
-- Country display is intentionally deferred; the current browser/Supabase flow has no trustworthy
-  country source, so any future country column needs a dedicated privacy-aware data-source sprint.
-- MVP sorting is score descending, then moves ascending, then time ascending, then accepted timestamp.
-- Official Daily score submission remains wired through `submit-daily-score` after an eligible Daily solve.
-- Sprint 4a adds the `players` profile migration.
-- Sprint 5 adds the local competition schema migration for `daily_attempts`, `daily_scores`,
-  private audit storage, and the safe `daily_leaderboard` read view.
-- Sprint 6 adds the local `start-daily-attempt` Edge Function and client service.
-- Official Daily reveal now waits for a server attempt response before the board is shown.
-- Sprint 7 adds the `submit-daily-score` Edge Function and validation helper migration on the
-  release branch. The function reconstructs `daily-v1`, replays submitted moves, computes minimum
-  moves and display score server-side, writes private audit diagnostics, and returns rank using the
-  same ordering as the public leaderboard view.
-- Sprint 8 adds the browser submission bridge. A solved official Daily result auto-submits after the
-  win flow starts, displays accepted/already-accepted/retry/rejected states in the win modal, and
-  preserves local completion data if the network fails.
-- Sprint 9 adds signed-out-safe public leaderboard browsing from the left pane. The current MVP
-  presentation opens the dedicated `leaderboard.html` rankings page.
-- Sprint 10 adds no-spoiler Daily result sharing and safe bracket deep links. Daily links select the
-  requested Daily bracket with the board still hidden; they never authenticate, create a profile,
-  commit an attempt, reveal the board, or start the timer.
-- Sprint 11 adds release hardening checks, request-size guards on Daily Edge Functions, log hygiene,
-  `supabase/migrations/202606120002_harden_daily_release_schema.sql`, and
-  `docs/Production_Release_Runbook.md` for security, provider, concurrency, rollback, and anti-cheat
-  verification before the final combined release.
-
-Public leaderboard reads are available signed out. Official Daily participation still requires Google
-or Twitch sign-in plus a server-owned leaderboard name before revealing an official Daily board.
-
-Past Daily deep links are treated as ended historical brackets. They can be inspected, but they do not
-open the official attempt path.
+- Hall of Calm shows the selected bracket’s top five and links to its table. The standalone page
+  defaults to the server’s UTC day and lets players switch styles and grids.
+- On loopback addresses, those two Daily ranking surfaces show labeled fictional players for a
+  local demo. Set `preview=off` to disable sample rows. This cannot enable production access.
+- The server ranks each bracket by taps, elapsed milliseconds, completion, and stable attempt ID.
+  Both styles score `base × (par ÷ taps) ÷ log₂(seconds + 2)` and round once. The result modal and
+  public `daily_launch_leaderboard` projection use the same stored score. Account IDs, attempts,
+  future boards, and actions remain private. The frontend has no Legacy archive.
 
 ## Obsolete dormant leaderboard scaffolding
 
@@ -297,15 +374,9 @@ They target the superseded design:
 - no Daily puzzle identity
 - no server-side replay validation
 
-The replacement architecture uses or will use:
-
-- Google/Twitch OAuth through the dedicated new Supabase Auth modules
-- `players`, `daily_attempts`, and `daily_scores`
-- millisecond `time_ms`
-- Daily identity including generator version
-- Edge Functions for attempt commitment and score validation
-- direct client writes denied by RLS
-- first official attempt only for global ranking; practice replays remain local/personal history only
+Current clients use the dedicated Auth and profile modules and the ranked Daily service. The
+ranked migration keeps challenge boards, attempt history, and result writes private. Legacy score
+reads continue through the approved public view.
 
 Do not paste credentials into the old files. Service-role credentials must never appear in browser
 code.
@@ -319,7 +390,8 @@ gridSize, difficulty, board, initialBoard, moves, started, solved,
 hintIndex, usedHint, timerSeconds, timerMs, generatedMoveCount,
 solutionMoves, solutionMoveCount, initialSolutionMoveCount,
 bestMoves, bestTimes, totalSolved,
-gameMode, challengeStarted, challengeStartedAt, usedSolver,
+gameMode, ruleset, foldGame, rankedDaily, dailyFoldGame, dailyInputPaused,
+challengeStarted, challengeStartedAt, usedSolver,
 leaderboardEligible, puzzleKey, dailyStatus, dailyAttemptCommitted,
 runStartedAt, runEndedAt, moveSequence, dailyResult,
 lastDailyCompletion, dailyPracticeOnly, dailyAttemptId,
@@ -334,19 +406,22 @@ profileStatus, profileNickname, profileError
 
 | Key | Owner | Meaning |
 |---|---|---|
-| `darkenn_best_moves` | `storage.js` | Casual best moves by bracket |
-| `darkenn_best_times` | `storage.js` | Casual best seconds by bracket |
-| `darkenn_total_solved` | `storage.js` | Casual lifetime solved count |
+| `darkenn:campaign:full-light:v1` | `casualCampaign.js` | Full Light stage clears, best moves, hint-free best milliseconds, and active stage |
+| `darkenn:campaign:half-light:v1` | `casualCampaign.js` | Half Light stage clears, best moves, hint-free best milliseconds, and active stage |
 | `darkenn:onboarding:v1` | `onboarding.js` | First Light completion |
 | `darkenn:sound:v1` | `sound.js` | Sound preference |
 | `darkenn:auth:v1` | Supabase Auth client | Signed-in browser session after configuration |
-| `darkenn:daily:v2:<date>:<grid>:<difficulty>:<generator>` | `dailyResult.js` | Reveal consumption, attempt state, and local Daily best |
+| `darkenn:daily:v2:<date>:<grid>:<difficulty>:<generator>` | `dailyResult.js` | Legacy reveal consumption and local Daily best |
 | `darkenn:daily:v1:<date>:<grid>:<difficulty>` | `dailyResult.js` | Legacy result read only for safe migration |
 
 `darkenn_player_id` belongs to obsolete dormant scaffolding and is not part of the new identity plan.
-`darkenn:auth-intent:v1` is short-lived `sessionStorage`, not localStorage.
+The launch campaigns begin at zero and ignore the previous Casual bracket stats and Half Light chapter saves.
+`darkenn:auth-intent:v2` stores the short-lived style, date, and grid in `sessionStorage`.
+`darkenn:daily-fold-sides:<grid>:v1` optionally remembers ranked Half Light side choices in
+`sessionStorage` for the matching date and grid. The server remains authoritative for the attempt.
+Ranked attempts resume from the server rather than an eligibility flag in localStorage.
 
-## Branch and PR status
+## Historical Daily release baseline
 
 - `main` at Sprint 0 creation: `069e04a`
 - Daily release baseline source: `feature/sprint-4-daily-completion` at `71da473`

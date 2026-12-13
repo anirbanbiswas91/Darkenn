@@ -1,14 +1,9 @@
-import { DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS } from "./config.js";
+import { isRankedRuleset, rankedGridSizes } from "./rankedDaily.js?v=launch-r3";
+import { isValidPuzzleKey } from "./share.js?v=launch-r3";
 
-export const AUTH_INTENT_STORAGE_KEY = "darkenn:auth-intent:v1";
+export const AUTH_INTENT_STORAGE_KEY = "darkenn:auth-intent:v2";
 
 const ALLOWED_RETURN_PATHS = new Set(["/", "/index.html"]);
-
-function isValidDailyBracket(gridSize, difficulty) {
-  if (!GRID_SIZE_OPTIONS.includes(gridSize) || gridSize < 4) return false;
-  if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty)) return false;
-  return !(gridSize === 4 && difficulty === "easy");
-}
 
 export function sanitizeReturnPath(returnPath) {
   if (typeof returnPath !== "string") return "/";
@@ -25,17 +20,17 @@ export function sanitizeReturnPath(returnPath) {
 export function createAuthIntent({
   mode,
   gridSize,
-  difficulty,
   returnPath,
+  ruleset,
+  date,
 }) {
-  const normalizedGridSize = Number(gridSize);
-  if (mode !== "daily") return null;
-  if (!isValidDailyBracket(normalizedGridSize, difficulty)) return null;
-
+  if (mode !== "daily" || !isRankedRuleset(ruleset) || !rankedGridSizes(ruleset).includes(gridSize)
+      || (date != null && !isValidPuzzleKey(date))) return null;
   return {
     mode: "daily",
-    gridSize: normalizedGridSize,
-    difficulty,
+    ruleset,
+    gridSize,
+    date: date ?? null,
     returnPath: sanitizeReturnPath(returnPath),
   };
 }

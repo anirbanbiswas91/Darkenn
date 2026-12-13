@@ -14,8 +14,8 @@ DOM, store library, or build step — just functions and a hand-rolled render ca
 ```
 index.html ──► src/main.js (orchestrator)
                  │
-   pure logic ───┼─ board.js · puzzleGenerator.js · solver.js · state.js · storage.js · timer.js
-   side effects ─┼─ ui.js · onboarding.js · sound.js · inkTransition.js · authSession.js
+   pure logic ───┼─ board.js · puzzleGenerator.js · solver.js · state.js · storage.js · timer.js · liquidField.js
+   side effects ─┼─ ui.js · liquidLight.js · onboarding.js · sound.js · inkTransition.js · authSession.js
    dormant ──────┴─ scoreSubmission.js · supabase.js · confetti.js
 ```
 
@@ -35,14 +35,14 @@ user clicks cell i
        5. moves++, solved = isBoardSolved(board)
        6. if solved: stop timer, persist bests (storage.js)
        7. updateSolutionInfo()  → solver.js (next hint + min moves)
-       8. renderGame({clickedIndex, changedIndices})  → ui.js renders + bounces changed cells
-       9. if solved: playSound("solved") → inkTransition → showWinModal
+       8. renderGame({clickedIndex, changedIndices})  → ui.js updates the board and starts Luminous Wave
+       9. if solved: playSound("solved") → remaining tap lead time → inkTransition → showWinModal
 ```
 
 State is a single plain object created by `state.js#createInitialState()` and mutated in place by
 `main.js`. Rendering is **pull-based**: after any state change, `main.js` calls `renderGame()`, which
-re-derives the DOM from state. `ui.js` rebuilds cell nodes only when the grid size changes; otherwise it
-patches classes/aria in place and runs WAAPI bounce animations for the changed cells.
+re-derives the DOM from state. `ui.js` reuses cell nodes while the grid size and fold layout stay
+the same. It updates accessibility attributes immediately and animates only accepted taps.
 
 ## 3. Module reference
 
@@ -52,10 +52,16 @@ patches classes/aria in place and runs WAAPI bounce animations for the changed c
 | `board.js` | `getNeighbourIndexes`, `toggleCellAndNeighbours`, `isBoardSolved`, `createEmptyBoard`, `countLightsOn` | Pure. The toggle rule lives here and nowhere else |
 | `puzzleGenerator.js` | `generateSolvablePuzzle`, `getPuzzleMoveCount` | Applies N unique random clicks to a solved board; retries up to 12× to avoid an accidentally-solved board, with a forced-move fallback |
 | `solver.js` | `solveBoard`, `getMinimumMoveCount`, `buildToggleMatrix`, `applySolution` | GF(2) Gaussian elimination → particular solution + nullspace basis → brute-forces the basis (`2^freedom`) for the **lowest-weight** (fewest-moves) solution |
+| `foldGame.js` | `PUZZLES`, `getLayout`, `applyFoldTap`, `toggleFoldAxis`, `loadFoldProgress`, `saveFoldProgress` | Chapter, Fold transitions, and guarded local progress |
+| `foldGeometry.js` | `getLayout`, `toggleStack`, `getAffectedStacks` | Size-aware projection and tap effects for flat, single-fold and double-fold layouts |
+| `foldHints.js` | `getSessionHint` | Returns the next fold, tap, or unfold from the active board |
+| `foldInput.js` | `wireFoldGestures`, `getFoldSwipeAxis` | Maps board swipes to crease actions and suppresses the swipe's click |
 | `state.js` | `createInitialState` | The whole in-memory state shape |
 | `storage.js` | `loadLocalStats`, `saveLocalStats`, `updateStatsAfterSolve`, `getStatsKey`, `resetLocalStats` | Personal bests per `gridSize-difficulty`; all reads/writes guarded so storage failure never breaks play; hint runs don't set bests |
 | `timer.js` | `createTimer`, `formatTime` | `setInterval` seconds timer; DOM-free |
-| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Caches DOM refs at module load; owns core game rendering and on-tap bounce |
+| `ui.js` | `renderBoard`, `renderStats`, `showWinModal`, `hideWinModal`, `bindModalHandlers`, `showToast`, `setStatusText` | Owns the board, accessible controls and visible bulb projection |
+| `liquidField.js` | `routeTap`, `startField`, `sampleField` | Pure routing and spatial masks for individual visible bulbs |
+| `liquidLight.js` | Luminous Wave renderer | Canvas drawing, interruption, cleanup and remaining win lead time |
 | `onboarding.js` | `createOnboarding` | Self-contained tutorial: own `#onboarding-root` DOM, own 3×3 board, own phase machine (`intro → firstTap → solve → complete`). Never mutates real game state |
 | `sound.js` | `playSound`, `isSoundEnabled`, `toggleSound`, `setSoundEnabled`, `initSounds` | All audio config in one place; lazy `Audio` creation; clones the tile sound for rapid replays |
 | `inkTransition.js` | `playInkTransition`, `resetInkTransition` | Win bloom; SVG-filter version + GPU-cheap mobile variant |
@@ -79,14 +85,34 @@ patches classes/aria in place and runs WAAPI bounce animations for the changed c
 
 ## 5. Rendering & animation
 
-- `renderBoard` rebuilds nodes only on grid-size change; otherwise patches class/aria and animates.
-- On-tap **bounce**: changed cells scale-pulse via WAAPI, staggered by Manhattan distance from the
-  clicked cell (`dist × 80ms`), `180ms` each. Lit-up vs dimmed get different keyframes. Skipped under
-  reduced motion.
+- [Luminous Wave](Repo_Current_State.md#liquid-light-in-the-game) draws changing illumination on a
+  transparent Canvas 2D layer over native buttons. At rest CSS owns the bulb surfaces. A new tap
+  samples overlapping bulbs at their current shapes and leaves independent regions running.
+- The renderer receives visible bulb states and affected indices. Folds settle the current tap
+  before capturing tiles. A matching ranked acknowledgement preserves motion. Replacing the
+  board or covering a Daily attempt clears transient light.
+- A tap win gives the drain 180 ms before the ink bloom. Ranked confirmation consumes that time
+  while pending. A final unfold follows the flap animation. Reduced motion skips the wave and
+  tap delay.
 - Onboarding animations are **CSS keyframe loops** (no per-frame JS) plus a few WAAPI bounces, all with
   reduced-motion fallbacks.
 - **Cache-busting is part of the render contract:** any CSS/JS edit must bump the `?v=` token (see
   [AGENTS.md](../AGENTS.md) rule 2). This is manual today and easy to forget.
+
+### Half Light mode
+
+- `main.js` routes Fold input through its own `state.foldGame` session. The renderer projects the
+  underlying cells into the existing square board as one-, two- or four-layer stacks. Each active
+  crease mirrors one axis. On odd boards, the center line appears once along that axis.
+- Hints use a cached exact distance table on 4×4. On larger boards, an authored witness combined
+  with the player's tap parity gives a valid route. Cached GF(2) reduction can find a shorter route.
+  Changing a crease costs zero moves, and an all-dark board finishes flat.
+- The Fold progress record maps stable puzzle IDs to their best move counts. Its completed prefix
+  determines the next unlock. Browser storage is optional, and the in-tab board is separate from
+  saved chapter progress. See [current Half Light state](Repo_Current_State.md#half-light-feature-branch)
+  for the storage key and continuation behavior.
+- `/?mode=fold` enters the same homepage shell after First Light when needed. Fold transitions run
+  through the existing Daily forfeit confirmation and pending-start guard.
 
 ## 6. Persistence
 
@@ -103,10 +129,19 @@ introduce the only server-side surface.)
 
 ---
 
-# Next increment — Daily Challenge (technical plan)
+# Ranked Daily size brackets
 
-This is the design for the next epic. It introduces **no backend** until the final PRs. Build it as
-the ordered tickets in [Tickets.md](Tickets.md). Keep Casual mode's behaviour unchanged throughout.
+Supabase schedules one private board per `(puzzle_date, ruleset, grid_size)` and stores one attempt
+per `(user_id, puzzle_date, ruleset, grid_size)`. Start inserts or reuses the selected bracket’s
+attempt. Resume, forfeits, and gameplay actions use that same bracket. The Daily view partitions
+ranks by all three bracket fields. Status returns server UTC metadata, available sizes, and the
+selected bracket’s attempt status before any reveal.
+See the [ranked Daily playtest](Manual_Verification_Guide.md#ranked-daily-challenge).
+
+# Legacy seeded Daily Challenge (technical plan)
+
+The launch uses the [current ranked API and private catalogue](Repo_Current_State.md#ranked-daily-challenge).
+The following sections record the previous seeded implementation for engineering reference.
 
 ## D1. Mode & state
 

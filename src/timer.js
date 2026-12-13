@@ -21,11 +21,11 @@ export function createTimer(options = {}) {
   }
 
   return {
-    start(onTick) {
+    start(onTick, elapsedMs = 0) {
       if (running) return false;
 
-      startMs = now();
-      frozenMs = 0;
+      startMs = now() - elapsedMs;
+      frozenMs = elapsedMs;
       running = true;
       intervalId = scheduleInterval(() => {
         onTick?.();
@@ -42,6 +42,11 @@ export function createTimer(options = {}) {
       startMs = null;
       frozenMs = 0;
       return frozenMs;
+    },
+
+    restore(elapsedMs) {
+      stopTimer();
+      frozenMs = elapsedMs;
     },
 
     getMs() {
