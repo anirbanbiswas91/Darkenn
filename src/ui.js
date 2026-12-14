@@ -55,7 +55,7 @@ const puzzleStyleControl = document.querySelector("#puzzle-style-control");
 const playTypeButtons = document.querySelectorAll("[data-play-mode]");
 const puzzleStyleButtons = document.querySelectorAll("[data-ruleset]");
 const dailyReconnectButton = document.querySelector("#daily-resume-connection");
-const dailyPracticeButton = document.querySelector("#practice-challenge-btn");
+const dailyReplayButton = document.querySelector("#daily-replay-btn");
 const dailyRetryButton = document.querySelector("#daily-retry-btn");
 const dailyTodayButton = document.querySelector("#daily-today-btn");
 const dailySizePicker = document.querySelector("#daily-size-picker");
@@ -184,10 +184,10 @@ export function renderDailyActionStates(state, { onboardingActive = false } = {}
 function getRankedLobbyMessage(rankedDaily, historical) {
   if (rankedDaily.status === "loading" || rankedDaily.status === "idle") return "Loading the Daily schedule.";
   if (rankedDaily.status === "unavailable") return rankedDaily.error || "Ranked play is unavailable right now.";
-  if (!rankedDaily.rankedOpen && !historical) return "Ranked Daily is closed. You can still practice.";
+  if (!rankedDaily.rankedOpen && !historical) return "Ranked Daily is closed.";
   if (historical) return "This Daily has closed. You can replay the board in practice.";
   if (rankedDaily.attemptStatus === "running") return `Resume your ${formatGridSize(rankedDaily.gridSize)} ranked attempt.`;
-  if (rankedDaily.attemptStatus === "solved") return "Your ranked result has been recorded. Practice uses a different board.";
+  if (rankedDaily.attemptStatus === "solved") return "Your ranked result has been recorded.";
   if (rankedDaily.attemptStatus === "forfeited") return "Your ranked attempt for this grid has ended.";
   if (rankedDaily.attemptStatus === "expired") return "Your ranked attempt has expired.";
   return "";
@@ -287,11 +287,11 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     startBtn.textContent = pending ? "Preparing…" : rankedLabel;
     startBtn.disabled = pending;
   }
-  if (dailyPracticeButton) {
-    dailyPracticeButton.hidden = !isDailyIdle || (!rankedDaily && !historicalLink);
-    dailyPracticeButton.disabled = pending || rankedDaily?.status === "loading" || currentAttemptStatus === "running"
+  if (dailyReplayButton) {
+    dailyReplayButton.hidden = !historicalLink;
+    dailyReplayButton.disabled = pending || rankedDaily?.status === "loading" || currentAttemptStatus === "running"
       || !canPracticeSelectedSize || practiceUnavailable;
-    dailyPracticeButton.textContent = historicalLink ? "Replay Board" : "Practice";
+
   }
   if (dailyRetryButton) {
     dailyRetryButton.hidden = !isDailyIdle || rankedDaily?.status !== "unavailable";

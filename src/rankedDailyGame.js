@@ -6,7 +6,7 @@ import {
   applyRankedAction, createRankedRun, HALF_LIGHT, rankedGridSizes, rankedSnapshot,
 } from "./rankedDaily.js?v=launch-r3";
 
-const STATUS_ERROR = "Ranked Daily is unavailable. You can still practice.";
+const STATUS_ERROR = "Ranked Daily is unavailable.";
 const foldViewKey = (size) => `darkenn:daily-fold-sides:${size}:v1`;
 
 // Restoring a view never restores a puzzle or an attempt. Only the server

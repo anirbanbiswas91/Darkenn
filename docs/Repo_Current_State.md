@@ -465,3 +465,5 @@ git diff --check
 
 Browser verification remains mandatory. Focused Daily modules use built-in `node:test` without
 introducing a production build step.
+
+The covered Daily lobby displays the lotus artwork in both styles. Today's lobby offers ranked play, and historical links retain Replay Board.
