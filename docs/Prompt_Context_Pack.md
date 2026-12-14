@@ -30,8 +30,8 @@ puzzles, GF(2) hints/minimum moves, first-click timer, local personal bests, Fir
 ritual/About menu, sound, ink win transition, sharing, mobile and accessibility support.
 
 **Half Light feature branch:** a third homepage mode at `/?mode=fold` reuses the Darkenn board
-and controls for a 120-puzzle 4×4–8×8 chapter with sequential unlocks, simultaneous folding from
-puzzle 13, Fold hints, replay, and local best moves. `foldGame.js` owns the chapter and session,
+and controls for a 120-puzzle 4×4–8×8 chapter with sequential unlocks, simultaneous folding across
+all stages, Fold hints, replay, and local best moves. `foldGame.js` owns the chapter and session,
 `foldHints.js` chooses the next action, and
 `foldInput.js` maps swipes. For branch status and the persistence key, see
 [current Half Light state](Repo_Current_State.md#half-light-feature-branch). For preview QA, see the

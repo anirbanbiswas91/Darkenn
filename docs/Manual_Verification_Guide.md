@@ -224,15 +224,17 @@ profile. Count rows and columns from the top left of the visible stacks after fo
    direct entry, **Casual · Half Light** through the two selectors, and the redirect from
    `/prototypes/fold-the-night/`.
 2. **First Fold.** Check four charcoal circles with 4×4 dot grids. Gold dots mark the left, right,
-   top and bottom halves in that order. Only Left and Right should be enabled. Hover or focus Left
+   top and bottom halves in that order. All four buttons (Left, Right, Top, Bottom) should be
+   enabled, and both vertical and horizontal crease hinges should be visible. Hover or focus Left
    to check the board edge cue. Its charcoal tooltip and accessible name should read **Fold left side**.
-   Press Escape to dismiss the tooltip. Hover Top to see **Locked on this stage**. No native
-   tooltip should appear. Touch taps should leave no tooltip behind.
-   Activate it. The gold dots fold onto the right half, a gold ring appears and the action changes
+   Press Escape to dismiss the tooltip. No native tooltip should appear. Touch taps should leave
+   no tooltip behind.
+   Activate Left. The gold dots fold onto the right half, a gold ring appears and the action changes
    to **Unfold left side**. The frame stays square and eight stacks occupy the right half. Right
-   should be disabled. Tap row 2, column 1, then press the active Left button to unfold and win
-   in one move. Replay with Right and tap row 2, column 2 on the left half for the same result.
-   Verify the recorded move count and Next Stage action.
+   should disable with **Unfold left first**, while Top and Bottom stay enabled so double folding is
+   allowed (fold Top to verify quarter stacking, then unfold Top back). Tap row 2, column 1, then
+   press the active Left button to unfold and win in one move. Replay with Right and tap row 2,
+   column 2 on the left half for the same result. Verify the recorded move count and Next Stage action.
 3. **Chapter.** With `preview=off`, confirm only stage 1 is available at first and stage 2 opens on clear.
    Replay stage 1 and check Reset returns the flat starting board. Verify stage 12 unlocks both stage
    13 and 5×5. Each size has five pages of 12, Next Stage follows the active page, and 8×8 stage 60

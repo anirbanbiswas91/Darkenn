@@ -1,7 +1,7 @@
 import { createEmptyBoard, isBoardSolved, toggleCellAndNeighbours } from "../../src/board.js";
 import { getAffectedStacks, getFoldLayouts, getLayout, toggleStack } from "../../src/foldGeometry.js?v=fold-r1";
 import { FULL_LIGHT_CAMPAIGN } from "../../src/fullLightCampaign.js?v=launch-r3";
-import { HALF_LIGHT_CAMPAIGN } from "../../src/foldGame.js?v=launch-r3";
+import { HALF_LIGHT_CAMPAIGN } from "../../src/foldGame.js?v=fold-unlock-r1";
 
 export const SCENARIOS = [
   ["outward", "Outward", 10],
@@ -89,8 +89,7 @@ export function createExample({ scenario, size, layout }) {
   const { rows, columns, stacks } = getLayout(orientation, size);
   const stage = scenario === "corner" ? 3 : SCENARIOS.find(({ id }) => id === scenario).stage;
   const catalogue = (half ? HALF_LIGHT_CAMPAIGN : FULL_LIGHT_CAMPAIGN).filter((p) => p.size === size);
-  // Early Half Light stages allow only some folds. Use a compatible starting
-  // board so every preparation tap is legal for that puzzle.
+  // Select the first board from the requested stage supporting that fold layout.
   const source = catalogue.slice(stage - 1).find((puzzle) =>
     !half || getFoldLayouts(puzzle.axes, puzzle.allowDoubleFold).includes(orientation));
   const model = { board: source.initialBoard, size, orientation, half, rows, columns, stacks };

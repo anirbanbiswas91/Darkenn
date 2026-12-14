@@ -1,6 +1,6 @@
 import { getPuzzleKeyUTC } from "./config.js";
 import { canFoldSide } from "./foldView.js?v=edges-r1";
-import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=launch-r3";
+import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=fold-unlock-r1";
 import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
 import {
   applyRankedAction, createRankedRun, HALF_LIGHT, rankedGridSizes, rankedSnapshot,

@@ -26,7 +26,7 @@ test("the folded corner fixture opens the first compatible stage from Stage 3 an
     const stages = HALF_LIGHT_CAMPAIGN.filter((p) => p.size === size);
     for (const layout of ["vertical", "horizontal", "both"]) {
       const example = createExample({ layout, size, scenario: "corner" });
-      const stage = size === 4 ? { vertical: 3, horizontal: 6, both: 13 }[layout] : 3;
+      const stage = 3;
       const source = stages[stage - 1].initialBoard;
       const { columns, stacks } = getLayout(layout, size);
       const topRight = columns - 1;
