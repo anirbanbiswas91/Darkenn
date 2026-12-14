@@ -1,4 +1,4 @@
-import { SCENARIOS, createExample, stressSlot, tapExample } from "./examples.js?v=folded-r1";
+import { SCENARIOS, createExample, stressSlot, tapExample } from "./examples.js?v=fold-unlock-r1";
 import { VARIANTS } from "./field.js?v=final-r4";
 import { View } from "./renderer.js?v=edges-r1";
 import { FOLDED_STYLES } from "./connections.js?v=edges-r1";

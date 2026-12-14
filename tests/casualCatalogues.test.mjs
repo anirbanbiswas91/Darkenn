@@ -54,6 +54,8 @@ test("every Half Light stage is playable through the live campaign and finishes 
     let game = selectFoldPuzzle(session, index);
     const stage = getFoldSessionPuzzle(game);
     assert.equal(stage, HALF_LIGHT_CAMPAIGN[index]);
+    assert.deepEqual(stage.axes, ["vertical", "horizontal"], stage.id);
+    assert.equal(stage.allowDoubleFold, true, stage.id);
     if (stage.size === 4 && !original.has(stage.id)) {
       assert.equal(four[Number(boardMask(stage.initialBoard))], stage.targetTaps);
     }

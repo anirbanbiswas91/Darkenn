@@ -16,7 +16,7 @@ import {
   parseRankedDailyLink,
 } from "./share.js?v=launch-r3";
 import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=launch-r3";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=daily-lotus-r1";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=fold-unlock-r1";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,8 +26,8 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=launch-r3";
-import { getSessionHint } from "./foldHints.js?v=launch-r3";
+} from "./foldGame.js?v=fold-unlock-r1";
+import { getSessionHint } from "./foldHints.js?v=fold-unlock-r1";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
@@ -57,7 +57,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=global-score-r2";
+} from "./ui.js?v=fold-unlock-r1";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
 import { createOnboarding } from "./onboarding.js?v=r19";
 import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";

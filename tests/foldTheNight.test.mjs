@@ -253,11 +253,20 @@ test("double folds expose every cell exactly once, with fixed odd center lines",
   assert.equal(toggleStack(new Array(64).fill(0), 5, "both").filter(Boolean).length, 20);
 });
 
-test("a save from the original chapter opens puzzle 13, where either fold can be removed first", () => {
+test("opening chapter stages and puzzle 13 allow both creases and removing either fold first", () => {
+  for (const puzzle of PUZZLES.slice(0, 12)) {
+    assert.deepEqual(puzzle.axes, ["vertical", "horizontal"], puzzle.id);
+    assert.equal(puzzle.allowDoubleFold, true, puzzle.id);
+  }
   const originalProgress = completedPrefix(12);
-  const original = selectFoldPuzzle(createFoldSession(originalProgress), 11);
-  const originalVertical = toggleFoldAxis(original, "vertical");
-  assert.equal(toggleFoldAxis(originalVertical, "horizontal"), originalVertical);
+  const stageOne = selectFoldPuzzle(createFoldSession(originalProgress), 0);
+  const stageTwelve = selectFoldPuzzle(createFoldSession(originalProgress), 11);
+  for (const stage of [stageOne, stageTwelve]) {
+    const vertical = toggleFoldAxis(stage, "vertical");
+    assert.equal(vertical.orientation, "vertical");
+    const stacked = toggleFoldAxis(vertical, "horizontal");
+    assert.equal(stacked.orientation, "both");
+  }
 
   const game = createFoldSession(originalProgress);
   assert.equal(game.puzzleIndex, 12);
@@ -390,9 +399,14 @@ test("hints recover from an off-route tap without changing the board", () => {
 
 test("orientation and tap actions clear hints and finish a folded solve only on unfold", () => {
   const start = { ...createFoldSession(), hint: { action: "fold", axis: "vertical" } };
-  assert.equal(applyFoldOrientation(start, "horizontal"), start);
+  assert.equal(applyFoldOrientation(start, "both"), start);
+  assert.equal(applyFoldOrientation(start, "diagonal"), start);
   assert.equal(applyFoldTap(start, -1), start);
   assert.equal(applyFoldTap(start, 1.5), start);
+
+  const horizontal = applyFoldOrientation(start, "horizontal");
+  assert.equal(horizontal.orientation, "horizontal");
+  assert.equal(horizontal.hint, null);
 
   const folded = applyFoldOrientation(start, "vertical");
   assert.equal(folded.orientation, "vertical");
@@ -400,6 +414,7 @@ test("orientation and tap actions clear hints and finish a folded solve only on 
   assert.equal(folded.hint, null);
   assert.equal(folded.board, start.board);
   assert.equal(applyFoldOrientation(folded, "horizontal"), folded);
+  assert.equal(applyFoldOrientation(folded, "both").orientation, "both");
   assert.equal(applyFoldTap(folded, 8), folded);
 
   const dark = applyFoldTap({ ...folded, hint: { action: "tap", index: 2 } }, 2);

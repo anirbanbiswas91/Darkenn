@@ -3,7 +3,7 @@
 > The source of truth for what exists in the checked-out code. Product intentions belong in the
 > design documents; unfinished work belongs in Tickets.md.
 
-_Reviewed 2026-12-07 on `feature/fold-the-night-prototype`. Liquid Light and Half Light updated 2026-12-13._
+_Reviewed 2026-12-07 on `feature/fold-the-night-prototype`. Half Light updated 2026-12-14._
 
 ## Release status
 
@@ -109,10 +109,9 @@ to that entry point. Half Light uses the homepage board, controls, stats, and wi
   Disabled controls explain the restriction on hover and through their accessible descriptions.
   Enabled controls highlight the matching board edge. Swipe right to fold Left, left to fold Right, down to fold Top or
   up to fold Bottom. Reverse the swipe to unfold.
-- On 4×4, stages 1–5 allow Left or Right, 6–8 allow Top or Bottom, and 9–12 allow either
-  pair one at a time. From stage 13 and on larger grids, both axes can fold in either order.
-  Taps flip every layer in the visible cross. Only taps count toward Moves. A dark board
-  finishes when fully unfolded.
+- Across all 300 stages (including 4×4 stages 1–12), Left, Right, Top, and Bottom folds can be
+  used and combined in either order. Taps flip every layer in the visible cross. Only taps
+  count toward Moves. A dark board finishes when fully unfolded.
 - A recessed matte hinge marks each available fold axis. It forms a narrow seam on even boards
   and spans the fixed center row or column on 5×5 and 7×7. The 200 ms fold pivots through the
   center of the hinge. With reduced motion enabled, the layout changes immediately.

@@ -8,35 +8,33 @@ export { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisAct
 
 const PROGRESS_KEY = "darkenn:fold-progress:v1";
 const BEST_TIMES_KEY = "darkenn:fold-best-times:v1";
-const VERTICAL = ["vertical"];
-const HORIZONTAL = ["horizontal"];
 const BOTH = ["vertical", "horizontal"];
 
 // IDs persist with progress. An ID always refers to the same starting board.
 const CHAPTER = [
-  ["fold-01", "First Fold", VERTICAL, 1, "0110/1111/0110/0000",
-    "Fold the left side along the crease. Each tap now flips both layers."],
-  ["fold-02", "Paper Edge", VERTICAL, 1, "1111/1001/0000/0000",
+  ["fold-01", "First Fold", 1, "0110/1111/0110/0000",
+    "Fold a side along the crease. Each tap now flips both layers."],
+  ["fold-02", "Paper Edge", 1, "1111/1001/0000/0000",
     "Bring the lights at the outer edges together with a fold."],
-  ["fold-03", "Across the Crease", VERTICAL, 2, "1001/0110/0110/0000",
+  ["fold-03", "Across the Crease", 2, "1001/0110/0110/0000",
     "Look for two taps on the folded board."],
-  ["fold-04", "Mixed Light", VERTICAL, 2, "0010/0001/0010/0000",
+  ["fold-04", "Mixed Light", 2, "0010/0001/0010/0000",
     "Try a tap on the flat board to prepare the lights for a fold."],
-  ["fold-05", "Last Lantern", VERTICAL, 3, "1011/1110/0100/0000",
+  ["fold-05", "Last Lantern", 3, "1011/1110/0100/0000",
     "Combine flat and folded taps to put out the last light."],
-  ["fold-06", "Top Fold", HORIZONTAL, 1, "0100/1110/1110/0100",
+  ["fold-06", "Top Fold", 1, "0100/1110/1110/0100",
     "Fold the top half down to bring a different set of lights together."],
-  ["fold-07", "Over the Hinge", HORIZONTAL, 2, "0100/0011/0011/0100",
+  ["fold-07", "Over the Hinge", 2, "0100/0011/0011/0100",
     "Look for a pair of taps after folding the top down."],
-  ["fold-08", "Layer Shift", HORIZONTAL, 3, "0011/1100/1101/0000",
+  ["fold-08", "Layer Shift", 3, "0011/1100/1101/0000",
     "Try both the flat board and the top fold."],
-  ["fold-09", "Cross Crease", BOTH, 2, "0010/0001/1000/0100",
-    "Try both creases. Unfold to switch from one crease to the other."],
-  ["fold-10", "Turning Point", BOTH, 3, "1110/1001/0000/1000",
+  ["fold-09", "Cross Crease", 2, "0010/0001/1000/0100",
+    "Use both creases or combine both folds from either side."],
+  ["fold-10", "Turning Point", 3, "1110/1001/0000/1000",
     "Use both folds and see what changes when you turn the crease."],
-  ["fold-11", "Three Planes", BOTH, 3, "1011/1010/1001/0000",
+  ["fold-11", "Three Planes", 3, "1011/1010/1001/0000",
     "Try a tap on the flat board and on each of the two folds."],
-  ["fold-12", "Nightfall", BOTH, 4, "1111/1101/0100/0000",
+  ["fold-12", "Nightfall", 4, "1111/1101/0100/0000",
     "Bring flat and folded taps together for the final puzzle."],
 ];
 
@@ -45,12 +43,12 @@ function parseBoard(rows) {
 }
 
 export const PUZZLES = [
-  ...CHAPTER.map(([id, title, axes, targetTaps, rows, instruction]) => ({
+  ...CHAPTER.map(([id, title, targetTaps, rows, instruction]) => ({
     id,
     title,
-    axes,
+    axes: BOTH,
     size: BOARD_SIZE,
-    allowDoubleFold: false,
+    allowDoubleFold: true,
     targetTaps,
     initialBoard: parseBoard(rows),
     instruction,

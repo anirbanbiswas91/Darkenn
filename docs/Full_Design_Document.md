@@ -61,10 +61,10 @@ Everyone in the same UTC date, style and grid bracket solves the same puzzle. Pl
 
 ### 4.3 Half Light
 
-Half Light spans 4×4 through 8×8 in the homepage game. The opening
-12 puzzles teach the individual creases. From puzzle 13, players can combine both folds to stack
-up to four lights per position. A tap flips every layer of the visible cross. Moves count taps,
-targets are advisory, and a dark folded board is confirmed by unfolding both sides.
+Half Light spans 4×4 through 8×8 in the homepage game. Every stage lets players fold either
+crease or combine both folds to stack up to four lights per position. A tap flips every layer
+of the visible cross. Moves count taps, targets are advisory, and a dark folded board is
+confirmed by unfolding both sides.
 
 Each solve unlocks the next puzzle. Players can replay completed puzzles and continue their chapter
 on the same browser. Hints mark one action based on the current board. The mode is playable signed

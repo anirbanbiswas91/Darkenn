@@ -1,5 +1,5 @@
 import { formatTime, formatTimeMs } from "./timer.js";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=launch-r3";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
 import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
 import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=launch-r3";
 import { createFoldAnimation } from "./foldAnimation.js?v=edges-r1";
