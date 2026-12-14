@@ -849,7 +849,7 @@ function formatGridSize(size) {
   return `${size}\u00d7${size}`;
 }
 
-function createLeaderboardPreviewRow(row, index, ranked) {
+function createLeaderboardPreviewRow(row, index) {
   const item = document.createElement("li");
   item.className = "leaderboard-row";
 
@@ -863,12 +863,18 @@ function createLeaderboardPreviewRow(row, index, ranked) {
 
   const score = document.createElement("span");
   score.className = "lb-score";
-  if (ranked) {
-    score.textContent = Number.isInteger(row.moves) && Number.isInteger(row.elapsedSeconds)
-      ? `${row.moves} taps · ${formatTime(row.elapsedSeconds)}`
-      : "—";
+  if (Number.isInteger(row.score)) {
+    const points = leaderboardNumberFormatter.format(row.score);
+    if (Number.isInteger(row.gridSize)) {
+      const grid = document.createElement("span");
+      grid.className = "lb-grid";
+      grid.textContent = ` · ${formatGridSize(row.gridSize)}`;
+      score.append(points, grid);
+    } else {
+      score.textContent = points;
+    }
   } else {
-    score.textContent = Number.isInteger(row.score) ? leaderboardNumberFormatter.format(row.score) : "—";
+    score.textContent = "—";
   }
 
   item.append(rank, player, score);
@@ -883,16 +889,14 @@ function createLeaderboardPreviewMessage(text) {
 }
 
 export function renderLeaderboardPreview({
-  status = "loaded", rows = [], ruleset = null, gridSize, demo = false,
+  status = "loaded", rows = [], ruleset = null, demo = false,
 } = {}) {
   if (!leaderboardListElement) return;
 
   const rankedLabel = { "full-light": "Full Light Daily", "half-light": "Half Light Daily" }[ruleset];
-  const resultLabel = demo ? "Demo result" : "Result";
-  if (leaderboardPreviewMetric) leaderboardPreviewMetric.textContent = rankedLabel ? resultLabel : "Score";
+  if (leaderboardPreviewMetric) leaderboardPreviewMetric.textContent = demo ? "Demo · Grid" : "Score · Grid";
   if (rankedLabel) {
-    const grid = gridSize ? ` ${formatGridSize(gridSize)}` : "";
-    leaderboardListElement.setAttribute("aria-label", `Top five ${rankedLabel}${grid} ${demo ? "demo " : ""}results`);
+    leaderboardListElement.setAttribute("aria-label", `Top five ${rankedLabel} ${demo ? "demo " : ""}scores`);
   } else {
     leaderboardListElement.setAttribute("aria-label", "Top five all-time players");
   }
@@ -914,6 +918,6 @@ export function renderLeaderboardPreview({
   }
 
   rows.slice(0, 5).forEach((row, index) => {
-    leaderboardListElement.appendChild(createLeaderboardPreviewRow(row, index, Boolean(rankedLabel)));
+    leaderboardListElement.appendChild(createLeaderboardPreviewRow(row, index));
   });
 }

@@ -349,11 +349,10 @@ documented in `docs/Google_OAuth_Setup.md`.
 
 ## Global Leaderboard state
 
-- Hall of Calm shows the selected bracket’s top five and links to its table. The standalone page
-  defaults to the server’s UTC day and lets players switch styles and grids.
+- Hall of Calm shows the selected style’s top five scores (with grid size) across all UTC dates and grids, and links to the standalone Global Leaderboard where players switch between Full Light and Half Light without date or grid filtering.
 - On loopback addresses, those two Daily ranking surfaces show labeled fictional players for a
   local demo. Set `preview=off` to disable sample rows. This cannot enable production access.
-- The server ranks each bracket by taps, elapsed milliseconds, completion, and stable attempt ID.
+- The server ranks each style globally across all dates and grids by score descending, then elapsed milliseconds, taps, completion time, and stable attempt ID.
   Both styles score `base × (par ÷ taps) ÷ log₂(seconds + 2)` and round once. The result modal and
   public `daily_launch_leaderboard` projection use the same stored score. Account IDs, attempts,
   future boards, and actions remain private. The frontend has no Legacy archive.

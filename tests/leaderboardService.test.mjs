@@ -16,49 +16,40 @@ function rankedService(data) {
   return { service, calls };
 }
 
-test("ranked Daily filters Half Light to its grid and preserves millisecond timing", async () => {
-  const row = { ruleset: "half-light", puzzle_date: "2026-12-07", grid_size: 4,
-    nickname: "Moss", moves: 3, par: 3, elapsed_ms: 24_017, rank_position: "2", score: "3189" };
-  const { service, calls } = rankedService([row, { ...row, nickname: "Pine" }]);
+test("global leaderboard queries by style across all grids and dates without date fields", async () => {
+  const row = { ruleset: "half-light", grid_size: 8, nickname: "Moss", moves: 7, par: 7,
+    elapsed_ms: 24_017, rank_position: "1", score: "10637" };
+  const { service, calls } = rankedService([row, { ...row, grid_size: 4, nickname: "Pine", rank_position: "2", score: "3189" }]);
 
-  const result = await service.loadRankedLeaderboard({ ruleset: "half-light", date: "2026-12-07", limit: 5 });
+  const result = await service.loadRankedLeaderboard({ ruleset: "half-light", limit: 5 });
   assert.equal(result.ok, true);
-  assert.deepEqual(result.rows.map(({ rankPosition }) => rankPosition), [2, 2]);
+  assert.deepEqual(result.rows.map(({ rankPosition }) => rankPosition), [1, 2]);
+  assert.deepEqual(result.rows.map(({ gridSize }) => gridSize), [8, 4]);
   assert.equal(result.rows[0].timeMs, 24_017);
-  assert.equal(result.rows[0].par, 3);
-  assert.equal(result.rows[0].score, 3189);
+  assert.equal(result.rows[0].par, 7);
+  assert.equal(result.rows[0].score, 10637);
+  assert.equal("puzzleKey" in result.rows[0], false);
   assert.deepEqual(calls, [
     ["from", "daily_launch_leaderboard"],
-    ["select", "ruleset,puzzle_date,grid_size,nickname,moves,par,elapsed_ms,rank_position,score"],
+    ["select", "ruleset,grid_size,nickname,moves,par,elapsed_ms,rank_position,score"],
     ["eq", "ruleset", "half-light"],
-    ["eq", "puzzle_date", "2026-12-07"],
-    ["eq", "grid_size", 4],
     ["order", "rank_position", { ascending: true }],
     ["limit", 5],
   ]);
-
-  calls.length = 0;
-  assert.equal((await service.loadRankedLeaderboard({ ruleset: "half-light", date: "2026-12-07", gridSize: 8 })).ok, true);
-  assert.deepEqual(calls.find(([, field]) => field === "grid_size"), ["eq", "grid_size", 8]);
-  calls.length = 0;
-  assert.equal((await service.loadRankedLeaderboard({ ruleset: "half-light", date: "2026-12-07", gridSize: 3 })).ok, false);
-  assert.deepEqual(calls, []);
 });
 
-test("Full Light rankings require a single valid Daily date and grid", async () => {
+test("global leaderboard rejects invalid rulesets and clamps limits", async () => {
   const { service, calls } = rankedService([]);
   for (const badFilters of [
-    { ruleset: "casual", season: "2026-12" },
-    { ruleset: "full-light", season: "2026-12", date: "2026-12-07" },
-    { ruleset: "full-light", date: "2026-02-29" },
-    { ruleset: "half-light", season: "2026-13" },
+    undefined,
+    {},
+    { ruleset: "casual" },
+    { ruleset: "standard" },
   ]) assert.equal((await service.loadRankedLeaderboard(badFilters)).ok, false);
   assert.deepEqual(calls, []);
 
-  const result = await service.loadRankedLeaderboard({ ruleset: "full-light", date: "2026-12-07", gridSize: 7 });
+  const result = await service.loadRankedLeaderboard({ ruleset: "full-light", limit: 250 });
   assert.equal(result.ok, true);
-  assert.deepEqual(calls.filter(([method]) => method === "eq"), [
-    ["eq", "ruleset", "full-light"], ["eq", "puzzle_date", "2026-12-07"], ["eq", "grid_size", 7],
-  ]);
-  assert.equal((await service.loadRankedLeaderboard({ ruleset: "full-light", date: "2026-12-07", gridSize: 8 })).ok, false);
+  assert.deepEqual(calls.filter(([method]) => method === "eq"), [["eq", "ruleset", "full-light"]]);
+  assert.deepEqual(calls.find(([method]) => method === "limit"), ["limit", 100]);
 });

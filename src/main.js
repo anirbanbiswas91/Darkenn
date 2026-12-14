@@ -1,4 +1,4 @@
-import { APP_NAME, getPuzzleKeyUTC } from "./config.js?v=fold-r1";
+import { APP_NAME } from "./config.js?v=fold-r1";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
@@ -8,8 +8,8 @@ import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.j
 import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=release-origin-r1";
 import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
-import { createLeaderboardService } from "./leaderboardService.js?v=launch-r3";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=launch-r3";
+import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=global-score-r1";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
@@ -57,7 +57,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=daily-lotus-r1";
+} from "./ui.js?v=global-score-r2";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
 import { createOnboarding } from "./onboarding.js?v=r19";
 import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";
@@ -192,38 +192,29 @@ async function loadLeaderboardPreview() {
   if (state.gameMode !== "daily") return;
   const ruleset = state.ruleset;
   const lobby = state.rankedDaily;
-  if (!lobby) return;
-  const gridSize = lobby.gridSize;
-  const date = lobby.serverDate;
-  const demoRows = getDemoLeaderboard(window.location, {
-    ruleset, date: date ?? lobby.date ?? getPuzzleKeyUTC(), gridSize, limit: 5,
-  });
+  const demoRows = getDemoLeaderboard(window.location, { ruleset, limit: 5 });
   const params = new URLSearchParams({ ruleset });
-  const linkDate = date ?? lobby?.date ?? demoRows?.[0]?.puzzleKey;
+  const linkDate = lobby?.serverDate ?? lobby?.date;
   if (linkDate) params.set("date", linkDate);
-  if (gridSize) params.set("size", gridSize);
+  if (lobby?.gridSize) params.set("size", String(lobby.gridSize));
   if (new URLSearchParams(window.location.search).get("preview") === "off") params.set("preview", "off");
   document.querySelector("#leaderboard-trigger")?.setAttribute("href", `leaderboard.html?${params}`);
 
   if (demoRows) {
-    renderLeaderboardPreview({ rows: demoRows, ruleset, gridSize, demo: true });
+    renderLeaderboardPreview({ rows: demoRows, ruleset, demo: true });
     return;
   }
-  if (!date || lobby.status !== "ready") {
-    renderLeaderboardPreview({ status: lobby.status === "loading" ? "loading" : "error", ruleset, gridSize });
-    return;
-  }
-  renderLeaderboardPreview({ status: "loading", ruleset, gridSize });
+  renderLeaderboardPreview({ status: "loading", ruleset });
 
-  const result = await leaderboardService.loadRankedLeaderboard({ ruleset, date, gridSize, limit: 5 });
-  if (requestVersion !== leaderboardPreviewRequestVersion) return;
+  const result = await leaderboardService.loadRankedLeaderboard({ ruleset, limit: 5 });
+  if (requestVersion !== leaderboardPreviewRequestVersion || state.gameMode !== "daily" || state.ruleset !== ruleset) return;
 
   if (!result.ok) {
-    renderLeaderboardPreview({ status: "error", ruleset, gridSize });
+    renderLeaderboardPreview({ status: "error", ruleset });
     return;
   }
 
-  renderLeaderboardPreview({ rows: result.rows, ruleset, gridSize });
+  renderLeaderboardPreview({ rows: result.rows, ruleset });
 }
 
 function applyProfileResult(result) {

@@ -17,7 +17,7 @@ test("Global Leaderboard card has Hall of Calm preview and a standalone page but
   assert.match(indexSource, /Top five Daily players/);
   assert.match(indexSource, />#</);
   assert.match(indexSource, />Player</);
-  assert.match(indexSource, />Score</);
+  assert.match(indexSource, />Score · Grid</);
   assert.doesNotMatch(indexSource, /Open rankings/);
   assert.match(indexSource, /<a class="leaderboard-trigger"[^>]+>\s*<svg[^>]+aria-hidden="true"[^>]*>[\s\S]*?<\/svg>\s*Global Leaderboard\s*<\/a>/);
   assert.doesNotMatch(indexSource, /id="leaderboard-modal"/);
@@ -29,13 +29,13 @@ test("Global Leaderboard card has Hall of Calm preview and a standalone page but
   assert.doesNotMatch(mainSource, /showLeaderboardModal|hideLeaderboardModal|renderLeaderboardModal/);
 });
 
-test("Global Leaderboard shows the Daily table with a puzzle style switch", () => {
+test("Global Leaderboard shows the score-ranked table with only a puzzle style switch", () => {
   assert.match(leaderboardSource, /<body class="leaderboard-page" data-play-view="daily">/);
   assert.match(leaderboardSource, /leaderboard-page-lotus/);
   assert.match(leaderboardSource, /leaderboard-info/);
   assert.match(leaderboardSource, /aria-label="How Daily scoring works"/);
   assert.match(leaderboardSource, /Solving with fewer taps and in less time earns more points\./);
-  assert.match(leaderboardSource, /Fewer taps rank higher\. Faster ranked time breaks tap ties\./);
+  assert.match(leaderboardSource, /Higher scores rank first across all grids and days\. Faster ranked time breaks score ties\./);
   assert.match(leaderboardSource, /Global Leaderboard/);
   const globeArt = /<circle cx="10" cy="10" r="9\.3" \/>\s*<ellipse cx="10" cy="10" rx="4\.2" ry="9\.3" \/>\s*<path d="M1 10h18" \/>/;
   assert.match(leaderboardSource, /class="outline-icon leaderboard-title-icon"[^>]+aria-hidden="true"/);
@@ -45,8 +45,8 @@ test("Global Leaderboard shows the Daily table with a puzzle style switch", () =
   assert.match(leaderboardSource, /id="leaderboard-ruleset" role="group" aria-label="Puzzle style"/);
   assert.match(leaderboardSource, /data-rank-ruleset="full-light"[^>]+>Full Light/);
   assert.match(leaderboardSource, /data-rank-ruleset="half-light"[^>]+>Half Light/);
-  assert.deepEqual([...leaderboardSource.matchAll(/data-rank-size="(\d+)"/g)].map((size) => Number(size[1])), [4, 5, 6, 7, 8]);
-  assert.doesNotMatch(leaderboardSource, />\s*(?:Puzzle style|Standings)\s*</i);
+  assert.doesNotMatch(leaderboardSource, /id="leaderboard-size-picker"|data-rank-size=/);
+  assert.doesNotMatch(leaderboardSource, />\s*(?:Puzzle style|Standings|Date)\s*</i);
   assert.doesNotMatch(leaderboardSource, /data-rank-view|id="leaderboard-archive"|type="(?:date|month)"/);
   assert.doesNotMatch(leaderboardSource, /leaderboard-page-helper/);
   assert.equal(leaderboardSource.match(/Back to Game/g).length, 1);
@@ -75,11 +75,10 @@ test("Global Leaderboard page has the simplified empty state and no retry", () =
   assert.doesNotMatch(leaderboardSource, /No official entries for this bracket/);
 });
 
-test("Leaderboard page renders rows safely and highlights score", () => {
+test("Leaderboard page renders rows safely without date filtering and highlights score", () => {
   assert.doesNotMatch(leaderboardPageSource, /loadGlobalLeaderboard/);
-  assert.match(leaderboardPageSource, /loadRankedLeaderboard/);
-  assert.match(leaderboardPageSource, /getUTCDate\(\)/);
-  assert.match(leaderboardPageSource, /\$\{monthFormatter\.format\(date\)\}, \$\{date\.getUTCFullYear\(\)\}/);
+  assert.match(leaderboardPageSource, /loadRankedLeaderboard\(\{ ruleset: selectedRuleset, limit: 100 \}\)/);
+  assert.doesNotMatch(leaderboardPageSource, /puzzle_date|formatDate|scheduleRollover|sizePicker/);
   assert.equal(leaderboardPageSource.match(/\["Score", "score-cell", \(row\) => formatInteger\(row\.score\)\]/g).length, 1);
   assert.match(leaderboardSource, /class="score-column">Score/);
   assert.match(leaderboardPageSource, /className = className/);
@@ -88,17 +87,10 @@ test("Leaderboard page renders rows safely and highlights score", () => {
   assert.match(leaderboardPageSource, /version !== requestVersion/);
 });
 
-test("Leaderboard preserves linked Daily dates and selects a grid for either style", () => {
-  assert.doesNotMatch(leaderboardSource, /id="leaderboard-return-daily"/);
-  assert.match(leaderboardPageSource, /rankedGridSizes\(ruleset\)/);
-  assert.match(leaderboardPageSource, /ranked\("status", \{ ruleset: selectedRuleset, date: linkedDate \?\? undefined, gridSize: size \}\)/);
-  assert.match(leaderboardPageSource, /loadRankedLeaderboard\(\{ ruleset: selectedRuleset, date, gridSize: size, limit: 100 \}\)/);
-  assert.match(leaderboardPageSource, /if \(linkedDate\) next\.set\("date", linkedDate\)/);
-});
-
-test("Global Leaderboard card preview renders top five rows safely", () => {
-  assert.match(mainSource, /loadRankedLeaderboard\(\{ ruleset, date, gridSize, limit: 5 \}\)/);
+test("Global Leaderboard card preview renders top five score + grid rows safely", () => {
+  assert.match(mainSource, /loadRankedLeaderboard\(\{ ruleset, limit: 5 \}\)/);
   assert.match(uiSource, /renderLeaderboardPreview/);
   assert.match(uiSource, /leaderboardNumberFormatter\.format\(row\.score\)/);
+  assert.match(uiSource, /formatGridSize\(row\.gridSize\)/);
   assert.doesNotMatch(uiSource, /innerHTML\s*=/);
 });

@@ -142,7 +142,7 @@ enable live Supabase. Production credentials are selected only on the two HTTPS 
 
 1. Switch from Casual to Daily in both styles. Check the board stays covered, the selector shows
    Full Light 4×4–7×7 and Half Light 4×4–8×8, and every size can be selected without Casual progress.
-   The selected UTC date, style and size match Hall of Calm, sharing and the Global Leaderboard.
+   The selected UTC date, style and size match Daily sharing; Hall of Calm and the Global Leaderboard rank all dates and grids for the active style by score.
 2. Try Start signed out, then sign in with Google and Twitch. Confirm the chosen date and size survive
    sign-in, the leaderboard name is required, and neither status nor sign-in reveals the board or par.
    In Half Light, fold Right and Bottom, then tap a stack. Reload and resume in the same tab.
@@ -162,7 +162,7 @@ enable live Supabase. Production credentials are selected only on the two HTTPS 
    neither action triggers a toast or ends the game. Unfold the second side to finish.
 5. Check today's alternate Practice and yesterday's exact replay, stale links, an unavailable bracket,
    device-clock skew, and UTC rollover. Confirm the result displays exact par, the server score and
-   millisecond-backed time, plus the rank. On the same board, fewer taps win before elapsed time.
+   millisecond-backed time, plus the global rank for that style. On the Global Leaderboard, higher scores rank first across all grids and dates without a date column or grid filter.
 6. On mobile, check both style switches, the selected grid, no horizontal overflow, fold and unfold
    swipes, keyboard navigation, and reduced motion.
 7. Without Supabase, select Full Light 6×6 in the undated Daily lobby and open Practice. Confirm
