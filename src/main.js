@@ -16,7 +16,7 @@ import {
   parseRankedDailyLink,
 } from "./share.js?v=launch-r3";
 import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=launch-r3";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=edges-r1";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=daily-lotus-r1";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -57,7 +57,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=dot-folds-r2";
+} from "./ui.js?v=daily-lotus-r1";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
 import { createOnboarding } from "./onboarding.js?v=r18";
 import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";
@@ -1173,7 +1173,7 @@ function wireStartChallenge() {
       doSetGameMode("daily", state.ruleset, { today: true });
     }
   });
-  document.querySelector("#practice-challenge-btn")?.addEventListener("click", () => {
+  document.querySelector("#daily-replay-btn")?.addEventListener("click", () => {
     if (!onboarding.isActive()) void rankedDaily.practice();
   });
   document.querySelector("#daily-retry-btn")?.addEventListener("click", () => { void rankedDaily.refresh(); });

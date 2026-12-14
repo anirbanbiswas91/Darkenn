@@ -4115,6 +4115,12 @@ body.is-solving-transition::after {
   max-width: 320px;
 }
 
+.daily-overlay-inner .daily-lobby-lotus {
+  mix-blend-mode: normal;
+  filter: none;
+  flex-shrink: 0;
+}
+
 /* Reuse the brand enso ring from the win modal */
 .daily-overlay-ring {
   width: 58px;

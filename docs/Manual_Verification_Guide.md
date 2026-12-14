@@ -703,3 +703,5 @@ of this guide for the two-style rollout.
 9. Confirm `docs/Production_Release_Runbook.md` is reviewed before Sprint 12.
 
 Record dated pass/fail results for every sprint beyond Sprint 0.
+
+In each style, open today's Daily Challenge. Check that the covered board shows the lotus and offers no Practice button, then start a challenge and verify the cover disappears. Open a past date and check Replay Board.
