@@ -133,9 +133,7 @@ introduce the only server-side surface.)
 
 Supabase schedules one private board per `(puzzle_date, ruleset, grid_size)` and stores one attempt
 per `(user_id, puzzle_date, ruleset, grid_size)`. Start inserts or reuses the selected bracket’s
-attempt. Resume, forfeits, and gameplay actions use that same bracket. The Daily view partitions
-ranks by all three bracket fields. Status returns server UTC metadata, available sizes, and the
-selected bracket’s attempt status before any reveal.
+attempt. Resume, forfeits, and gameplay actions use that same bracket. The Daily leaderboard view partitions ranks by `ruleset` across all dates and grid sizes, sorted by `score DESC`. Status returns server UTC metadata, available sizes, and the selected bracket’s attempt status before any reveal.
 See the [ranked Daily playtest](Manual_Verification_Guide.md#ranked-daily-challenge).
 
 # Legacy seeded Daily Challenge (technical plan)

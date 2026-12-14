@@ -16,7 +16,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=daily-lotus-r1">
+  <link rel="stylesheet" href="styles.css?v=global-score-r2">
 </head>
 <body class="leaderboard-page" data-play-view="daily">
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -32,7 +32,7 @@
           <strong>Daily scoring</strong>
           <p>Par is the fewest taps needed to clear the Daily puzzle. Folds and unfolds in Half Light are free.</p>
           <p>Each grid has a base score. Solving with fewer taps and in less time earns more points.</p>
-          <p>Fewer taps rank higher. Faster ranked time breaks tap ties.</p>
+          <p>Higher scores rank first across all grids and days. Faster ranked time breaks score ties.</p>
         </div>
       </details>
       <div class="leaderboard-page-lotus" aria-hidden="true"></div>
@@ -54,13 +54,6 @@
           <div class="toggle-slider" aria-hidden="true"></div>
           <button class="lotus-mode-option" type="button" data-rank-ruleset="full-light" aria-pressed="true">Full Light</button>
           <button class="lotus-mode-option" type="button" data-rank-ruleset="half-light" aria-pressed="false">Half Light</button>
-        </div>
-        <div class="daily-size-picker" id="leaderboard-size-picker" role="group" aria-label="Daily grid size" hidden>
-          <button class="option-button" type="button" data-rank-size="4" aria-pressed="true">4&times;4</button>
-          <button class="option-button" type="button" data-rank-size="5" aria-pressed="false">5&times;5</button>
-          <button class="option-button" type="button" data-rank-size="6" aria-pressed="false">6&times;6</button>
-          <button class="option-button" type="button" data-rank-size="7" aria-pressed="false">7&times;7</button>
-          <button class="option-button" type="button" data-rank-size="8" aria-pressed="false">8&times;8</button>
         </div>
       </div>
 
@@ -93,6 +86,6 @@
 
   </main>
 
-  <script type="module" src="src/leaderboardPage.js?v=release-origin-r1"></script>
+  <script type="module" src="src/leaderboardPage.js?v=global-score-r1"></script>
 </body>
 </html>

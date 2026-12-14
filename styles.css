@@ -392,7 +392,7 @@ body[data-play-view="daily"] .control-panel {
   box-shadow: var(--daily-shadow);
 }
 
-body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-placeholder, .lb-rank) {
+body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-placeholder, .lb-rank, .lb-grid) {
   color: var(--daily-paper-muted);
 }
 
@@ -521,6 +521,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 }
 
 .leaderboard-preview-header span:last-child {
+  white-space: nowrap;
   text-align: right;
 }
 
@@ -566,6 +567,11 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   font-weight: 800;
   text-align: right;
   white-space: nowrap;
+}
+
+.lb-grid {
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .leaderboard-placeholder {

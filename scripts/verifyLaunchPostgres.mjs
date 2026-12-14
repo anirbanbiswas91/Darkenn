@@ -284,13 +284,16 @@ try {
     user: otherUser, id: quicker.attempt.id, first: 0, actions: [repeat, repeat, ...fullTaps],
   });
   assert.equal(slowerRank.attempt.moves, finish.attempt.moves + 2);
-  assert.equal(slowerRank.attempt.rank, 2);
+  assert.equal(slowerRank.attempt.rank, slowerRank.attempt.score > finish.attempt.score ? 1 : 2);
   const foldFinish = await rpc("append", "half-light", 8, {
     id: half.attempt.id, first: 1, actions: [foldVertical, ...foldSolution(8)],
   });
   assert.equal(foldFinish.attempt.status,"solved");
   assert.equal(foldFinish.attempt.moves,halfRow(8).par);
   assert.equal(foldFinish.attempt.rank, 1);
+  const halfBoard = (await db.query("select grid_size, rank_position, score from public.daily_launch_leaderboard where ruleset = 'half-light' order by rank_position")).rows;
+  assert.deepEqual(halfBoard.map(({ rank_position }) => rank_position), ["1", "2", "3"]);
+  assert.deepEqual(halfBoard.map(({ grid_size }) => grid_size), [8, 5, 4]);
   assert.equal(await statement("select count(*)::int as result from public.daily_launch_leaderboard"),5);
   assert.equal((await statement("select private.reset_daily_launch($1) as result",[today])).alreadyReset,true);
   assert.equal(await statement("select count(*)::int as result from public.players"),2);

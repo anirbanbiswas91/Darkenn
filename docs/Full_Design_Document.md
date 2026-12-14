@@ -90,8 +90,7 @@ unranked Practice uses a different board. The private 4×4 Full Light catalogue 
 
 ## 6. Scoring & ranking (leaderboard model)
 
-Each date, style and grid has its own standings. Sort by `moves ASC`, `time_ms ASC`,
-`completed_at ASC`, then stable attempt ID. The displayed score rewards move efficiency and time.
+Each style (`Full Light` and `Half Light`) shares a single global leaderboard across all UTC dates and grid sizes. Sort by `score DESC`, `time_ms ASC`, `moves ASC`, `completed_at ASC`, then stable attempt ID. The displayed score normalizes grid difficulty, move efficiency, and time.
 
 ```
 FINAL_SCORE     = round(BASE_SCORE × move_efficiency × time_efficiency)
