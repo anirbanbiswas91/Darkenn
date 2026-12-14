@@ -49,7 +49,7 @@
   --art-stats-stones-corner: url("./assets/theme-zen/art/stats-stones-corner.webp");
   --art-lotus-ornament: url("./assets/theme-zen/art/lotus-ornament.webp");
   --art-brand-top-ring: url("./assets/theme-zen/art/brand-top-ring.webp");
-  --art-paper-grain: url("./assets/theme-zen/art/paper-grain-overlay.webp");
+  --art-paper-grain: url("./assets/theme-zen/subtle-paper-grain.svg");
 }
 
 * {
@@ -98,9 +98,8 @@ body::after {
   pointer-events: none;
   background-image: var(--art-paper-grain);
   background-repeat: repeat;
-  background-size: 512px 512px;
-  opacity: 0.055;
-  mix-blend-mode: multiply;
+  background-size: 220px 220px;
+  opacity: 0.24;
   z-index: 1;
 }
 
@@ -364,9 +363,11 @@ body[data-play-view="daily"] .subtitle {
   border-bottom: 1px solid var(--line);
 }
 
-.panel-block:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+@media (min-width: 821px) {
+  .panel-block:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
 }
 
 /* Quick Actions strip + Puzzle Setup grouping are mobile-only; transparent/hidden on desktop. */
@@ -471,7 +472,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   border-radius: 18px;
 }
 
-.leaderboard-context {
+.panel-block h2.leaderboard-context {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -479,8 +480,8 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   width: 100%;
   margin: -3px 0 13px;
   color: var(--sage-dark);
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 3.5vw, 2.45rem);
+  font-family: var(--font-heading);
+  font-size: clamp(1.65rem, 2.3vw, 2.05rem);
   font-weight: 600;
   letter-spacing: 0;
   line-height: 0.98;
@@ -2578,7 +2579,7 @@ body.is-solving-transition::after {
     min-height: var(--option-button-height);
   }
 
-  .panel-block--leaderboard {
+  .panel-block.panel-block--leaderboard {
     border-bottom: 1px solid rgba(168, 157, 138, 0.42);
   }
 
@@ -2692,18 +2693,18 @@ body.is-solving-transition::after {
   }
 
   /* Compact Puzzle Setup + Leaderboard cards: trim padding/gaps (tap targets stay >=44px). */
-  .setup-group,
-  .panel-block--leaderboard {
-    padding: 14px;
+  .panel-block:not(.panel-block--leaderboard) {
+    gap: 8px;
+    padding-bottom: 10px;
   }
 
   .setup-group {
     gap: 8px;
   }
 
-  .panel-block {
-    gap: 8px;
-    padding-bottom: 10px;
+  .setup-group,
+  .panel-block.panel-block--leaderboard {
+    padding: 14px;
   }
 
   .board-frame {
@@ -4391,14 +4392,14 @@ body.is-solving-transition::after {
   padding: 28px;
   background:
     radial-gradient(circle at 50% 18%, rgba(201, 168, 76, 0.16), transparent 34%),
-    var(--paper);
+    var(--page);
   color: var(--ink);
 }
 
 .auth-callback-card {
   width: min(420px, 100%);
   padding: 40px 28px;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(168, 157, 138, 0.42);
   border-radius: 24px;
   background: rgba(250, 247, 239, 0.92);
   box-shadow: var(--shadow-panel);
@@ -4416,6 +4417,33 @@ body.is-solving-transition::after {
   margin: 0;
   font-family: var(--font-ui);
   color: var(--muted);
+}
+
+.auth-callback-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 0 22px;
+  border: 1px solid rgba(88, 108, 84, 0.28);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #657860, var(--sage));
+  color: #fbf7ee;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.auth-callback-link[hidden] {
+  display: none;
+}
+
+.auth-callback-link:hover {
+  background: linear-gradient(180deg, #5d7058, var(--sage-dark));
 }
 
 @media (max-width: 480px) {

@@ -15,8 +15,8 @@
 | Round | Scope (`POL-###`) | Focus | Status |
 |---|---|---|---|
 | **Round 0** | Setup | `docs/polish/` charter, baseline tests & payload capture | Done |
-| **Round 1** | `POL-001`–`005`, `009`, `010`, `020` | Critical P0 traps, storage crashes, watermark removal, broken CSS tokens | Pending |
-| **Round 2** | `POL-006`–`008`, `022`, `033` | Desktop/landscape footer clipping, scrollable modals + scrim/trap, nickname/time bounds | Pending |
+| **Round 1** | `POL-001`–`005`, `009`, `010`, `020` | Critical P0 traps, storage crashes, watermark removal, broken CSS tokens | Done |
+| **Round 2** | `POL-006`–`POL-008`, `POL-022`, `POL-033` | Desktop/landscape footer clipping, scrollable modals + scrim/trap, nickname/time bounds | Next |
 | **Round 3** | `POL-016`, `017`, `019` | WCAG AA text & `:focus-visible` contrast + Daily dark-theme parity | Pending |
 | **Round 4** | `POL-013`, `018`, `021`, `059` | Keyboard arrows everywhere, focus retention, `aria-live` cleanup, semantic HTML | Pending |
 | **Round 5** | `POL-014`, `015`, `032`, `041`–`043`, `057`, `058` | Leaderboard `(i)` overlap & mobile table, optical alignment, tabular-nums, cross-page chrome | Pending |

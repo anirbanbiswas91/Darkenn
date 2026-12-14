@@ -95,12 +95,20 @@ export function cleanOAuthUrl(locationLike, historyLike) {
   historyLike.replaceState(null, "", cleanUrl);
 }
 
+function getDefaultSessionStorage() {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function createAuthSession({
   config = SUPABASE_AUTH_CONFIG,
   clientModuleLoader = loadSupabaseBrowserClient,
   locationLike = globalThis.location,
   historyLike = globalThis.history,
-  intentStorage = globalThis.sessionStorage,
+  intentStorage = getDefaultSessionStorage(),
   onChange = () => {},
 } = {}) {
   let client = null;

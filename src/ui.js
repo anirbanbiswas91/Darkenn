@@ -89,6 +89,7 @@ let renderedFoldBoard = null;
 const foldPicker = { game: null, puzzleIndex: -1, size: 4, page: 0, firstIndex: -1, buttons: [] };
 let foldModalFocus = null;
 let foldTabCell = null;
+let lastProfileInputUser = null;
 const FOLD_QUADRANTS = ["bottom right", "bottom left", "top right", "top left"];
 
 export function renderModeToggle(state, { hidden = false } = {}) {
@@ -210,12 +211,13 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     && (currentAttemptStatus === null || currentAttemptStatus === "running");
   const signedIn = state.authStatus === "signed-in";
   const profileReady = signedIn && state.profileStatus === "ready";
+  const profileLoadError = signedIn && state.profileStatus === "error" && state.profileErrorKind === "load";
   const profilePending =
     signedIn &&
     (state.profileStatus === "loading" ||
       state.profileStatus === "required" ||
       state.profileStatus === "saving" ||
-      state.profileStatus === "error");
+      (state.profileStatus === "error" && !profileLoadError));
 
   if (dailySizePicker) dailySizePicker.hidden = hidden || !isDailyIdle || !rankedDaily;
   dailySizeButtons?.forEach((button) => {
@@ -252,7 +254,7 @@ export function renderDailyResult(state, { hidden = false } = {}) {
         loading: "Loading your leaderboard profile.",
         required: "Choose a leaderboard name before revealing the Daily board.",
         saving: "Saving your leaderboard name.",
-        error: "",
+        error: profileLoadError ? (state.profileError ?? "Darkenn could not load your leaderboard profile.") : "",
       }[state.profileStatus]
       : {
         loading: "Checking your account before Daily play.",
@@ -272,13 +274,27 @@ export function renderDailyResult(state, { hidden = false } = {}) {
   }
   if (dailyProfileFormElement) {
     dailyProfileFormElement.hidden = !canRank || !profilePending;
+    const submitBtn = dailyProfileFormElement.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = state.profileStatus === "saving";
   }
-  if (leaderboardNameInputElement && profilePending && document.activeElement !== leaderboardNameInputElement) {
-    leaderboardNameInputElement.value = state.profileNickname ?? "";
+  if (leaderboardNameInputElement) {
+    leaderboardNameInputElement.disabled = state.profileStatus === "saving";
+    if (!signedIn) {
+      lastProfileInputUser = null;
+      leaderboardNameInputElement.value = "";
+    } else if (profilePending) {
+      if (lastProfileInputUser !== state.authUserId) {
+        lastProfileInputUser = state.authUserId;
+        leaderboardNameInputElement.value = state.profileNickname ?? "";
+      } else if (state.profileNickname && document.activeElement !== leaderboardNameInputElement) {
+        leaderboardNameInputElement.value = state.profileNickname;
+      }
+    }
   }
   if (dailyProfileErrorElement) {
-    dailyProfileErrorElement.textContent = state.profileError ?? "";
-    dailyProfileErrorElement.hidden = !state.profileError || state.profileStatus !== "error";
+    const showSaveError = Boolean(state.profileError) && state.profileStatus === "error" && !profileLoadError;
+    dailyProfileErrorElement.textContent = showSaveError ? state.profileError : "";
+    dailyProfileErrorElement.hidden = !showSaveError;
   }
   const pending = Boolean(state.dailyStartPending);
   if (startBtn) {
@@ -294,7 +310,7 @@ export function renderDailyResult(state, { hidden = false } = {}) {
 
   }
   if (dailyRetryButton) {
-    dailyRetryButton.hidden = !isDailyIdle || rankedDaily?.status !== "unavailable";
+    dailyRetryButton.hidden = !isDailyIdle || (rankedDaily?.status !== "unavailable" && !(canRank && profileLoadError));
     dailyRetryButton.disabled = pending;
   }
   if (dailyTodayButton) {

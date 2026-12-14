@@ -34,7 +34,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 ## P0 — Broken Experiences & Significant Defects
 
 ### `POL-001` — Escape close on Win Modal traps Casual Full Light and Daily players behind opaque ink overlay
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Reliability / Navigation | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 06, PASS 08, PASS 12, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `5 / 4 / 4 / 5` ÷ `1 / 1` → **Priority Score: `4.55`**
@@ -52,7 +52,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Unit/browser test: solve a Casual 3×3 board and a Daily Practice board, press `Escape` on Win Modal, confirm `#ink-overlay` is `hidden`/opacity `0` and board is interactive.
 
 ### `POL-002` — Guard `localStorage` in `sound.js` and `sessionStorage` default parameter in `authSession.js` against storage crashes
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Reliability / Error Handling | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 12, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `5 / 2 / 4 / 5` ÷ `1 / 1` → **Priority Score: `4.05`**
@@ -70,7 +70,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Node unit test mocking throwing `localStorage`/`sessionStorage` + browser private-storage verification.
 
 ### `POL-003` — Replace Gemini-watermarked `paper-grain-overlay.webp` with seamless subtle SVG paper grain
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Visual Craft / Asset Hygiene | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 01, PASS 02, PASS 04, PASS 11
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 5 / 5 / 5` ÷ `1 / 1` → **Priority Score: `4.65`**
@@ -88,7 +88,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Visual inspection of full-page crop at `1440×900` & `2560×1440` + `node --test tests/releaseAssets.test.mjs`.
 
 ### `POL-004` — Fix undefined CSS tokens (`--paper`, `--border`, `--font-serif`) & `.leaderboard-context` specificity collision
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Visual System / CSS | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 02, PASS 03, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 5 / 5` ÷ `1 / 1` → **Priority Score: `4.15`**
@@ -106,7 +106,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Style audit grep + browser computed-style verification on Daily Mode and `/auth-callback.html`.
 
 ### `POL-005` — Fix mobile `.panel-block:last-child` specificity collision removing Hall of Calm bottom padding & border
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Mobile Visual / CSS | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 02, PASS 10, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.95`**
@@ -178,7 +178,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser test injecting signed-out auth state & profile validation error at `320×568` and `600×800`.
 
 ### `POL-009` — Stop wiping user's typed Daily nickname on validation error and separate profile-fetch error UI from nickname form
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Daily Auth / Form UX | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 06, PASS 09, PASS 12, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `5 / 2 / 4 / 5` ÷ `1 / 1` → **Priority Score: `4.05`**
@@ -196,7 +196,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Unit test (`node --test tests/playerProfile.test.mjs`) + simulated DOM submission test.
 
 ### `POL-010` — Preserve active Casual Full Light & Daily solved state across First Light tutorial replay
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Gameplay Flow / State Integrity | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 09, PASS 12, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 2 / 4 / 5` ÷ `2 / 1` = `3.70 / 1.60` → **Priority Score: `2.31`**
@@ -380,7 +380,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Side-by-side desktop & mobile screenshots in Daily mode + Win Modal.
 
 ### `POL-020` — Add fallback Return link on `auth-callback.html` when `window.opener` is lost or `window.close()` is blocked
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 1)*
 - **Category:** Edge Cases / Auth Recovery | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 1`
 - **Relevant Passing Audits:** PASS 12, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `5 / 1 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.80`**

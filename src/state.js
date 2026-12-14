@@ -37,6 +37,7 @@ export function createInitialState() {
     profileStatus: "unknown", // unknown | loading | required | ready | saving | error
     profileNickname: null,
     profileError: null,
+    profileErrorKind: null, // "load" | "save" | null
     leaderboardOpen: false,
     leaderboardStatus: "idle", // idle | loading | loaded | empty | error
     leaderboardRows: [],

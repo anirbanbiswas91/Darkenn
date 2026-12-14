@@ -5,7 +5,7 @@ import {
 } from "./board.js";
 import { createAuthIntent } from "./authIntent.js?v=launch-r3";
 import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=release-origin-r1";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=release-origin-r1";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r1";
 import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
@@ -36,7 +36,7 @@ import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
 import { wireFoldGestures } from "./foldInput.js?v=edges-r1";
 import { canFoldSide } from "./foldView.js?v=edges-r1";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=launch-r3";
+import { createInitialState } from "./state.js?v=polish-r1";
 import { createTimer } from "./timer.js?v=daily-ranked-r1";
 import {
   bindModalHandlers,
@@ -57,11 +57,11 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=fold-unlock-r1";
+} from "./ui.js?v=polish-r1";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
-import { createOnboarding } from "./onboarding.js?v=r19";
+import { createOnboarding } from "./onboarding.js?v=polish-r1";
 import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r1";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -185,6 +185,7 @@ function clearProfileState() {
   state.profileStatus = "unknown";
   state.profileNickname = null;
   state.profileError = null;
+  state.profileErrorKind = null;
 }
 
 async function loadLeaderboardPreview() {
@@ -217,10 +218,11 @@ async function loadLeaderboardPreview() {
   renderLeaderboardPreview({ rows: result.rows, ruleset });
 }
 
-function applyProfileResult(result) {
+function applyProfileResult(result, errorKind = "load") {
   state.profileStatus = result.status;
   state.profileNickname = result.profile?.nickname ?? null;
   state.profileError = result.error ?? null;
+  state.profileErrorKind = result.status === "error" ? errorKind : null;
 }
 
 async function loadPlayerProfile() {
@@ -232,12 +234,13 @@ async function loadPlayerProfile() {
   const requestVersion = ++profileRequestVersion;
   state.profileStatus = "loading";
   state.profileError = null;
+  state.profileErrorKind = null;
   renderGame();
 
   const result = await playerProfile.loadOwnProfile();
   if (requestVersion !== profileRequestVersion) return;
 
-  applyProfileResult(result);
+  applyProfileResult(result, "load");
   renderGame();
 }
 
@@ -251,6 +254,7 @@ async function saveLeaderboardName(nickname) {
   if (!validation.ok) {
     state.profileStatus = "error";
     state.profileError = validation.error;
+    state.profileErrorKind = "save";
     renderGame();
     return;
   }
@@ -258,6 +262,7 @@ async function saveLeaderboardName(nickname) {
   const requestVersion = ++profileRequestVersion;
   state.profileStatus = "saving";
   state.profileError = null;
+  state.profileErrorKind = null;
   renderGame();
 
   const result = await playerProfile.createOwnProfile({
@@ -266,7 +271,7 @@ async function saveLeaderboardName(nickname) {
   });
   if (requestVersion !== profileRequestVersion) return;
 
-  applyProfileResult(result);
+  applyProfileResult(result, "save");
   renderGame();
   if (result.status === "ready") {
     showToast("Leaderboard name saved.");
@@ -473,7 +478,7 @@ function renderGame(animCtx = null) {
     foldMotion = renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   }
   if (lotusContainer) lotusContainer.hidden = onboardingActive;
-  const shellState = onboardingActive && state.gameMode === "fold" ? { ...state, gameMode: "casual" } : state;
+  const shellState = onboardingActive ? { ...state, gameMode: "casual" } : state;
   renderStats(shellState);
   renderModeToggle(state, { hidden: onboardingActive });
   renderFoldControls(state, { hidden: onboardingActive });
@@ -959,7 +964,7 @@ function wireModalButtons() {
   bindModalHandlers({
     onClose: () => {
       hideWinModal();
-      if (state.gameMode === "fold") resetInkTransition();
+      resetInkTransition();
     },
     onNewPuzzle: () => {
       hideWinModal();
@@ -1041,11 +1046,21 @@ function isRitualMenuLocked() {
 function replayFirstLight() {
   hideWinModal();
   resetInkTransition();
+  if (onboarding.isActive()) {
+    onboarding.replay();
+    renderGame();
+    return;
+  }
   if (state.gameMode === "fold") {
     cancelLiquidLight();
     cancelFoldGesture();
     pauseFoldTimer();
-  } else resetLifecycle();
+  } else if (state.gameMode === "casual") {
+    retainCasualSession();
+    cancelLiquidLight();
+  } else {
+    cancelLiquidLight();
+  }
   onboarding.replay();
   renderGame();
 }
@@ -1056,9 +1071,13 @@ function exitOnboarding() {
   if (root) root.remove();
   const board = document.querySelector("#board");
   if (board) board.hidden = false;
-  // Restore the selected campaign after First Light lets go of the board.
-  if (state.gameMode === "fold") restoreFoldTimer();
-  else startNewPuzzle();
+  // Restore any paused session after First Light lets go of the board.
+  if (state.gameMode === "fold") {
+    restoreFoldTimer();
+  } else if (state.gameMode === "casual") {
+    if (casualSession) restoreCasualSession();
+    else startNewPuzzle();
+  }
   renderGame();
 }
 
@@ -1070,6 +1089,15 @@ function retainCasualSession() {
   const running = gameTimer.isRunning();
   stopTimerForStats();
   casualSession = { running, fields: Object.fromEntries(CASUAL_SESSION_FIELDS.map((key) => [key, state[key]])) };
+}
+
+function restoreCasualSession() {
+  if (!casualSession) return;
+  const saved = casualSession;
+  casualSession = null;
+  Object.assign(state, saved.fields);
+  if (saved.running) startTimer(state.timerMs);
+  else gameTimer.restore(state.timerMs);
 }
 
 function doSetGameMode(mode, ruleset, { today = false } = {}) {
@@ -1091,9 +1119,7 @@ function doSetGameMode(mode, ruleset, { today = false } = {}) {
   } else if (mode === "daily") {
     rankedDaily.enter(today ? null : previousLobby?.date, previousLobby?.gridSize);
   } else if (casualSession) {
-    Object.assign(state, casualSession.fields);
-    if (casualSession.running) startTimer(state.timerMs);
-    else gameTimer.restore(state.timerMs);
+    restoreCasualSession();
   } else {
     state.gridSize = 3;
     startNewPuzzle();
@@ -1167,7 +1193,12 @@ function wireStartChallenge() {
   document.querySelector("#daily-replay-btn")?.addEventListener("click", () => {
     if (!onboarding.isActive()) void rankedDaily.practice();
   });
-  document.querySelector("#daily-retry-btn")?.addEventListener("click", () => { void rankedDaily.refresh(); });
+  document.querySelector("#daily-retry-btn")?.addEventListener("click", () => {
+    if (state.authStatus === "signed-in" && state.profileStatus === "error" && state.profileErrorKind === "load") {
+      void loadPlayerProfile();
+    }
+    if (state.rankedDaily?.status === "unavailable") void rankedDaily.refresh();
+  });
   document.querySelector("#daily-resume-connection")?.addEventListener("click", () => { void rankedDaily.reconnect(); });
   window.addEventListener("online", () => {
     void rankedDaily.reconnect();

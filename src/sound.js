@@ -12,6 +12,15 @@ const SOUNDS = {
 // Lazily-created base HTMLAudioElement for each sound.
 // Created on first call to _getBase() — i.e. after the first user gesture.
 const _base = {};
+let _soundEnabled = readStoredPreference();
+
+function readStoredPreference() {
+  try {
+    return globalThis.localStorage?.getItem(SOUND_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
 
 function _getBase(name) {
   if (!_base[name]) {
@@ -28,12 +37,24 @@ function _getBase(name) {
 // ── Preference ──────────────────────────────────────────────────────────────
 
 export function isSoundEnabled() {
-  // Default ON: treat missing key as enabled.
-  return localStorage.getItem(SOUND_KEY) !== "off";
+  // Default ON: treat missing or unavailable storage as enabled.
+  try {
+    if (globalThis.localStorage) {
+      _soundEnabled = globalThis.localStorage.getItem(SOUND_KEY) !== "off";
+    }
+  } catch {
+    // Keep in-memory preference when browser storage is blocked.
+  }
+  return _soundEnabled;
 }
 
 export function setSoundEnabled(enabled) {
-  localStorage.setItem(SOUND_KEY, enabled ? "on" : "off");
+  _soundEnabled = Boolean(enabled);
+  try {
+    globalThis.localStorage?.setItem(SOUND_KEY, _soundEnabled ? "on" : "off");
+  } catch {
+    // Keep in-memory preference when browser storage is blocked.
+  }
 }
 
 export function toggleSound() {
