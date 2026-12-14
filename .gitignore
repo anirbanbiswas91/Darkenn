@@ -19,6 +19,9 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
+# Local polish screenshot captures (kept out of git; markdown docs tracked)
+docs/polish/screenshots/
+
 # Cloud / deploy tool caches
 .wrangler/
 .vercel/
