@@ -1,4 +1,4 @@
-import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL } from "./authConfig.js";
+import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL, isSupabaseAuthConfigured } from "./authConfig.js?v=release-origin-r1";
 
 const statusElement = document.querySelector("#auth-callback-status");
 
@@ -25,6 +25,12 @@ function closeSoon() {
 async function finishAuthCallback() {
   try {
     const url = new URL(window.location.href);
+    if (!isSupabaseAuthConfigured()) {
+      window.history.replaceState(null, "", url.pathname);
+      setStatus("Sign-in is unavailable on this preview. You can close this window.");
+      notifyOpener({ status: "error", error: "unavailable" });
+      return;
+    }
     const error = url.searchParams.get("error_description") || url.searchParams.get("error");
     if (error) {
       setStatus("Sign-in did not finish. You can close this window.");

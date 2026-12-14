@@ -23,6 +23,7 @@ const FAST_MODAL_MS = 576;  // mobile path: modal callback fires mid-bloom
 // NOTE: svg/layers/overlay are queried INSIDE each function (not at module level)
 // so that stale-cache scenarios (old index.html without the elements) don't produce
 // a null constant that causes the transition to silently break.
+let _inkStartTimer = null; // Remaining head start for a winning tap.
 let _modalTimer = null; // SVG path modal timer
 let _fastTimer = null;  // fast (mobile) path modal timer
 
@@ -40,7 +41,7 @@ function prefersFastInk() {
   );
 }
 
-export function playInkTransition(onComplete) {
+export function playInkTransition(onComplete, delayMs = 0) {
   // Single fire-once guard shared across every path.
   let fired = false;
   const fire = () => {
@@ -49,17 +50,16 @@ export function playInkTransition(onComplete) {
     onComplete?.();
   };
 
-  if (prefersReducedMotion()) {
-    fire();
-    return;
-  }
-
-  if (prefersFastInk()) {
-    playFastInk(fire);
-    return;
-  }
-
-  playSvgInk(fire);
+  const start = () => {
+    _inkStartTimer = null;
+    if (prefersReducedMotion()) fire();
+    else if (prefersFastInk()) playFastInk(fire);
+    else playSvgInk(fire);
+  };
+  clearTimeout(_inkStartTimer);
+  if (delayMs > 0 && !prefersReducedMotion()) {
+    _inkStartTimer = setTimeout(start, Math.ceil(delayMs));
+  } else start();
 }
 
 // --- Mobile / tablet: cheap CSS radial bloom (transform + opacity only) ---------
@@ -124,7 +124,9 @@ function playSvgInk(fire) {
 }
 
 export function resetInkTransition() {
-  // Cancel both pending modal timers.
+  // A reset can arrive while the last bulbs are still draining.
+  clearTimeout(_inkStartTimer);
+  _inkStartTimer = null;
   clearTimeout(_modalTimer);
   _modalTimer = null;
   clearTimeout(_fastTimer);

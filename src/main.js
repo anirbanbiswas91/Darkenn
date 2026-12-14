@@ -1,70 +1,78 @@
-import { APP_NAME, DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GAME_MODES, getPuzzleKeyUTC, GENERATOR_VERSION } from "./config.js?v=daily-v2-r1";
+import { APP_NAME, getPuzzleKeyUTC } from "./config.js?v=fold-r1";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
-import { generateSolvablePuzzle } from "./puzzleGenerator.js";
-import { generateDailyPuzzle } from "./dailyPuzzleGenerator.js?v=daily-v2-r1";
-import {
-  consumeDailyReveal,
-  createDailyIdentity,
-  loadDailyResult,
-  saveDailyAttemptStatus,
-  saveDailyResult,
-} from "./dailyResult.js?v=daily-completion-r3";
-import {
-  appendDailyMove,
-  buildDailyCompletion,
-  createDailySubmissionCandidate,
-  isValidMoveIndex,
-  validateDailyCompletion,
-} from "./dailyCompletion.js?v=daily-completion-r3";
-import { createAuthIntent } from "./authIntent.js?v=daily-auth-r4";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=daily-auth-r4a-button-polish";
+import { createAuthIntent } from "./authIntent.js?v=launch-r3";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=release-origin-r1";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=release-origin-r1";
 import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
-import { createDailyAttemptService } from "./dailyAttemptService.js?v=daily-attempt-r1";
-import { createDailyScoreSubmissionService } from "./dailyScoreSubmissionService.js?v=daily-submit-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=daily-v2-r1";
+import { createLeaderboardService } from "./leaderboardService.js?v=launch-r3";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=launch-r3";
 import {
-  buildCasualSharePayload,
-  buildDailySharePayload,
-  parseCasualSetupParams,
-  parseDailyDeepLink,
-} from "./share.js?v=daily-share-r2";
+  buildCampaignSharePayload,
+  buildRankedDailySharePayload,
+  parseRankedDailyLink,
+} from "./share.js?v=launch-r3";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=launch-r3";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=edges-r1";
+import {
+  applyFoldTap,
+  getAffectedStacks,
+  getFoldSessionPuzzle,
+  isLocalFoldPreview,
+  loadFoldCampaign,
+  resetFoldPuzzle,
+  selectFoldPuzzle,
+  toggleFoldAxis,
+} from "./foldGame.js?v=launch-r3";
+import { getSessionHint } from "./foldHints.js?v=launch-r3";
+import {
+  canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
+  loadCampaignSave, recordCampaignClear, saveCampaign,
+} from "./casualCampaign.js?v=launch-r3";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
+import { wireFoldGestures } from "./foldInput.js?v=edges-r1";
+import { canFoldSide } from "./foldView.js?v=edges-r1";
 import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=daily-v2-r1";
-import {
-  loadLocalStats,
-  saveLocalStats,
-  updateStatsAfterSolve,
-} from "./storage.js";
-import { createTimer } from "./timer.js?v=daily-completion-r3";
+import { createInitialState } from "./state.js?v=launch-r3";
+import { createTimer } from "./timer.js?v=daily-ranked-r1";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
+  cancelLiquidLight,
+  getWinLeadTime,
   hideWinModal,
   showForfeitModal,
   hideForfeitModal,
   renderBoard,
+  revealFoldHint,
   renderModeToggle,
   renderDailyActionStates,
-  renderDailySetupLocks,
   renderDailyResult,
-  renderDailySubmissionPanel,
+  renderFoldControls,
   renderLeaderboardPreview,
   renderStats,
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=mvp-leaderboard-r6";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=r3";
-import { createOnboarding } from "./onboarding.js?v=r14";
-import { createRitualMenu } from "./ritualMenu.js?v=daily-auth-r4a-button-polish";
+} from "./ui.js?v=dot-folds-r2";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
+import { createOnboarding } from "./onboarding.js?v=r18";
+import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
 const state = createInitialState();
+const localFoldPreview = isLocalFoldPreview(window.location);
+discardPrelaunchProgress();
+const fullCampaignSave = loadCampaignSave(FULL_LIGHT, FULL_LIGHT_CAMPAIGN);
+state.casualCampaign = {
+  ...fullCampaignSave,
+  stages: FULL_LIGHT_CAMPAIGN,
+  puzzleIndex: getCampaignResumeIndex(FULL_LIGHT_CAMPAIGN, fullCampaignSave, localFoldPreview),
+  previewAll: localFoldPreview,
+};
 const gameTimer = createTimer();
 const onboarding = createOnboarding({ onExit: exitOnboarding });
 const authSession = createAuthSession({
@@ -73,14 +81,46 @@ const authSession = createAuthSession({
 const playerProfile = createPlayerProfileService({
   getClient: () => authSession.getClient(),
 });
-const dailyAttemptService = createDailyAttemptService({
-  getClient: () => authSession.getClient(),
-});
-const dailyScoreSubmissionService = createDailyScoreSubmissionService({
-  getClient: () => authSession.getClient(),
-});
 const leaderboardService = createLeaderboardService({
   getClient: () => authSession.getClient(),
+});
+const rankedDaily = createRankedDailyGame({
+  state,
+  request: createRankedDailyService({ getClient: () => authSession.getClient() }),
+  render: renderGame,
+  reset: () => {
+    resetInkTransition();
+    hideWinModal();
+    resetLifecycle();
+  },
+  clock: {
+    start: (seconds) => {
+      gameTimer.reset();
+      state.timerSeconds = seconds;
+      state.timerMs = seconds * 1000;
+      startTimer(state.timerMs);
+    },
+    stop: (seconds) => {
+      const elapsedMs = gameTimer.stop();
+      state.timerSeconds = seconds ?? Math.floor(elapsedMs / 1000);
+      state.timerMs = seconds == null ? elapsedMs : seconds * 1000;
+    },
+  },
+  sound: playSound,
+  message: showToast,
+  win: () => {
+    const lobby = state.rankedDaily;
+    // A ranked receipt may arrive partway through the drain or after it settled.
+    playInkTransition(() => {
+      if (lobby === state.rankedDaily && state.dailyStatus === "solved" && !onboarding.isActive()) showWinModal(state);
+    }, getWinLeadTime());
+  },
+  onResult: () => { void loadLeaderboardPreview(); },
+  onProfileRequired: loadPlayerProfile,
+  onLobbyChange() {
+    syncModeUrl();
+    void loadLeaderboardPreview();
+  },
 });
 const AUTH_POPUP_FEATURES = "popup=yes,width=520,height=720,menubar=no,toolbar=no,location=yes,status=no,scrollbars=yes,resizable=yes";
 const ritualMenu = createRitualMenu({
@@ -97,30 +137,42 @@ const ritualMenu = createRitualMenu({
   onAuthUnavailable: () => {
     showToast(state.authError ?? "Google sign-in is temporarily unavailable.");
   },
-  onBlocked: () => showToast("Finish or forfeit the Daily Challenge first."),
+  onBlocked: () => showToast(state.dailyStartPending
+    ? "Wait for the Daily Challenge to start."
+    : "Finish or forfeit the Daily Challenge first."),
 });
 
-// Holds the action to run once a forfeit is confirmed: { reason, followUp }.
+// Retain the requested navigation and its focus target until the decision is made.
 let pendingForfeit = null;
 let profileRequestVersion = 0;
 let leaderboardPreviewRequestVersion = 0;
 let googleButtonRenderKey = null;
 let authPopup = null;
+let authPopupModeRevision = null;
+let authRevision = 0;
+let modeRevision = 0;
+let cancelFoldGesture = () => {};
+let casualSession = null;
 
-function currentDailyIdentity() {
-  return createDailyIdentity({
-    puzzleKey: state.puzzleKey,
-    gridSize: state.gridSize,
-    difficulty: state.difficulty,
-    generatorVersion: GENERATOR_VERSION,
-  });
-}
+const CASUAL_SESSION_FIELDS = [
+  "gridSize", "board", "initialBoard", "moves", "started", "solved", "hintIndex",
+  "usedHint", "timerSeconds", "timerMs", "solutionMoves", "solutionMoveCount",
+];
 
 function isDailyRunning() {
   return state.gameMode === "daily" && state.dailyStatus === "running";
 }
 
+function needsRankedForfeit() {
+  return state.gameMode === "daily" && !state.dailyPracticeOnly && (isDailyRunning()
+    || (state.dailyStatus === "idle" && state.rankedDaily?.attemptStatus === "running"
+      && state.dailyLinkStatus !== "historical"));
+}
+
 function applyAuthSnapshot(snapshot) {
+  if (state.authStatus !== snapshot.status || state.authUserId !== snapshot.userId) {
+    authRevision += 1;
+  }
   state.authStatus = snapshot.status;
   state.authUserId = snapshot.userId;
   state.authProviders = Array.isArray(snapshot.providers) ? [...snapshot.providers] : [];
@@ -137,17 +189,41 @@ function clearProfileState() {
 
 async function loadLeaderboardPreview() {
   const requestVersion = ++leaderboardPreviewRequestVersion;
-  renderLeaderboardPreview({ status: "loading", rows: [] });
+  if (state.gameMode !== "daily") return;
+  const ruleset = state.ruleset;
+  const lobby = state.rankedDaily;
+  if (!lobby) return;
+  const gridSize = lobby.gridSize;
+  const date = lobby.serverDate;
+  const demoRows = getDemoLeaderboard(window.location, {
+    ruleset, date: date ?? lobby.date ?? getPuzzleKeyUTC(), gridSize, limit: 5,
+  });
+  const params = new URLSearchParams({ ruleset });
+  const linkDate = date ?? lobby?.date ?? demoRows?.[0]?.puzzleKey;
+  if (linkDate) params.set("date", linkDate);
+  if (gridSize) params.set("size", gridSize);
+  if (new URLSearchParams(window.location.search).get("preview") === "off") params.set("preview", "off");
+  document.querySelector("#leaderboard-trigger")?.setAttribute("href", `leaderboard.html?${params}`);
 
-  const result = await leaderboardService.loadGlobalLeaderboard({ limit: 5 });
+  if (demoRows) {
+    renderLeaderboardPreview({ rows: demoRows, ruleset, gridSize, demo: true });
+    return;
+  }
+  if (!date || lobby.status !== "ready") {
+    renderLeaderboardPreview({ status: lobby.status === "loading" ? "loading" : "error", ruleset, gridSize });
+    return;
+  }
+  renderLeaderboardPreview({ status: "loading", ruleset, gridSize });
+
+  const result = await leaderboardService.loadRankedLeaderboard({ ruleset, date, gridSize, limit: 5 });
   if (requestVersion !== leaderboardPreviewRequestVersion) return;
 
   if (!result.ok) {
-    renderLeaderboardPreview({ status: "error", rows: [] });
+    renderLeaderboardPreview({ status: "error", ruleset, gridSize });
     return;
   }
 
-  renderLeaderboardPreview({ status: "loaded", rows: result.rows });
+  renderLeaderboardPreview({ rows: result.rows, ruleset, gridSize });
 }
 
 function applyProfileResult(result) {
@@ -207,7 +283,7 @@ async function saveLeaderboardName(nickname) {
 }
 
 function handleAuthStateChange(snapshot) {
-  const previousStatus = state.authStatus;
+  const previousUser = state.authUserId;
   applyAuthSnapshot(snapshot);
   if (snapshot.status === "signed-in") {
     loadPlayerProfile();
@@ -215,33 +291,29 @@ function handleAuthStateChange(snapshot) {
     clearProfileState();
   }
 
-  if (
-    previousStatus === "signed-in" &&
-    snapshot.status !== "signed-in" &&
-    isDailyRunning()
-  ) {
-    state.leaderboardEligible = false;
-    state.dailyPracticeOnly = true;
-    resetDailySubmissionState();
-    showToast("Your account session ended. This run is now practice-only.", 3600);
+  if (state.rankedDaily && previousUser !== state.authUserId) {
+    if (isDailyRunning() && !state.dailyPracticeOnly) rankedDaily.leaveRun();
+    else void rankedDaily.refresh();
   }
 
   renderGame();
 }
 
-function restoreAuthIntent(intent) {
-  if (!intent || intent.mode !== "daily") return;
+function restoreAuthIntent(intent, revision) {
+  if (intent?.mode !== "daily" || revision !== modeRevision || state.gameMode === "fold"
+    || state.dailyStartPending || isDailyRunning()) return false;
 
-  state.gridSize = intent.gridSize;
-  state.difficulty = intent.difficulty;
+  if (state.gameMode === "casual") retainCasualSession();
   state.gameMode = "daily";
-  state.puzzleKey = getPuzzleKeyUTC();
-  state.dailyLinkStatus = null;
-  enterDailyIdle();
-  renderGame();
+  state.ruleset = isRankedRuleset(intent.ruleset) ? intent.ruleset : FULL_LIGHT;
+  rankedDaily.enter(intent.date, intent.gridSize);
+  syncModeUrl();
+  void rankedDaily.refresh();
+  return true;
 }
 
 async function initializeAuth() {
+  const revision = modeRevision;
   const result = await authSession.initialize();
   applyAuthSnapshot(result.snapshot);
   if (result.snapshot.status === "signed-in") {
@@ -250,8 +322,7 @@ async function initializeAuth() {
     clearProfileState();
   }
 
-  if (result.snapshot.status === "signed-in" && result.intent) {
-    restoreAuthIntent(result.intent);
+  if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
     showToast("Signed in. Start the Daily when you are ready.", 3200);
     void loadLeaderboardPreview();
     return;
@@ -261,10 +332,11 @@ async function initializeAuth() {
     showToast(result.snapshot.error, 3600);
   }
   renderGame();
+  if (state.rankedDaily) void rankedDaily.refresh();
   void loadLeaderboardPreview();
 }
 
-async function refreshAuthAfterPopup() {
+async function refreshAuthAfterPopup(revision) {
   const result = await authSession.refreshFromStorage();
   applyAuthSnapshot(result.snapshot);
   if (result.snapshot.status === "signed-in") {
@@ -273,8 +345,7 @@ async function refreshAuthAfterPopup() {
     clearProfileState();
   }
 
-  if (result.snapshot.status === "signed-in" && result.intent) {
-    restoreAuthIntent(result.intent);
+  if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
     showToast("Signed in. Choose a leaderboard name before starting Daily.", 3600);
     return;
   }
@@ -283,6 +354,7 @@ async function refreshAuthAfterPopup() {
     showToast(result.snapshot.error, 3600);
   }
   renderGame();
+  if (state.rankedDaily) void rankedDaily.refresh();
 }
 
 async function beginGoogleSignIn() {
@@ -290,16 +362,13 @@ async function beginGoogleSignIn() {
 }
 
 function createCurrentAuthIntent() {
-  const intent = state.gameMode === "daily"
-    ? createAuthIntent({
-      mode: "daily",
-      gridSize: state.gridSize,
-      difficulty: state.difficulty,
-      returnPath: window.location.pathname,
-    })
-    : null;
-
-  return intent;
+  if (state.rankedDaily) {
+    return createAuthIntent({ mode: "daily", ruleset: state.ruleset,
+      date: state.rankedDaily.date ?? state.rankedDaily.serverDate,
+      gridSize: state.rankedDaily.gridSize,
+      returnPath: window.location.pathname });
+  }
+  return null;
 }
 
 async function handleGoogleCredential({ credential, nonce }) {
@@ -308,6 +377,7 @@ async function handleGoogleCredential({ credential, nonce }) {
     return;
   }
 
+  const revision = modeRevision;
   const result = await authSession.signInWithGoogleIdToken({
     credential,
     nonce,
@@ -320,10 +390,8 @@ async function handleGoogleCredential({ credential, nonce }) {
 
   applyAuthSnapshot(result.snapshot);
   await loadPlayerProfile();
-  if (result.intent) {
-    restoreAuthIntent(result.intent);
-  }
-  showToast("Signed in. Choose a leaderboard name before starting Daily.", 3600);
+  const restored = restoreAuthIntent(result.intent, revision);
+  showToast(restored ? "Signed in. Choose a leaderboard name before starting Daily." : "Signed in.", 3600);
 }
 
 async function beginTwitchSignIn() {
@@ -333,14 +401,16 @@ async function beginTwitchSignIn() {
   }
 
   authPopup?.close?.();
-  authPopup = window.open("about:blank", "darkenn-twitch-signin", AUTH_POPUP_FEATURES);
-  if (!authPopup) {
+  const popup = window.open("about:blank", "darkenn-twitch-signin", AUTH_POPUP_FEATURES);
+  authPopup = popup;
+  authPopupModeRevision = popup ? modeRevision : null;
+  if (!popup) {
     showToast("Allow popups to sign in with Twitch.", 3600);
     return;
   }
 
   try {
-    authPopup.document?.write?.("<p style=\"font-family: sans-serif; padding: 24px;\">Opening Twitch sign-in...</p>");
+    popup.document?.write?.("<p style=\"font-family: sans-serif; padding: 24px;\">Opening Twitch sign-in...</p>");
   } catch {
     // Cross-window access can fail in hardened browsers; the popup URL will still be assigned below.
   }
@@ -353,10 +423,12 @@ async function beginTwitchSignIn() {
       skipBrowserRedirect: true,
     },
   );
+  if (authPopup !== popup) return;
 
   if (!result.ok) {
     authPopup?.close?.();
     authPopup = null;
+    authPopupModeRevision = null;
     showToast(result.error, 3600);
     return;
   }
@@ -364,14 +436,16 @@ async function beginTwitchSignIn() {
   if (!result.url) {
     authPopup?.close?.();
     authPopup = null;
+    authPopupModeRevision = null;
     showToast("Twitch sign-in could not open. Please try again.", 3600);
     return;
   }
 
-  authPopup.location.href = result.url;
+  popup.location.href = result.url;
 }
 
 async function signOut() {
+  if (state.dailyStartPending) return;
   if (isDailyRunning()) {
     showToast("Finish or forfeit the Daily Challenge first.");
     return;
@@ -386,17 +460,7 @@ async function signOut() {
   showToast("Signed out.");
 }
 
-// Daily's minimum eligible setup is 4x4 Medium: 3x3 is never allowed, and 4x4
-// Easy is excluded. Larger grids may use any difficulty.
-function isValidDailyConfig(gridSize, difficulty) {
-  if (gridSize < 4) return false;
-  if (gridSize === 4 && difficulty === "easy") return false;
-  return true;
-}
-
 const elements = {
-  gridSizeButtons: document.querySelectorAll("[data-grid-size]"),
-  difficultyButtons: document.querySelectorAll("[data-difficulty]"),
   actionButtons: document.querySelectorAll("[data-action]"),
 };
 
@@ -406,6 +470,7 @@ function renderGame(animCtx = null) {
   const board = document.querySelector("#board");
   const dailyOverlay = document.querySelector("#daily-overlay");
   const lotusContainer = document.querySelector("#lotus-container");
+  let foldMotion = null;
 
   if (onboardingActive) {
     // First Light owns the board frame until it exits. Avoid building the live
@@ -414,16 +479,18 @@ function renderGame(animCtx = null) {
     if (dailyOverlay) dailyOverlay.hidden = true;
   } else {
     if (board) board.hidden = false;
-    renderBoard(state, { onCellClick: handleCellClick }, animCtx);
+    foldMotion = renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   }
   if (lotusContainer) lotusContainer.hidden = onboardingActive;
-  renderStats(state);
-  renderModeToggle(state);
-  renderDailyActionStates(state);
-  renderDailySetupLocks(state);
-  renderDailyResult(state);
+  const shellState = onboardingActive && state.gameMode === "fold" ? { ...state, gameMode: "casual" } : state;
+  renderStats(shellState);
+  renderModeToggle(state, { hidden: onboardingActive });
+  renderFoldControls(state, { hidden: onboardingActive });
+  renderDailyActionStates(shellState, { onboardingActive });
+  renderDailyResult(state, { hidden: onboardingActive });
   ritualMenu.sync();
   syncGoogleSignInButton();
+  return foldMotion;
 }
 
 async function syncGoogleSignInButton() {
@@ -449,7 +516,7 @@ async function syncGoogleSignInButton() {
     return;
   }
 
-  const renderKey = `${state.gridSize}:${state.difficulty}:${state.puzzleKey}:${state.authStatus}`;
+  const renderKey = `${state.ruleset}:${state.gridSize}:${state.puzzleKey}:${state.authStatus}`;
   if (googleButtonRenderKey === renderKey) return;
   googleButtonRenderKey = renderKey;
   container.textContent = "";
@@ -471,44 +538,15 @@ async function syncGoogleSignInButton() {
 }
 
 function startNewPuzzle() {
+  if (state.gameMode !== "casual") return;
   resetInkTransition();
   hideWinModal();
-  const isDailyPuzzle = state.gameMode === 'daily' && state.puzzleKey;
-  if (isDailyPuzzle) {
-    state.dailyPuzzleReady = false;
-  }
-
-  const puzzle = isDailyPuzzle
-    ? generateDailyPuzzle(
-      state.puzzleKey,
-      state.gridSize,
-      state.difficulty,
-      DIFFICULTY_CONFIG,
-      GENERATOR_VERSION,
-    )
-    : generateSolvablePuzzle(state.gridSize, state.difficulty, DIFFICULTY_CONFIG);
-
-  state.board = puzzle.board;
-  state.initialBoard = [...state.board];
-  state.generatedMoveCount = puzzle.appliedMoves.length;
-  if (isDailyPuzzle) {
-    state.dailyPuzzleReady = true;
-    state.dailyMinMoves = puzzle.minMoves ?? null;
-    state.dailyCalibrationMatched = puzzle.calibrationMatched ?? null;
-    state.dailyCalibrationAttempt = puzzle.calibrationAttempt ?? null;
-    state.dailyPuzzleSeed = puzzle.puzzleSeed ?? null;
-    state.dailyFallbackReason = puzzle.fallbackReason ?? null;
-  } else {
-    state.dailyPuzzleReady = false;
-    state.dailyMinMoves = null;
-    state.dailyCalibrationMatched = null;
-    state.dailyCalibrationAttempt = null;
-    state.dailyPuzzleSeed = null;
-    state.dailyFallbackReason = null;
-  }
+  const stage = FULL_LIGHT_CAMPAIGN[state.casualCampaign.puzzleIndex];
+  state.gridSize = stage.size;
+  state.board = [...stage.initialBoard];
+  state.initialBoard = [...stage.initialBoard];
   resetLifecycle();
   updateSolutionInfo();
-  state.initialSolutionMoveCount = state.solutionMoveCount;
 }
 
 function resetCurrentPuzzle() {
@@ -517,170 +555,34 @@ function resetCurrentPuzzle() {
   state.board = [...state.initialBoard];
   resetLifecycle();
   updateSolutionInfo();
-  state.initialSolutionMoveCount = state.solutionMoveCount;
 }
 
 function resetLifecycle() {
+  cancelLiquidLight();
   gameTimer.reset();
   state.moves = 0;
   state.started = false;
   state.solved = false;
   state.hintIndex = null;
+  state.campaignUnlock = "";
   state.usedHint = false;
   state.timerSeconds = 0;
   state.timerMs = 0;
-  state.moveSequence = [];
-  state.lastDailyCompletion = null;
   state.dailyStartPending = false;
   state.dailyAttemptId = null;
-  resetDailySubmissionState();
-  state.dailyCompletionErrors = [];
-}
-
-function resetDailySubmissionState() {
-  state.dailySubmissionCandidate = null;
-  state.dailySubmissionStatus = "idle";
-  state.dailySubmissionResult = null;
-  state.dailySubmissionError = null;
-  state.dailySubmissionOwnerId = null;
-}
-
-function markDailySubmissionReady(candidate) {
-  if (candidate?.ready && state.authStatus === "signed-in" && state.authUserId) {
-    state.dailySubmissionCandidate = candidate.dto;
-    state.dailySubmissionStatus = "ready";
-    state.dailySubmissionResult = null;
-    state.dailySubmissionError = null;
-    state.dailySubmissionOwnerId = state.authUserId;
-    return;
-  }
-
-  state.dailySubmissionCandidate = null;
-  state.dailySubmissionStatus = "skipped";
-  state.dailySubmissionResult = null;
-  state.dailySubmissionError = candidate?.errors?.[0] ?? null;
-  state.dailySubmissionOwnerId = null;
-}
-
-function validateDailySubmissionState() {
-  if (state.gameMode !== "daily" || state.dailyStatus !== "solved") {
-    return {
-      ok: false,
-      status: "skipped",
-      error: null,
-    };
-  }
-
-  if (!state.dailySubmissionCandidate) {
-    return {
-      ok: false,
-      status: "skipped",
-      error: null,
-    };
-  }
-
-  if (state.dailyPracticeOnly || !state.leaderboardEligible) {
-    return {
-      ok: false,
-      status: "skipped",
-      error: null,
-    };
-  }
-
-  if (state.authStatus !== "signed-in" || !state.authUserId) {
-    return {
-      ok: false,
-      status: "retryable-error",
-      error: "Sign in with the same account to submit this Daily result.",
-    };
-  }
-
-  if (state.authUserId !== state.dailySubmissionOwnerId) {
-    return {
-      ok: false,
-      status: "rejected",
-      error: "This Daily result belongs to a different signed-in account.",
-    };
-  }
-
-  if (state.profileStatus !== "ready" || !state.profileNickname) {
-    return {
-      ok: false,
-      status: "retryable-error",
-      error: "Choose a leaderboard name before submitting Daily.",
-    };
-  }
-
-  return {
-    ok: true,
-    status: null,
-    error: null,
-  };
-}
-
-async function submitDailyCompletion() {
-  if (
-    state.dailySubmissionStatus === "submitting" ||
-    state.dailySubmissionStatus === "accepted" ||
-    state.dailySubmissionStatus === "already-accepted"
-  ) {
-    return;
-  }
-
-  const guard = validateDailySubmissionState();
-  if (!guard.ok) {
-    state.dailySubmissionStatus = guard.status;
-    state.dailySubmissionError = guard.error;
-    state.dailySubmissionResult = null;
-    renderDailySubmissionPanel(state);
-    return;
-  }
-
-  state.dailySubmissionStatus = "submitting";
-  state.dailySubmissionError = null;
-  state.dailySubmissionResult = null;
-  renderDailySubmissionPanel(state);
-
-  const submissionCandidate = state.dailySubmissionCandidate;
-  const submissionOwnerId = state.dailySubmissionOwnerId;
-  const result = await dailyScoreSubmissionService.submitDailyScore(
-    submissionCandidate,
-  );
-
-  if (
-    state.dailySubmissionCandidate !== submissionCandidate ||
-    state.dailySubmissionOwnerId !== submissionOwnerId ||
-    state.dailySubmissionStatus !== "submitting"
-  ) {
-    return;
-  }
-
-  if (result.ok) {
-    state.dailySubmissionStatus = result.status;
-    state.dailySubmissionResult = result.result;
-    state.dailySubmissionError = null;
-    void loadLeaderboardPreview();
-  } else {
-    state.dailySubmissionStatus =
-      result.status === "retryable-error" ? "retryable-error" : "rejected";
-    state.dailySubmissionResult = null;
-    state.dailySubmissionError = result.error;
-  }
-
-  renderDailySubmissionPanel(state);
 }
 
 function handleCellClick(index) {
-  if (state.solved) return;
-  // In Daily, cells are only live once the attempt is committed (running).
-  if (state.gameMode === 'daily' && state.dailyStatus !== 'running') return;
-  if (!isValidMoveIndex(index, state.gridSize)) return;
-
-  const nextDailySequence = state.gameMode === 'daily'
-    ? appendDailyMove(state.moveSequence, index, state.gridSize)
-    : null;
-  if (state.gameMode === 'daily' && !nextDailySequence) return;
-
+  if (onboarding.isActive()) return;
+  if (state.rankedDaily) {
+    rankedDaily.act({ type: "tap", index });
+    return;
+  }
+  if (state.gameMode === "fold") {
+    tapFoldCell(index);
+    return;
+  }
+  if (state.solved || !Number.isInteger(index) || index < 0 || index >= state.board.length) return;
   state.hintIndex = null;
 
   if (!state.started && state.gameMode === 'casual') {
@@ -697,59 +599,150 @@ function handleCellClick(index) {
 
   playSound("tile"); // subtle tap on every valid player move
 
-  if (state.gameMode === 'daily') {
-    state.moveSequence = nextDailySequence;
-    state.moves = state.moveSequence.length;
-  } else {
-    state.moves += 1;
-  }
+  state.moves++;
   state.solved = isBoardSolved(state.board);
-
   if (state.solved) {
-    const elapsedMs = gameTimer.stop();
-    state.timerMs = Math.round(elapsedMs);
-    state.timerSeconds = Math.floor(state.timerMs / 1000);
-    if (state.gameMode === 'daily') {
-      // Sample completion before any win animation. Date.now is audit metadata;
-      // elapsed time comes only from the performance-based timer.
-      state.dailyStatus = 'solved';
-      state.runEndedAt = Date.now();
-      state.leaderboardEligible =
-        state.leaderboardEligible && state.gridSize >= 4 && !state.usedHint && !state.usedSolver;
-
-      const completion = buildDailyCompletion(state, GENERATOR_VERSION);
-      const validation = validateDailyCompletion(completion);
-      const candidate = createDailySubmissionCandidate(
-        completion,
-        state.dailyAttemptId,
-      );
-
-      state.lastDailyCompletion = completion;
-      state.dailyCompletionErrors = validation.errors;
-      markDailySubmissionReady(candidate);
-
-      if (validation.valid) {
-        state.dailyResult = saveDailyResult(completion) ?? state.dailyResult;
-      } else {
-        state.leaderboardEligible = false;
-        console.error(
-          "[Darkenn] Invalid Daily completion:",
-          validation.errors,
-        );
-      }
-    }
-    updateLocalStatsAfterSolve();
+    stopTimerForStats();
+    saveFullLightClear();
   }
-
   updateSolutionInfo();
   renderGame({ clickedIndex: index, changedIndices });
 
   if (state.solved) {
     playSound("solved"); // dark-wave calm on solve
-    if (state.gameMode === "daily") {
-      void submitDailyCompletion();
+    const solvedBoard = state.board;
+    const solvedMode = state.gameMode;
+    playInkTransition(() => {
+      if (state.gameMode === solvedMode && state.board === solvedBoard && state.solved && !onboarding.isActive()) {
+        showWinModal(state);
+      }
+    }, getWinLeadTime());
+  }
+}
+
+function updateFoldGame(next, animCtx = null) {
+  if (next === state.foldGame) return;
+  const justSolved = next.solved && !state.foldGame.solved;
+  let run = next;
+  if (justSolved) {
+    stopTimerForStats();
+    run = { ...next, elapsedMs: state.timerMs };
+    if (!run.previewAll) {
+      const before = state.foldGame;
+      const clear = recordCampaignClear(run.stages, before, run.puzzleIndex, {
+        moves: run.moves, usedHint: run.usedHint, timeMs: state.timerMs,
+      });
+      const saved = saveCampaign(HALF_LIGHT, run.stages, clear);
+      run = { ...run, ...saved };
+      state.campaignUnlock = getCampaignUnlock(run.stages, run.progress, before.progress, run.puzzleIndex);
     }
-    playInkTransition(() => showWinModal(state));
+  }
+  state.foldGame = run;
+  const foldMotion = renderGame(animCtx);
+
+  if (justSolved) {
+    playSound("solved");
+    const isCurrentRun = () => state.gameMode === "fold" && state.foldGame === run && !onboarding.isActive();
+    const showFoldWin = () => {
+      if (!isCurrentRun()) return;
+      playInkTransition(() => {
+        if (isCurrentRun()) showWinModal(state);
+      }, animCtx?.foldAxis ? 0 : getWinLeadTime());
+    };
+    if (foldMotion) void foldMotion.then(showFoldWin);
+    else showFoldWin();
+  }
+}
+
+function tapFoldCell(index) {
+  const game = state.foldGame;
+  const next = applyFoldTap(game, index);
+  if (next === game) return;
+
+  if (game.moves === 0 && !game.usedHint) startTimer();
+  playSound("tile");
+  updateFoldGame(next, {
+    clickedIndex: index,
+    changedIndices: getAffectedStacks(index, game.orientation, game.size),
+  });
+}
+
+function changeFold(axis, side) {
+  const daily = state.gameMode === "daily";
+  const game = daily ? state.dailyFoldGame : state.gameMode === "fold" ? state.foldGame : null;
+  if (!game || onboarding.isActive() || !canFoldSide(game, daily ? game : getFoldSessionPuzzle(game), axis, side)) return;
+  if (daily) {
+    rankedDaily.act({ type: "fold", axis }, side);
+    return;
+  }
+  const next = toggleFoldAxis(game, axis);
+  if (next === game) return;
+  updateFoldGame({ ...next, foldSides: { ...game.foldSides, [axis]: side } }, { foldAxis: axis });
+}
+
+function showFoldPuzzle(next, { focus = false } = {}) {
+  if (next === state.foldGame) return;
+  cancelFoldGesture();
+  resetInkTransition();
+  hideWinModal();
+  resetLifecycle();
+  state.foldGame = next;
+  if (!next.previewAll) {
+    const saved = saveCampaign(HALF_LIGHT, next.stages, { ...next, activeId: getFoldSessionPuzzle(next).id });
+    state.foldGame = { ...next, ...saved };
+  }
+  syncModeUrl();
+  renderGame();
+  if (focus) document.querySelector("#board .board-cell")?.focus();
+}
+
+function advanceFoldPuzzle() {
+  const game = state.foldGame;
+  if (!game.solved) return;
+  const next = selectFoldPuzzle(game, game.puzzleIndex + 1);
+  if (next === game) return;
+  showFoldPuzzle(next, { focus: true });
+  playSound("start");
+}
+
+function saveFullLightClear() {
+  const campaign = state.casualCampaign;
+  if (campaign.previewAll) return;
+  const { puzzleIndex, progress, stages } = campaign;
+  const clear = recordCampaignClear(stages, campaign, puzzleIndex, {
+    moves: state.moves, usedHint: state.usedHint, timeMs: state.timerMs,
+  });
+  Object.assign(campaign, saveCampaign(FULL_LIGHT, stages, clear));
+  state.campaignUnlock = getCampaignUnlock(stages, campaign.progress, progress, puzzleIndex);
+}
+
+function showFullLightStage(index) {
+  const campaign = state.casualCampaign;
+  if (!canSelectCampaignStage(campaign.stages, campaign.progress, index, campaign.previewAll)) return;
+  campaign.puzzleIndex = index;
+  if (!campaign.previewAll) Object.assign(campaign, saveCampaign(FULL_LIGHT, campaign.stages, {
+    ...campaign,
+    activeId: campaign.stages[index].id,
+  }));
+  startNewPuzzle();
+  syncModeUrl();
+  renderGame();
+  document.querySelector("#board .board-cell")?.focus();
+}
+
+function handleFoldAction(action) {
+  const game = state.foldGame;
+  if (action === "new-puzzle") {
+    advanceFoldPuzzle();
+  } else if (action === "reset") {
+    showFoldPuzzle(resetFoldPuzzle(game));
+  } else if (action === "hint" && !game.solved) {
+    const hint = getSessionHint(game);
+    if (!hint) return;
+    stopTimerForStats();
+    state.foldGame = { ...game, hint, usedHint: true, elapsedMs: state.timerMs };
+    renderGame();
+    revealFoldHint();
   }
 }
 
@@ -766,95 +759,38 @@ function updateSolutionInfo() {
   state.solutionMoveCount = result?.moveCount ?? null;
 }
 
-function updateLocalStatsAfterSolve() {
-  const updatedStats = updateStatsAfterSolve(
-    {
-      bestMoves: state.bestMoves,
-      bestTimes: state.bestTimes,
-      totalSolved: state.totalSolved,
-    },
-    {
-      gridSize: state.gridSize,
-      difficulty: state.difficulty,
-      moves: state.moves,
-      timeSeconds: state.timerSeconds,
-      usedHint: state.usedHint,
-    },
-  );
-
-  applyLocalStats(updatedStats);
-  saveLocalStats(updatedStats);
-}
-
-function applyLocalStats(stats) {
-  state.bestMoves = { ...stats.bestMoves };
-  state.bestTimes = { ...stats.bestTimes };
-  state.totalSolved = stats.totalSolved;
-}
-
-function startTimer() {
+function startTimer(elapsedMs = 0) {
   return gameTimer.start(() => {
     state.timerMs = gameTimer.getMs();
     state.timerSeconds = gameTimer.getSeconds();
     renderStats(state);
-  });
+  }, elapsedMs);
 }
 
-function setGridSize(size) {
-  if (!GRID_SIZE_OPTIONS.includes(size) || size === state.gridSize) return;
-  // 3x3 is locked out of Daily entirely (below the eligible minimum).
-  if (state.gameMode === 'daily' && size === 3) {
-    showToast('Daily Challenge starts at 4x4 Medium');
-    return;
-  }
-  // Changing setup mid-attempt would break fairness - confirm a forfeit first.
-  if (isDailyRunning()) {
-    requestForfeitDaily('grid', () => applyGridSize(size));
-    return;
-  }
-  applyGridSize(size);
+function stopTimerForStats() {
+  state.timerMs = gameTimer.stop();
+  state.timerSeconds = Math.floor(state.timerMs / 1000);
 }
 
-function applyGridSize(size) {
-  state.gridSize = size;
-  // Keep Daily on a valid setup: dropping to 4x4 while on Easy bumps to Medium.
-  if (state.gameMode === 'daily' && !isValidDailyConfig(state.gridSize, state.difficulty)) {
-    state.difficulty = 'medium';
-  }
-  if (state.gameMode === 'daily') {
-    enterDailyIdle();
-  } else {
-    startNewPuzzle();
-  }
-  renderGame();
+function pauseFoldTimer() {
+  stopTimerForStats();
+  state.foldGame = { ...state.foldGame, elapsedMs: state.timerMs };
 }
 
-function setDifficulty(difficulty) {
-  if (!Object.hasOwn(DIFFICULTY_CONFIG, difficulty) || difficulty === state.difficulty) return;
-  // Easy is locked out at 4x4 in Daily (below the eligible minimum).
-  if (state.gameMode === 'daily' && !isValidDailyConfig(state.gridSize, difficulty)) {
-    showToast('Daily Challenge starts at 4x4 Medium');
-    return;
-  }
-  if (isDailyRunning()) {
-    requestForfeitDaily('difficulty', () => applyDifficulty(difficulty));
-    return;
-  }
-  applyDifficulty(difficulty);
-}
-
-function applyDifficulty(difficulty) {
-  state.difficulty = difficulty;
-  if (state.gameMode === 'daily') {
-    enterDailyIdle();
-  } else {
-    startNewPuzzle();
-  }
-  renderGame();
+function restoreFoldTimer() {
+  const { elapsedMs, moves, solved, usedHint } = state.foldGame;
+  state.timerMs = elapsedMs;
+  state.timerSeconds = Math.floor(elapsedMs / 1000);
+  if (moves > 0 && !solved && !usedHint) startTimer(elapsedMs);
+  else gameTimer.restore(elapsedMs);
 }
 
 function handleAction(action) {
-  if (onboarding.isActive()) return; // no-op Hint/New Puzzle/Reset during tutorial
+  if (onboarding.isActive() || state.dailyStartPending) return;
+  if (state.gameMode === "fold") {
+    handleFoldAction(action);
+    return;
+  }
 
   // Daily mode routes the shared controls through the fairness state machine.
   if (state.gameMode === "daily") {
@@ -863,9 +799,10 @@ function handleAction(action) {
   }
 
   if (action === "new-puzzle") {
-    playSound("start");
-    startNewPuzzle();
-    renderGame();
+    if (state.solved) {
+      playSound("start");
+      showFullLightStage(state.casualCampaign.puzzleIndex + 1);
+    }
     return;
   }
 
@@ -889,7 +826,8 @@ function handleDailyAction(action) {
   if (state.dailyStatus === "running") {
     // New Puzzle is relabeled "Forfeit Daily"; Reset is blocked outright.
     if (action === "new-puzzle") {
-      requestForfeitDaily("new-puzzle", returnToDailyIdle);
+      if (state.dailyPracticeOnly && state.rankedDaily) returnToDailyIdle();
+      else requestForfeitDaily("new-puzzle", returnToDailyIdle);
     } else if (action === "reset") {
       showToast("Reset is disabled during Daily Challenge");
     }
@@ -928,27 +866,43 @@ function showHint() {
   state.hintIndex = state.solutionMoves[0];
   state.usedHint = true;
   // Freeze timer on first hint - hint runs don't count toward personal bests.
-  gameTimer.stop();
-  state.timerSeconds = gameTimer.getSeconds();
-  state.timerMs = gameTimer.getMs();
+  stopTimerForStats();
   renderGame();
-}
-
-function wireGridSizeButtons() {
-  elements.gridSizeButtons.forEach((button) => {
-    button.addEventListener("click", () => setGridSize(Number(button.dataset.gridSize)));
-  });
-}
-
-function wireDifficultyButtons() {
-  elements.difficultyButtons.forEach((button) => {
-    button.addEventListener("click", () => setDifficulty(button.dataset.difficulty));
-  });
 }
 
 function wireActionButtons() {
   elements.actionButtons.forEach((button) => {
     button.addEventListener("click", () => handleAction(button.dataset.action));
+  });
+}
+
+function wireFoldControls() {
+  document.querySelector("#fold-actions")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-fold-axis]");
+    if (button && !button.disabled) changeFold(button.dataset.foldAxis, button.dataset.foldSide);
+  });
+  document.querySelector("#fold-puzzle-options")?.addEventListener("click", (event) => {
+    if (state.gameMode === "daily" || onboarding.isActive()) return;
+    const button = event.target.closest("[data-fold-puzzle]");
+    if (!button || button.disabled) return;
+    const index = Number(button.dataset.foldPuzzle);
+    if (state.gameMode === "casual") {
+      if (index !== state.casualCampaign.puzzleIndex) showFullLightStage(index);
+    } else if (index !== state.foldGame.puzzleIndex) {
+      showFoldPuzzle(selectFoldPuzzle(state.foldGame, index), { focus: true });
+    }
+  });
+  cancelFoldGesture = wireFoldGestures({
+    board: document.querySelector("#board"),
+    getOrientation: () => {
+      const game = state.gameMode === "fold" ? state.foldGame : state.dailyFoldGame;
+      return game && !game.solved && !onboarding.isActive() && !state.dailyInputPaused && !state.dailyStartPending
+        ? game.orientation : null;
+    },
+    getFoldSides: () => (state.gameMode === "fold" ? state.foldGame : state.dailyFoldGame)?.foldSides,
+    canStackFolds: () => state.dailyFoldGame?.allowDoubleFold
+      ?? Boolean(state.foldGame && getFoldSessionPuzzle(state.foldGame).allowDoubleFold),
+    onFold: changeFold,
   });
 }
 
@@ -970,23 +924,19 @@ function createCurrentSharePayload() {
     pathname: window.location.pathname,
   };
 
-  if (state.gameMode === "daily" && state.lastDailyCompletion) {
-    return buildDailySharePayload({
-      ...base,
-      puzzleKey: state.lastDailyCompletion.puzzleKey,
-      gridSize: state.lastDailyCompletion.gridSize,
-      difficulty: state.lastDailyCompletion.difficulty,
-      moves: state.lastDailyCompletion.moves,
-      timeMs: state.lastDailyCompletion.timeMs,
-      generatorVersion: state.lastDailyCompletion.generatorVersion,
-    });
+  if (state.gameMode === "fold") {
+    const game = state.foldGame;
+    const stage = getFoldSessionPuzzle(game);
+    return buildCampaignSharePayload({ ...base, ruleset: HALF_LIGHT, stage, moves: game.moves });
   }
 
-  return buildCasualSharePayload({
-    ...base,
-    gridSize: state.gridSize,
-    difficulty: state.difficulty,
-  });
+  if (state.rankedDaily?.challenge) {
+    return buildRankedDailySharePayload({ ...base, challenge: state.rankedDaily.challenge,
+      result: state.rankedDaily.result });
+  }
+
+  return buildCampaignSharePayload({ ...base, ruleset: FULL_LIGHT,
+    stage: state.casualCampaign.stages[state.casualCampaign.puzzleIndex], moves: state.moves });
 }
 
 async function shareCurrentPuzzle() {
@@ -1018,95 +968,93 @@ function wireModalButtons() {
   bindModalHandlers({
     onClose: () => {
       hideWinModal();
+      if (state.gameMode === "fold") resetInkTransition();
     },
     onNewPuzzle: () => {
       hideWinModal();
+      if (state.gameMode === "fold") {
+        resetInkTransition();
+        advanceFoldPuzzle();
+        return;
+      }
       playSound("start");
       if (state.gameMode === 'daily') {
         returnToDailyIdle();
         return;
       }
-      startNewPuzzle();
-      renderGame();
+      showFullLightStage(state.casualCampaign.puzzleIndex + 1);
     },
     onShare: shareCurrentPuzzle,
-    onRetryDailySubmit: () => {
-      void submitDailyCompletion();
-    },
   });
-}
-
-function wireLeaderboardControls() {
-  document
-    .querySelector("#leaderboard-trigger")
-    ?.setAttribute("href", "leaderboard.html");
 }
 
 function applyUrlParams() {
   const params = new URLSearchParams(window.location.search);
-  const todayKey = getPuzzleKeyUTC();
-  const dailyLink = parseDailyDeepLink(params, {
-    todayKey,
-    generatorVersion: GENERATOR_VERSION,
-  });
-
-  if (dailyLink.ok) {
+  if (params.get("mode") === "fold") {
+    state.gameMode = "fold";
+    state.ruleset = HALF_LIGHT;
+    state.foldGame = loadFoldCampaign({ previewAll: localFoldPreview, stageId: params.get("stage") });
+    syncModeUrl();
+    return;
+  }
+  if (params.get("mode") === "daily") {
+    const rankedLink = parseRankedDailyLink(params);
+    const retired = ["grid", "difficulty", "generator"].some((key) => params.has(key))
+      || (rankedLink?.ruleset === FULL_LIGHT && rankedLink.date && rankedLink.gridSize === undefined);
     state.gameMode = "daily";
-    state.puzzleKey = dailyLink.value.puzzleKey;
-    state.gridSize = dailyLink.value.gridSize;
-    state.difficulty = dailyLink.value.difficulty;
-    state.dailyLinkStatus = dailyLink.value.historical ? "historical" : null;
-    enterDailyIdle({ regenerate: false });
+    state.ruleset = rankedLink?.ruleset ?? FULL_LIGHT;
+    rankedDaily.enter(retired ? null : rankedLink?.date, retired ? undefined : rankedLink?.gridSize);
+    if (retired) showToast("That Daily link has expired. Choose a grid for today’s challenge.", 4400);
+    syncModeUrl();
+    return;
   } else {
-    const casualSetup = parseCasualSetupParams(params);
-    if (casualSetup.gridSize) state.gridSize = casualSetup.gridSize;
-    if (casualSetup.difficulty) state.difficulty = casualSetup.difficulty;
+    const campaign = state.casualCampaign;
+    const stageId = params.get("stage");
+    const legacySize = getCampaignSizeStatus(campaign.stages, campaign.progress, Number(params.get("grid")));
+    const requested = stageId ? campaign.stages.findIndex(({ id }) => id === stageId) : legacySize?.first;
+    if (canSelectCampaignStage(campaign.stages, campaign.progress, requested, campaign.previewAll)) {
+      campaign.puzzleIndex = requested;
+    }
   }
 
   // Clean the address bar so params don't linger during play.
   if ([...params.keys()].length > 0) {
-    history.replaceState(null, "", window.location.pathname);
+    syncModeUrl();
   }
 }
 
-function syncPanelHeights() {
-  const left = document.querySelector(".control-panel");
-  const right = document.querySelector(".info-panel");
-  if (!left || !right) return;
-
-  // reset before measuring natural heights
-  left.style.minHeight = "";
-  right.style.minHeight = "";
-
-  const lr = left.getBoundingClientRect();
-  const rr = right.getBoundingClientRect();
-
-  // only equalize when the panels sit side by side (skip the stacked mobile layout)
-  const sameRow = Math.abs(lr.top - rr.top) < 6 && Math.round(lr.left) !== Math.round(rr.left);
-  if (!sameRow) return;
-
-  const target = Math.max(lr.height, rr.height);
-  left.style.minHeight = `${target}px`;
-  right.style.minHeight = `${target}px`;
-}
-
-function wirePanelHeightSync() {
-  syncPanelHeights();
-  window.addEventListener("load", syncPanelHeights);
-  window.addEventListener("resize", syncPanelHeights);
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(syncPanelHeights);
+function syncModeUrl() {
+  const { pathname, search } = window.location;
+  const params = new URLSearchParams();
+  if (state.gameMode === "fold") {
+    params.set("mode", "fold");
+    params.set("stage", getFoldSessionPuzzle(state.foldGame).id);
+    if (state.foldGame.previewAll) params.set("preview", "all");
+  } else if (state.rankedDaily) {
+    params.set("mode", "daily");
+    params.set("ruleset", state.ruleset);
+    if (state.rankedDaily.date) params.set("date", state.rankedDaily.date);
+    params.set("size", state.rankedDaily.gridSize);
+  } else if (state.gameMode === "casual") {
+    params.set("stage", state.casualCampaign.stages[state.casualCampaign.puzzleIndex].id);
   }
+  if (new URLSearchParams(search).get("preview") === "off") params.set("preview", "off");
+  const query = params.size ? `?${params}` : "";
+  if (search !== query) history.replaceState(null, "", `${pathname}${query}`);
 }
 
 function isRitualMenuLocked() {
-  return state.gameMode === "daily" && state.dailyStatus === "running";
+  return isDailyRunning() || state.dailyStartPending;
 }
 
 function replayFirstLight() {
   hideWinModal();
   resetInkTransition();
-  resetLifecycle();
+  if (state.gameMode === "fold") {
+    cancelLiquidLight();
+    cancelFoldGesture();
+    pauseFoldTimer();
+  } else resetLifecycle();
   onboarding.replay();
   renderGame();
 }
@@ -1117,66 +1065,63 @@ function exitOnboarding() {
   if (root) root.remove();
   const board = document.querySelector("#board");
   if (board) board.hidden = false;
-  // Hand off to a fresh puzzle using the currently selected grid size/difficulty;
-  // normal timer behaviour resumes (timer starts on the first real cell click).
-  startNewPuzzle();
+  // Restore the selected campaign after First Light lets go of the board.
+  if (state.gameMode === "fold") restoreFoldTimer();
+  else startNewPuzzle();
   renderGame();
-}
-
-// Resets the Daily run back to a fresh, hidden pre-start state. The board is
-// regenerated so a puzzle is ready to reveal on the next Start Challenge.
-function enterDailyIdle({ regenerate = true } = {}) {
-  state.dailyStatus = 'idle';
-  state.challengeStarted = false;
-  state.dailyAttemptCommitted = false;
-  state.dailyStartPending = false;
-  state.dailyAttemptId = null;
-  state.leaderboardEligible = false;
-  state.runStartedAt = null;
-  state.runEndedAt = null;
-  state.moveSequence = [];
-  resetDailySubmissionState();
-  // Surface whether today's puzzle (this exact setup) was already completed.
-  state.dailyResult = loadDailyResult(currentDailyIdentity());
-  state.dailyPracticeOnly = Boolean(state.dailyResult?.officialRevealConsumed);
-  if (regenerate) startNewPuzzle();
 }
 
 function returnToDailyIdle() {
-  enterDailyIdle();
-  renderGame();
+  rankedDaily.leaveRun();
 }
 
-function doSetGameMode(mode) {
+function retainCasualSession() {
+  const running = gameTimer.isRunning();
+  stopTimerForStats();
+  casualSession = { running, fields: Object.fromEntries(CASUAL_SESSION_FIELDS.map((key) => [key, state[key]])) };
+}
+
+function doSetGameMode(mode, ruleset, { today = false } = {}) {
+  const previousLobby = state.rankedDaily;
+  if (state.gameMode === "casual") retainCasualSession();
+  if (state.gameMode === "fold") pauseFoldTimer();
+  modeRevision += 1;
+  cancelFoldGesture();
+  rankedDaily.close();
+  resetInkTransition();
+  hideWinModal();
+  resetLifecycle();
   state.gameMode = mode;
-  if (mode === 'daily') {
-    state.puzzleKey = getPuzzleKeyUTC();
-    state.dailyLinkStatus = null;
-    // Entering Daily from a sub-minimum setup (3x3, or 4x4 Easy) serves 4x4 Medium.
-    if (!isValidDailyConfig(state.gridSize, state.difficulty)) {
-      state.gridSize = 4;
-      state.difficulty = 'medium';
-    }
-    enterDailyIdle();
+  state.ruleset = ruleset;
+  state.dailyLinkStatus = null;
+  if (mode === "fold") {
+    state.foldGame ??= loadFoldCampaign({ previewAll: localFoldPreview });
+    restoreFoldTimer();
+  } else if (mode === "daily") {
+    rankedDaily.enter(today ? null : previousLobby?.date, previousLobby?.gridSize);
+  } else if (casualSession) {
+    Object.assign(state, casualSession.fields);
+    if (casualSession.running) startTimer(state.timerMs);
+    else gameTimer.restore(state.timerMs);
   } else {
-    state.challengeStarted = false;
-    state.dailyPracticeOnly = false;
-    state.dailyStartPending = false;
-    state.dailyAttemptId = null;
-    state.dailyLinkStatus = null;
+    state.gridSize = 3;
     startNewPuzzle();
   }
+  syncModeUrl();
   renderGame();
+  if (state.rankedDaily) void rankedDaily.refresh();
+  void loadLeaderboardPreview();
 }
 
-function setGameMode(mode) {
-  if (!GAME_MODES.includes(mode) || mode === state.gameMode) return;
-  // Leaving a committed Daily attempt for Casual requires a forfeit.
-  if (isDailyRunning() && mode === 'casual') {
-    requestForfeitDaily('switch-casual', () => doSetGameMode('casual'));
+function setModeSelection(playMode, ruleset) {
+  const mode = playMode === "daily" ? "daily" : ruleset === HALF_LIGHT ? "fold" : "casual";
+  if (onboarding.isActive() || state.dailyStartPending || !isRankedRuleset(ruleset)
+    || (mode === state.gameMode && ruleset === state.ruleset)) return;
+  if (needsRankedForfeit()) {
+    requestForfeitDaily("switch-mode", () => doSetGameMode(mode, ruleset));
     return;
   }
-  doSetGameMode(mode);
+  doSetGameMode(mode, ruleset);
 }
 
 // ----- Forfeit flow -----
@@ -1184,151 +1129,73 @@ function setGameMode(mode) {
 // Opens the confirmation dialog (when running) and remembers the follow-up to run
 // once the player confirms. If no attempt is running, the follow-up runs immediately.
 function requestForfeitDaily(reason, followUp) {
-  if (!isDailyRunning()) {
+  if (!isDailyRunning() && !needsRankedForfeit()) {
     followUp?.();
     return;
   }
-  pendingForfeit = { reason, followUp };
+  pendingForfeit = { reason, followUp, trigger: document.activeElement };
   showForfeitModal(state);
 }
 
-function confirmForfeitDaily() {
+async function confirmForfeitDaily() {
   hideForfeitModal();
-  const followUp = pendingForfeit?.followUp;
-  const reason = pendingForfeit?.reason;
+  const decision = pendingForfeit;
   pendingForfeit = null;
-  forfeitDaily(reason);
-  followUp?.();
+  if (!decision) return;
+  const { followUp, trigger } = decision;
+  if (await rankedDaily.forfeit()) followUp?.();
+  else trigger?.focus();
 }
 
 // "Continue Challenge" - close the dialog and leave the run exactly as it was.
 function cancelForfeit() {
   hideForfeitModal();
+  pendingForfeit?.trigger?.focus();
   pendingForfeit = null;
 }
 
-function forfeitDaily(reason) {
-  const elapsedMs = gameTimer.stop();
-  state.timerMs = Math.round(elapsedMs);
-  state.timerSeconds = Math.floor(state.timerMs / 1000);
-  state.dailyStatus = 'forfeited';
-  state.challengeStarted = false;
-  state.leaderboardEligible = false;
-  state.runEndedAt = Date.now();
-  state.lastDailyCompletion = null;
-  resetDailySubmissionState();
-  state.dailyCompletionErrors = [];
-  state.dailyResult =
-    saveDailyAttemptStatus(currentDailyIdentity(), "forfeited") ?? state.dailyResult;
-}
-
 function wireLotusMode() {
-  const option1 = document.querySelector('#mode-option-1');
-  const option2 = document.querySelector('#mode-option-2');
-
-  // Left slot: Casual Mode (selected, no-op) in casual; Casual Mode (switch) in daily idle;
-  // "Forfeit Daily" (action) in daily running.
-  if (option1) {
-    option1.addEventListener('click', () => {
-      if (state.gameMode === 'casual') return; // already selected
-      if (isDailyRunning()) {
-        requestForfeitDaily('forfeit-button', returnToDailyIdle);
-      } else {
-        setGameMode('casual'); // daily idle -> switch back to casual
-      }
-    });
-  }
-
-  // Right slot: Daily Challenge (switch) in casual; Daily Challenge (selected, no-op) in daily.
-  if (option2) {
-    option2.addEventListener('click', () => {
-      if (state.gameMode === 'daily') return; // already selected (or running)
-      setGameMode('daily');
-    });
-  }
+  document.querySelectorAll("[data-play-mode]").forEach((button) => {
+    button.addEventListener("click", () => setModeSelection(button.dataset.playMode, state.ruleset));
+  });
+  document.querySelectorAll("[data-ruleset]").forEach((button) => {
+    button.addEventListener("click", () => setModeSelection(state.gameMode === "daily" ? "daily" : "casual", button.dataset.ruleset));
+  });
 }
 
 function wireStartChallenge() {
-  const btn = document.querySelector('#start-challenge-btn');
-  if (!btn) return;
-  btn.addEventListener('click', async () => {
-    // Only a fresh, idle Daily can be started (prevents double-start / re-reveal).
-    if (state.gameMode !== 'daily' || state.dailyStatus !== 'idle') return;
-
-    if (state.dailyLinkStatus === "historical") {
-      showToast("That Daily has ended. Open today's Daily for official ranking.", 3600);
-      return;
+  document.querySelector("#daily-size-picker")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-daily-size]");
+    if (button && !button.disabled && !onboarding.isActive()) void rankedDaily.selectGridSize(Number(button.dataset.dailySize));
+  });
+  document.querySelector("#daily-today-btn")?.addEventListener("click", () => {
+    if (state.gameMode === "daily" && state.dailyStatus === "idle" && !state.dailyStartPending) {
+      doSetGameMode("daily", state.ruleset, { today: true });
     }
-
-    if (state.authStatus !== "signed-in" || !state.authUserId) {
-      if (state.authStatus === "loading") {
-        showToast("Checking your account.");
-      } else if (state.authStatus === "unavailable") {
-        showToast(state.authError ?? "Account sign-in is not configured yet.", 3600);
-      } else {
-        showToast("Sign in with Google or Twitch before revealing the Daily board.", 3600);
-      }
-      return;
-    }
-
-    if (state.profileStatus !== "ready" || !state.profileNickname) {
-      showToast("Choose a leaderboard name before revealing the Daily board.", 3600);
-      return;
-    }
-
-    if (state.dailyStartPending) return;
-    if (!state.dailyPuzzleReady || state.board.length !== state.gridSize * state.gridSize) {
-      state.dailyStartPending = true;
-      renderGame();
-      startNewPuzzle();
-      state.dailyStartPending = false;
+  });
+  document.querySelector("#practice-challenge-btn")?.addEventListener("click", () => {
+    if (!onboarding.isActive()) void rankedDaily.practice();
+  });
+  document.querySelector("#daily-retry-btn")?.addEventListener("click", () => { void rankedDaily.refresh(); });
+  document.querySelector("#daily-resume-connection")?.addEventListener("click", () => { void rankedDaily.reconnect(); });
+  window.addEventListener("online", () => {
+    void rankedDaily.reconnect();
+    void rankedDaily.wake();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) void rankedDaily.wake({ checkServer: true });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void rankedDaily.wake({ checkServer: true });
+  });
+  window.addEventListener("offline", () => {
+    if (state.rankedDaily && isDailyRunning() && !state.dailyPracticeOnly) {
+      state.dailyInputPaused = true;
       renderGame();
     }
-
-    state.dailyStartPending = true;
-    renderGame();
-
-    const attempt = await dailyAttemptService.startDailyAttempt({
-      puzzleKey: state.puzzleKey,
-      gridSize: state.gridSize,
-      difficulty: state.difficulty,
-      generatorVersion: GENERATOR_VERSION,
-    });
-
-    state.dailyStartPending = false;
-
-    if (!attempt.ok) {
-      renderGame();
-      showToast(attempt.error, 4200);
-      return;
-    }
-
-    const reveal = consumeDailyReveal(currentDailyIdentity());
-    state.dailyResult = reveal.record;
-    state.dailyPracticeOnly = attempt.practiceOnly;
-
-    state.dailyStatus = 'running';
-    state.challengeStarted = true;
-    state.dailyAttemptCommitted = attempt.official;
-    state.runStartedAt = Date.now();
-    state.challengeStartedAt = state.runStartedAt;
-    state.runEndedAt = null;
-    state.moveSequence = [];
-    state.lastDailyCompletion = null;
-    state.dailyAttemptId = attempt.official ? attempt.attemptId : null;
-    resetDailySubmissionState();
-    state.dailyCompletionErrors = [];
-    state.usedHint = false;
-    state.usedSolver = false;
-    state.started = true;
-    state.leaderboardEligible =
-      attempt.official && isValidDailyConfig(state.gridSize, state.difficulty);
-
-    startTimer();
-    renderGame();
-    if (state.dailyPracticeOnly) {
-      showToast("Practice run. Today's official attempt has already been revealed.", 3600);
-    }
+  });
+  document.querySelector("#start-challenge-btn")?.addEventListener("click", () => {
+    if (!onboarding.isActive()) void rankedDaily.start();
   });
 }
 
@@ -1352,12 +1219,15 @@ function wireAuthPopupMessages() {
   window.addEventListener("message", (event) => {
     if (event.origin !== window.location.origin) return;
     if (event.data?.source !== "darkenn-auth") return;
+    if (!authPopup || event.source !== authPopup) return;
 
+    const revision = authPopupModeRevision;
     authPopup?.close?.();
     authPopup = null;
+    authPopupModeRevision = null;
 
     if (event.data.status === "success") {
-      refreshAuthAfterPopup();
+      refreshAuthAfterPopup(revision);
       return;
     }
 
@@ -1368,15 +1238,12 @@ function wireAuthPopupMessages() {
 function init() {
   const showOnboarding = onboarding.shouldShow();
 
-  applyLocalStats(loadLocalStats());
   applyUrlParams();
-  startNewPuzzle();
-  wireGridSizeButtons();
-  wireDifficultyButtons();
+  if (state.gameMode !== "fold") startNewPuzzle();
   wireActionButtons();
+  wireFoldControls();
   wireDailyAuthControls();
   wireModalButtons();
-  wireLeaderboardControls();
   bindForfeitHandlers({ onContinue: cancelForfeit, onConfirm: confirmForfeitDaily });
   wireLotusMode();
   wireStartChallenge();
@@ -1384,7 +1251,6 @@ function init() {
   wireAuthPopupMessages();
   if (showOnboarding) onboarding.start();
   renderGame();
-  wirePanelHeightSync();
   initializeAuth();
 
   // Preload all audio elements after the first user gesture so the first

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.1";
+import { isLegacyDailyDate } from "../_shared/rankedDailyRelease.ts";
 
 const ALLOWED_PROVIDERS = new Set(["google", "twitch"]);
 const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
@@ -108,6 +109,9 @@ function validatePayload(value: unknown) {
   }
   if (puzzleKey !== getTodayUTC()) {
     return { ok: false, error: "Daily Challenge is only available for today.", code: "wrong_daily_date" };
+  }
+  if (!isLegacyDailyDate(puzzleKey)) {
+    return { ok: false, error: "Open the new Daily Challenge to play ranked.", code: "legacy_daily_closed" };
   }
   if (!Number.isInteger(gridSize) || gridSize < 4 || gridSize > 7) {
     return { ok: false, error: "Invalid Daily grid size.", code: "invalid_grid_size" };

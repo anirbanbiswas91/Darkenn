@@ -10,7 +10,7 @@ const source = readFileSync(
   "utf8",
 );
 const migration = readFileSync(
-  resolve(__dirname, "../supabase/migrations/202606120001_add_daily_score_validation_helpers.sql"),
+  resolve(__dirname, "../supabase/migrations/20260612042109_add_daily_score_validation_helpers.sql"),
   "utf8",
 );
 

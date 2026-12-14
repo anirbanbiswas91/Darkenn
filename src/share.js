@@ -1,18 +1,10 @@
-import { DIFFICULTY_CONFIG, GRID_SIZE_OPTIONS, GENERATOR_VERSION } from "./config.js";
 import { formatTimeMs } from "./timer.js";
+import { HALF_LIGHT, rankedGridSizes, isRankedRuleset, rulesetLabel } from "./rankedDaily.js?v=launch-r3";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-function getDifficultyLabel(difficulty) {
-  return `${difficulty.slice(0, 1).toUpperCase()}${difficulty.slice(1)}`;
-}
-
 function createUrl(origin, pathname) {
   return new URL(pathname, origin);
-}
-
-function isValidDailyBracket(gridSize, difficulty) {
-  return gridSize >= 5 || (gridSize === 4 && difficulty !== "easy");
 }
 
 export function isValidPuzzleKey(value) {
@@ -26,129 +18,38 @@ export function isValidPuzzleKey(value) {
   );
 }
 
-export function buildCasualSharePayload({
-  origin,
-  pathname,
-  gridSize,
-  difficulty,
-}) {
+export function buildCampaignSharePayload({ origin, pathname, ruleset, stage, moves }) {
   const url = createUrl(origin, pathname);
-  url.searchParams.set("grid", String(gridSize));
-  url.searchParams.set("difficulty", difficulty);
-
-  return {
-    title: "Darkenn",
-    text: `Can you solve a ${gridSize}×${gridSize} ${difficulty} Darkenn puzzle? Turn every light off.`,
-    url: url.toString(),
-    clipboardText: url.toString(),
-  };
+  if (ruleset === HALF_LIGHT) url.searchParams.set("mode", "fold");
+  url.searchParams.set("stage", stage.id);
+  const title = `Darkenn · ${rulesetLabel(ruleset)}`;
+  const text = `I cleared a ${stage.size}×${stage.size} ${rulesetLabel(ruleset)} puzzle in ${moves} ${moves === 1 ? "move" : "moves"}.`;
+  return { title, text, url: url.toString(), clipboardText: `${text}\n${url.toString()}` };
 }
 
-export function buildDailySharePayload({
-  origin,
-  pathname,
-  puzzleKey,
-  gridSize,
-  difficulty,
-  moves,
-  timeMs,
-}) {
+export function buildRankedDailySharePayload({ origin, pathname, challenge, result }) {
   const url = createUrl(origin, pathname);
   url.searchParams.set("mode", "daily");
-  url.searchParams.set("date", puzzleKey);
-  url.searchParams.set("grid", String(gridSize));
-  url.searchParams.set("difficulty", difficulty);
-
-  const gridLabel = `${gridSize}×${gridSize}`;
-  const difficultyLabel = getDifficultyLabel(difficulty);
-  const text = [
-    `Darkenn Daily ${puzzleKey}`,
-    `${gridLabel} ${difficultyLabel}`,
-    `${moves} moves · ${formatTimeMs(timeMs)}`,
-    "Can you darken the same puzzle?",
-  ].join("\n");
-
-  return {
-    title: "Darkenn Daily",
-    text,
-    url: url.toString(),
-    clipboardText: `${text}\n${url.toString()}`,
-  };
+  url.searchParams.set("ruleset", challenge.ruleset);
+  url.searchParams.set("date", challenge.date);
+  const hasSize = rankedGridSizes(challenge.ruleset).includes(challenge.size);
+  if (hasSize) url.searchParams.set("size", String(challenge.size));
+  const sizeLabel = hasSize ? ` ${challenge.size}×${challenge.size}` : "";
+  const title = `Darkenn Daily · ${rulesetLabel(challenge.ruleset)}${sizeLabel}`;
+  const text = result
+    ? `${title} ${challenge.date}\n${result.moves} taps · Par ${result.par} · ${formatTimeMs(result.elapsedMs)} · Score ${result.score}`
+    : `${title} ${challenge.date}`;
+  return { title, text, url: url.toString(), clipboardText: `${text}\n${url.toString()}` };
 }
 
-export function resolveDailyGeneratorVersion({
-  puzzleKey: _puzzleKey,
-  gridSize: _gridSize,
-  difficulty: _difficulty,
-} = {}) {
-  return GENERATOR_VERSION;
+export function parseRankedDailyLink(params) {
+  if (params.get("mode") !== "daily") return null;
+  const ruleset = params.get("ruleset");
+  const date = params.get("date");
+  if (!isRankedRuleset(ruleset) || (date !== null && !isValidPuzzleKey(date))) return null;
+  const size = params.get("size");
+  const gridSize = /^\d$/.test(size ?? "") ? Number(size) : null;
+  return rankedGridSizes(ruleset).includes(gridSize)
+    ? { ruleset, date, gridSize }
+    : { ruleset, date };
 }
-
-export function parseDailyDeepLink(search, {
-  todayKey,
-  generatorVersion = GENERATOR_VERSION,
-} = {}) {
-  const params = new URLSearchParams(search);
-  if (params.get("mode") !== "daily") return { ok: false, reason: "not-daily" };
-
-  const puzzleKey = params.get("date");
-  const gridSize = Number(params.get("grid"));
-  const difficulty = params.get("difficulty");
-  const version = params.get("generator");
-
-  if (!isValidPuzzleKey(puzzleKey)) return { ok: false, reason: "invalid-date" };
-  if (!GRID_SIZE_OPTIONS.includes(gridSize)) return { ok: false, reason: "invalid-grid" };
-  if (!difficulty || !Object.hasOwn(DIFFICULTY_CONFIG, difficulty)) {
-    return { ok: false, reason: "invalid-difficulty" };
-  }
-  if (!isValidDailyBracket(gridSize, difficulty)) {
-    return { ok: false, reason: "invalid-daily-bracket" };
-  }
-  if (todayKey && puzzleKey > todayKey) {
-    return { ok: false, reason: "future-date" };
-  }
-
-  const resolvedGeneratorVersion = resolveDailyGeneratorVersion({
-    puzzleKey,
-    gridSize,
-    difficulty,
-  });
-  if (version !== null && version !== resolvedGeneratorVersion) {
-    return { ok: false, reason: "unsupported-version" };
-  }
-  if (resolvedGeneratorVersion !== generatorVersion) {
-    return { ok: false, reason: "unsupported-version" };
-  }
-
-  return {
-    ok: true,
-    value: {
-      mode: "daily",
-      puzzleKey,
-      gridSize,
-      difficulty,
-      generatorVersion: resolvedGeneratorVersion,
-      historical: Boolean(todayKey && puzzleKey < todayKey),
-    },
-  };
-}
-
-export function parseCasualSetupParams(search) {
-  const params = new URLSearchParams(search);
-  const gridSize = Number(params.get("grid"));
-  const difficulty = params.get("difficulty");
-  return {
-    hasParams: params.has("grid") || params.has("difficulty"),
-    gridSize: GRID_SIZE_OPTIONS.includes(gridSize) ? gridSize : null,
-    difficulty: difficulty && Object.hasOwn(DIFFICULTY_CONFIG, difficulty)
-      ? difficulty
-      : null,
-  };
-}
-
-export const __shareTest = {
-  isValidPuzzleKey,
-  parseDailyDeepLink,
-  parseCasualSetupParams,
-  resolveDailyGeneratorVersion,
-};

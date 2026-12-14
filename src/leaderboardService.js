@@ -1,196 +1,58 @@
-const DAILY_LEADERBOARD_VIEW = "daily_leaderboard";
-const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
-const PUZZLE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+import { isRankedRuleset, rankedGridSizes } from "./rankedDaily.js?v=launch-r3";
+import { isValidPuzzleKey } from "./share.js?v=launch-r3";
+
 const DEFAULT_LIMIT = 50;
+const RANKED_DAILY_VIEW = "daily_launch_leaderboard";
+const RANKED_DAILY_COLUMNS = "ruleset,puzzle_date,grid_size,nickname,moves,par,elapsed_ms,rank_position,score";
 
-const PUBLIC_LEADERBOARD_COLUMNS = [
-  "rank_position",
-  "nickname",
-  "moves",
-  "time_ms",
-  "score",
-  "created_at",
-  "mode",
-  "puzzle_key",
-  "grid_size",
-  "difficulty",
-  "generator_version",
-].join(",");
-
-function normalizeFilters(filters = {}) {
-  const puzzleKey = String(filters.puzzleKey ?? "").trim();
-  const gridSize = Number(filters.gridSize);
-  const difficulty = String(filters.difficulty ?? "").trim();
-  const generatorVersion = String(filters.generatorVersion ?? "").trim();
-  const limit = Number.isInteger(filters.limit)
-    ? Math.min(Math.max(filters.limit, 1), 100)
-    : DEFAULT_LIMIT;
-
-  if (!PUZZLE_KEY_PATTERN.test(puzzleKey)) {
-    return { ok: false, error: "Choose a valid Daily date." };
-  }
-  if (!Number.isInteger(gridSize) || gridSize < 4 || gridSize > 7) {
-    return { ok: false, error: "Daily rankings start at 4x4 Medium." };
-  }
-  if (!ALLOWED_DIFFICULTIES.has(difficulty)) {
-    return { ok: false, error: "Choose a valid Daily difficulty." };
-  }
-  if (gridSize === 4 && difficulty === "easy") {
-    return { ok: false, error: "Daily rankings start at 4x4 Medium." };
-  }
-  if (generatorVersion.length === 0) {
-    return { ok: false, error: "Daily rankings are not configured yet." };
-  }
-
-  return {
-    ok: true,
-    filters: {
-      puzzleKey,
-      gridSize,
-      difficulty,
-      generatorVersion,
-      limit,
-    },
-  };
+function readInteger(value) {
+  const number = value == null ? NaN : Number(value);
+  return Number.isSafeInteger(number) ? number : null;
 }
 
-function mapLeaderboardRow(row) {
+function mapRankedRow(row) {
+  const timeMs = readInteger(row.elapsed_ms);
   return {
-    rankPosition: row.rank_position,
+    rankPosition: readInteger(row.rank_position),
     nickname: row.nickname,
-    moves: row.moves,
-    timeMs: row.time_ms,
-    score: row.score,
-    createdAt: row.created_at,
-    mode: row.mode,
-    puzzleKey: row.puzzle_key,
-    gridSize: row.grid_size,
-    difficulty: row.difficulty,
-    generatorVersion: row.generator_version,
+    ruleset: row.ruleset,
+    puzzleKey: row.puzzle_date,
+    gridSize: readInteger(row.grid_size),
+    moves: readInteger(row.moves),
+    par: readInteger(row.par),
+    timeMs,
+    elapsedSeconds: timeMs === null ? null : Math.floor(timeMs / 1000),
+    score: readInteger(row.score),
   };
 }
 
-function compareGlobalRows(first, second) {
-  return (
-    Number(second.score ?? 0) - Number(first.score ?? 0) ||
-    Number(first.moves ?? Number.MAX_SAFE_INTEGER) - Number(second.moves ?? Number.MAX_SAFE_INTEGER) ||
-    Number(first.time_ms ?? Number.MAX_SAFE_INTEGER) - Number(second.time_ms ?? Number.MAX_SAFE_INTEGER) ||
-    String(first.created_at ?? "").localeCompare(String(second.created_at ?? ""))
-  );
-}
-
-export function createLeaderboardService({
-  getClient,
-  viewName = DAILY_LEADERBOARD_VIEW,
-} = {}) {
-  async function loadGlobalLeaderboard(options = {}) {
-    const limit = Number.isInteger(options.limit)
-      ? Math.min(Math.max(options.limit, 1), 100)
-      : DEFAULT_LIMIT;
+export function createLeaderboardService({ getClient } = {}) {
+  async function loadRankedLeaderboard({ ruleset, date, season, gridSize = 4, limit = DEFAULT_LIMIT } = {}) {
+    if (!isRankedRuleset(ruleset)) {
+      return { ok: false, error: "Choose a ranked puzzle style.", rows: [] };
+    }
+    if (season !== undefined || !isValidPuzzleKey(date)) {
+      return { ok: false, error: "Choose a valid Daily leaderboard date.", rows: [] };
+    }
+    if (!rankedGridSizes(ruleset).includes(gridSize)) {
+      return { ok: false, error: "Choose a valid ranked grid size.", rows: [] };
+    }
     const client = getClient?.();
-    if (!client?.from) {
-      return {
-        ok: false,
-        error: "Global Leaderboard is not ready yet.",
-        rows: [],
-      };
-    }
-
-    // MVP intentionally shows one global table. TODO: Reintroduce grid/difficulty
-    // filters after the leaderboard has enough entries to make filtering useful.
-    const { data, error } = await client
-      .from(viewName)
-      .select(PUBLIC_LEADERBOARD_COLUMNS)
-      .eq("mode", "daily")
-      .order("score", { ascending: false })
-      .order("moves", { ascending: true })
-      .order("time_ms", { ascending: true })
-      .order("created_at", { ascending: true })
-      .limit(limit);
-
-    if (error) {
-      return {
-        ok: false,
-        error: "Global Leaderboard could not load. Please try again.",
-        rows: [],
-      };
-    }
-
-    const rows = Array.isArray(data)
-      ? [...data]
-        .sort(compareGlobalRows)
-        .map((row, index) => ({
-          ...mapLeaderboardRow(row),
-          rankPosition: index + 1,
-        }))
-      : [];
-
-    return {
-      ok: true,
-      error: null,
-      rows,
-    };
-  }
-
-  async function loadDailyLeaderboard(filters) {
-    const normalized = normalizeFilters(filters);
-    if (!normalized.ok) {
-      return {
-        ok: false,
-        error: normalized.error,
-        rows: [],
-      };
-    }
-
-    const client = getClient?.();
-    if (!client?.from) {
-      return {
-        ok: false,
-        error: "Global Leaderboard is not ready yet.",
-        rows: [],
-      };
-    }
-
-    const { puzzleKey, gridSize, difficulty, generatorVersion, limit } =
-      normalized.filters;
+    if (!client?.from) return { ok: false, error: "Global Leaderboard is not ready yet.", rows: [] };
 
     const { data, error } = await client
-      .from(viewName)
-      .select(PUBLIC_LEADERBOARD_COLUMNS)
-      .eq("mode", "daily")
-      .eq("puzzle_key", puzzleKey)
+      .from(RANKED_DAILY_VIEW)
+      .select(RANKED_DAILY_COLUMNS)
+      .eq("ruleset", ruleset)
+      .eq("puzzle_date", date)
       .eq("grid_size", gridSize)
-      .eq("difficulty", difficulty)
-      .eq("generator_version", generatorVersion)
-      .order("score", { ascending: false })
-      .order("moves", { ascending: true })
-      .order("time_ms", { ascending: true })
-      .order("created_at", { ascending: true })
-      .limit(limit);
+      .order("rank_position", { ascending: true })
+      .limit(Number.isInteger(limit) ? Math.min(Math.max(limit, 1), 100) : DEFAULT_LIMIT);
 
-    if (error) {
-      return {
-        ok: false,
-        error: "Global Leaderboard could not load. Please try again.",
-        rows: [],
-      };
-    }
-
-    return {
-      ok: true,
-      error: null,
-      rows: Array.isArray(data) ? data.map(mapLeaderboardRow) : [],
-    };
+    return error
+      ? { ok: false, error: "Global Leaderboard could not load. Please try again.", rows: [] }
+      : { ok: true, error: null, rows: Array.isArray(data) ? data.map(mapRankedRow) : [] };
   }
 
-  return {
-    loadGlobalLeaderboard,
-    loadDailyLeaderboard,
-  };
+  return { loadRankedLeaderboard };
 }
-
-export const __leaderboardServiceTest = {
-  normalizeFilters,
-  compareGlobalRows,
-  PUBLIC_LEADERBOARD_COLUMNS,
-};

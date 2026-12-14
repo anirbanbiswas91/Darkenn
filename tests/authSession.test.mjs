@@ -7,7 +7,12 @@ import {
   createAuthSession,
   hasAllowedAuthProvider,
 } from "../src/authSession.js";
-import { getApprovedAuthRedirectUrl } from "../src/authConfig.js";
+import {
+  authConfigForOrigin,
+  getApprovedAuthRedirectUrl,
+  isGoogleIdentityConfigured,
+  isSupabaseAuthConfigured,
+} from "../src/authConfig.js?v=release-origin-r1";
 
 const TEST_CONFIG = {
   url: "https://project.supabase.co",
@@ -92,6 +97,48 @@ function createFakeClient({ session = null } = {}) {
   };
 }
 
+test("the two production domains share the existing Supabase project and callback paths", () => {
+  for (const origin of ["https://darkenn.com", "https://www.darkenn.com"]) {
+    const config = authConfigForOrigin(origin);
+    assert.equal(config.url, "https://vyfelfwnclzswmgntzwi.supabase.co");
+    assert.equal(config.storageKey, "darkenn:auth:v1");
+    assert.equal(isSupabaseAuthConfigured(config), true);
+    assert.equal(isGoogleIdentityConfigured(config), true);
+    assert.equal(getApprovedAuthRedirectUrl({ origin }, config), origin + "/");
+    assert.equal(getApprovedAuthRedirectUrl({ origin }, config, { path: "/auth-callback.html" }),
+      origin + "/auth-callback.html");
+  }
+});
+
+test("preview and local origins never initialize live authentication or ranked clients", async () => {
+  for (const origin of [
+    "http://127.0.0.1:8000",
+    "http://localhost:8016",
+    "https://darkenn.pages.dev",
+    "https://faa9c77a.darkenn-qa-87876585.pages.dev",
+    "https://darkenn.anirban-biswas.workers.dev",
+    "https://abc12345-darkenn.anirban-biswas.workers.dev",
+    "https://darkenn.com.example.com",
+    "http://darkenn.com",
+  ]) {
+    const config = authConfigForOrigin(origin);
+    assert.equal(isSupabaseAuthConfigured(config), false, origin);
+    assert.equal(isGoogleIdentityConfigured(config), false, origin);
+    assert.equal(getApprovedAuthRedirectUrl({ origin }, authConfigForOrigin("https://darkenn.com")), null);
+    let loads = 0;
+    const session = createAuthSession({
+      config,
+      locationLike: { origin, href: origin + "/?preview=off" },
+      historyLike: { replaceState() {} },
+      intentStorage: createMemoryStorage(),
+      clientModuleLoader: async () => { loads++; },
+    });
+    assert.equal((await session.initialize()).snapshot.status, "unavailable");
+    assert.equal(session.getClient(), null);
+    assert.equal(loads, 0);
+  }
+});
+
 test("missing publishable configuration fails closed without loading the client", async () => {
   let loaded = false;
   const auth = createAuthSession({
@@ -118,10 +165,11 @@ test("missing publishable configuration fails closed without loading the client"
 
 test("signed-in callback restores intent but never starts an attempt", async () => {
   const storage = createMemoryStorage();
-  storage.setItem("darkenn:auth-intent:v1", JSON.stringify({
+  storage.setItem("darkenn:auth-intent:v2", JSON.stringify({
     mode: "daily",
     gridSize: 5,
-    difficulty: "hard",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
     board: [1, 1, 1],
     leaderboardEligible: true,
@@ -155,7 +203,8 @@ test("signed-in callback restores intent but never starts an attempt", async () 
   assert.deepEqual(result.intent, {
     mode: "daily",
     gridSize: 5,
-    difficulty: "hard",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   });
   assert.equal("attemptId" in result.intent, false);
@@ -182,7 +231,8 @@ test("Twitch sign-in uses PKCE client configuration and an approved redirect", a
   const result = await auth.signInWithProvider(AUTH_PROVIDERS.twitch, {
     mode: "daily",
     gridSize: 5,
-    difficulty: "medium",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   }, {
     callbackPath: "/auth-callback.html",
@@ -225,7 +275,8 @@ test("Google ID-token sign-in uses nonce and returns the preserved intent", asyn
     intent: {
       mode: "daily",
       gridSize: 6,
-      difficulty: "hard",
+      ruleset: "full-light",
+      date: null,
       returnPath: "/",
     },
   });
@@ -239,7 +290,8 @@ test("Google ID-token sign-in uses nonce and returns the preserved intent", asyn
   assert.deepEqual(result.intent, {
     mode: "daily",
     gridSize: 6,
-    difficulty: "hard",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   });
 });
@@ -268,7 +320,8 @@ test("unapproved origins cannot start OAuth", async () => {
   const result = await auth.signInWithProvider(AUTH_PROVIDERS.twitch, {
     mode: "daily",
     gridSize: 5,
-    difficulty: "hard",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   });
 
@@ -293,10 +346,11 @@ test("Cloudflare QA deployment URLs can start OAuth", () => {
 
 test("Casual account sign-in clears an abandoned Daily intent", async () => {
   const storage = createMemoryStorage();
-  storage.setItem("darkenn:auth-intent:v1", JSON.stringify({
+  storage.setItem("darkenn:auth-intent:v2", JSON.stringify({
     mode: "daily",
     gridSize: 7,
-    difficulty: "expert",
+    ruleset: "full-light",
+    date: null,
     returnPath: "/",
   }));
   const fake = createFakeClient();
@@ -315,7 +369,7 @@ test("Casual account sign-in clears an abandoned Daily intent", async () => {
   const result = await auth.signInWithProvider(AUTH_PROVIDERS.twitch, null);
 
   assert.equal(result.ok, true);
-  assert.equal(storage.getItem("darkenn:auth-intent:v1"), null);
+  assert.equal(storage.getItem("darkenn:auth-intent:v2"), null);
   assert.deepEqual(fake.calls.oauth[0].options, {
     redirectTo: "https://darkenn.com/",
     skipBrowserRedirect: false,

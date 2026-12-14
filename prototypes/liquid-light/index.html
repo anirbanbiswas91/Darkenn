@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liquid Light · Darkenn</title>
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="stylesheet" href="../../styles.css?v=dot-folds-r3">
+  <link rel="stylesheet" href="./prototype.css?v=final-r8">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+</head>
+<body>
+  <div class="decor decor-bamboo" aria-hidden="true"></div>
+  <div class="decor decor-mist-left" aria-hidden="true"></div>
+  <div class="decor decor-mist-right" aria-hidden="true"></div>
+  <div class="decor decor-stones-bottom-left" aria-hidden="true"></div>
+  <main>
+    <header>
+      <div class="brand">Darkenn</div>
+      <a id="otherStudy" href="?study=folded">Folded Light</a>
+      <h1>Liquid Light</h1>
+      <p id="intro">Tap any board to play all three in sync.</p>
+    </header>
+    <section class="setup" aria-label="Board setup">
+      <div class="segments" id="scenarios" role="group" aria-label="Scenario"></div>
+      <div class="selectors">
+        <select id="layout" aria-label="Game and fold layout">
+          <option value="full">Full Light</option>
+          <option value="none">Half Light · Flat</option>
+          <option value="vertical">Half Light · Left fold</option>
+          <option value="horizontal">Half Light · Top fold</option>
+          <option value="both">Half Light · Double fold</option>
+        </select>
+        <select id="size" aria-label="Board size"></select>
+        <button id="zoom" hidden aria-pressed="false" aria-label="Enlarge stacks" title="Enlarge stacks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>Zoom
+        </button>
+      </div>
+    </section>
+    <div class="segments" id="switcher" role="group" aria-label="Animation variant"></div>
+    <section id="boards" aria-label="Playable comparison"></section>
+    <div class="panel">
+      <section aria-label="Playback controls">
+        <div class="transport">
+          <button id="replay" class="primary"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Replay</button>
+          <button id="previous" aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7z"/></svg></button>
+          <button id="play" aria-label="Play" title="Play"><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 4v16l13-8z"/></svg></button>
+          <button id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+          <div class="scrub">
+            <button id="before">Before</button>
+            <input type="range" id="timeline" aria-label="Animation time in milliseconds" min="0" max="500" step="1" value="0">
+            <button id="after">After</button>
+            <output id="elapsed" for="timeline">0 ms</output>
+          </div>
+          <button id="reset">Reset</button>
+        </div>
+        <div class="tuning">
+          <div class="setting"><span>Duration</span><div class="segments" id="durations" role="group" aria-label="Duration in milliseconds"></div><small>ms</small></div>
+          <div class="setting"><span>Speed</span><div class="segments" id="speeds" role="group" aria-label="Playback speed"></div></div>
+        </div>
+        <p id="motion" hidden>Reduced motion is on. Use the timeline to inspect individual frames.</p>
+      </section>
+      <details id="frames">
+        <summary>Frame study <span id="fixture"></span></summary>
+        <p id="frameNote">Seven stills of the last tap, sampled at the same instant in each variation.</p>
+        <div id="sheet"></div>
+      </details>
+      <details id="metrics">
+        <summary>Stress test <span id="report"></span></summary>
+        <div class="run">
+          <select id="pattern" aria-label="Tap sequence">
+            <option value="random">Seeded random</option>
+            <option value="repeat">Same position</option>
+            <option value="adjacent">Adjacent</option>
+            <option value="circle">Circular</option>
+            <option value="distant">Opposite corners</option>
+          </select>
+          <select id="interval" aria-label="Tap interval"></select>
+          <button class="primary" id="stress">Run 100 taps</button>
+          <output id="count" aria-live="polite"></output>
+        </div>
+        <div id="results"></div>
+        <p>Frame work measures JavaScript drawing time. Missed frames are estimated against a 60 Hz display. The test runs at 1×.</p>
+      </details>
+    </div>
+    <footer>Animation study <i></i> Local preview</footer>
+  </main>
+  <script type="module" src="./prototype.js?v=edges-r1"></script>
+</body>
+</html>

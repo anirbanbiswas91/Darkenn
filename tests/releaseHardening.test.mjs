@@ -39,11 +39,11 @@ const clientFiles = [
   resolve(root, "auth-callback.html"),
 ];
 
-const playersMigration = read("supabase/migrations/202606110001_create_players_profile.sql");
-const competitionMigration = read("supabase/migrations/202606110002_create_daily_competition_schema.sql");
-const auditMigration = read("supabase/migrations/202606120001_add_daily_score_validation_helpers.sql");
-const schemaHardeningMigration = read("supabase/migrations/202606120002_harden_daily_release_schema.sql");
-const dailyV2Migration = read("supabase/migrations/202606130001_add_daily_v2_calibrated_generator.sql");
+const playersMigration = read("supabase/migrations/20260611144926_create_players_profile.sql");
+const competitionMigration = read("supabase/migrations/20260611173303_create_daily_competition_schema.sql");
+const auditMigration = read("supabase/migrations/20260612042109_add_daily_score_validation_helpers.sql");
+const schemaHardeningMigration = read("supabase/migrations/20261213153243_harden_daily_release_schema.sql");
+const dailyV2Migration = read("supabase/migrations/20260612223108_add_daily_v2_calibrated_generator.sql");
 const startAttemptFunction = read("supabase/functions/start-daily-attempt/index.ts");
 const submitScoreFunction = read("supabase/functions/submit-daily-score/index.ts");
 

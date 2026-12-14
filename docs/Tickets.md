@@ -1,6 +1,6 @@
 # Tickets
 
-> Work status for the combined Daily Challenge and Global Leaderboard release.
+> Work status for Half Light and the combined Daily Challenge and Global Leaderboard release.
 
 _Last reviewed: 2026-06-10 on `sprint/daily-04-google-auth`._
 
@@ -20,6 +20,34 @@ TODO | IN PROGRESS | IN REVIEW | DONE | BLOCKED
 ```
 
 ---
+
+## Liquid Light integration — IN REVIEW
+
+The selected [Luminous Wave](Manual_Verification_Guide.md#luminous-wave-reference) is wired into
+Casual, ranked Daily and Practice for both styles. First Light keeps its own animation. Use the
+[game checks](Manual_Verification_Guide.md#luminous-wave-in-the-game) to review rapid taps, folds,
+the win sequence, ranked reconciliation in staging and performance on physical phones.
+
+# Half Light
+
+### F1 - Homepage chapter - IN REVIEW
+
+**Branch:** `feature/fold-the-night-prototype`
+
+- The first-party homepage mode and the 120-puzzle chapter are available for local review. Open
+  `/?mode=fold` on the static server.
+- The focused Fold tests cover all 120 targets, double folds, ordered unlocks, replay, hints, and
+  saved progress.
+- Complete the [Half Light and cross-mode browser checks](Manual_Verification_Guide.md#half-light)
+  on the approved preview before owner review and a production merge.
+
+# Ranked Daily size brackets
+
+### Half Light ranked grid choice - IN REVIEW
+
+- Nine private Daily brackets per UTC date and one ranked attempt per account, style, and grid.
+- Verify the private schedule, authentication, resume, and ranking in approved staging
+  before the production cutover. See the [ranked Daily checklist](Manual_Verification_Guide.md#ranked-daily-challenge).
 
 # Completed Daily client baseline
 

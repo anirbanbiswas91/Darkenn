@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const migration = readFileSync(
-  resolve(__dirname, "../supabase/migrations/202606110002_create_daily_competition_schema.sql"),
+  resolve(__dirname, "../supabase/migrations/20260611173303_create_daily_competition_schema.sql"),
   "utf8",
 );
 

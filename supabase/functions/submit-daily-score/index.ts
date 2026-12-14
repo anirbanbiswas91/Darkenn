@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.1";
+import { isLegacyDailyDate } from "../_shared/rankedDailyRelease.ts";
 
 const ALLOWED_PROVIDERS = new Set(["google", "twitch"]);
 const ALLOWED_DIFFICULTIES = new Set(["easy", "medium", "hard", "expert"]);
@@ -1052,6 +1053,9 @@ Deno.serve(async (request) => {
   }
 
   const payload = validation.payload;
+  if (!isLegacyDailyDate(payload.puzzleKey)) {
+    return jsonResponse({ ok: false, error: "This Daily uses the new ranked format.", code: "legacy_daily_closed" }, 409);
+  }
   const submissionSignature = buildSubmissionSignature(payload);
   const { data: attempt, error: attemptError } = await supabase
     .from("daily_attempts")

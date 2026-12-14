@@ -10,7 +10,7 @@ export const DIFFICULTY_CONFIG = {
   expert: 0.80,
 };
 
-export const GAME_MODES = ['casual', 'daily'];
+export const GAME_MODES = ["casual", "daily", "fold"];
 
 export const GENERATOR_VERSION = 'daily-v2';
 

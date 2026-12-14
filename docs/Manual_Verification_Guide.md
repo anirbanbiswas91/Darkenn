@@ -5,7 +5,6 @@ Darkenn has no npm build command. Browser verification is required.
 ## Setup
 
 ```bash
-cd darkenn-daily-sprint-4
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -31,6 +30,270 @@ Useful local reset:
 localStorage.removeItem("darkenn:onboarding:v1");
 location.reload();
 ```
+
+---
+
+## Luminous Wave in the game
+
+Use the [homepage](http://127.0.0.1:8000/) for these checks. Loopback unlocks Casual stages.
+The [reference preview](#luminous-wave-reference) lets you inspect the same motion frame by frame.
+
+1. In Full Light Casual, tap the center of 3×3 stage 10, then tap it again. Check that the
+   neighboring lights fill from the shared edges and the second tap restores the original board.
+   Look for four lines flowing outward over the bulbs, then inward on the second tap. Each
+   shared edge should glow briefly. Repeat with keyboard input and check that focus remains
+   visible and the tiles stay still. The game should have no playback controls.
+2. On a larger stage, tap one position twice quickly, alternate adjacent positions and tap
+   opposite corners. Every accepted tap should count immediately. Overlapping bulbs should
+   reverse smoothly, distant waves should continue and the board should settle 450 ms after
+   the last tap. Request Hint during a wave and check that the highlight remains on top.
+3. In Half Light, try flat, each of the four sides and double folds. Tap a stack and immediately fold or
+   unfold. The moving flap should show the latest lights. Check for one directional line and glow
+   per affected edge, independent bulb changes and no trails on the inactive sheet. Test the fixed
+   center on 7×7 and a four-layer interior stack on 8×8, including swipes at 320 and 390 px.
+   Check the stronger bulb highlights and shadows in both styles. Look for a smooth handoff
+   as the wave settles and unchanged lighting in First Light.
+4. During motion, reset, switch stages or modes, resize the window and hide then restore the
+   tab. Check for stale light or a stray win modal. Open First Light from the menu and verify
+   its familiar Before and After demonstration. Enable reduced motion mid-tap and confirm that
+   lights settle immediately and subsequent taps skip the wave.
+5. Solve Full Light 3×3 stage 1 with a top-left tap. The timer freezes on the tap and the
+   ink bloom begins 180 ms later. Reduced motion skips this delay. A Half Light clear that
+   requires a final unfold should finish after the flap settles without another tap delay.
+6. Play Daily Practice in both styles. Check that a covered lobby never shows lights or trails.
+   In [ranked staging](#ranked-daily-challenge), delay server replies. An accepted tap should
+   animate immediately and a matching receipt should leave the wave uninterrupted. A corrected
+   board or resumed attempt should appear without a second tap effect. The bloom starts at
+   the later of two events, confirmation and 180 ms after the winning tap.
+
+## Luminous Wave reference
+
+1. Open the [single-board preview](http://127.0.0.1:8000/prototypes/liquid-light/?study=final)
+   with reduced motion off. Confirm 450 ms, 1× and a zoomed double fold on 8×8 Stage 3.
+   The opening frame pauses where Directional Flow and Shared Edge Glow overlap.
+2. Press Replay, then repeat at 0.25×. On the top-right tap, light travels left toward the
+   neighbor gaining two lit bulbs and up from the neighbor losing four. Tap the same stack again
+   to reverse both directions. Each shared edge should glow briefly, with no lines inside a stack.
+3. Pause and toggle Zoom to see the full sheet at the same time. Check single folds and odd
+   centers, then switch to flat Half Light and Full Light. With reduced motion on, taps settle immediately.
+4. In the [7×7 double fold](http://127.0.0.1:8000/prototypes/liquid-light/?study=final&layout=both&size=7&scenario=mixed),
+   replay row 3, column 3. Each neighbor keeps two lit bulbs. All four lines should shimmer in
+   place while the tapped bulbs change radially and neighboring bulbs fill or drain in curved waves.
+   Check the original dark bulbs at both zoom levels.
+5. Compare the same outward tap in [Full Light](http://127.0.0.1:8000/prototypes/liquid-light/?study=final&layout=full&size=7&scenario=outward) and
+   [flat Half Light](http://127.0.0.1:8000/prototypes/liquid-light/?study=final&layout=none&size=7&scenario=outward).
+   At the default 450 ms duration, the center responds immediately. The four lines start fading
+   in after 31.5 ms. At 0.25×, check that both boards use the same moving highlight over the
+   bulbs and the same glow centered on each border as the folded example in step 2.
+6. Replay a center, edge and corner tap in both flat styles.
+   Check for four, three and two soft golden bands respectively, each centered on the border
+   crossed by a line. On 8×8, check the two edges that cross the center hinges. The bands
+   should fade on rapid taps and disappear at the final frame.
+
+## Folded Light comparison
+
+1. Open [Folded Light](http://127.0.0.1:8000/prototypes/liquid-light/?study=folded).
+   Confirm Corner, Double fold, 8×8 and Stage 3. Click Zoom. The top-right tap changes the left
+   neighbor from one lit bulb to three, and the lower neighbor from four to zero.
+2. Compare the reference with Outward Pulse and Shared Edge Glow. Switch either title to
+   Directional Flow. Check that it flows left and upward on the Corner example. Mixed should
+   shimmer on balanced neighbors. Only the reference should draw branches inside a stack.
+3. Choose 0.25×, replay and pause. Switch styles and toggle Zoom. The timer, speed, position and
+   bulb shapes should stay constant. Repeat during playback and after several rapid taps. Check
+   Previous frame, Next frame, Before, After, Reset and all six durations at all four speeds.
+4. Inspect [the four-way stills](http://127.0.0.1:8000/prototypes/liquid-light/?study=folded#frames)
+   at seven times. Try each size and orientation, including center lines on odd sizes. At 320 and
+   390 CSS pixels, check the four mobile choices and the two-column frame study. With reduced
+   motion on, taps should go straight to their result and stills should remain available.
+5. Run Stress test on both desktop pairs and each phone style. Expect 100 taps and the same
+   final board for identical inputs. Only combined work is comparable across desktop runs,
+   since the original column also computes the common illumination. Run `node --test` for the
+   complete suite, including the 256-position neighbor check.
+
+## Liquid Light comparison
+
+1. Open [the local preview](http://127.0.0.1:8000/prototypes/liquid-light/). The initial view pauses
+   220 ms into Outward. Replay at 1×, then 0.25×. Reset restores the scenario. Tap any board and
+   check that every visible variant responds together. Try keyboard activation and quick reversals.
+2. Select Outward, Inward, Mixed, Birth, Absorb and Last light. On a 3×3 Full Light board these
+   correspond to stages 10, 3, 11, 28, 58 and 1. Inspect Before, After and the single-frame controls.
+   [Frame study](http://127.0.0.1:8000/prototypes/liquid-light/?scenario=inward#frames) shows all
+   three variants at seven times scaled to the selected duration. Compare the endpoints with the
+   static CSS board. Last light isolates the drain. The production win overlay is outside this study.
+3. On Half Light, change between flat, left, top and both folds. Try 5×5 and 7×7 center positions
+   and an 8×8 interior stack. Check the shaded area stays inactive, one stream crosses each seam and
+   all layers settle independently. Change layouts or reset during motion to check for stale light.
+4. At 320 and 390 CSS pixels, switch variants while paused. The selected tap and time should persist.
+   Check both orientations, keyboard focus and that horizontal scrolling is unnecessary. With reduced
+   motion enabled, taps settle immediately. Manual scrubbing and the stills remain available.
+5. Run Stress test with the same pattern and interval across variants. Check the counter reaches
+   100 even at 350 ms duration with a 500 ms interval. Switch tabs and verify no test keeps running
+   in the background. Record the device, viewport, visible variants, p95 work and estimated missed
+   frames. Compare device results separately from browser simulations.
+6. Run `node --test`. Before deployment, verify the asset manifest includes
+   `src/liquidField.js`, `src/liquidEdges.js`, `src/liquidBrush.js` and `src/liquidLight.js`
+   and omits `prototypes/liquid-light/`.
+
+## Ranked Daily Challenge
+
+Use a separate test configuration and the nine launch brackets on a disposable backend for ranked QA.
+On loopback, `preview=off` exercises normal campaign locks and disables sample rows. It does not
+enable live Supabase. Production credentials are selected only on the two HTTPS production origins.
+
+1. Switch from Casual to Daily in both styles. Check the board stays covered, the selector shows
+   Full Light 4×4–7×7 and Half Light 4×4–8×8, and every size can be selected without Casual progress.
+   The selected UTC date, style and size match Hall of Calm, sharing and the Global Leaderboard.
+2. Try Start signed out, then sign in with Google and Twitch. Confirm the chosen date and size survive
+   sign-in, the leaderboard name is required, and neither status nor sign-in reveals the board or par.
+   In Half Light, fold Right and Bottom, then tap a stack. Reload and resume in the same tab.
+   Verify the top-left stacks, active controls, running clock and tap count. With session storage
+   blocked, the display can use the default sides. Unfold and check the same underlying lights.
+3. In each style, start the same grid in two tabs and verify both return the same attempt. Start
+   two different grids with the same account and verify each has its own attempt. Reload, select
+   either grid in the lobby, and check that Resume opens that grid. Forfeit one grid, check that its
+   daily attempt stays used, and confirm the other grid can still resume. Verify that an unused grid
+   still offers Practice while another grid has an active attempt.
+4. Play through a lost response. Identical action batches keep the same sequence and result. Try a
+   conflicting replay and check the client resumes the recorded board. Hints are disabled, Half Light
+   ends only when unfolded and dark, and Practice does not write scores or consume an entitlement.
+   Check that ranked fold actions identify the axis without the side and mirrored taps address
+   the same underlying stacks. In both ranked play and Practice, try each side, clear a
+   double-folded board and unfold one side. Check that
+   neither action triggers a toast or ends the game. Unfold the second side to finish.
+5. Check today's alternate Practice and yesterday's exact replay, stale links, an unavailable bracket,
+   device-clock skew, and UTC rollover. Confirm the result displays exact par, the server score and
+   millisecond-backed time, plus the rank. On the same board, fewer taps win before elapsed time.
+6. On mobile, check both style switches, the selected grid, no horizontal overflow, fold and unfold
+   swipes, keyboard navigation, and reduced motion.
+7. Without Supabase, select Full Light 6×6 in the undated Daily lobby and open Practice. Confirm
+   the board has 36 cells and the ranked start stays unavailable.
+
+### Staging the launch
+
+Use the [clean launch plan](../tasks/production-launch-readiness.md) for V3. Keep test runs on
+a disposable database. The live project retains its Auth settings and identities. Its game-data
+reset is a separate production operation requiring approval at cutover.
+
+Run `node --test tests/releaseAssets.test.mjs` and compare the actual Cloudflare upload with the
+file entries in `.assetsignore`. Check all three pages, ES modules, audio and images on the preview.
+Verify that the preview does not serve prototypes, scripts, SQL, documentation or private files.
+Confirm browser requests use only the test project before attempting sign-in or ranked play.
+With the default configuration on a Worker version URL, open Casual, Daily Practice, the full
+leaderboard and the callback page. Verify no requests to the production Supabase host appear in
+the Network panel, including after a refresh with `?preview=off`. Repeat on localhost, where
+the default sample leaderboard should still work. Check real OAuth separately on approved origins.
+
+1. Run `node scripts/verifyLaunchPostgres.mjs PATH_TO_PGLITE_DIST --show-baseline` with PGlite 0.3.15
+   outside the repository. The [June baseline](../supabase/tests/prelaunch_schema.json) applies only
+   before V3 installation on a disposable database. Production already has [all 13 migrations and
+   daily-ranked v1](../tasks/phase-4-backend.md). Check the ledger against the [history test](../tests/launchMigrationHistory.test.mjs).
+   Before schedule import, expect `challenge_unavailable` with no board for each of the nine status
+   calls and an empty V3 leaderboard. Verify the legacy leaderboard remains readable. In staging,
+   check both real providers and confirm the leaderboard exposes only solved results and public
+   fields to signed-out and signed-in players, with no direct access to private tables.
+2. Certify the schedule across 365 UTC dates. Keep the seed and bundle in a private directory
+   outside the repository and deployed assets.
+
+   ```text
+   node scripts/validateLaunchStrategy.mjs --samples 10000
+   node scripts/authorLaunchDaily.mjs --start YYYY-MM-DD --days 365 --shadow
+   node scripts/authorLaunchDaily.mjs --start YYYY-MM-DD --days 365 --seed ABSOLUTE_SEED_FILE --out ABSOLUTE_BUNDLE_FILE
+   node scripts/authorLaunchDaily.mjs --start YYYY-MM-DD --days 365 --verify ABSOLUTE_BUNDLE_FILE
+   ```
+
+   Load the verified JSON with the owner-only `private.import_daily_launch_schedule(jsonb)` function.
+   Check `private.daily_launch_coverage(launch_date, 365)` returns no missing bracket. Retrying the same
+   import retains its commitments. To extend, use the same seed and original start date, pass the
+   previous bundle with `--history`, and set `--days` to the new total horizon.
+3. On a disposable database, verify the reset requires all nine cutover brackets and starts ranked
+   closed. Compare Auth users and identities before and after. Confirm the old competition and
+   nicknames are cleared. Test profile setup with an existing login, then enable ranked in staging,
+   record a result and confirm a repeated reset preserves the result, profile and release state.
+4. Review the 4×4 Full Light rotation, performance against the measured previous release baseline,
+   and the Half Light validation results before selecting the production cutover. Confirm the new standings are empty
+   before opening the release. The owner switch can pause ranked play. Alert if
+   `private.daily_launch_coverage(today_utc, 14)` returns missing brackets.
+
+## Half Light
+
+From the repository root on the feature branch, run `python -m http.server 8000 --bind 127.0.0.1`.
+Open [Half Light on the local homepage](http://127.0.0.1:8000/?mode=fold) in a clean browser
+profile. Count rows and columns from the top left of the visible stacks after folding.
+
+1. **Entry.** Complete or skip First Light and confirm Half Light opens in the homepage board. Check
+   direct entry, **Casual · Half Light** through the two selectors, and the redirect from
+   `/prototypes/fold-the-night/`.
+2. **First Fold.** Check four charcoal circles with 4×4 dot grids. Gold dots mark the left, right,
+   top and bottom halves in that order. Only Left and Right should be enabled. Hover or focus Left
+   to check the board edge cue. Its charcoal tooltip and accessible name should read **Fold left side**.
+   Press Escape to dismiss the tooltip. Hover Top to see **Locked on this stage**. No native
+   tooltip should appear. Touch taps should leave no tooltip behind.
+   Activate it. The gold dots fold onto the right half, a gold ring appears and the action changes
+   to **Unfold left side**. The frame stays square and eight stacks occupy the right half. Right
+   should be disabled. Tap row 2, column 1, then press the active Left button to unfold and win
+   in one move. Replay with Right and tap row 2, column 2 on the left half for the same result.
+   Verify the recorded move count and Next Stage action.
+3. **Chapter.** With `preview=off`, confirm only stage 1 is available at first and stage 2 opens on clear.
+   Replay stage 1 and check Reset returns the flat starting board. Verify stage 12 unlocks both stage
+   13 and 5×5. Each size has five pages of 12, Next Stage follows the active page, and 8×8 stage 60
+   offers Back to Game. Stage share links respect campaign unlocks.
+4. **Progress and stats.** Confirm Half Light shows the same stats as Full Light. Best Moves should
+   show a dash before a puzzle's first clear and the player's fewest moves afterward. The preset
+   target should be absent throughout play and on the win screen. Fold before tapping and check
+   the timer stays at zero. Tap to start the timer, switch to
+   Full Light, wait, then return. The folded position and move count should be preserved and the
+   timer should resume without including the time spent in Full Light. Check that Reset clears the
+   run timer and Hint freezes it. With preview off, clear a puzzle without hints and confirm its
+   Best Time persists after reload. Reload into Half Light and check the active stage, completed
+   entries, and best moves are restored. Check storage-blocked play for session-only progression.
+5. **Hints.** Reset First Fold and press **Hint** before each action. Confirm the cue marks
+   **Fold left**, then the stack at row 2, column 1, then **Unfold left**.
+   Replay with Right and verify the hint and announcement point to row 2, column 2 and
+   then **Unfold right**. Compare lights and moves before and after each hint.
+   Confirm the bright violet border stays above adjacent tiles and
+   matches Casual. It pulses three times, then stays visible, with a static outline under reduced
+   motion. A screen reader announces the hint while the visible area stays clear. Confirm a dark
+   folded board waits for the last unfold without a toast. Make arbitrary taps on a later puzzle and
+   follow hints.
+6. **Input and layout.** Switch between Full Light and Half Light at 1280×720 and 1440×900.
+   The ornament, title, subtitle, mode switches and top of the board should stay aligned.
+   Check that the fold row clears the footer. On desktop and at 320px and 390px, confirm
+   the four 46px circles have equal gaps of at least 8px and span the centered 75% of the
+   board width (208px minimum).
+   Their hint outlines should stay clear and pagination buttons keep 44px targets. Swipe right to fold
+   Left, left to fold Right, down to fold Top and up to fold Bottom.
+   Reverse each swipe to open that side. Check that swipes add zero moves, a diagonal with no
+   dominant axis does nothing, and the page scrolls outside the board.
+   Pinch to zoom on the board and confirm no fold or tap registers. Repeat
+   the first puzzle with Tab and Enter or Space, then with reduced motion. Check that dots and
+   rings update immediately without motion on fold and unfold. Check focus, both light
+   states in a stack's accessible name, the hint announcement, and the win modal return focus.
+   On 4×4 stage 6, verify only Top and Bottom work. On stage 9, unfold before changing axes.
+   On stage 13, test all four side combinations in both orders, then unfold either side first.
+   The active quarter should lie opposite both chosen edges, with hints and light flowing on
+   the visible stacks. At 5×5 and 7×7, check the
+   single center tile, two-layer center positions, and four-layer outer stacks. At 8×8 confirm
+   the bulbs stay readable, each visible tile is at least 24px wide, and the page fits the screen.
+7. **Daily isolation.** In **Daily Challenge · Half Light** Practice, fold Right and Bottom.
+   Confirm both circles have gold rings, then swipe to unfold one side. Only its ring should
+   disappear. Check that folding adds no taps. Return to
+   **Casual · Half Light**. Play, reset, and solve a campaign puzzle. Confirm these actions
+   update only campaign progress and issue no ranked action or score request.
+8. **Unlocked preview.** Open [all puzzles on the local homepage](http://127.0.0.1:8000/?mode=fold&preview=all).
+   Select the 8×8 second page and enter stage 24 without completing earlier puzzles. Solve a
+   preview puzzle, then open `/?mode=fold&preview=off` to check your saved progress is intact.
+9. **Recessed hinges and animation.** Check the narrow matte seam on puzzle 1 and both seams on
+   puzzle 13. On 5×5 and 7×7, check that the recessed finish spans each fixed center row or column
+   and the bulbs remain easy to read where the hinges cross. Fold and unfold each side with buttons
+   and swipes. Confirm the hinges stay in place in every layout and the flap pivots through their
+   center. Toggle a side rapidly, then switch axes before the motion finishes. Check that all settled
+   tiles are visible and folding adds zero moves. With reduced motion enabled, confirm the hinges
+   stay visible and each layout appears immediately.
+
+Check chapter targets, fold layouts, hints, unlocks and progress storage with
+`node --test tests/foldTheNight.test.mjs tests/foldExpansion.test.mjs tests/foldView.test.mjs tests/foldAnimation.test.mjs`.
+`node scripts/authorFoldExpansion.mjs` checks the published expansion against its authoring rules.
+Run `node --test` and `git diff --check` before owner review.
 
 ---
 
@@ -79,35 +342,59 @@ git diff --check
 
 1. Remove `darkenn:onboarding:v1` and reload.
 2. Confirm no live board, Daily overlay, or mode selector appears behind the tutorial.
-3. Complete center, top-right, bottom-left.
-4. Confirm Start Darkenn reveals a fresh Casual puzzle.
-5. Confirm the tutorial does not produce a Daily completion.
+3. Complete center, top-right, bottom-left. At each step, confirm the bright violet outline sits
+   above neighboring tiles, pulses three times, and stays visible. The neighbors should keep their
+   quieter sage cue. Repeat with reduced motion and confirm the violet outline is static.
+4. Check the First Light path starts at 0 of 3. The Before board should ring the same tile as the
+   main board. At 0, 1 and 2 completed steps, check Center (3 → 6 lights), Top right (6 → 3)
+   and Bottom left (3 → 0). At 3 of 3 the last comparison should stay visible. Confirm Before
+   and After under the main grid follow the animation. In reduced motion only the static pair
+   should remain. A wrong tap should leave both boards and the path unchanged. Check keyboard
+   focus follows each next target.
+5. At 320px and 390px, check the horizontal path and both miniature boards fit below the lesson.
+   On desktop, check the guide fills the left card. Test both Casual and Daily entry.
+6. Confirm Reset and Hint are disabled and skipped by Tab from the intro through completion.
+   Check that only the heading and two buttons appear on the completed tutorial board.
+   Use Replay Tutorial below Start Darkenn. Confirm the intro returns at 0 of 3 with the center
+   preview and the game controls stay disabled. Complete again and press Start Darkenn. Verify
+   Casual controls work again and Daily keeps its normal restrictions. Replay from the menu
+   and skip. Confirm the campaign picker or Daily standings return without a Daily completion.
 
 ## Casual regression
 
-1. Confirm Casual is selected by default.
+1. Confirm **Casual · Full Light** is selected by default.
 2. Press a corner, edge, and centre cell and verify orthogonal toggles.
 3. Confirm timer starts on the first valid press.
-4. Use Hint and confirm the indicated cell remains clickable.
-5. Reset and New Puzzle reset moves and timer correctly.
-6. Change every grid size and difficulty.
+4. Use Hint and confirm the bright violet border sits above adjacent tiles, even when hovering
+   over a neighbor. Check that it pulses three times, then stays visible and the indicated cell
+   remains clickable. Repeat with reduced motion and confirm a static violet border.
+5. Reset and Next Stage reset moves and timer correctly. Next Stage becomes available on clear.
+6. With `preview=off`, clear 12 distinct 3×3 stages and check that 4×4 opens with an unlock message.
+   Switch to Half Light and check its own progress. At narrow widths, page through all 60 stages
+   with the keyboard and check that the size controls and stage numbers remain visible.
 7. Solve a puzzle and verify:
    - ink transition
    - win modal
    - local stats
    - Share action
-8. Confirm sound and ritual menu behavior.
+8. Confirm the sound toggle works and the ritual menu lists About Darkenn, First Light Tutorial,
+   and the account action.
 
-## Daily mode and setup floor
+Run `node scripts/authorCasualCampaigns.mjs --verify` to reproduce the checked-in catalogues.
 
-1. Select Daily from 3x3 Easy.
+## Legacy Daily mode and setup floor
+
+The bracket-based Daily checks in this section and the following legacy sprint sections describe
+the earlier release. For the new two-style flow use [Ranked Daily Challenge](#ranked-daily-challenge).
+
+1. Use Hint in a Casual 3x3 Easy puzzle, then select Daily.
 2. Confirm the setup moves to 4x4 Medium.
 3. Confirm 3x3 and 4x4 Easy are unavailable in Daily.
 4. Confirm the Daily overlay covers the board.
 5. Confirm board cells cannot be pressed before Start Challenge.
-6. Confirm Hint is unavailable.
+6. Confirm Hint is unavailable and the Casual tile highlight has cleared.
 
-## Daily reveal and timer
+## Legacy Daily reveal and timer
 
 1. Sign in with Google, then press Start Challenge.
 2. Confirm the board appears and the timer starts immediately.
@@ -118,7 +405,7 @@ git diff --check
 7. Continue Challenge and confirm the run remains intact.
 8. Confirm forfeit stops eligibility and timing.
 
-## Deterministic Daily board
+## Legacy deterministic Daily board
 
 1. Record the Daily board for one date, grid, and difficulty.
 2. Reload and select the same bracket.
@@ -126,7 +413,7 @@ git diff --check
 4. Change grid or difficulty and confirm a different board.
 5. Confirm Casual New Puzzle remains random.
 
-## Daily completion and local result
+## Legacy Daily completion and local result
 
 1. Solve a Daily puzzle.
 2. Confirm Daily state becomes solved.
@@ -285,9 +572,10 @@ validation, and OAuth URL cleanup.
 ## Current backend boundary
 
 - Google/Twitch Auth and profile handling exist and require external provider configuration for live testing.
-- Official Daily reveal uses `start-daily-attempt`.
-- Official Daily solve uses `submit-daily-score`.
-- Global Leaderboard opens the public rankings page.
+- Ranked lobby, reveal, resume, actions, forfeit, and practice use `daily-ranked`.
+- Earlier bracket-based runs used `start-daily-attempt` and `submit-daily-score`. Their standings
+  remain available in the Legacy archive.
+- Global Leaderboard opens the public rankings page for the selected style.
 - `src/supabase.js` and `src/scoreSubmission.js` must not load in the browser.
 
 The only active browser Supabase client code must come from the new Auth/profile/Daily services.
@@ -295,7 +583,10 @@ No client-side direct table writes belong in the release branch.
 
 ---
 
-# Future release gates
+# Legacy Daily release gates
+
+These checks document the earlier bracket-based rollout. Use the ranked checklist at the top
+of this guide for the two-style rollout.
 
 ## Persistence
 
@@ -357,7 +648,7 @@ No client-side direct table writes belong in the release branch.
 7. Confirm Casual solves, First Light, practice Daily replays, forfeits, and assisted/ineligible runs
    never call `submit-daily-score`.
 
-## Global Leaderboard
+## Legacy Global Leaderboard
 
 - The left-pane Global Leaderboard card is branded as `Hall of Calm`.
 - The card shows a compact top-five all-time preview with `#`, `Player`, and `Score` columns.
