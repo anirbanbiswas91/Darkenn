@@ -210,13 +210,14 @@ export function createOnboarding({ onExit }) {
 
   function renderIntro() {
     const heading = el("p", "onboarding-heading");
-    heading.innerHTML = "Tap a light.<br>It flips itself<br>and its four nearest neighbors:<br>Above, Below, Left, and Right.<br>Diagonal lights stay untouched.";
+    heading.innerHTML = "Tap a light. It flips itself<br>and its four nearest neighbors:<br>Top, Bottom, Left &amp; Right.";
 
     const button = el("button", "onboarding-light-button", "Tap your first light");
     button.type = "button";
     button.addEventListener("click", () => playLightTap(button));
 
-    innerElement.append(heading, button);
+    const note = el("p", "onboarding-sub", "Diagonal lights stay untouched.");
+    innerElement.append(heading, button, note);
   }
 
   function playLightTap(button) {

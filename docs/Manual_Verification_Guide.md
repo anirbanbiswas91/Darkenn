@@ -341,7 +341,7 @@ git diff --check
 ## First Light
 
 1. Remove `darkenn:onboarding:v1` and reload.
-2. Confirm no live board, Daily overlay, or mode selector appears behind the tutorial.
+2. Confirm no live board, Daily overlay, or mode selector appears behind the tutorial. Confirm the intro reads `Tap a light. It flips itself` / `and its four nearest neighbors:` / `Top, Bottom, Left & Right.` above `Tap your first light`, with `Diagonal lights stay untouched.` in smaller text below the button and no clipping at 320px, 390px, or desktop widths.
 3. Complete center, top-right, bottom-left. At each step, confirm the bright violet outline sits
    above neighboring tiles, pulses three times, and stays visible. The neighbors should keep their
    quieter sage cue. Repeat with reduced motion and confirm the violet outline is static.
