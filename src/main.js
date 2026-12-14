@@ -59,7 +59,7 @@ import {
   showWinModal,
 } from "./ui.js?v=daily-lotus-r1";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
-import { createOnboarding } from "./onboarding.js?v=r18";
+import { createOnboarding } from "./onboarding.js?v=r19";
 import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
 
