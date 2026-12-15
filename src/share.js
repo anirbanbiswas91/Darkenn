@@ -1,5 +1,5 @@
-import { formatTimeMs } from "./timer.js?v=polish-r13";
-import { HALF_LIGHT, rankedGridSizes, isRankedRuleset, rulesetLabel } from "./rankedDaily.js?v=polish-r13";
+import { formatTimeMs } from "./timer.js?v=polish-feedback-r1";
+import { HALF_LIGHT, rankedGridSizes, isRankedRuleset, rulesetLabel } from "./rankedDaily.js?v=polish-feedback-r1";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

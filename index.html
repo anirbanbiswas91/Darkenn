@@ -37,12 +37,12 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="modulepreload" href="src/main.js?v=polish-r13">
-  <link rel="modulepreload" href="src/ui.js?v=polish-r13">
-  <link rel="modulepreload" href="src/state.js?v=polish-r13">
-  <link rel="modulepreload" href="src/casualCampaign.js?v=polish-r13">
-  <link rel="modulepreload" href="src/foldGame.js?v=polish-r13">
-  <link rel="stylesheet" href="styles.css?v=polish-r13">
+  <link rel="modulepreload" href="src/main.js?v=polish-feedback-r1">
+  <link rel="modulepreload" href="src/ui.js?v=polish-feedback-r1">
+  <link rel="modulepreload" href="src/state.js?v=polish-feedback-r1">
+  <link rel="modulepreload" href="src/casualCampaign.js?v=polish-feedback-r1">
+  <link rel="modulepreload" href="src/foldGame.js?v=polish-feedback-r1">
+  <link rel="stylesheet" href="styles.css?v=polish-feedback-r1">
 </head>
 <body>
   <header class="page-header">
@@ -301,7 +301,6 @@
               </svg>
               Puzzle
             </h2>
-            <p class="campaign-stage-title" id="campaign-stage-title" hidden></p>
             <div class="option-grid" id="fold-size-options" role="group" aria-label="Campaign board size">
               <button class="option-button" type="button" data-fold-size="4">4&times;4</button>
               <button class="option-button" type="button" data-fold-size="5">5&times;5</button>
@@ -353,13 +352,7 @@
       <aside class="info-panel" aria-label="Game information">
         <section class="info-card actions-card" aria-label="Game controls">
           <div class="card-heading">
-            <svg class="outline-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-              <circle cx="10" cy="10" r="9.3" />
-              <path d="M5 7h10M5 10h10M5 13h10" />
-              <circle cx="7.5" cy="7" r="1.2" fill="currentColor" />
-              <circle cx="12.5" cy="10" r="1.2" fill="currentColor" />
-              <circle cx="8.5" cy="13" r="1.2" fill="currentColor" />
-            </svg>
+            <span class="card-icon controls-icon" aria-hidden="true"></span>
             <h2>Controls</h2>
           </div>
           <div class="action-stack">
@@ -628,6 +621,6 @@
     </section>
   </div>
 
-  <script type="module" src="src/main.js?v=polish-r13"></script>
+  <script type="module" src="src/main.js?v=polish-feedback-r1"></script>
 </body>
 </html>

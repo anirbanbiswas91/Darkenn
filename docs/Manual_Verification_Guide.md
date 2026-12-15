@@ -283,7 +283,8 @@ profile. Count rows and columns from the top left of the visible stacks after fo
    update only campaign progress and issue no ranked action or score request.
 8. **Unlocked preview.** Open [all puzzles on the local homepage](http://127.0.0.1:8000/?mode=fold&preview=all).
    Select the 8×8 second page and enter stage 24 without completing earlier puzzles. Solve a
-   preview puzzle, then open `/?mode=fold&preview=off` to check your saved progress is intact.
+   preview puzzle and verify `Best Moves`, `Best Time`, and `Total Solved` update in the Stats
+   card (without unlocking later sequential stages when returning with `/?mode=fold&preview=off`).
 9. **Recessed hinges and animation.** Check the narrow matte seam on puzzle 1 and both seams on
    puzzle 13. On 5×5 and 7×7, check that the recessed finish spans each fixed center row or column
    and the bulbs remain easy to read where the hinges cross. Fold and unfold each side with buttons
@@ -719,3 +720,4 @@ Run `node --test tests/*.test.mjs prototypes/liquid-light/*.test.mjs` (verifies 
 3. **First Light Onboarding & Touch Targets:** Clear `darkenn:onboarding:v1` at `390×844` and `320×568` portrait; confirm `#first-light-guide` renders cleanly below `.hero` and above `.tutorial-board` without overlapping `.corner-tools`, `"Skip"` pill & `"Tap your first light"` (`>= 44px` tall), and `500ms` dark celebration beat + sound before `"Start Darkenn"`.
 4. **Daily Lobby, Nocturnal Footer & Cross-Tab Sync:** Switch to `Daily Challenge`; confirm `#daily-size-picker` renders inside `#daily-overlay` (`0px` board-frame jump when toggling Casual ↔ Daily or `Full Light` ↔ `Half Light`), `#twitch-signin-btn` renders calm matte purple, `.footer-band` renders nocturnal `#19232c`, toggling `#sound-toggle` syncs across open tabs via `storage` event, and switching Daily grid -> Casual -> Daily restores the chosen grid.
 5. **Global Leaderboard & Callback:** Open `/leaderboard.html` (`1366×768` & `390×844`), confirm `"All-Time Daily Rankings · Across all grids & days"` subtitle persists, `Score`, `Grid`, `Taps`, `Par`, and `Ranked time` right-align cleanly without inner square `.score-cell` borders, and `?` scoring details closes on `Escape`. Open `/auth-callback.html` and verify standalone rendering with `0` `styles.css` or `brand-top-ring.webp` requests.
+6. **Casual Stage Best, Half Light Title & Controls Icon:** Confirm `Controls` renders the circular `.card-icon.controls-icon` badge, switching to Half Light Stage 5 displays no stage-name subtitle under `Puzzle`, and clearing Full Light 3×3 Stage 1 + Half Light Stage 1 without Hints populates `Best Moves`, `Best Time`, and `Total Solved` immediately and persists across page reloads.

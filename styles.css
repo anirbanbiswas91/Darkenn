@@ -1416,18 +1416,6 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   background: var(--amber-deep);
 }
 
-.campaign-stage-title {
-  margin: -4px 0 2px;
-  color: var(--sage-dark);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-}
-
-.campaign-stage-title[hidden] {
-  display: none;
-}
-
 #fold-size-options .option-button.is-playing:not(.is-active) {
   border-color: rgba(64, 83, 63, 0.48);
   box-shadow:
@@ -2171,6 +2159,32 @@ body[data-play-view="daily"] .fold-button:focus-visible { outline-color: var(--a
 
 .card-heading h2 {
   gap: 0;
+}
+
+.card-icon {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--sage);
+}
+
+.controls-icon::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background:
+    radial-gradient(circle, currentColor 0 2px, transparent 2.5px) 2px 1px / 5px 5px,
+    radial-gradient(circle, currentColor 0 2px, transparent 2.5px) 9px 6px / 5px 5px,
+    radial-gradient(circle, currentColor 0 2px, transparent 2.5px) 4px 11px / 5px 5px,
+    linear-gradient(currentColor, currentColor) 0 3px / 100% 1px,
+    linear-gradient(currentColor, currentColor) 0 8px / 100% 1px,
+    linear-gradient(currentColor, currentColor) 0 13px / 100% 1px;
+  background-repeat: no-repeat;
 }
 
 .stats-card {

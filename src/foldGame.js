@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js?v=polish-r13";
-import { FOLD_EXPANSION } from "./foldExpansion.js?v=polish-r13";
-import { BOARD_SIZE, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=polish-r13";
-import { HALF_LIGHT_STAGE_ADDITIONS } from "./campaignCatalogues.js?v=polish-r13";
-import { canSelectCampaignStage, getCampaignResumeIndex, loadCampaignSave } from "./casualCampaign.js?v=polish-r13";
+import { isBoardSolved } from "./board.js?v=polish-feedback-r1";
+import { FOLD_EXPANSION } from "./foldExpansion.js?v=polish-feedback-r1";
+import { BOARD_SIZE, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=polish-feedback-r1";
+import { HALF_LIGHT_STAGE_ADDITIONS } from "./campaignCatalogues.js?v=polish-feedback-r1";
+import { canSelectCampaignStage, getCampaignResumeIndex, loadCampaignSave } from "./casualCampaign.js?v=polish-feedback-r1";
 
-export { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=polish-r13";
+export { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=polish-feedback-r1";
 
 const PROGRESS_KEY = "darkenn:fold-progress:v1";
 const BEST_TIMES_KEY = "darkenn:fold-best-times:v1";

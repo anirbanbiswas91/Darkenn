@@ -47,6 +47,14 @@ test("hint clears unlock the next stage and demo clears leave history alone", ()
   const assisted = recordCampaignClear(stages, fresh, 0, { moves: 4, timeMs: 2000, usedHint: true });
   assert.deepEqual(assisted.progress, { "3-1": 4 });
   assert.deepEqual(assisted.bestTimes, {});
+
+  const fractional = recordCampaignClear(stages, fresh, 0, { moves: 2, timeMs: 4237.68 });
+  assert.equal(fractional.progress["3-1"], 2);
+  assert.equal(fractional.bestTimes["3-1"], 4238);
+
+  const previewCleared = recordCampaignClear(stages, fresh, 60, { moves: 3, timeMs: 3100.4, allowAnyStage: true });
+  assert.equal(previewCleared.progress["4-1"], 3);
+  assert.equal(previewCleared.bestTimes["4-1"], 3100);
 });
 
 test("gameplay saves merge bests and bookmarks per style without reading prelaunch keys", () => {

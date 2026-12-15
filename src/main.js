@@ -1,22 +1,22 @@
-import { APP_NAME } from "./config.js?v=polish-r13";
+import { APP_NAME } from "./config.js?v=polish-feedback-r1";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
-} from "./board.js?v=polish-r13";
-import { createAuthIntent } from "./authIntent.js?v=polish-r13";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-r13";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r13";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-r13";
-import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-r13";
-import { createLeaderboardService } from "./leaderboardService.js?v=polish-r13";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-r13";
+} from "./board.js?v=polish-feedback-r1";
+import { createAuthIntent } from "./authIntent.js?v=polish-feedback-r1";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-feedback-r1";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-feedback-r1";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-feedback-r1";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-feedback-r1";
+import { createLeaderboardService } from "./leaderboardService.js?v=polish-feedback-r1";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-feedback-r1";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=polish-r13";
-import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-r13";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-r13";
+} from "./share.js?v=polish-feedback-r1";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-feedback-r1";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-feedback-r1";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,18 +26,18 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=polish-r13";
-import { getSessionHint } from "./foldHints.js?v=polish-r13";
+} from "./foldGame.js?v=polish-feedback-r1";
+import { getSessionHint } from "./foldHints.js?v=polish-feedback-r1";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=polish-r13";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-r13";
-import { wireFoldGestures } from "./foldInput.js?v=polish-r13";
-import { canFoldSide } from "./foldView.js?v=polish-r13";
-import { solveBoard } from "./solver.js?v=polish-r13";
-import { createInitialState } from "./state.js?v=polish-r13";
-import { createTimer } from "./timer.js?v=polish-r13";
+} from "./casualCampaign.js?v=polish-feedback-r1";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-feedback-r1";
+import { wireFoldGestures } from "./foldInput.js?v=polish-feedback-r1";
+import { canFoldSide } from "./foldView.js?v=polish-feedback-r1";
+import { solveBoard } from "./solver.js?v=polish-feedback-r1";
+import { createInitialState } from "./state.js?v=polish-feedback-r1";
+import { createTimer } from "./timer.js?v=polish-feedback-r1";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -58,11 +58,11 @@ import {
   renderTimer,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r13";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-r13";
-import { createOnboarding } from "./onboarding.js?v=polish-r13";
-import { createRitualMenu } from "./ritualMenu.js?v=polish-r13";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r13";
+} from "./ui.js?v=polish-feedback-r1";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-feedback-r1";
+import { createOnboarding } from "./onboarding.js?v=polish-feedback-r1";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-feedback-r1";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-feedback-r1";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -713,15 +713,13 @@ function updateFoldGame(next, animCtx = null) {
   if (justSolved) {
     stopTimerForStats();
     run = { ...next, elapsedMs: state.timerMs };
-    if (!run.previewAll) {
-      const before = state.foldGame;
-      const clear = recordCampaignClear(run.stages, before, run.puzzleIndex, {
-        moves: run.moves, usedHint: run.usedHint, timeMs: state.timerMs,
-      });
-      const saved = saveCampaign(HALF_LIGHT, run.stages, clear);
-      run = { ...run, ...saved };
-      state.campaignUnlock = getCampaignUnlock(run.stages, run.progress, before.progress, run.puzzleIndex);
-    }
+    const before = state.foldGame;
+    const clear = recordCampaignClear(run.stages, before, run.puzzleIndex, {
+      moves: run.moves, usedHint: run.usedHint, timeMs: state.timerMs, allowAnyStage: run.previewAll,
+    });
+    const saved = saveCampaign(HALF_LIGHT, run.stages, clear);
+    run = { ...run, ...saved };
+    state.campaignUnlock = getCampaignUnlock(run.stages, run.progress, before.progress, run.puzzleIndex);
   }
   state.foldGame = run;
   const foldMotion = renderGame(animCtx);
@@ -796,10 +794,9 @@ function advanceFoldPuzzle() {
 
 function saveFullLightClear() {
   const campaign = state.casualCampaign;
-  if (campaign.previewAll) return;
   const { puzzleIndex, progress, stages } = campaign;
   const clear = recordCampaignClear(stages, campaign, puzzleIndex, {
-    moves: state.moves, usedHint: state.usedHint, timeMs: state.timerMs,
+    moves: state.moves, usedHint: state.usedHint, timeMs: state.timerMs, allowAnyStage: campaign.previewAll,
   });
   Object.assign(campaign, saveCampaign(FULL_LIGHT, stages, clear));
   state.campaignUnlock = getCampaignUnlock(stages, campaign.progress, progress, puzzleIndex);
@@ -858,7 +855,8 @@ function startTimer(elapsedMs = 0) {
 }
 
 function stopTimerForStats() {
-  state.timerMs = gameTimer.stop();
+  const elapsedMs = gameTimer.stop();
+  state.timerMs = Number.isFinite(elapsedMs) ? Math.round(elapsedMs) : 0;
   state.timerSeconds = Math.floor(state.timerMs / 1000);
 }
 

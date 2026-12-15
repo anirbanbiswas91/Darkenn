@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js?v=polish-r13";
-import { formatTime, formatTimeMs } from "./timer.js?v=polish-r13";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=polish-r13";
-import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=polish-r13";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-r13";
-import { createFoldAnimation } from "./foldAnimation.js?v=polish-r13";
-import { createLiquidLight } from "./liquidLight.js?v=polish-r13";
+import { isBoardSolved } from "./board.js?v=polish-feedback-r1";
+import { formatTime, formatTimeMs } from "./timer.js?v=polish-feedback-r1";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=polish-feedback-r1";
+import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=polish-feedback-r1";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-feedback-r1";
+import { createFoldAnimation } from "./foldAnimation.js?v=polish-feedback-r1";
+import { createLiquidLight } from "./liquidLight.js?v=polish-feedback-r1";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);
@@ -69,7 +69,6 @@ const foldSizeButtons = document.querySelectorAll("[data-fold-size]");
 const foldPuzzleOptionsElement = document.querySelector("#fold-puzzle-options");
 const foldPuzzleRangeElement = document.querySelector("#fold-puzzle-range");
 const campaignProgressElement = document.querySelector("#campaign-progress");
-const campaignStageTitleElement = document.querySelector("#campaign-stage-title");
 const campaignWinNote = document.querySelector("#campaign-win-note");
 const foldPageBackButton = document.querySelector("#fold-page-back");
 const foldPageNextButton = document.querySelector("#fold-page-next");
@@ -460,16 +459,6 @@ function renderFoldPicker(game) {
     button.setAttribute("aria-label", `${formatGridSize(size)}${playing ? ", active board" : ""}${complete ? ", completed" : locked ? ", locked" : ""}`);
     button.setAttribute("aria-pressed", String(selected));
   });
-  if (campaignStageTitleElement) {
-    const stageNumber = game.puzzleIndex - status.first + 1;
-    if (puzzle.title && foldPicker.size === puzzle.size) {
-      campaignStageTitleElement.textContent = `${formatGridSize(puzzle.size)} · Stage ${stageNumber} · ${puzzle.title}`;
-      campaignStageTitleElement.hidden = false;
-    } else {
-      campaignStageTitleElement.textContent = "";
-      campaignStageTitleElement.hidden = true;
-    }
-  }
   const length = status.end - status.first;
   const nextSize = sizes[sizes.indexOf(foldPicker.size) + 1];
   const nextSizeStatus = nextSize ? getCampaignSizeStatus(game.stages, game.progress, nextSize) : null;

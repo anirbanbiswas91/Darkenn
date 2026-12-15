@@ -1,4 +1,4 @@
-import { BOARD_SIZE, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=polish-r13";
+import { BOARD_SIZE, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=polish-feedback-r1";
 
 const EDGES = { vertical: ["left", "right"], horizontal: ["top", "bottom"] };
 

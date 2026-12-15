@@ -906,7 +906,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser wheel-scroll test while About modal open + Google/Twitch visual layout check.
 
 ### `POL-049` — Surface subtle Half Light stage context (`Stage 1 · First Fold`), proactive `12`-clear unlock cue, & lock icons on locked grids/stages
-- **Status:** `DONE` *(Round 9)*
+- **Status:** `DONE` *(Round 9; visible `#campaign-stage-title` stage subtitle removed on `fix/polish-feedback` per owner preference, keeping unlock milestone cues and locked grid icons)*
 - **Category:** Onboarding & Discoverability | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 01, PASS 08, PASS 09, PASS 14
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 4 / 4 / 4` ÷ `2 / 1` = `4.00 / 1.60` → **Priority Score: `2.50`**
@@ -1032,7 +1032,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser mouse hover + touch tap checks on desktop and `390×844` mobile.
 
 ### `POL-056` — Unify UI icons onto `1.2px`-stroke inline `<svg class="outline-icon">` & fix `.leaderboard-title-icon` stroke inflation + equator gap
-- **Status:** `DONE` *(Round 6)*
+- **Status:** `DONE` *(Round 6; `.controls-icon` CSS heading mark restored on `fix/polish-feedback` per owner preference)*
 - **Category:** Visual Craft / Iconography | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 6`
 - **Relevant Passing Audits:** PASS 02, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 5 / 5 / 5` ÷ `2 / 1` = `3.95 / 1.60` → **Priority Score: `2.47`**

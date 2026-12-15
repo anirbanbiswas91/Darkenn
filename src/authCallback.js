@@ -1,4 +1,4 @@
-import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL, isSupabaseAuthConfigured } from "./authConfig.js?v=polish-r13";
+import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL, isSupabaseAuthConfigured } from "./authConfig.js?v=polish-feedback-r1";
 
 const statusElement = document.querySelector("#auth-callback-status");
 const returnLinkElement = document.querySelector("#auth-return-link");

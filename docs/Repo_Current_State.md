@@ -124,8 +124,9 @@ to that entry point. Half Light uses the homepage board, controls, stats, and wi
   set a Best Time for the active puzzle.
 - `darkenn:campaign:half-light:v1` stores stage completions, bests, and the active stage. The active
   board stays in memory during mode switches. If browser storage is unavailable, progress lasts for the tab.
-- Loopback preview opens all 300 stages and keeps demo solves separate from saved progress.
-  Add `preview=off` to the URL to check normal unlocks.
+- Loopback preview opens all 300 stages and saves clears (`Best Moves`, `Best Time`, and solved
+  counts) locally so Stage Best populates while testing (`allowAnyStage: previewAll`). Add
+  `preview=off` to the URL to check sequential chapter unlocks.
 - Casual Half Light plays signed out and records campaign results locally.
 
 See the [Half Light playtest](Manual_Verification_Guide.md#half-light) for the controls and
@@ -470,3 +471,4 @@ The covered Daily lobby displays the lotus artwork and `#daily-size-picker` clea
 - **Cache policy & asset footprint:** Root `_headers` serves HTML with `max-age=0, must-revalidate` and versioned CSS/JS with long immutable caching; `tests/releaseAssets.test.mjs` and `tests/releaseCacheParity.test.mjs` verify `.assetsignore`, `_headers`, and `?v=` parity across all HTML entrypoints and published modules. Removed obsolete `sound-icon.png`, duplicate `mist-bottom-left-o.webp`, `stats-heading-icon.png`, `src/confetti.js`, and `src/storage.js`; replaced `auth-callback.html` styles and ring image with lightweight self-contained markup (`< 3 KB`); and resized scenic WebPs to `2×` desktop scale (`~451 KB` total art).
 - **Performance & resilience:** `src/solver.js` caches per-size toggle matrices and computes hints lazily on Hint click; `renderTimer()` updates only the timer node on 1s ticks; `renderFoldPicker()` memoizes stage button state; sessionless Casual loads defer importing Supabase Auth until Daily Challenge is opened; and `main.js` syncs mute state and campaign progress across tabs via `storage` events while preserving chosen Daily grid/date selections across Casual switches.
 - **Accessibility & layout polish:** Non-grid UI targets meet `>= 44×44px` hit areas across mobile and tablet breakpoints; Full Light and Half Light share steady board-frame dimensions on desktop laptops; First Light displays its step checklist & Before/After comparison cleanly above the tutorial board on phones; and `leaderboard.html` right-aligns numeric columns inside borderless `.score-cell` highlights.
+- **Post-sprint feedback fixes (`fix/polish-feedback`):** Removed the visible Half Light stage subtitle (`#campaign-stage-title`) from the Puzzle card, restored the circular `.card-icon.controls-icon` heading mark on the `Controls` card, rounded fractional `performance.now()` clear times cleanly to integer milliseconds in `stopTimerForStats()` and `recordCampaignClear()`, and enabled local preview-unlocked stage solves to record `Best Moves`, `Best Time`, and `Total Solved` (`allowAnyStage`).

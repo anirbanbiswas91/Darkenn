@@ -80,16 +80,25 @@ export function getCampaignUnlock(stages, after, before, index) {
   return "";
 }
 
-export function recordCampaignClear(stages, save, index, { moves, timeMs, usedHint = false, previewAll = false }) {
-  if (previewAll || !canSelectCampaignStage(stages, save.progress, index) || !Number.isSafeInteger(moves) || moves < 1) {
+export function recordCampaignClear(
+  stages,
+  save,
+  index,
+  { moves, timeMs, usedHint = false, previewAll = false, allowAnyStage = false },
+) {
+  const stageAllowed = allowAnyStage
+    ? Number.isInteger(index) && index >= 0 && index < stages.length
+    : canSelectCampaignStage(stages, save.progress, index);
+  if (previewAll || !stageAllowed || !Number.isSafeInteger(moves) || moves < 1) {
     return save;
   }
 
   const { id } = stages[index];
   const progress = { ...save.progress, [id]: Math.min(moves, save.progress[id] ?? moves) };
-  const validTime = !usedHint && Number.isSafeInteger(timeMs) && timeMs >= 0;
+  const roundedTimeMs = Number.isFinite(timeMs) ? Math.round(timeMs) : NaN;
+  const validTime = !usedHint && Number.isSafeInteger(roundedTimeMs) && roundedTimeMs >= 0;
   const bestTimes = validTime
-    ? { ...save.bestTimes, [id]: Math.min(timeMs, save.bestTimes[id] ?? timeMs) }
+    ? { ...save.bestTimes, [id]: Math.min(roundedTimeMs, save.bestTimes[id] ?? roundedTimeMs) }
     : save.bestTimes;
   return { activeId: id, progress, bestTimes };
 }

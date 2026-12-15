@@ -1,5 +1,5 @@
-import { isRankedRuleset, rankedGridSizes } from "./rankedDaily.js?v=polish-r13";
-import { isValidPuzzleKey } from "./share.js?v=polish-r13";
+import { isRankedRuleset, rankedGridSizes } from "./rankedDaily.js?v=polish-feedback-r1";
+import { isValidPuzzleKey } from "./share.js?v=polish-feedback-r1";
 
 export const AUTH_INTENT_STORAGE_KEY = "darkenn:auth-intent:v2";
 
