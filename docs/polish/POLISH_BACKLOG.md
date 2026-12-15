@@ -218,7 +218,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 ## P1 — High-Impact, Low-Risk Accessibility, Visual & Functional Polish
 
 ### `POL-011` — Switch Daily locked Reset/Hint and unavailable `.fold-button` from native `disabled` to `aria-disabled="true"` so tooltips & explanatory toasts actually fire
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 7)*
 - **Category:** Interaction Feedback / Accessibility | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 06, PASS 09, PASS 13, PASS 14, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `5 / 4 / 4 / 5` ÷ `2 / 1` = `4.55 / 1.60` → **Priority Score: `2.84`**
@@ -236,7 +236,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser click + Tab keyboard check in Daily running & Half Light folded modes.
 
 ### `POL-012` — Route `setStatusText` through toast/SR live region and announce Full Light hints
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 7)*
 - **Category:** Feedback / Accessibility | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 06, PASS 09, PASS 13, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.95`**
@@ -434,7 +434,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser inspection of Win & Forfeit modals at `320×568`, `390×844`, `1366×768`.
 
 ### `POL-023` — Show calm `"All lights off — unfold to finish"` visual cue when Half Light board is cleared while folded
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 7)*
 - **Category:** Gameplay Clarity / Discoverability | **Type:** `[UX Judgement]` | **Tier:** `P1` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 01, PASS 06, PASS 08, PASS 09, PASS 14
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 5 / 5` ÷ `1 / 1` → **Priority Score: `4.15`**
@@ -726,7 +726,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test tests/foldAnimation.test.mjs` + live browser speed-play test.
 
 ### `POL-039` — Fix `foldInput.js` mouse edge-exit drop, 44° diagonal swipe tolerance, board-proportional distance, & latched `suppressClick`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 7)*
 - **Category:** Interaction / Input Fidelity | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 06, PASS 10, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 4` ÷ `2 / 1` = `3.75 / 1.60` → **Priority Score: `2.34`**
@@ -1014,7 +1014,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Visual screenshot comparison of `7×7` Full Light & `8×8` Half Light + bounding-box check on Hint toggle.
 
 ### `POL-055` — Suppress hover lifts on locked/disabled `.option-button` & `.ritual-menu-action`, lock board cells during win bloom, & support touch fold tooltips cleanly
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 7)*
 - **Category:** Interaction Feedback | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 05, PASS 06, PASS 09
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 5` ÷ `2 / 1` = `3.85 / 1.60` → **Priority Score: `2.41`**
@@ -1161,7 +1161,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Two-tab local browser test + DevTools Network `Offline` simulation during Daily Practice / mock run.
 
 ### `POL-063` — Replay Hint pulse on consecutive `Hint` clicks after `3.9s`, & unify scroll-reveal across Full Light & Half Light hints
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 7)*
 - **Category:** Interaction / Hint Feel | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 06, PASS 07
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.25`**
@@ -1399,7 +1399,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Unit asset test + header syntax validation.
 
 ### `POL-076` — Add keyboard `Enter`/`Space` press animation parity and smooth `.board-cell::before` `90ms` scale ease
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 7)*
 - **Category:** Micro-Interaction / Accessibility | **Type:** `[UX Judgement]` | **Tier:** `P3` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 06, PASS 07
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.25`**

@@ -1,3 +1,4 @@
+import { isBoardSolved } from "./board.js";
 import { formatTime, formatTimeMs } from "./timer.js?v=polish-r2";
 import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
 import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
@@ -72,6 +73,7 @@ const campaignWinNote = document.querySelector("#campaign-win-note");
 const foldPageBackButton = document.querySelector("#fold-page-back");
 const foldPageNextButton = document.querySelector("#fold-page-next");
 const foldActionsElement = document.querySelector("#fold-actions");
+const foldBoardCueElement = document.querySelector("#fold-board-cue");
 const foldTooltip = document.querySelector("#fold-tooltip");
 const foldStatusElement = document.querySelector("#fold-status");
 const foldButtons = document.querySelectorAll("[data-fold-axis]");
@@ -202,7 +204,8 @@ export function renderDailyActionStates(state, { onboardingActive = false } = {}
 
   resetButtons.forEach((btn) => {
     const locked = !onboardingActive && (isRunning || rankedDaily);
-    btn.disabled = Boolean(onboardingActive || isPending || rankedDaily);
+    // Keep Daily Reset enabled natively so clicks surface the explanatory toast via aria-disabled.
+    btn.disabled = Boolean(onboardingActive || isPending);
     btn.classList.toggle('daily-control-locked', locked);
     if (locked) {
       btn.setAttribute('aria-disabled', 'true');
@@ -215,10 +218,11 @@ export function renderDailyActionStates(state, { onboardingActive = false } = {}
     }
   });
 
-  // Hints are never available in Daily — disable the button throughout the mode.
+  // Hints are never available in Daily — keep clickable via aria-disabled so taps explain why.
   hintButtons.forEach((btn) => {
     const locked = !onboardingActive && isDaily;
-    btn.disabled = Boolean(onboardingActive || isPending || foldGame?.solved || rankedDaily);
+    const solvedDisable = !isDaily && Boolean((state.gameMode === "casual" && state.solved) || foldGame?.solved);
+    btn.disabled = Boolean(onboardingActive || isPending || solvedDisable);
     btn.classList.toggle('daily-control-locked', locked);
     if (locked) {
       btn.setAttribute('aria-disabled', 'true');
@@ -475,16 +479,30 @@ turnFoldPage(foldPageNextButton, 1);
 // One tooltip for the whole row. Its text is already available to screen readers
 // through the button's name and, for unavailable actions, its description.
 let foldTooltipTarget = null;
+let foldTooltipTimer = 0;
 
-function showFoldTooltip(button) {
+function showFoldTooltip(button, { autoHideMs = 0 } = {}) {
   if (!foldTooltip || !button) return;
+  if (foldTooltipTimer) {
+    clearTimeout(foldTooltipTimer);
+    foldTooltipTimer = 0;
+  }
   foldTooltipTarget = button;
   foldTooltip.textContent = button.getAttribute("aria-description") || button.getAttribute("aria-label");
   foldTooltip.dataset.side = button.dataset.foldSide;
   foldTooltip.hidden = false;
+  if (autoHideMs > 0) {
+    foldTooltipTimer = window.setTimeout(() => {
+      if (foldTooltipTarget === button) hideFoldTooltip();
+    }, autoHideMs);
+  }
 }
 
 function hideFoldTooltip() {
+  if (foldTooltipTimer) {
+    clearTimeout(foldTooltipTimer);
+    foldTooltipTimer = 0;
+  }
   foldTooltipTarget = null;
   if (foldTooltip) foldTooltip.hidden = true;
 }
@@ -495,6 +513,13 @@ foldButtons.forEach((button) => {
   });
   button.addEventListener("focus", () => {
     if (button.matches(":focus-visible")) showFoldTooltip(button);
+  });
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-disabled") === "true") {
+      showFoldTooltip(button, { autoHideMs: 1800 });
+    } else if (button.matches(":not(:focus-visible)")) {
+      hideFoldTooltip();
+    }
   });
   const dismiss = () => {
     if (foldTooltipTarget === button) hideFoldTooltip();
@@ -515,10 +540,15 @@ export function renderFoldControls(state, { hidden = false } = {}) {
   foldActionsElement.hidden = !foldGame;
   if (campaign || casual) renderFoldPicker(campaign ? foldGame : casual);
   else foldPicker.game = null;
-  if (!foldGame) return hideFoldTooltip();
+  if (!foldGame) {
+    if (foldBoardCueElement) foldBoardCueElement.hidden = true;
+    return hideFoldTooltip();
+  }
 
   const rules = campaign ? getFoldSessionPuzzle(foldGame) : foldGame;
   const inputPaused = state.gameMode === "daily" && (state.dailyInputPaused || state.dailyStartPending);
+  const allDarkFolded = Boolean(!foldGame.solved && isBoardSolved(foldGame.board) && foldGame.orientation !== "none");
+  if (foldBoardCueElement) foldBoardCueElement.hidden = !allDarkFolded;
 
   foldButtons.forEach((button) => {
     const { foldAxis: axis, foldSide: side } = button.dataset;
@@ -528,9 +558,13 @@ export function renderFoldControls(state, { hidden = false } = {}) {
     const hint = campaign ? foldGame.hint : null;
     const hinted = selected === side && hint?.action === (active ? "unfold" : "fold")
       && (hint.axis ?? foldGame.orientation) === axis;
-    button.disabled = inputPaused || !canFoldSide(foldGame, rules, axis, side);
+    const unavailable = inputPaused || !canFoldSide(foldGame, rules, axis, side);
+    button.disabled = false;
+    button.classList.toggle("is-disabled", unavailable);
+    button.setAttribute("aria-disabled", String(unavailable));
     button.classList.toggle("is-active", active);
     button.classList.toggle("is-hinted", hinted);
+    button.classList.toggle("is-unfold-ready", Boolean(allDarkFolded && active));
     const verb = active ? "Unfold" : "Fold";
     button.setAttribute("aria-label", `${verb} ${side} side`);
     button.setAttribute("aria-pressed", String(active));
@@ -538,7 +572,7 @@ export function renderFoldControls(state, { hidden = false } = {}) {
       : foldGame.solved ? "Board cleared"
       : !rules.axes.includes(axis) ? "Locked on this stage"
       : folded && !active ? `Unfold ${selected} first`
-      : button.disabled ? "One fold at a time" : "";
+      : unavailable ? "One fold at a time" : "";
     if (reason) button.setAttribute("aria-description", reason);
     else button.removeAttribute("aria-description");
     if (button === foldTooltipTarget) showFoldTooltip(button);
@@ -546,7 +580,8 @@ export function renderFoldControls(state, { hidden = false } = {}) {
     else button.removeAttribute("aria-describedby");
   });
 
-  const message = campaign ? getFoldHintMessage(foldGame) : "";
+  const message = (campaign ? getFoldHintMessage(foldGame) : "")
+    || (allDarkFolded ? "All lights off. Unfold to finish." : "");
   if (foldStatusElement && foldStatusElement.textContent !== message) foldStatusElement.textContent = message;
 }
 
@@ -569,7 +604,7 @@ function getFoldHintMessage(game) {
   return "";
 }
 
-export function revealFoldHint() {
+export function revealHint() {
   const target = document.querySelector("#board .is-hinted, #fold-actions .is-hinted");
   if (!target) return;
 
@@ -580,6 +615,27 @@ export function revealFoldHint() {
 
   if (document.activeElement?.matches(":focus-visible")) target.focus({ preventScroll: true });
   target.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+}
+
+export function retriggerHintPulse() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("#board .is-hinted, #fold-actions .is-hinted").forEach((element) => {
+    element.classList.remove("is-hinted");
+    void element.offsetWidth;
+    element.classList.add("is-hinted");
+  });
+}
+
+function triggerKeyboardPress(cell) {
+  if (!cell || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cell.dataset.keyPressUntil = String(Date.now() + 110);
+  cell.classList.add("is-key-pressing");
+  window.setTimeout(() => {
+    if (Number(cell.dataset.keyPressUntil || 0) <= Date.now()) {
+      delete cell.dataset.keyPressUntil;
+      cell.classList.remove("is-key-pressing");
+    }
+  }, 115);
 }
 
 function renderFoldCell(cell, index, layout, lights, foldGame, isHinted) {
@@ -681,7 +737,11 @@ export function renderBoard(state, handlers, animCtx = null) {
       const engineIndex = layout ? layout.toEngine(index) : index;
       const topSheetIndex = layout ? layout.stacks[index][layout.stacks[index].length - 1] : index;
       cell.dataset.sheetIndex = String(topSheetIndex);
-      cell.addEventListener("click", () => handlers.onCellClick(engineIndex));
+      cell.addEventListener("click", (event) => {
+        const keyboardClick = event.detail === 0;
+        handlers.onCellClick(engineIndex);
+        if (keyboardClick) triggerKeyboardPress(cellNodes[index] ?? cell);
+      });
       wireBoardKeyboard(cell, index, rows, columns, { initialTab: index === restoredVisible });
       if (layout) {
         const row = layout.rowOffset + Math.floor(index / columns) + 1;
@@ -708,6 +768,9 @@ export function renderBoard(state, handlers, animCtx = null) {
     }
   }
 
+  const boardSolved = !coverBoard && Boolean(foldGame?.solved ?? (isDaily ? state.dailyStatus === "solved" : state.solved));
+  boardElement.dataset.solved = String(boardSolved);
+
   visibleCells.forEach((cellValue, index) => {
     const cell = cellNodes[index];
     const isOn = cellValue.some(Boolean);
@@ -715,15 +778,28 @@ export function renderBoard(state, handlers, animCtx = null) {
       : index === state.hintIndex);
     const classes = ["board-cell", isOn ? "is-on" : "is-off"];
     if (isHinted) classes.push("is-hinted");
+    if (Number(cell.dataset.keyPressUntil || 0) > Date.now()) classes.push("is-key-pressing");
     cell.className = classes.join(" ");
     if (foldGame) {
       renderFoldCell(cell, index, layout, cellValue, foldGame, isHinted);
     } else {
       cell.setAttribute("aria-label", `Cell ${index + 1}, ${isOn ? "on" : "off"}`);
       cell.setAttribute("aria-pressed", String(isOn));
+      if (isHinted) cell.setAttribute("aria-describedby", "fold-status");
+      else cell.removeAttribute("aria-describedby");
     }
     cell.disabled = isDaily && Boolean(state.dailyInputPaused || state.dailyStartPending);
   });
+
+  if (!foldGame && foldStatusElement) {
+    let statusMessage = "";
+    if (state.gameMode === "casual" && !coverBoard && state.hintIndex !== null && !state.solved) {
+      const row = Math.floor(state.hintIndex / state.gridSize) + 1;
+      const column = state.hintIndex % state.gridSize + 1;
+      statusMessage = `Tap row ${row}, column ${column}.`;
+    }
+    if (foldStatusElement.textContent !== statusMessage) foldStatusElement.textContent = statusMessage;
+  }
 
   if (!coverBoard) {
     // Engine taps are indexed from the canonical sheet. Canvas, focus and
@@ -817,8 +893,9 @@ function renderTimerValue(element, display, usedHint) {
   element.replaceChildren(label, display);
 }
 
-// Brief status messages for edge cases — currently no-op since the timer card was removed.
-export function setStatusText(_text) {}
+export function setStatusText(text) {
+  if (text) showToast(text);
+}
 
 export function showWinModal(state) {
   const foldGame = state.gameMode === "fold" ? state.foldGame : null;

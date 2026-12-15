@@ -33,7 +33,7 @@ import {
   loadCampaignSave, recordCampaignClear, saveCampaign,
 } from "./casualCampaign.js?v=launch-r3";
 import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
-import { wireFoldGestures } from "./foldInput.js?v=edges-r1";
+import { wireFoldGestures } from "./foldInput.js?v=polish-r7";
 import { canFoldSide } from "./foldView.js?v=edges-r1";
 import { solveBoard } from "./solver.js";
 import { createInitialState } from "./state.js?v=polish-r1";
@@ -47,17 +47,17 @@ import {
   showForfeitModal,
   hideForfeitModal,
   renderBoard,
-  revealFoldHint,
+  revealHint,
+  retriggerHintPulse,
   renderModeToggle,
   renderDailyActionStates,
   renderDailyResult,
   renderFoldControls,
   renderLeaderboardPreview,
   renderStats,
-  setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r6";
+} from "./ui.js?v=polish-r7";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
 import { createOnboarding } from "./onboarding.js?v=polish-r6";
 import { createRitualMenu } from "./ritualMenu.js?v=polish-r4";
@@ -779,7 +779,8 @@ function handleFoldAction(action) {
     stopTimerForStats();
     state.foldGame = { ...game, hint, usedHint: true, elapsedMs: state.timerMs };
     renderGame();
-    revealFoldHint();
+    retriggerHintPulse();
+    revealHint();
   }
 }
 
@@ -880,8 +881,9 @@ function handleDailyAction(action) {
   // dailyStatus === 'idle' - today's puzzle is fixed; never regenerate a Daily board.
   if (action === "new-puzzle") {
     showToast("Today's Daily puzzle is fixed.");
+  } else if (action === "reset" && state.rankedDaily) {
+    showToast("Reset is disabled in Daily Challenge");
   }
-  // reset in idle is a no-op (board is already hidden, nothing to restore).
 }
 
 function showHint() {
@@ -891,12 +893,12 @@ function showHint() {
   }
 
   if (state.solved) {
-    setStatusText("Already solved");
+    showToast("Already solved");
     return;
   }
 
   if (state.solutionMoves.length === 0) {
-    setStatusText("No hint available");
+    showToast("No hint available");
     return;
   }
 
@@ -905,6 +907,8 @@ function showHint() {
   // Freeze timer on first hint - hint runs don't count toward personal bests.
   stopTimerForStats();
   renderGame();
+  retriggerHintPulse();
+  revealHint();
   const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
   if (focusCell) {
     focusCell.focus({ preventScroll: true });
@@ -925,7 +929,9 @@ function wireActionButtons() {
 function wireFoldControls() {
   document.querySelector("#fold-actions")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-fold-axis]");
-    if (button && !button.disabled) changeFold(button.dataset.foldAxis, button.dataset.foldSide);
+    if (button && !button.disabled && button.getAttribute("aria-disabled") !== "true") {
+      changeFold(button.dataset.foldAxis, button.dataset.foldSide);
+    }
   });
   document.querySelector("#fold-puzzle-options")?.addEventListener("click", (event) => {
     if (state.gameMode === "daily" || onboarding.isActive()) return;
