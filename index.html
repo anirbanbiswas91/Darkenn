@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://darkenn.com/">
   <meta name="twitter:title" content="Darkenn - A Minimal Logic Puzzle Game">
-  <meta name="twitter:description" content="A calm Lights Out-style logic puzzle built with AI coding tools.">
+  <meta name="twitter:description" content="Turn every light off across Full Light and Half Light puzzles, or compete in the Daily Challenge.">
   <meta name="twitter:image" content="https://darkenn.com/darkenn-social-preview.png">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -37,7 +37,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=polish-r9">
+  <link rel="stylesheet" href="styles.css?v=polish-r10">
 </head>
 <body>
   <header class="page-header">
@@ -126,7 +126,7 @@
               <div class="decor-lotus daily-lobby-lotus" aria-hidden="true"></div>
               <h2 class="daily-overlay-title">Daily Challenge</h2>
               <p class="daily-overlay-details" id="daily-overlay-details" hidden></p>
-              <p class="daily-overlay-copy" id="daily-overlay-copy">One ranked attempt per style. The timer begins when your board is revealed.</p>
+              <p class="daily-overlay-copy" id="daily-overlay-copy">One ranked attempt per grid each UTC day. Clock starts on reveal; Reset &amp; Hints are disabled.</p>
               <p class="daily-overlay-auth" id="daily-overlay-auth" hidden></p>
               <div class="daily-auth-options" id="daily-auth-options" hidden>
                 <div class="google-signin-button" id="google-signin-button"></div>
@@ -157,14 +157,14 @@
                   aria-describedby="leaderboard-name-help"
                   aria-invalid="false"
                 >
-                <p id="leaderboard-name-help">4-15 letters or numbers. No symbols or space.</p>
+                <p id="leaderboard-name-help">4&ndash;15 letters or numbers. No spaces or symbols.</p>
                 <p class="daily-profile-error" id="daily-profile-error" role="alert" hidden></p>
                 <button class="daily-provider-btn" type="submit">Save leaderboard name</button>
               </form>
               <p class="daily-overlay-result" id="daily-overlay-result" role="status" hidden></p>
               <div class="daily-entry-actions">
-                <button class="daily-start-btn" type="button" id="start-challenge-btn" hidden>Start Challenge</button>
-                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-replay-btn" hidden>Replay Board</button>
+                <button class="daily-start-btn" type="button" id="start-challenge-btn" hidden>Begin Challenge</button>
+                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-replay-btn" hidden>Practice Board</button>
                 <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-retry-btn" hidden>Try Again</button>
                 <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-today-btn" hidden>Today’s Challenge</button>
               </div>
@@ -398,7 +398,7 @@
             </div>
           </dl>
           <h3 class="stats-divider" data-personal-stat>
-            <span class="stats-divider-label">Personal History</span>
+            <span class="stats-divider-label">Stage Best</span>
           </h3>
           <dl class="stats-list" id="stats-personal-list" data-personal-stat>
             <div>
@@ -501,7 +501,7 @@
       <div class="modal-copy">
         <p class="eyebrow">Daily Challenge</p>
         <h2 id="forfeit-modal-title">Daily attempt in progress</h2>
-        <p>Forfeiting ends today&rsquo;s leaderboard-eligible run.</p>
+        <p>Forfeiting ends today&rsquo;s ranked run for this grid. Other grid sizes stay open.</p>
       </div>
 
       <div class="modal-lotus-divider" aria-hidden="true"></div>
@@ -617,6 +617,6 @@
     </section>
   </div>
 
-  <script type="module" src="src/main.js?v=polish-r9"></script>
+  <script type="module" src="src/main.js?v=polish-r10"></script>
 </body>
 </html>

@@ -30,8 +30,8 @@
 | **Round 7** | `POL-011`, `012`, `023`, `039`, `055`, `063`, `076` | `aria-disabled` toast/tooltip triggers, unfold cue, window swipe capture, hint re-pulse | Done |
 | **Round 8** | `POL-029`–`031`, `037`, `038`, `040`, `064`–`066` | Liquid Light handoffs, `.fold-flap` z-order/backface, cached SVG ink bloom, reduced motion | Done |
 | **Round 9** | `POL-024`, `025`, `049`, `050`, `053`, `061`, `077` | First Light dark finale, audio pool/timing, Daily Practice lobby, Stage 60 & Share polish | Done |
-| **Round 10** | `POL-060` | Microcopy & terminology consistency sweep | Next |
-| **Round 11** | `POL-047`, `048`, `051`, `052` | Mobile >=44px hit targets, landscape threshold, touch hovers, mobile onboarding fit | Pending |
+| **Round 10** | `POL-060` | Microcopy & terminology consistency sweep | Done |
+| **Round 11** | `POL-047`, `048`, `051`, `052` | Mobile >=44px hit targets, landscape threshold, touch hovers, mobile onboarding fit | Next |
 | **Round 12** | `POL-026`, `027`, `034`–`036`, `044`–`046`, `074`, `075` | Asset weight trimming (`-2 MB+`), lazy solve, deduped ESM/fetches, cold CLS, `_headers` | Pending |
 | **Round 13** | `POL-062`, `POL-069`–`073`, `POL-078`–`082` | Scenic WebP crop/cleanup, dead code/CSS pruning, cross-tab sync, Casual Hall of Calm & P4 polish | Pending |
 | **Round 14** | Full QA | Full screenshot & browser regression, scorecard sign-off, doc sync | Pending |

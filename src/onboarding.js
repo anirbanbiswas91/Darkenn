@@ -16,7 +16,7 @@ const TUTORIAL_STEPS = Object.freeze([
     targetIndex: 4,
     position: "Center",
     title: "Center tap",
-    detail: "Four neighbors flip.",
+    detail: "Four neighbours flip.",
     heading: "First Light",
     subheading: "Watch one move. Then tap the highlighted light.",
   }),
@@ -24,7 +24,7 @@ const TUTORIAL_STEPS = Object.freeze([
     targetIndex: 2,
     position: "Top right",
     title: "Corner tap",
-    detail: "Two neighbors flip.",
+    detail: "Two neighbours flip.",
     heading: "Nearby lights changed.",
     subheading: "Now tap the highlighted corner.",
   }),
@@ -224,7 +224,7 @@ export function createOnboarding({ onExit }) {
 
   function renderIntro() {
     const heading = el("p", "onboarding-heading");
-    heading.innerHTML = "Tap a light. It flips itself<br>and its four nearest neighbors:<br>Top, Bottom, Left &amp; Right.";
+    heading.innerHTML = "Tap a light. It flips itself<br>and its four nearest neighbours:<br>Top, Bottom, Left &amp; Right.";
 
     const button = el("button", "onboarding-light-button", "Tap your first light");
     button.type = "button";

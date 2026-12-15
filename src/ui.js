@@ -241,7 +241,7 @@ function getRankedLobbyMessage(rankedDaily, historical) {
   if (rankedDaily.status === "loading" || rankedDaily.status === "idle") return "Loading the Daily schedule.";
   if (rankedDaily.status === "unavailable") return rankedDaily.error || "Ranked play is unavailable right now.";
   if (!rankedDaily.rankedOpen && !historical) return "Ranked Daily is closed.";
-  if (historical) return "This Daily has closed. You can replay the board in practice.";
+  if (historical) return "This Daily has closed. You can still play this board in practice.";
   if (rankedDaily.attemptStatus === "running") return `Resume your ${formatGridSize(rankedDaily.gridSize)} ranked attempt.`;
   if (rankedDaily.attemptStatus === "solved") return "Your ranked result has been recorded.";
   if (rankedDaily.attemptStatus === "forfeited") return "Your ranked attempt for this grid has ended.";
@@ -298,7 +298,7 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     dailyOverlayDetailsElement.hidden = !isDailyIdle || details.length === 0;
   }
   if (dailyOverlayCopyElement) {
-    dailyOverlayCopyElement.textContent = "One ranked attempt per grid each UTC day.";
+    dailyOverlayCopyElement.textContent = "One ranked attempt per grid each UTC day. Clock starts on reveal; Reset & Hints are disabled.";
     dailyOverlayCopyElement.hidden = !canRank;
   }
 
@@ -372,7 +372,7 @@ export function renderDailyResult(state, { hidden = false } = {}) {
   if (dailyReplayButton) {
     const showPracticeButton = Boolean(historicalLink || (isDailyIdle && rankedReady && !canRank && canPracticeSelectedSize));
     dailyReplayButton.hidden = !showPracticeButton;
-    dailyReplayButton.textContent = historicalLink ? "Replay Board" : "Practice Board";
+    dailyReplayButton.textContent = "Practice Board";
     dailyReplayButton.disabled = pending || rankedDaily?.status === "loading" || currentAttemptStatus === "running"
       || !canPracticeSelectedSize || practiceUnavailable;
   }
@@ -691,7 +691,7 @@ function renderFoldCell(cell, index, layout, lights, foldGame, isHinted) {
   const row = Math.floor(index / layout.columns) + 1;
   const column = index % layout.columns + 1;
   const states = lights.map((light) => light ? "on" : "off");
-  const layerNames = lights.length === 4 ? FOLD_QUADRANTS : ["bottom", "top"];
+  const layerNames = lights.length === 4 ? FOLD_QUADRANTS : ["back", "front"];
   const description = lights.length === 1 ? `light ${states[0]}`
     : states.map((state, layer) => `${layerNames[layer]} light ${state}`).join(", ");
   cell.setAttribute("aria-label", `Row ${row}, column ${column}, ${description}`);
@@ -937,7 +937,7 @@ function renderTimerValue(element, display, usedHint) {
 
   const label = document.createElement("span");
   label.className = "hint-used-label";
-  label.textContent = "hint used · ";
+  label.textContent = "Hint used · ";
   element.replaceChildren(label, display);
 }
 
@@ -1044,9 +1044,11 @@ export function bindModalHandlers(handlers) {
 export function showForfeitModal(state) {
   if (!forfeitModalElement) return;
   if (forfeitDescriptionElement) {
+    const grid = formatGridSize(state.rankedDaily?.gridSize ?? state.gridSize);
+    const style = state.ruleset === "half-light" ? "Half Light" : "Full Light";
     forfeitDescriptionElement.textContent = state.dailyPracticeOnly
       ? "Forfeiting ends this practice run."
-      : "Forfeiting ends today's leaderboard-eligible run.";
+      : `Forfeiting ends today’s ranked ${grid} ${style} run. Other grid sizes stay open.`;
   }
   forfeitModalElement.classList.add("is-visible");
   forfeitModalElement.setAttribute("aria-hidden", "false");
@@ -1156,9 +1158,9 @@ export function renderLeaderboardPreview({
   if (!leaderboardListElement) return;
 
   const rankedLabel = { "full-light": "Full Light Daily", "half-light": "Half Light Daily" }[ruleset];
-  if (leaderboardPreviewMetric) leaderboardPreviewMetric.textContent = demo ? "Demo · Grid" : "Score · Grid";
+  if (leaderboardPreviewMetric) leaderboardPreviewMetric.textContent = demo ? "Sample · Grid" : "Score · Grid";
   if (rankedLabel) {
-    leaderboardListElement.setAttribute("aria-label", `Top five ${rankedLabel} ${demo ? "demo " : ""}scores`);
+    leaderboardListElement.setAttribute("aria-label", `Top five ${rankedLabel} ${demo ? "sample " : ""}scores`);
   } else {
     leaderboardListElement.setAttribute("aria-label", "Top five all-time players");
   }
@@ -1170,7 +1172,7 @@ export function renderLeaderboardPreview({
   }
 
   if (status === "error") {
-    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Rankings are resting."));
+    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Rankings unavailable right now."));
     return;
   }
 

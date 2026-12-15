@@ -1104,7 +1104,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Automated DOM structure check + full Tab-order walk in browser.
 
 ### `POL-060` — Microcopy & terminology consistency pass (`neighbours`, Daily reveal copy, `"Practice Board"`, Forfeit scope, `"Stage Best"`, `"hint used"` spacing, meta tag)
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 10 — Choice B: keeping `Moves` in Casual, `Taps` in Daily/Leaderboard; keeping `Ranked time` casing for UI contract parity)*
 - **Category:** Microcopy & Communication | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 10`
 - **Relevant Passing Audits:** PASS 09, PASS 14, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.85`**
