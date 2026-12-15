@@ -89,9 +89,9 @@ const MODAL_FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex=\"-1\"])",
 ].join(", ");
 const backgroundLandmarks = [
+  document.querySelector(".page-header") ?? document.querySelector(".corner-tools"),
   document.querySelector(".app-shell"),
   document.querySelector(".footer-band"),
-  document.querySelector(".corner-tools"),
 ].filter(Boolean);
 
 function syncBackgroundInert() {
@@ -135,7 +135,7 @@ let boardLayoutKey = null;
 let renderedFoldBoard = null;
 const foldPicker = { game: null, puzzleIndex: -1, size: 4, page: 0, firstIndex: -1, buttons: [] };
 let foldModalFocus = null;
-let foldTabCell = null;
+let boardTabCell = null;
 let lastProfileInputUser = null;
 const FOLD_QUADRANTS = ["bottom right", "bottom left", "top right", "top left"];
 
@@ -342,6 +342,13 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     const showSaveError = Boolean(state.profileError) && state.profileStatus === "error" && !profileLoadError;
     dailyProfileErrorElement.textContent = showSaveError ? state.profileError : "";
     dailyProfileErrorElement.hidden = !showSaveError;
+    if (leaderboardNameInputElement) {
+      leaderboardNameInputElement.setAttribute("aria-invalid", showSaveError ? "true" : "false");
+      leaderboardNameInputElement.setAttribute(
+        "aria-describedby",
+        showSaveError ? "leaderboard-name-help daily-profile-error" : "leaderboard-name-help",
+      );
+    }
   }
   const pending = Boolean(state.dailyStartPending);
   if (startBtn) {
@@ -586,12 +593,13 @@ function renderFoldCell(cell, index, layout, lights, foldGame, isHinted) {
   }
 }
 
-function wireFoldKeyboard(cell, index, { rows, columns }) {
-  cell.tabIndex = index === 0 ? 0 : -1;
+function wireBoardKeyboard(cell, index, rows, columns, { initialTab = false } = {}) {
+  cell.tabIndex = initialTab ? 0 : -1;
+  if (initialTab) boardTabCell = cell;
   cell.addEventListener("focus", () => {
-    if (foldTabCell) foldTabCell.tabIndex = -1;
+    if (boardTabCell && boardTabCell !== cell) boardTabCell.tabIndex = -1;
     cell.tabIndex = 0;
-    foldTabCell = cell;
+    boardTabCell = cell;
   });
   cell.addEventListener("keydown", (event) => {
     const row = Math.floor(index / columns);
@@ -601,8 +609,10 @@ function wireFoldKeyboard(cell, index, { rows, columns }) {
       ArrowDown: row + 1 < rows ? index + columns : index,
       ArrowLeft: column > 0 ? index - 1 : index,
       ArrowRight: column + 1 < columns ? index + 1 : index,
+      Home: row * columns,
+      End: row * columns + columns - 1,
     }[event.key];
-    if (next === undefined) return;
+    if (next === undefined || !cellNodes[next] || cellNodes[next].disabled) return;
     event.preventDefault();
     cellNodes[next].focus();
   });
@@ -611,6 +621,10 @@ function wireFoldKeyboard(cell, index, { rows, columns }) {
 export function renderBoard(state, handlers, animCtx = null) {
   const isDaily = state.gameMode === "daily";
   const coverBoard = isDaily && !["running", "solved"].includes(state.dailyStatus);
+  const wasCover = Boolean(dailyOverlayElement && !dailyOverlayElement.hidden);
+  const prevFocusedCell = boardElement.contains(document.activeElement)
+    ? document.activeElement.closest(".board-cell") : null;
+  const focusInOverlay = Boolean(dailyOverlayElement?.contains(document.activeElement));
   const foldGame = getVisibleFoldGame(state);
   const layout = foldGame ? getFoldView(foldGame.orientation, foldGame.size, foldGame.foldSides) : null;
   const layoutKey = layout
@@ -619,6 +633,7 @@ export function renderBoard(state, handlers, animCtx = null) {
     ? layout.stacks.map((stack) => stack.map((index) => foldGame.board[index]))
     : state.board.map((light) => [light]);
   const columns = layout?.columns ?? state.gridSize;
+  const rows = layout?.rows ?? state.gridSize;
   const fixedTrack = foldGame?.size % 2 ? Math.ceil(foldGame.size / 2) : 0;
   const needsRebuild = layoutKey !== boardLayoutKey || visibleCells.length !== cellNodes.length;
   const foldAxis = foldGame && needsRebuild ? animCtx?.foldAxis : null;
@@ -643,15 +658,23 @@ export function renderBoard(state, handlers, animCtx = null) {
   }
 
   if (needsRebuild) {
-    const restoreBoardFocus = foldGame && boardElement.contains(document.activeElement);
+    const restoreSheetIndex = prevFocusedCell?.dataset.sheetIndex != null
+      ? Number(prevFocusedCell.dataset.sheetIndex) : null;
+    const restoredVisible = restoreSheetIndex === null ? 0
+      : layout
+        ? Math.max(0, layout.stacks.findIndex((stack) => stack.includes(restoreSheetIndex)))
+        : (restoreSheetIndex < visibleCells.length ? restoreSheetIndex : 0);
     boardElement.replaceChildren();
     boardLayoutKey = layoutKey;
-    foldTabCell = null;
+    boardTabCell = null;
     cellNodes = visibleCells.map((cellValue, index) => {
       const cell = document.createElement("button");
       cell.type = "button";
       const engineIndex = layout ? layout.toEngine(index) : index;
+      const topSheetIndex = layout ? layout.stacks[index][layout.stacks[index].length - 1] : index;
+      cell.dataset.sheetIndex = String(topSheetIndex);
       cell.addEventListener("click", () => handlers.onCellClick(engineIndex));
+      wireBoardKeyboard(cell, index, rows, columns, { initialTab: index === restoredVisible });
       if (layout) {
         const row = layout.rowOffset + Math.floor(index / columns) + 1;
         const column = layout.columnOffset + (index % columns) + 1;
@@ -659,7 +682,6 @@ export function renderBoard(state, handlers, animCtx = null) {
         cell.style.gridColumnStart = String(column);
         if (row === fixedTrack) cell.dataset.foldCenterRow = "";
         if (column === fixedTrack) cell.dataset.foldCenterColumn = "";
-        if (foldGame.size > 4) wireFoldKeyboard(cell, index, layout);
         if (cellValue.length > 1) {
           cell.dataset.layers = String(cellValue.length);
           cellValue.forEach(() => {
@@ -673,7 +695,9 @@ export function renderBoard(state, handlers, animCtx = null) {
       boardElement.appendChild(cell);
       return cell;
     });
-    if (restoreBoardFocus) cellNodes[0]?.focus({ preventScroll: true });
+    if (restoreSheetIndex !== null) {
+      cellNodes[restoredVisible]?.focus({ preventScroll: true });
+    }
   }
 
   visibleCells.forEach((cellValue, index) => {
@@ -711,6 +735,14 @@ export function renderBoard(state, handlers, animCtx = null) {
   if (dailyOverlayElement) {
     boardElement.hidden = coverBoard;
     dailyOverlayElement.hidden = !coverBoard;
+    if (wasCover && !coverBoard && (focusInOverlay || document.activeElement === document.body)) {
+      cellNodes.find((cell) => !cell.disabled)?.focus({ preventScroll: true });
+    } else if (!wasCover && coverBoard && (prevFocusedCell || document.activeElement === document.body)) {
+      const target = dailyOverlayElement.querySelector(
+        "#start-challenge-btn:not([hidden]):not([disabled]), #daily-replay-btn:not([hidden]):not([disabled]), #leaderboard-name-input:not([disabled]), #daily-auth-options:not([hidden]) button, #daily-retry-btn:not([hidden]):not([disabled]), #daily-today-btn:not([hidden]):not([disabled])",
+      );
+      if (target && !target.closest("[hidden]")) target.focus({ preventScroll: true });
+    }
   }
 
   if (!foldAxis) return null;
@@ -841,7 +873,8 @@ export function hideWinModal() {
   foldModalFocus = null;
   const canRestore = previousFocus !== document.body && previousFocus.isConnected &&
     !previousFocus.disabled && previousFocus.getAttribute("aria-disabled") !== "true";
-  (canRestore ? previousFocus : boardElement).focus({ preventScroll: true });
+  const fallbackFocus = boardElement.querySelector('.board-cell[tabindex="0"]:not(:disabled), .board-cell:not(:disabled)') ?? boardElement;
+  (canRestore ? previousFocus : fallbackFocus).focus({ preventScroll: true });
 }
 
 export function bindModalHandlers(handlers) {

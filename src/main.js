@@ -57,10 +57,10 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r2";
+} from "./ui.js?v=polish-r4";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
 import { createOnboarding } from "./onboarding.js?v=polish-r1";
-import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-r4";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r1";
 
 const state = createInitialState();
@@ -111,7 +111,7 @@ const rankedDaily = createRankedDailyGame({
   win: () => {
     const lobby = state.rankedDaily;
     // A ranked receipt may arrive partway through the drain or after it settled.
-    playInkTransition(() => {
+    scheduleWinReveal(() => {
       if (lobby === state.rankedDaily && state.dailyStatus === "solved" && !onboarding.isActive()) showWinModal(state);
     }, getWinLeadTime());
   },
@@ -140,10 +140,16 @@ const ritualMenu = createRitualMenu({
   onBlocked: () => showToast(state.dailyStartPending
     ? "Wait for the Daily Challenge to start."
     : "Finish or forfeit the Daily Challenge first."),
+  onAboutClose: () => {
+    const pending = deferredWin;
+    deferredWin = null;
+    pending?.();
+  },
 });
 
 // Retain the requested navigation and its focus target until the decision is made.
 let pendingForfeit = null;
+let deferredWin = null;
 let profileRequestVersion = 0;
 let leaderboardPreviewRequestVersion = 0;
 let googleButtonRenderKey = null;
@@ -242,6 +248,15 @@ async function loadPlayerProfile() {
 
   applyProfileResult(result, "load");
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 async function saveLeaderboardName(nickname) {
@@ -293,6 +308,15 @@ function handleAuthStateChange(snapshot) {
   }
 
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function restoreAuthIntent(intent, revision) {
@@ -608,12 +632,29 @@ function handleCellClick(index) {
     playSound("solved"); // dark-wave calm on solve
     const solvedBoard = state.board;
     const solvedMode = state.gameMode;
-    playInkTransition(() => {
+    scheduleWinReveal(() => {
       if (state.gameMode === solvedMode && state.board === solvedBoard && state.solved && !onboarding.isActive()) {
         showWinModal(state);
       }
     }, getWinLeadTime());
   }
+}
+
+function scheduleWinReveal(showFn, leadTime) {
+  const trigger = () => {
+    if (ritualMenu.isAboutOpen?.()) {
+      deferredWin = trigger;
+      return;
+    }
+    playInkTransition(() => {
+      if (ritualMenu.isAboutOpen?.()) {
+        deferredWin = () => playInkTransition(showFn, 0);
+        return;
+      }
+      showFn();
+    }, leadTime);
+  };
+  trigger();
 }
 
 function updateFoldGame(next, animCtx = null) {
@@ -641,7 +682,7 @@ function updateFoldGame(next, animCtx = null) {
     const isCurrentRun = () => state.gameMode === "fold" && state.foldGame === run && !onboarding.isActive();
     const showFoldWin = () => {
       if (!isCurrentRun()) return;
-      playInkTransition(() => {
+      scheduleWinReveal(() => {
         if (isCurrentRun()) showWinModal(state);
       }, animCtx?.foldAxis ? 0 : getWinLeadTime());
     };
@@ -864,6 +905,15 @@ function showHint() {
   // Freeze timer on first hint - hint runs don't count toward personal bests.
   stopTimerForStats();
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function wireActionButtons() {
@@ -1044,6 +1094,7 @@ function isRitualMenuLocked() {
 }
 
 function replayFirstLight() {
+  deferredWin = null;
   hideWinModal();
   resetInkTransition();
   if (onboarding.isActive()) {
@@ -1063,6 +1114,15 @@ function replayFirstLight() {
   }
   onboarding.replay();
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function exitOnboarding() {
@@ -1079,6 +1139,15 @@ function exitOnboarding() {
     else startNewPuzzle();
   }
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function returnToDailyIdle() {
@@ -1101,6 +1170,7 @@ function restoreCasualSession() {
 }
 
 function doSetGameMode(mode, ruleset, { today = false } = {}) {
+  deferredWin = null;
   const previousLobby = state.rankedDaily;
   if (state.gameMode === "casual") retainCasualSession();
   if (state.gameMode === "fold") pauseFoldTimer();
@@ -1159,9 +1229,16 @@ async function confirmForfeitDaily() {
   const decision = pendingForfeit;
   pendingForfeit = null;
   if (!decision) return;
-  const { followUp, trigger } = decision;
-  if (await rankedDaily.forfeit()) followUp?.();
-  else trigger?.focus();
+  const { reason, followUp, trigger } = decision;
+  if (await rankedDaily.forfeit()) {
+    followUp?.();
+    if (reason === "switch-mode" && document.activeElement === document.body) {
+      if (trigger?.isConnected && !trigger.disabled) trigger.focus({ preventScroll: true });
+      else document.querySelector('#board .board-cell[tabindex="0"], #board .board-cell')?.focus({ preventScroll: true });
+    }
+  } else {
+    trigger?.focus();
+  }
 }
 
 // "Continue Challenge" - close the dialog and leave the run exactly as it was.

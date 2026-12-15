@@ -397,6 +397,21 @@ body[data-play-view="daily"] .daily-size-picker .option-button[aria-pressed="tru
   align-items: start;
 }
 
+.control-panel {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.board-zone {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.info-panel {
+  grid-column: 3;
+  grid-row: 1;
+}
+
 .panel-card,
 .info-card {
   border: 1px solid rgba(168, 157, 138, 0.42);
@@ -442,6 +457,7 @@ body[data-play-view="daily"] .daily-size-picker .option-button[aria-pressed="tru
 .leaderboard-card[hidden],
 #stats-best-time-row[hidden],
 #stats-par-row[hidden],
+.stats-card [data-personal-stat][hidden],
 .stats-list [data-personal-stat][hidden],
 #daily-resume-connection[hidden],
 .fold-actions[hidden],
@@ -2038,7 +2054,7 @@ body[data-play-view="daily"] .hint-used-label {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 10px 0 4px;
+  margin: 14px 0;
 }
 
 .stats-divider::before,
@@ -2614,6 +2630,7 @@ body.is-solving-transition::after {
 
   .info-panel {
     grid-column: 1 / -1;
+    grid-row: 2;
     grid-template-columns: 1fr;
   }
 
@@ -2976,6 +2993,13 @@ body.is-solving-transition::after {
  * The controls are siblings anchored to the page rather than the viewport.
  * They scroll away with the header and never float over lower gameplay UI.
  */
+.page-header {
+  position: relative;
+  width: 100%;
+  height: 0;
+  z-index: 20;
+}
+
 .corner-tools {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
@@ -3299,7 +3323,14 @@ body.is-solving-transition::after {
 }
 
 @media (max-width: 560px) {
-  .corner-tools {
+  .page-header {
+  position: relative;
+  width: 100%;
+  height: 0;
+  z-index: 20;
+}
+
+.corner-tools {
     top: max(8px, env(safe-area-inset-top));
     right: max(8px, env(safe-area-inset-right));
     gap: 6px;

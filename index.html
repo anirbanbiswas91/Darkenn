@@ -37,9 +37,52 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=polish-r3">
+  <link rel="stylesheet" href="styles.css?v=polish-r4">
 </head>
 <body>
+  <header class="page-header">
+    <!-- Separate page-header controls: ritual menu on the left, sound on the right. -->
+    <div class="corner-tools" role="group" aria-label="Darkenn controls">
+      <div class="ritual-menu">
+        <button
+          class="ritual-menu-button"
+          id="ritual-menu-button"
+          type="button"
+          aria-label="Open Darkenn menu"
+          aria-controls="ritual-menu-popover"
+          aria-expanded="false"
+        >
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+
+        <div class="ritual-menu-popover" id="ritual-menu-popover" hidden>
+          <p class="ritual-menu-heading">Darkenn</p>
+          <button class="ritual-menu-action" type="button" data-ritual-action="about">
+            About Darkenn
+          </button>
+          <button class="ritual-menu-action" type="button" data-ritual-action="first-light">
+            First Light Tutorial
+          </button>
+          <div class="ritual-menu-account">
+            <p class="ritual-menu-account-status" id="ritual-account-status">
+              Checking account
+            </p>
+            <button class="ritual-menu-action" type="button" data-ritual-action="account">
+              Checking account
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="sound-toggle" type="button" id="sound-toggle" aria-label="Mute sound">
+        <img class="sound-icon-img" src="/assets/theme-zen/art/sound-icon.png"
+             alt="" aria-hidden="true" draggable="false">
+      </button>
+    </div>
+  </header>
+
   <div class="decor decor-bamboo" aria-hidden="true"></div>
   <div class="decor decor-mist-left" aria-hidden="true"></div>
   <div class="decor decor-mist-right" aria-hidden="true"></div>
@@ -47,6 +90,155 @@
 
   <main class="app-shell">
     <section class="game-layout" aria-label="Darkenn game">
+      <section class="board-zone" aria-label="Puzzle board">
+        <div class="hero" aria-label="Darkenn">
+          <div class="hero-ornament" aria-hidden="true"></div>
+          <h1>Darkenn</h1>
+          <p class="subtitle">Turn every light off</p>
+        </div>
+        <div class="play-selectors" id="play-selectors" hidden>
+          <div class="lotus-mode-control" id="play-type-control" role="group" aria-label="Play type" data-selected="left">
+            <div class="toggle-slider" aria-hidden="true"></div>
+            <button class="lotus-mode-option" type="button" data-play-mode="casual" aria-pressed="true">Casual</button>
+            <button class="lotus-mode-option" type="button" data-play-mode="daily" aria-pressed="false">Daily Challenge</button>
+          </div>
+          <div class="lotus-mode-control" id="puzzle-style-control" role="group" aria-label="Puzzle style" data-selected="left">
+            <div class="toggle-slider" aria-hidden="true"></div>
+            <button class="lotus-mode-option" type="button" data-ruleset="full-light" aria-pressed="true">Full Light</button>
+            <button class="lotus-mode-option" type="button" id="mode-option-3" data-ruleset="half-light" aria-pressed="false">Half Light</button>
+          </div>
+        </div>
+        <div class="daily-size-picker" id="daily-size-picker" role="group" aria-label="Daily grid size" hidden>
+          <button class="option-button" type="button" data-daily-size="4" aria-pressed="true">4&times;4</button>
+          <button class="option-button" type="button" data-daily-size="5" aria-pressed="false">5&times;5</button>
+          <button class="option-button" type="button" data-daily-size="6" aria-pressed="false">6&times;6</button>
+          <button class="option-button" type="button" data-daily-size="7" aria-pressed="false">7&times;7</button>
+          <button class="option-button" type="button" data-daily-size="8" aria-pressed="false">8&times;8</button>
+        </div>
+        <div class="board-meta visually-hidden" aria-label="Current board settings">
+          <span id="selected-grid-size">3&times;3</span>
+          <span id="selected-difficulty">Easy</span>
+        </div>
+
+        <div class="board-frame">
+          <div class="daily-overlay" id="daily-overlay" hidden>
+            <div class="daily-overlay-inner">
+              <div class="decor-lotus daily-lobby-lotus" aria-hidden="true"></div>
+              <h2 class="daily-overlay-title">Daily Challenge</h2>
+              <p class="daily-overlay-details" id="daily-overlay-details" hidden></p>
+              <p class="daily-overlay-copy" id="daily-overlay-copy">One ranked attempt per style. The timer begins when your board is revealed.</p>
+              <p class="daily-overlay-auth" id="daily-overlay-auth" hidden></p>
+              <div class="daily-auth-options" id="daily-auth-options" hidden>
+                <div class="google-signin-button" id="google-signin-button"></div>
+                <button class="daily-provider-btn daily-provider-btn--twitch" type="button" id="twitch-signin-btn">
+                  <svg class="twitch-provider-mark" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+                    <path d="M5.1 3.2h15.2v10.6l-4.1 4.1h-3.7l-2.2 2.9H7.4v-2.9H3.8V6.2l1.3-3Z"></path>
+                    <path d="M7.2 5.2v9.9h3v2.1l2-2.1h3.1l2.9-2.9v-7H7.2Z" class="twitch-provider-cutout"></path>
+                    <path d="M11.2 7.9h1.7v4.5h-1.7V7.9Zm4.1 0H17v4.5h-1.7V7.9Z"></path>
+                  </svg>
+                  <span class="twitch-provider-copy">
+                    <span>Sign in with</span>
+                    <span class="twitch-wordmark">twitch</span>
+                  </span>
+                </button>
+              </div>
+              <form class="daily-profile-form" id="daily-profile-form" novalidate hidden>
+                <label class="visually-hidden" for="leaderboard-name-input">Leaderboard name</label>
+                <input
+                  id="leaderboard-name-input"
+                  name="nickname"
+                  type="text"
+                  inputmode="text"
+                  autocomplete="username"
+                  minlength="4"
+                  maxlength="15"
+                  pattern="[A-Za-z0-9]{4,15}"
+                  placeholder="DarkennName"
+                  aria-describedby="leaderboard-name-help"
+                  aria-invalid="false"
+                >
+                <p id="leaderboard-name-help">4-15 letters or numbers. No symbols or space.</p>
+                <p class="daily-profile-error" id="daily-profile-error" role="alert" hidden></p>
+                <button class="daily-provider-btn" type="submit">Save leaderboard name</button>
+              </form>
+              <p class="daily-overlay-result" id="daily-overlay-result" role="status" hidden></p>
+              <div class="daily-entry-actions">
+                <button class="daily-start-btn" type="button" id="start-challenge-btn" hidden>Start Challenge</button>
+                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-replay-btn" hidden>Replay Board</button>
+                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-retry-btn" hidden>Try Again</button>
+                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-today-btn" hidden>Today’s Challenge</button>
+              </div>
+            </div>
+          </div>
+          <div id="board" class="board-placeholder" tabindex="-1" hidden>
+            <span>Board ready</span>
+          </div>
+        </div>
+
+        <button class="ghost-button" id="daily-resume-connection" type="button" hidden>Reconnect to Daily</button>
+        <div class="fold-actions" id="fold-actions" role="group" aria-label="Fold the board" hidden>
+          <svg class="fold-art" width="0" height="0" aria-hidden="true">
+            <defs>
+              <g id="dot-column">
+                <circle cy="3" r="1.5"/><circle cy="9" r="1.5"/>
+                <circle cy="15" r="1.5"/><circle cy="21" r="1.5"/>
+              </g>
+            </defs>
+          </svg>
+          <div class="fold-pair" role="group" aria-label="Left and right edges">
+            <button class="fold-button" type="button" data-fold-axis="vertical" data-fold-side="left" aria-controls="board" aria-label="Fold left side">
+              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
+                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
+                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
+              </svg>
+            </button>
+            <button class="fold-button" type="button" data-fold-axis="vertical" data-fold-side="right" aria-controls="board" aria-label="Fold right side">
+              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
+                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
+                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
+              </svg>
+            </button>
+          </div>
+          <div class="fold-pair" role="group" aria-label="Top and bottom edges">
+            <button class="fold-button" type="button" data-fold-axis="horizontal" data-fold-side="top" aria-controls="board" aria-label="Fold top side">
+              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
+                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
+                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
+              </svg>
+            </button>
+            <button class="fold-button" type="button" data-fold-axis="horizontal" data-fold-side="bottom" aria-controls="board" aria-label="Fold bottom side">
+              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
+                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
+                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
+              </svg>
+            </button>
+          </div>
+          <span id="fold-tooltip" class="fold-tooltip" aria-hidden="true" hidden></span>
+          <span id="fold-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
+        </div>
+
+        <div class="quick-actions" role="group" aria-label="Quick actions">
+          <button class="primary-button" type="button" data-action="new-puzzle">
+            <span class="button-icon" aria-hidden="true">+</span>
+            <span class="action-label">New Puzzle</span>
+          </button>
+          <button class="ghost-button" type="button" data-action="reset">
+            <span class="button-icon" aria-hidden="true">&#8634;</span>
+            Reset
+          </button>
+          <button class="ghost-button" type="button" data-action="hint">
+            <span class="button-icon" aria-hidden="true">?</span>
+            Hint
+          </button>
+        </div>
+
+        <div class="lotus-container" id="lotus-container" hidden>
+          <div class="lotus-ornament" id="lotus-ornament" aria-hidden="true">
+            <span class="decor-lotus" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+
       <aside class="control-panel panel-card" aria-label="Game settings">
         <div class="setup-group">
           <section class="panel-block first-light-guide" id="first-light-guide" aria-labelledby="first-light-title" hidden>
@@ -138,154 +330,6 @@
         </section>
       </aside>
 
-      <section class="board-zone" aria-label="Puzzle board">
-        <header class="hero" aria-label="Darkenn">
-          <div class="hero-ornament" aria-hidden="true"></div>
-          <h1>Darkenn</h1>
-          <p class="subtitle">Turn every light off</p>
-        </header>
-        <div class="play-selectors" id="play-selectors" hidden>
-          <div class="lotus-mode-control" id="play-type-control" role="group" aria-label="Play type" data-selected="left">
-            <div class="toggle-slider" aria-hidden="true"></div>
-            <button class="lotus-mode-option" type="button" data-play-mode="casual" aria-pressed="true">Casual</button>
-            <button class="lotus-mode-option" type="button" data-play-mode="daily" aria-pressed="false">Daily Challenge</button>
-          </div>
-          <div class="lotus-mode-control" id="puzzle-style-control" role="group" aria-label="Puzzle style" data-selected="left">
-            <div class="toggle-slider" aria-hidden="true"></div>
-            <button class="lotus-mode-option" type="button" data-ruleset="full-light" aria-pressed="true">Full Light</button>
-            <button class="lotus-mode-option" type="button" id="mode-option-3" data-ruleset="half-light" aria-pressed="false">Half Light</button>
-          </div>
-        </div>
-        <div class="daily-size-picker" id="daily-size-picker" role="group" aria-label="Daily grid size" hidden>
-          <button class="option-button" type="button" data-daily-size="4" aria-pressed="true">4&times;4</button>
-          <button class="option-button" type="button" data-daily-size="5" aria-pressed="false">5&times;5</button>
-          <button class="option-button" type="button" data-daily-size="6" aria-pressed="false">6&times;6</button>
-          <button class="option-button" type="button" data-daily-size="7" aria-pressed="false">7&times;7</button>
-          <button class="option-button" type="button" data-daily-size="8" aria-pressed="false">8&times;8</button>
-        </div>
-        <div class="board-meta visually-hidden" aria-label="Current board settings">
-          <span id="selected-grid-size">3&times;3</span>
-          <span id="selected-difficulty">Easy</span>
-        </div>
-
-        <div class="board-frame">
-          <div class="daily-overlay" id="daily-overlay" hidden>
-            <div class="daily-overlay-inner">
-              <div class="decor-lotus daily-lobby-lotus" aria-hidden="true"></div>
-              <h2 class="daily-overlay-title">Daily Challenge</h2>
-              <p class="daily-overlay-details" id="daily-overlay-details" hidden></p>
-              <p class="daily-overlay-copy" id="daily-overlay-copy">One ranked attempt per style. The timer begins when your board is revealed.</p>
-              <p class="daily-overlay-auth" id="daily-overlay-auth" hidden></p>
-              <div class="daily-auth-options" id="daily-auth-options" hidden>
-                <div class="google-signin-button" id="google-signin-button" aria-label="Sign in with Google"></div>
-                <button class="daily-provider-btn daily-provider-btn--twitch" type="button" id="twitch-signin-btn">
-                  <svg class="twitch-provider-mark" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-                    <path d="M5.1 3.2h15.2v10.6l-4.1 4.1h-3.7l-2.2 2.9H7.4v-2.9H3.8V6.2l1.3-3Z"></path>
-                    <path d="M7.2 5.2v9.9h3v2.1l2-2.1h3.1l2.9-2.9v-7H7.2Z" class="twitch-provider-cutout"></path>
-                    <path d="M11.2 7.9h1.7v4.5h-1.7V7.9Zm4.1 0H17v4.5h-1.7V7.9Z"></path>
-                  </svg>
-                  <span class="twitch-provider-copy">
-                    <span>Sign in with</span>
-                    <span class="twitch-wordmark">twitch</span>
-                  </span>
-                </button>
-              </div>
-              <form class="daily-profile-form" id="daily-profile-form" hidden>
-                <input
-                  id="leaderboard-name-input"
-                  name="nickname"
-                  type="text"
-                  inputmode="latin"
-                  autocomplete="username"
-                  minlength="4"
-                  maxlength="15"
-                  pattern="[A-Za-z0-9]{4,15}"
-                  placeholder="DarkennName"
-                  aria-label="Leaderboard name"
-                  aria-describedby="leaderboard-name-help"
-                >
-                <p id="leaderboard-name-help">4-15 letters or numbers. No symbols or space.</p>
-                <p class="daily-profile-error" id="daily-profile-error" role="alert" hidden></p>
-                <button class="daily-provider-btn" type="submit">Save leaderboard name</button>
-              </form>
-              <p class="daily-overlay-result" id="daily-overlay-result" role="status" hidden></p>
-              <div class="daily-entry-actions">
-                <button class="daily-start-btn" type="button" id="start-challenge-btn" hidden>Start Challenge</button>
-                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-replay-btn" hidden>Replay Board</button>
-                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-retry-btn" hidden>Try Again</button>
-                <button class="daily-start-btn daily-start-btn--secondary" type="button" id="daily-today-btn" hidden>Today’s Challenge</button>
-              </div>
-            </div>
-          </div>
-          <div id="board" class="board-placeholder" aria-live="polite" tabindex="-1" hidden>
-            <span>Board ready</span>
-          </div>
-        </div>
-
-        <button class="ghost-button" id="daily-resume-connection" type="button" hidden>Reconnect to Daily</button>
-        <div class="fold-actions" id="fold-actions" role="group" aria-label="Fold the board" hidden>
-          <svg class="fold-art" width="0" height="0" aria-hidden="true">
-            <defs>
-              <g id="dot-column">
-                <circle cy="3" r="1.5"/><circle cy="9" r="1.5"/>
-                <circle cy="15" r="1.5"/><circle cy="21" r="1.5"/>
-              </g>
-            </defs>
-          </svg>
-          <div class="fold-pair" role="group" aria-label="Left and right edges">
-            <button class="fold-button" type="button" data-fold-axis="vertical" data-fold-side="left" aria-controls="board" aria-label="Fold left side">
-              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
-                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
-                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
-              </svg>
-            </button>
-            <button class="fold-button" type="button" data-fold-axis="vertical" data-fold-side="right" aria-controls="board" aria-label="Fold right side">
-              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
-                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
-                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
-              </svg>
-            </button>
-          </div>
-          <div class="fold-pair" role="group" aria-label="Top and bottom edges">
-            <button class="fold-button" type="button" data-fold-axis="horizontal" data-fold-side="top" aria-controls="board" aria-label="Fold top side">
-              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
-                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
-                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
-              </svg>
-            </button>
-            <button class="fold-button" type="button" data-fold-axis="horizontal" data-fold-side="bottom" aria-controls="board" aria-label="Fold bottom side">
-              <svg viewBox="0 0 24 24" class="fold-dots" aria-hidden="true">
-                <use href="#dot-column" x="15"/><use href="#dot-column" x="21"/>
-                <use href="#dot-column" x="3" class="outer"/><use href="#dot-column" x="9" class="inner"/>
-              </svg>
-            </button>
-          </div>
-          <span id="fold-tooltip" class="fold-tooltip" aria-hidden="true" hidden></span>
-          <span id="fold-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
-        </div>
-
-        <nav class="quick-actions" aria-label="Quick actions">
-          <button class="primary-button" type="button" data-action="new-puzzle">
-            <span class="button-icon" aria-hidden="true">+</span>
-            <span class="action-label">New Puzzle</span>
-          </button>
-          <button class="ghost-button" type="button" data-action="reset">
-            <span class="button-icon" aria-hidden="true">&#8634;</span>
-            Reset
-          </button>
-          <button class="ghost-button" type="button" data-action="hint">
-            <span class="button-icon" aria-hidden="true">?</span>
-            Hint
-          </button>
-        </nav>
-
-        <div class="lotus-container" id="lotus-container" hidden>
-          <div class="lotus-ornament" id="lotus-ornament" aria-hidden="true">
-            <span class="decor-lotus" aria-hidden="true"></span>
-          </div>
-        </div>
-      </section>
-
       <aside class="info-panel" aria-label="Game information">
         <section class="info-card actions-card" aria-label="Game controls">
           <div class="card-heading">
@@ -330,18 +374,20 @@
               <dt>Par</dt>
               <dd id="stats-par-value">&mdash;</dd>
             </div>
-            <div class="stats-divider" data-personal-stat role="presentation">
-              <span class="stats-divider-label">Personal History</span>
-            </div>
-            <div data-personal-stat>
+          </dl>
+          <h3 class="stats-divider" data-personal-stat>
+            <span class="stats-divider-label">Personal History</span>
+          </h3>
+          <dl class="stats-list" id="stats-personal-list" data-personal-stat>
+            <div>
               <dt>Best Moves</dt>
               <dd id="best-moves-value">&mdash;</dd>
             </div>
-            <div id="stats-best-time-row" data-personal-stat>
+            <div id="stats-best-time-row">
               <dt>Best Time</dt>
               <dd id="best-time-value">&mdash;</dd>
             </div>
-            <div data-personal-stat>
+            <div>
               <dt>Total Solved</dt>
               <dd id="total-solved-value">0</dd>
             </div>
@@ -549,47 +595,6 @@
     </section>
   </div>
 
-  <!-- Separate page-header controls: ritual menu on the left, sound on the right. -->
-  <div class="corner-tools" role="group" aria-label="Darkenn controls">
-    <div class="ritual-menu">
-      <button
-        class="ritual-menu-button"
-        id="ritual-menu-button"
-        type="button"
-        aria-label="Open Darkenn menu"
-        aria-controls="ritual-menu-popover"
-        aria-expanded="false"
-      >
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-      </button>
-
-      <div class="ritual-menu-popover" id="ritual-menu-popover" hidden>
-        <p class="ritual-menu-heading">Darkenn</p>
-        <button class="ritual-menu-action" type="button" data-ritual-action="about">
-          About Darkenn
-        </button>
-        <button class="ritual-menu-action" type="button" data-ritual-action="first-light">
-          First Light Tutorial
-        </button>
-        <div class="ritual-menu-account">
-          <p class="ritual-menu-account-status" id="ritual-account-status">
-            Checking account
-          </p>
-          <button class="ritual-menu-action" type="button" data-ritual-action="account">
-            Checking account
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <button class="sound-toggle" type="button" id="sound-toggle" aria-label="Mute sound">
-      <img class="sound-icon-img" src="/assets/theme-zen/art/sound-icon.png"
-           alt="" aria-hidden="true" draggable="false">
-    </button>
-  </div>
-
-  <script type="module" src="src/main.js?v=polish-r2"></script>
+  <script type="module" src="src/main.js?v=polish-r4"></script>
 </body>
 </html>

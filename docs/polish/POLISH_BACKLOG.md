@@ -254,7 +254,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser check + DOM assertion on `state.solved` and live region text.
 
 ### `POL-013` — Remove `aria-live="polite"` from `#board` button grid and preserve focus target across Half Light fold rebuilds
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 4)*
 - **Category:** Accessibility / Keyboard | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 4`
 - **Relevant Passing Audits:** PASS 06, PASS 12, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 4 / 4 / 5` ÷ `2 / 1` = `4.20 / 1.60` → **Priority Score: `2.63`**
@@ -344,7 +344,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Contrast checker & side-by-side screenshot inspection of Casual, Daily, and Win Modal.
 
 ### `POL-018` — Prevent keyboard focus loss across view transitions & guard Win Modal against colliding with open `#about-darkenn-modal`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 4)*
 - **Category:** Accessibility / State Machine | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 4`
 - **Relevant Passing Audits:** PASS 06, PASS 12, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 5` ÷ `2 / 2` = `3.95 / 2.00` → **Priority Score: `1.98`**
@@ -398,7 +398,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Direct browser navigation to `/auth-callback.html` verifying visible link & navigation back to Daily.
 
 ### `POL-021` — Enable unified keyboard arrow navigation & roving `tabindex` across Half Light `4×4` and all Full Light boards
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 4)*
 - **Category:** Accessibility / Keyboard | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 4`
 - **Relevant Passing Audits:** PASS 06, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 2 / 4 / 5` ÷ `2 / 1` = `3.70 / 1.60` → **Priority Score: `2.31`**
@@ -1086,7 +1086,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser view across `821px–1366px` & `844×390` + interactive mode toggle check.
 
 ### `POL-059` — Fix invalid `<dl>` markup, inverted `<h2>`/`<h1>` hierarchy, misused `<nav>`, missing `<header>` landmark, `auth-callback` `<main aria-live>`, & nickname `<label>` + `novalidate`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 4)*
 - **Category:** Accessibility / HTML Semantics | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 4`
 - **Relevant Passing Audits:** PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 3 / 4 / 5` ÷ `2 / 1` = `3.60 / 1.60` → **Priority Score: `2.25`**
