@@ -1,4 +1,4 @@
-import { isFoldAxisActive } from "./foldGeometry.js?v=fold-r1";
+import { isFoldAxisActive } from "./foldGeometry.js?v=polish-r12";
 
 const SWIPE_DISTANCE = 32;
 const SWIPE_RATIO = 1.4;

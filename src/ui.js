@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js";
-import { formatTime, formatTimeMs } from "./timer.js?v=polish-r2";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
-import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-r9";
-import { createFoldAnimation } from "./foldAnimation.js?v=polish-r8";
-import { createLiquidLight } from "./liquidLight.js?v=polish-r8";
+import { isBoardSolved } from "./board.js?v=polish-r12";
+import { formatTime, formatTimeMs } from "./timer.js?v=polish-r12";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=polish-r12";
+import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=polish-r12";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-r12";
+import { createFoldAnimation } from "./foldAnimation.js?v=polish-r12";
+import { createLiquidLight } from "./liquidLight.js?v=polish-r12";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);
@@ -137,7 +137,7 @@ const leaderboardNumberFormatter = new Intl.NumberFormat("en-US");
 let cellNodes = [];
 let boardLayoutKey = null;
 let renderedFoldBoard = null;
-const foldPicker = { game: null, puzzleIndex: -1, size: 4, page: 0, firstIndex: -1, buttons: [] };
+const foldPicker = { game: null, puzzleIndex: -1, size: 4, page: 0, firstIndex: -1, buttons: [], renderKey: "" };
 let foldModalFocus = null;
 let boardTabCell = null;
 let lastProfileInputUser = null;
@@ -395,7 +395,10 @@ function renderFoldPicker(game) {
     const status = getCampaignSizeStatus(game.stages, game.progress, puzzle.size);
     foldPicker.page = Math.floor((game.puzzleIndex - status.first) / CAMPAIGN_PAGE_SIZE);
   }
-  if (changedCampaign) foldPicker.firstIndex = -1;
+  if (changedCampaign) {
+    foldPicker.firstIndex = -1;
+    foldPicker.renderKey = "";
+  }
   foldPicker.game = game;
   foldPicker.puzzleIndex = game.puzzleIndex;
 
@@ -415,7 +418,12 @@ function renderFoldPicker(game) {
     foldPuzzleOptionsElement.replaceChildren(...foldPicker.buttons);
     foldPicker.firstIndex = first;
     foldPuzzleRangeElement.textContent = `Stages ${first - status.first + 1}–${first - status.first + page.length}`;
+    foldPicker.renderKey = "";
   }
+
+  const stateKey = `${puzzle.id}:${foldPicker.firstIndex}:${foldPicker.size}:${foldPicker.page}:${game.puzzleIndex}:${game.previewAll}:${Object.keys(game.progress).length}`;
+  if (foldPicker.renderKey === stateKey) return;
+  foldPicker.renderKey = stateKey;
 
   foldPicker.buttons.forEach((button, offset) => {
     const index = first + offset;
@@ -587,7 +595,10 @@ export function renderFoldControls(state, { hidden = false } = {}) {
   foldSetupElement.hidden = !(campaign || casual);
   foldActionsElement.hidden = !foldGame;
   if (campaign || casual) renderFoldPicker(campaign ? foldGame : casual);
-  else foldPicker.game = null;
+  else {
+    foldPicker.game = null;
+    foldPicker.renderKey = "";
+  }
   if (!foldGame) {
     if (foldBoardCueElement) foldBoardCueElement.hidden = true;
     return hideFoldTooltip();
@@ -924,6 +935,17 @@ export function renderStats(state) {
   renderTimerValue(timerElement, formatTime(state.timerSeconds), state.usedHint);
 }
 
+export function renderTimer(state) {
+  if (!timerElement) return;
+  const foldGame = state.gameMode === "fold" ? state.foldGame : null;
+  const rankedDaily = state.gameMode === "daily" ? state.rankedDaily : null;
+  const practiceRun = state.dailyPracticeOnly && state.dailyStatus !== "idle";
+  const attempt = rankedDaily && !practiceRun ? rankedDaily.result : null;
+  const usedHint = rankedDaily ? false : Boolean(foldGame?.usedHint ?? state.usedHint);
+  const display = attempt ? formatTimeMs(attempt.elapsedMs) : formatTime(state.timerSeconds);
+  renderTimerValue(timerElement, display, usedHint);
+}
+
 function renderTimerValue(element, display, usedHint) {
   if (element === timerElement && statsHintUsedElement) {
     statsHintUsedElement.hidden = !usedHint;
@@ -1164,12 +1186,17 @@ export function renderLeaderboardPreview({
   } else {
     leaderboardListElement.setAttribute("aria-label", "Top five all-time players");
   }
-  leaderboardListElement.replaceChildren();
-
   if (status === "loading") {
-    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Loading rankings."));
+    if (leaderboardListElement.querySelector(".leaderboard-row")) {
+      leaderboardListElement.setAttribute("aria-busy", "true");
+      return;
+    }
+    leaderboardListElement.replaceChildren(createLeaderboardPreviewMessage("Loading rankings."));
     return;
   }
+
+  leaderboardListElement.removeAttribute("aria-busy");
+  leaderboardListElement.replaceChildren();
 
   if (status === "error") {
     leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Rankings unavailable right now."));

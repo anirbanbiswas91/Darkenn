@@ -2,12 +2,12 @@ import {
   SUPABASE_AUTH_CONFIG,
   SUPABASE_BROWSER_MODULE_URL,
   isSupabaseAuthConfigured,
-} from "./authConfig.js?v=release-origin-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=global-score-r1";
-import { FULL_LIGHT, HALF_LIGHT, rankedGridSizes, rulesetLabel } from "./rankedDaily.js?v=launch-r3";
-import { isValidPuzzleKey } from "./share.js?v=polish-r9";
-import { formatTimeMs } from "./timer.js?v=polish-r2";
+} from "./authConfig.js?v=polish-r12";
+import { createLeaderboardService } from "./leaderboardService.js?v=polish-r12";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-r12";
+import { FULL_LIGHT, HALF_LIGHT, rankedGridSizes, rulesetLabel } from "./rankedDaily.js?v=polish-r12";
+import { isValidPuzzleKey } from "./share.js?v=polish-r12";
+import { formatTimeMs } from "./timer.js?v=polish-r12";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 
@@ -27,9 +27,11 @@ const linkedDate = isValidPuzzleKey(params.get("date")) ? params.get("date") : n
 const linkedSize = Number(params.get("size"));
 const previewOff = params.get("preview") === "off";
 let ruleset = params.get("ruleset") === HALF_LIGHT ? HALF_LIGHT : FULL_LIGHT;
+const BACKGROUND_REFRESH_COOLDOWN_MS = 60_000;
 let requestVersion = 0;
 let publicClient;
 let renderedRowCount = 0;
+let lastLoadedAt = 0;
 
 function setStatus(text, { isError = false } = {}) {
   if (statusElement) {
@@ -113,16 +115,19 @@ async function loadLeaderboard() {
 
   const demoRows = getDemoLeaderboard(window.location, { ruleset: selectedRuleset });
   if (demoRows) {
+    lastLoadedAt = Date.now();
     renderFilters();
     renderRows(demoRows);
     setStatus(`Demo data · ${demoRows.length} sample players`);
     return;
   }
 
-  setStatus("Loading rankings.");
   if (renderedRowCount > 0) {
+    setStatus("Updating rankings.");
     table?.classList.add("is-loading");
     table?.setAttribute("aria-busy", "true");
+  } else {
+    setStatus("Loading rankings.");
   }
 
   try {
@@ -140,6 +145,7 @@ async function loadLeaderboard() {
       return;
     }
 
+    lastLoadedAt = Date.now();
     renderRows(result.rows);
     setStatus(result.rows.length > 0
       ? `${result.rows.length} ranked ${result.rows.length === 1 ? "result" : "results"}.`
@@ -148,7 +154,11 @@ async function loadLeaderboard() {
   } catch {
     if (version !== requestVersion) return;
     publicClient = null;
-    renderRows([]);
+    if (renderedRowCount === 0) renderRows([]);
+    else {
+      table?.classList.remove("is-loading");
+      table?.removeAttribute("aria-busy");
+    }
     setStatus("Global Leaderboard could not load. Refresh this page in a moment.", { isError: true });
   }
 }
@@ -211,7 +221,9 @@ function setupView() {
     });
   }
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) void loadLeaderboard();
+    if (!document.hidden && Date.now() - lastLoadedAt >= BACKGROUND_REFRESH_COOLDOWN_MS) {
+      void loadLeaderboard();
+    }
   });
 }
 

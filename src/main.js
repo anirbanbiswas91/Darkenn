@@ -1,22 +1,22 @@
-import { APP_NAME } from "./config.js?v=fold-r1";
+import { APP_NAME } from "./config.js?v=polish-r12";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
-} from "./board.js";
-import { createAuthIntent } from "./authIntent.js?v=polish-r2";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=release-origin-r1";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r2";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-r11";
-import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
-import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=global-score-r1";
+} from "./board.js?v=polish-r12";
+import { createAuthIntent } from "./authIntent.js?v=polish-r12";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-r12";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r12";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-r12";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-r12";
+import { createLeaderboardService } from "./leaderboardService.js?v=polish-r12";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-r12";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=polish-r9";
-import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=launch-r3";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-r9";
+} from "./share.js?v=polish-r12";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-r12";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-r12";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,18 +26,18 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=polish-r9";
-import { getSessionHint } from "./foldHints.js?v=fold-unlock-r1";
+} from "./foldGame.js?v=polish-r12";
+import { getSessionHint } from "./foldHints.js?v=polish-r12";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=polish-r9";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
-import { wireFoldGestures } from "./foldInput.js?v=polish-r7";
-import { canFoldSide } from "./foldView.js?v=edges-r1";
-import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=polish-r1";
-import { createTimer } from "./timer.js?v=polish-r2";
+} from "./casualCampaign.js?v=polish-r12";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-r12";
+import { wireFoldGestures } from "./foldInput.js?v=polish-r12";
+import { canFoldSide } from "./foldView.js?v=polish-r12";
+import { solveBoard } from "./solver.js?v=polish-r12";
+import { createInitialState } from "./state.js?v=polish-r12";
+import { createTimer } from "./timer.js?v=polish-r12";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -55,13 +55,14 @@ import {
   renderFoldControls,
   renderLeaderboardPreview,
   renderStats,
+  renderTimer,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r11";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-r8";
-import { createOnboarding } from "./onboarding.js?v=polish-r10";
-import { createRitualMenu } from "./ritualMenu.js?v=polish-r11";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r9";
+} from "./ui.js?v=polish-r12";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-r12";
+import { createOnboarding } from "./onboarding.js?v=polish-r12";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-r12";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r12";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -115,7 +116,7 @@ const rankedDaily = createRankedDailyGame({
       if (lobby === state.rankedDaily && state.dailyStatus === "solved" && !onboarding.isActive()) showWinModal(state);
     }, getWinLeadTime());
   },
-  onResult: () => { void loadLeaderboardPreview(); },
+  onResult: () => { void loadLeaderboardPreview({ force: true }); },
   onProfileRequired: loadPlayerProfile,
   onLobbyChange() {
     syncModeUrl();
@@ -157,7 +158,9 @@ let pendingForfeit = null;
 let deferredWin = null;
 let profileRequestVersion = 0;
 let leaderboardPreviewRequestVersion = 0;
+let loadedPreviewKey = null;
 let googleButtonRenderKey = null;
+let authInitPromise = null;
 let authPopup = null;
 let authPopupModeRevision = null;
 let authRevision = 0;
@@ -199,7 +202,7 @@ function clearProfileState() {
   state.profileErrorKind = null;
 }
 
-async function loadLeaderboardPreview() {
+async function loadLeaderboardPreview({ force = false } = {}) {
   const requestVersion = ++leaderboardPreviewRequestVersion;
   if (state.gameMode !== "daily") return;
   const ruleset = state.ruleset;
@@ -212,7 +215,11 @@ async function loadLeaderboardPreview() {
   if (new URLSearchParams(window.location.search).get("preview") === "off") params.set("preview", "off");
   document.querySelector("#leaderboard-trigger")?.setAttribute("href", `leaderboard.html?${params}`);
 
+  const previewKey = `${ruleset}:${demoRows ? "demo" : "live"}`;
+  if (!force && loadedPreviewKey === previewKey) return;
+
   if (demoRows) {
+    loadedPreviewKey = previewKey;
     renderLeaderboardPreview({ rows: demoRows, ruleset, demo: true });
     return;
   }
@@ -226,6 +233,7 @@ async function loadLeaderboardPreview() {
     return;
   }
 
+  loadedPreviewKey = previewKey;
   renderLeaderboardPreview({ rows: result.rows, ruleset });
 }
 
@@ -345,28 +353,47 @@ function toastSignedIn(duration = 3600) {
   );
 }
 
-async function initializeAuth() {
+function hasOAuthUrlResponse(locationLike) {
+  if (!locationLike?.search) return false;
+  const searchParams = new URLSearchParams(locationLike.search);
+  return ["code", "error", "error_code", "error_description"].some((key) => searchParams.has(key));
+}
+
+function hasPersistedSupabaseSession(storageKey) {
+  if (!storageKey) return false;
+  try {
+    return Boolean(window.localStorage?.getItem(storageKey));
+  } catch {
+    return false;
+  }
+}
+
+function initializeAuth() {
+  if (authInitPromise) return authInitPromise;
   const revision = modeRevision;
-  const result = await authSession.initialize();
-  applyAuthSnapshot(result.snapshot);
-  if (result.snapshot.status === "signed-in") {
-    await loadPlayerProfile();
-  } else {
-    clearProfileState();
-  }
+  authInitPromise = (async () => {
+    const result = await authSession.initialize();
+    applyAuthSnapshot(result.snapshot);
+    if (result.snapshot.status === "signed-in") {
+      await loadPlayerProfile();
+    } else {
+      clearProfileState();
+    }
 
-  if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
-    toastSignedIn(3200);
+    if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
+      toastSignedIn(3200);
+      void loadLeaderboardPreview();
+      return;
+    }
+
+    if (result.snapshot.status === "error") {
+      showToast(result.snapshot.error, 3600);
+    }
+    renderGame();
+    if (state.rankedDaily) void rankedDaily.refresh();
     void loadLeaderboardPreview();
-    return;
-  }
-
-  if (result.snapshot.status === "error") {
-    showToast(result.snapshot.error, 3600);
-  }
-  renderGame();
-  if (state.rankedDaily) void rankedDaily.refresh();
-  void loadLeaderboardPreview();
+  })();
+  return authInitPromise;
 }
 
 async function refreshAuthAfterPopup(revision) {
@@ -429,6 +456,11 @@ async function handleGoogleCredential({ credential, nonce }) {
 }
 
 async function beginTwitchSignIn() {
+  if (!authInitPromise) {
+    state.authStatus = "loading";
+    renderGame();
+    await initializeAuth();
+  }
   if (state.authStatus === "loading") {
     showToast("Checking your account.");
     return;
@@ -533,6 +565,7 @@ async function syncGoogleSignInButton() {
   if (!container) return;
 
   const shouldShow =
+    !onboarding.isActive() &&
     state.gameMode === "daily" &&
     state.dailyStatus === "idle" &&
     state.authStatus !== "signed-in" &&
@@ -551,7 +584,7 @@ async function syncGoogleSignInButton() {
     return;
   }
 
-  const renderKey = `${state.ruleset}:${state.gridSize}:${state.puzzleKey}:${state.authStatus}`;
+  const renderKey = state.authStatus;
   if (googleButtonRenderKey === renderKey) return;
   googleButtonRenderKey = renderKey;
   container.textContent = "";
@@ -581,7 +614,6 @@ function startNewPuzzle() {
   state.board = [...stage.initialBoard];
   state.initialBoard = [...stage.initialBoard];
   resetLifecycle();
-  updateSolutionInfo();
 }
 
 function resetCurrentPuzzle() {
@@ -589,7 +621,6 @@ function resetCurrentPuzzle() {
   hideWinModal();
   state.board = [...state.initialBoard];
   resetLifecycle();
-  updateSolutionInfo();
 }
 
 function resetLifecycle() {
@@ -601,6 +632,8 @@ function resetLifecycle() {
   state.hintIndex = null;
   state.campaignUnlock = "";
   state.usedHint = false;
+  state.solutionMoves = [];
+  state.solutionMoveCount = null;
   state.timerSeconds = 0;
   state.timerMs = 0;
   state.dailyStartPending = false;
@@ -635,12 +668,13 @@ function handleCellClick(index) {
   playSound("tile"); // subtle tap on every valid player move
 
   state.moves++;
+  state.solutionMoves = [];
+  state.solutionMoveCount = null;
   state.solved = isBoardSolved(state.board);
   if (state.solved) {
     stopTimerForStats();
     saveFullLightClear();
   }
-  updateSolutionInfo();
   renderGame({ clickedIndex: index, changedIndices });
 
   if (state.solved) {
@@ -819,7 +853,7 @@ function startTimer(elapsedMs = 0) {
   return gameTimer.start(() => {
     state.timerMs = gameTimer.getMs();
     state.timerSeconds = gameTimer.getSeconds();
-    renderStats(state);
+    renderTimer(state);
   }, elapsedMs);
 }
 
@@ -915,6 +949,7 @@ function showHint() {
     return;
   }
 
+  updateSolutionInfo();
   if (state.solutionMoves.length === 0) {
     showToast("No hint available");
     return;
@@ -1235,6 +1270,10 @@ function doSetGameMode(mode, ruleset, { today = false } = {}) {
     restoreFoldTimer();
   } else if (mode === "daily") {
     rankedDaily.enter(today ? null : previousLobby?.date, previousLobby?.gridSize);
+    if (!authInitPromise) {
+      state.authStatus = "loading";
+      void initializeAuth();
+    }
   } else if (casualSession) {
     restoreCasualSession();
   } else {
@@ -1398,9 +1437,19 @@ function init() {
   wireStartChallenge();
   wireSoundToggle();
   wireAuthPopupMessages();
+  const eagerAuth =
+    !SUPABASE_AUTH_CONFIG ||
+    state.gameMode === "daily" ||
+    hasOAuthUrlResponse(window.location) ||
+    hasPersistedSupabaseSession(SUPABASE_AUTH_CONFIG?.storageKey);
+  if (!eagerAuth) {
+    state.authStatus = "signed-out";
+  }
   if (showOnboarding) onboarding.start();
   renderGame();
-  initializeAuth();
+  if (eagerAuth) {
+    void initializeAuth();
+  }
 
   // Preload all audio elements + tile pool on the very first capture-phase gesture.
   const warmAudioOnce = () => {

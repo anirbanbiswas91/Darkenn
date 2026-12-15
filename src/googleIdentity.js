@@ -41,10 +41,15 @@ export function loadGoogleIdentityScript(documentLike = globalThis.document) {
   }
 
   scriptLoadPromise = new Promise((resolve, reject) => {
+    const handleFailure = (scriptEl) => {
+      scriptLoadPromise = null;
+      scriptEl?.remove?.();
+      reject(new Error("Google Identity Services failed to load."));
+    };
     const existing = documentLike.querySelector?.(`script[src="${GOOGLE_IDENTITY_SCRIPT_SRC}"]`);
     if (existing) {
       existing.addEventListener("load", () => resolve(globalThis.google), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Google Identity Services failed to load.")), { once: true });
+      existing.addEventListener("error", () => handleFailure(existing), { once: true });
       return;
     }
 
@@ -53,7 +58,7 @@ export function loadGoogleIdentityScript(documentLike = globalThis.document) {
     script.async = true;
     script.defer = true;
     script.addEventListener("load", () => resolve(globalThis.google), { once: true });
-    script.addEventListener("error", () => reject(new Error("Google Identity Services failed to load.")), { once: true });
+    script.addEventListener("error", () => handleFailure(script), { once: true });
     documentLike.head.appendChild(script);
   });
 

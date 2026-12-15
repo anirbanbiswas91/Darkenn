@@ -1,7 +1,10 @@
-import { getNeighbourIndexes, toggleCellAndNeighbours } from "./board.js";
+import { getNeighbourIndexes, toggleCellAndNeighbours } from "./board.js?v=polish-r12";
+
+const TOGGLE_MATRIX_CACHE = new Map();
 
 // Build the binary matrix A where A[row][col] is 1 when pressing col toggles row.
 export function buildToggleMatrix(gridSize) {
+  if (TOGGLE_MATRIX_CACHE.has(gridSize)) return TOGGLE_MATRIX_CACHE.get(gridSize);
   const totalCells = gridSize * gridSize;
   const matrix = Array.from(
     { length: totalCells },
@@ -16,6 +19,7 @@ export function buildToggleMatrix(gridSize) {
     });
   }
 
+  TOGGLE_MATRIX_CACHE.set(gridSize, matrix);
   return matrix;
 }
 

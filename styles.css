@@ -68,7 +68,6 @@
   --art-mountain-mist-right: url("./assets/theme-zen/art/mountain-mist-right.webp");
   --art-shore-stones-bottom-left: url("./assets/theme-zen/art/2shore-stones-bottom-left.webp");
   --art-mist-bottom-left: url("./assets/theme-zen/art/mist-bottom-left.webp");
-  --art-waterline-bottom-left: url("./assets/theme-zen/art/mist-bottom-left-o.webp");
   --art-stats-stones-corner: url("./assets/theme-zen/art/stats-stones-corner.webp");
   --art-lotus-ornament: url("./assets/theme-zen/art/lotus-ornament.webp");
   --art-brand-top-ring: url("./assets/theme-zen/art/brand-top-ring.webp");
@@ -248,7 +247,7 @@ body[data-play-view="daily"] .control-panel :focus-visible {
   outline-color: var(--sage-dark);
 }
 
-body[data-play-view="daily"] :is(.actions-card, .lotus-mode-control, .ritual-menu-button, .ritual-menu-popover) {
+body[data-play-view="daily"] :is(.actions-card, .lotus-mode-control, .ritual-menu-button, .ritual-menu-popover, .sound-toggle) {
   border-color: var(--daily-paper-edge);
   background: var(--daily-paper);
   box-shadow: var(--daily-shadow);
@@ -365,14 +364,15 @@ body[data-play-view="daily"] .daily-size-picker .option-button[aria-pressed="tru
   background-image: radial-gradient(ellipse at 18% 84%, rgba(41, 45, 42, 0.14), transparent 14rem);
 }
 
-.decor-stones-bottom-left::before {
-  background-image:
-    var(--art-shore-stones-bottom-left),
-    var(--art-waterline-bottom-left),
-    var(--art-mist-bottom-left);
-  /* stones flush at bottom so water reflection at base is fully visible */
-  background-position: left bottom, left bottom, left top;
-  background-size: 82% auto, 100% auto, contain;
+@media (min-width: 561px) {
+  .decor-stones-bottom-left::before {
+    background-image:
+      var(--art-shore-stones-bottom-left),
+      var(--art-mist-bottom-left);
+    /* stones flush at bottom so water reflection at base is fully visible */
+    background-position: left bottom, left top;
+    background-size: 82% auto, contain;
+  }
 }
 
 
@@ -1571,7 +1571,8 @@ body[data-play-view="daily"] .board-frame {
 
 .board-placeholder {
   display: grid;
-  min-height: min(62vw, 520px);
+  width: 100%;
+  aspect-ratio: 1;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
@@ -2164,12 +2165,8 @@ body[data-play-view="daily"] .fold-button:focus-visible { outline-color: var(--a
 }
 
 @media (min-width: 821px) and (min-height: 541px) and (max-height: 960px) {
-  /* Keep header and gaps coherent while fitting Full Light, Daily, and Half Light above the flow footer. */
+  /* Keep header and gaps coherent across Full Light, Daily, and Half Light above the flow footer. */
   .board-zone {
-    --board-width: min(100%, clamp(17rem, 100svh - var(--footer-height) - var(--title-fs) - var(--hero-bottom-space) - 14rem, 582px));
-  }
-
-  .board-zone:has(#board[data-fold-layout]) {
     --board-width: min(100%, clamp(17rem, 100svh - var(--footer-height) - var(--title-fs) - var(--hero-bottom-space) - 16rem, 582px));
   }
 }
@@ -3608,50 +3605,41 @@ body.is-solving-transition::after {
 
 .sound-toggle {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
-  background: none;
-  border: none;
-  border-radius: 14px;          /* matches the icon PNG's own rounded-square corners */
-  overflow: hidden;             /* clips the ::after cross to the button's shape */
-}
-
-.sound-icon-img {
-  width: 100%;
-  height: 100%;
-  display: block;
+  border: 1px solid rgba(92, 82, 66, 0.2);
   border-radius: 14px;
-  user-select: none;
-  -webkit-user-drag: none;
+  background: rgba(251, 247, 239, 0.88);
+  box-shadow: 0 7px 18px rgba(65, 58, 45, 0.1);
+  color: var(--sage-dark);
 }
 
-/* Diagonal amber cross — hidden by default, fades in when muted */
-.sound-toggle::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.sound-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.sound-waves,
+.sound-mute-slash {
+  transition: opacity 180ms ease;
+}
+
+.sound-mute-slash {
   opacity: 0;
-  transition: opacity 200ms ease;
-  /*
-   * Single diagonal line from top-left to bottom-right using a gradient.
-   * Gives a clean anti-aliased 3px stroke without any extra element.
-   */
-  background: linear-gradient(
-    135deg,
-    transparent                calc(50% - 1.5px),
-    rgba(201, 168, 76, 0.88)   calc(50% - 1.5px),
-    rgba(201, 168, 76, 0.88)   calc(50% + 1.5px),
-    transparent                calc(50% + 1.5px)
-  );
-  border-radius: 14px;
+  stroke: var(--amber-deep);
 }
 
-/* Muted state: dim icon + show cross */
 .sound-toggle.is-muted {
-  opacity: 0.65;
+  color: var(--muted);
 }
 
-.sound-toggle.is-muted::after {
+.sound-toggle.is-muted .sound-waves {
+  opacity: 0.24;
+}
+
+.sound-toggle.is-muted .sound-mute-slash {
   opacity: 1;
 }
 
@@ -4818,10 +4806,11 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
   justify-content: center;
   width: 100%;
   aspect-ratio: 1;
+  overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   background: rgba(16, 20, 20, 0.82);
-  padding: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 36px);
+  padding: clamp(16px, 4vw, 32px) clamp(16px, 3.6vw, 28px);
   box-sizing: border-box;
   text-align: center;
 }
@@ -4834,8 +4823,9 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  max-width: 320px;
+  gap: clamp(7px, 1.3vw, 11px);
+  width: 100%;
+  max-width: 396px;
 }
 
 .daily-overlay-inner .daily-lobby-lotus {
@@ -4908,7 +4898,16 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
 }
 
 /* "Start Challenge" — amber outline button matching the mockup */
-.daily-auth-options,
+.daily-auth-options {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: min(396px, 100%);
+}
+
 .daily-profile-form {
   display: flex;
   flex-direction: column;
@@ -5119,67 +5118,6 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
 .daily-start-btn:disabled:hover {
   border-color: rgba(245, 240, 232, 0.2);
   background: transparent;
-}
-
-.auth-callback-page {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 28px;
-  background:
-    radial-gradient(circle at 50% 18%, rgba(201, 168, 76, 0.16), transparent 34%),
-    var(--page);
-  color: var(--ink);
-}
-
-.auth-callback-card {
-  width: min(420px, 100%);
-  padding: 40px 28px;
-  border: 1px solid rgba(168, 157, 138, 0.42);
-  border-radius: 24px;
-  background: rgba(250, 247, 239, 0.92);
-  box-shadow: var(--shadow-panel);
-  text-align: center;
-}
-
-.auth-callback-card h1 {
-  margin: 14px 0 8px;
-  font-family: var(--font-heading);
-  font-size: clamp(1.7rem, 8vw, 2.35rem);
-  font-weight: 400;
-}
-
-.auth-callback-card p {
-  margin: 0;
-  font-family: var(--font-ui);
-  color: var(--muted);
-}
-
-.auth-callback-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  margin-top: 20px;
-  padding: 0 22px;
-  border: 1px solid rgba(88, 108, 84, 0.28);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #657860, var(--sage));
-  color: #fbf7ee;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.auth-callback-link[hidden] {
-  display: none;
-}
-
-.auth-callback-link:hover {
-  background: linear-gradient(180deg, #5d7058, var(--sage-dark));
 }
 
 @media (max-width: 480px) {

@@ -1,5 +1,5 @@
-import { isBoardSolved, toggleCellAndNeighbours } from "./board.js";
-import { getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=fold-r1";
+import { isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=polish-r12";
+import { getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=polish-r12";
 
 export const FULL_LIGHT = "full-light";
 export const HALF_LIGHT = "half-light";

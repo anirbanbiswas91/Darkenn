@@ -37,7 +37,12 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=polish-r11">
+  <link rel="modulepreload" href="src/main.js?v=polish-r12">
+  <link rel="modulepreload" href="src/ui.js?v=polish-r12">
+  <link rel="modulepreload" href="src/state.js?v=polish-r12">
+  <link rel="modulepreload" href="src/casualCampaign.js?v=polish-r12">
+  <link rel="modulepreload" href="src/foldGame.js?v=polish-r12">
+  <link rel="stylesheet" href="styles.css?v=polish-r12">
 </head>
 <body>
   <header class="page-header">
@@ -77,8 +82,11 @@
       </div>
 
       <button class="sound-toggle" type="button" id="sound-toggle" aria-label="Mute sound">
-        <img class="sound-icon-img" src="/assets/theme-zen/art/sound-icon.png"
-             alt="" aria-hidden="true" draggable="false">
+        <svg class="outline-icon sound-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M3.5 8.2h2.8L10.5 4.6v10.8L6.3 11.8H3.5z" />
+          <path class="sound-waves" d="M13.3 7.2a4 4 0 0 1 0 5.6M15.4 5.2a7 7 0 0 1 0 9.6" />
+          <path class="sound-mute-slash" d="M4.2 15.8L15.8 4.2" />
+        </svg>
       </button>
     </div>
   </header>
@@ -108,13 +116,6 @@
             <button class="lotus-mode-option" type="button" id="mode-option-3" data-ruleset="half-light" aria-pressed="false">Half Light</button>
           </div>
         </div>
-        <div class="daily-size-picker" id="daily-size-picker" role="group" aria-label="Daily grid size" hidden>
-          <button class="option-button" type="button" data-daily-size="4" aria-pressed="true">4&times;4</button>
-          <button class="option-button" type="button" data-daily-size="5" aria-pressed="false">5&times;5</button>
-          <button class="option-button" type="button" data-daily-size="6" aria-pressed="false">6&times;6</button>
-          <button class="option-button" type="button" data-daily-size="7" aria-pressed="false">7&times;7</button>
-          <button class="option-button" type="button" data-daily-size="8" aria-pressed="false">8&times;8</button>
-        </div>
         <div class="board-meta visually-hidden" aria-label="Current board settings">
           <span id="selected-grid-size">3&times;3</span>
           <span id="selected-difficulty">Easy</span>
@@ -126,6 +127,13 @@
               <div class="decor-lotus daily-lobby-lotus" aria-hidden="true"></div>
               <h2 class="daily-overlay-title">Daily Challenge</h2>
               <p class="daily-overlay-details" id="daily-overlay-details" hidden></p>
+              <div class="daily-size-picker" id="daily-size-picker" role="group" aria-label="Daily grid size" hidden>
+                <button class="option-button" type="button" data-daily-size="4" aria-pressed="true">4&times;4</button>
+                <button class="option-button" type="button" data-daily-size="5" aria-pressed="false">5&times;5</button>
+                <button class="option-button" type="button" data-daily-size="6" aria-pressed="false">6&times;6</button>
+                <button class="option-button" type="button" data-daily-size="7" aria-pressed="false">7&times;7</button>
+                <button class="option-button" type="button" data-daily-size="8" aria-pressed="false">8&times;8</button>
+              </div>
               <p class="daily-overlay-copy" id="daily-overlay-copy">One ranked attempt per grid each UTC day. Clock starts on reveal; Reset &amp; Hints are disabled.</p>
               <p class="daily-overlay-auth" id="daily-overlay-auth" hidden></p>
               <div class="daily-auth-options" id="daily-auth-options" hidden>
@@ -617,6 +625,6 @@
     </section>
   </div>
 
-  <script type="module" src="src/main.js?v=polish-r11"></script>
+  <script type="module" src="src/main.js?v=polish-r12"></script>
 </body>
 </html>

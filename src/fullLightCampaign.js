@@ -1,4 +1,4 @@
-import { FULL_LIGHT_STAGE_DATA } from "./campaignCatalogues.js?v=launch-r3";
+import { FULL_LIGHT_STAGE_DATA } from "./campaignCatalogues.js?v=polish-r12";
 
 const stagesBySize = new Map();
 export const FULL_LIGHT_CAMPAIGN = FULL_LIGHT_STAGE_DATA.map(([size, par, bits]) => {

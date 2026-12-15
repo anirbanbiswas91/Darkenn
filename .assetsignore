@@ -4,6 +4,7 @@
 !/auth-callback.html
 !/leaderboard.html
 !/styles.css
+!/_headers
 !/favicon.ico
 !/favicon-32x32.png
 !/apple-touch-icon.png
@@ -17,12 +18,10 @@
 !/assets/theme-zen/art/bamboo-top-left.webp
 !/assets/theme-zen/art/brand-top-ring.webp
 !/assets/theme-zen/art/lotus-ornament.webp
-!/assets/theme-zen/art/mist-bottom-left-o.webp
 !/assets/theme-zen/art/mist-bottom-left.webp
 !/assets/theme-zen/art/mountain-mist-left.webp
 !/assets/theme-zen/art/mountain-mist-right.webp
 !/assets/theme-zen/subtle-paper-grain.svg
-!/assets/theme-zen/art/sound-icon.png
 !/assets/theme-zen/art/stats-stones-corner.webp
 !/assets/theme-zen/audio/
 !/assets/theme-zen/audio/darkenn-puzzle-solved-dark-wave-calm.mp3

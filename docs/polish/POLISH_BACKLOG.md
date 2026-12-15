@@ -488,7 +488,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Unit assertions + browser check of Ritual Menu & Daily login toast flow.
 
 ### `POL-026` — Replace `724.6 KB` `sound-icon.png` with inline minimalist `<svg class="outline-icon">` matching `.ritual-menu-button`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Visual Cohesion | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 01, PASS 02, PASS 11, PASS 15, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 5 / 5 / 5` ÷ `2 / 1` = `4.65 / 1.60` → **Priority Score: `2.91`**
@@ -506,7 +506,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Network size check + screenshots of Casual & Daily `.corner-tools`.
 
 ### `POL-027` — Remove duplicate `mist-bottom-left-o.webp` (`95 KB`), swap oversized `296 KB` favicon on `leaderboard.html`, slim `auth-callback.html` (`~405 KB`), & gate hidden mobile stones art
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Network Weight | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 11, PASS 15, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 5 / 4 / 5` ÷ `2 / 1` = `4.45 / 1.60` → **Priority Score: `2.78`**
@@ -632,7 +632,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Unit tests (`node --test tests/timer.test.mjs`) + browser DOM test injecting 15-`W` nickname.
 
 ### `POL-034` — Fix `?v=` cache-bust mismatches causing duplicate runtime `config.js` & `timer.js` module instances
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Frontend Architecture / Caching | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 11, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 4 / 5` ÷ `1 / 1` → **Priority Score: `4.10`**
@@ -650,7 +650,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test tests/releaseAssets.test.mjs` + DevTools Network module list check.
 
 ### `POL-035` — Deduplicate repeated `loadLeaderboardPreview()` fetches and prevent empty table collapse flash on `leaderboard.html`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Perceived Latency | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 01, PASS 11
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.85`**
@@ -668,7 +668,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Network inspection + visual transition verification in browser.
 
 ### `POL-036` — Eliminate cold-load CLS (`> 0.5`), Daily `#daily-size-picker` 50px vertical jump, & Full↔Half Light laptop board shrink jump
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Visual Stability | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 01, PASS 05, PASS 11, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 5 / 5 / 4` ÷ `3 / 2` = `4.45 / 2.60` → **Priority Score: `1.71`**
@@ -816,7 +816,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Live browser view of `leaderboard.html` and `auth-callback.html`.
 
 ### `POL-044` — Split lightweight `renderTap` / `renderTimer` paths from `renderGame()`, memoize `renderFoldPicker()`, & compute `solveBoard()` lazily on Hint
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / CPU Latency | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 11, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 4 / 5` ÷ `3 / 2` = `4.10 / 2.60` → **Priority Score: `1.58`**
@@ -834,7 +834,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Performance profile comparing tap handler JS duration + full unit suite.
 
 ### `POL-045` — Throttle `visibilitychange` Daily/Leaderboard server polling, fix UTC rollover `Date.now()`, & render failed `reconnect()` error cleanly
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Networking Reliability | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 11, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 5` ÷ `2 / 1` = `3.85 / 1.60` → **Priority Score: `2.41`**
@@ -852,7 +852,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test tests/rankedDaily.test.mjs` + Chrome DevTools Network tab alt-tab test.
 
 ### `POL-046` — Defer `esm.sh` Supabase load for sessionless Casual visitors, guard GSI during onboarding, & reset `googleIdentity.js` error latch
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Auth Resilience | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 11, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 4 / 4` ÷ `2 / 2` = `3.90 / 2.00` → **Priority Score: `1.95`**
@@ -1363,7 +1363,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test` + smoke playthrough.
 
 ### `POL-074` — Add `<link rel="modulepreload">` for critical JS graph & align `./assets/` paths
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Load Latency | **Type:** `[UX Judgement]` | **Tier:** `P3` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 01, PASS 11, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 3 / 5` ÷ `1 / 1` → **Priority Score: `3.90`**
@@ -1381,7 +1381,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Chrome DevTools Network waterfall + `tests/releaseAssets.test.mjs`.
 
 ### `POL-075` — Add Cloudflare `_headers` caching rules (`no-cache` for HTML, immutable long cache for `?v=` assets & art)
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 12)*
 - **Category:** Performance / Caching Architecture | **Type:** `[UX Judgement]` | **Tier:** `P3` | **Target Round:** `Round 12`
 - **Relevant Passing Audits:** PASS 11
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 3 / 4` ÷ `1 / 1` → **Priority Score: `3.45`**

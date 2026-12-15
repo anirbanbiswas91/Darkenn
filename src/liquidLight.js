@@ -1,5 +1,5 @@
-import { position, recycleField, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=polish-r8";
-import { createLiquidBrush } from "./liquidBrush.js?v=polish-r8";
+import { position, recycleField, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=polish-r12";
+import { createLiquidBrush } from "./liquidBrush.js?v=polish-r12";
 
 const DURATION_MS = 450;
 const WIN_LEAD_MS = 180;

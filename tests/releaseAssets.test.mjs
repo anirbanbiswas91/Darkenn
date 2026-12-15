@@ -5,8 +5,8 @@ import test from "node:test";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("Cloudflare publishes only the three pages and their browser dependencies", () => {
-  const files = new Set(["index.html", "leaderboard.html", "auth-callback.html"]);
+test("Cloudflare publishes only the three pages, _headers, and their browser dependencies", () => {
+  const files = new Set(["index.html", "leaderboard.html", "auth-callback.html", "_headers"]);
   // Set iteration visits newly discovered modules, including re-exports.
   for (const path of files) {
     if (!/\.(html|js|css)$/.test(path)) continue;
