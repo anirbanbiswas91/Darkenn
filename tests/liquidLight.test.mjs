@@ -46,7 +46,7 @@ function setup({ size = 5, orientation = "none", half = orientation !== "none", 
     createElement(tag) {
       assert.equal(tag, "canvas");
       return {
-        attributes: {}, style: {}, getContext: () => context ? drawing : null,
+        attributes: {}, style: {}, hidden: false, getContext: () => context ? drawing : null,
         setAttribute(key, value) { this.attributes[key] = value; },
         remove() {
           board.children = board.children.filter((el) => el !== this);
@@ -87,7 +87,7 @@ function setup({ size = 5, orientation = "none", half = orientation !== "none", 
   const marked = () => tiles.flatMap((tile, i) => "data-wave" in tile.attributes ? [i] : []);
   function idle() {
     assert.equal(frames.size, 0);
-    assert.equal(board.children.length, tiles.length);
+    assert.equal(board.children.filter((el) => !el.hidden).length, tiles.length);
     assert.deepEqual(marked(), []);
     assert.equal(controller.getWinLeadTime(), 0);
   }

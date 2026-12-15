@@ -265,7 +265,10 @@ export function createOnboarding({ onExit }) {
 
     const heading = el("p", "onboarding-heading", step.heading);
 
-    const sub = el("p", "onboarding-sub", step.subheading);
+    const subheading = tutorialStepIndex === 0 && prefersReducedMotion()
+      ? "Check the highlighted light and its four neighbours, then tap it."
+      : step.subheading;
+    const sub = el("p", "onboarding-sub", subheading);
     sub.setAttribute("aria-live", "polite");
 
     const boardEl = el("div", "tutorial-board");

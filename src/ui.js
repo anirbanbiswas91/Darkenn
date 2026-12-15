@@ -3,8 +3,8 @@ import { formatTime, formatTimeMs } from "./timer.js?v=polish-r2";
 import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
 import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
 import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=launch-r3";
-import { createFoldAnimation } from "./foldAnimation.js?v=polish-r6";
-import { createLiquidLight } from "./liquidLight.js?v=edges-r1";
+import { createFoldAnimation } from "./foldAnimation.js?v=polish-r8";
+import { createLiquidLight } from "./liquidLight.js?v=polish-r8";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);
@@ -423,7 +423,6 @@ function renderFoldPicker(game) {
     const title = level.title ? `, ${level.title}` : "";
     button.setAttribute("aria-label", `Stage ${button.textContent}${title}${status}`);
   });
-  const puzzle = game.stages[game.puzzleIndex];
   const sizes = [...new Set(game.stages.map(({ size }) => size))];
   foldSizeButtons.forEach((button, index) => {
     const size = sizes[index];
@@ -480,6 +479,7 @@ turnFoldPage(foldPageNextButton, 1);
 // through the button's name and, for unavailable actions, its description.
 let foldTooltipTarget = null;
 let foldTooltipTimer = 0;
+let foldTooltipExitTimer = 0;
 
 function showFoldTooltip(button, { autoHideMs = 0 } = {}) {
   if (!foldTooltip || !button) return;
@@ -487,10 +487,17 @@ function showFoldTooltip(button, { autoHideMs = 0 } = {}) {
     clearTimeout(foldTooltipTimer);
     foldTooltipTimer = 0;
   }
+  if (foldTooltipExitTimer) {
+    clearTimeout(foldTooltipExitTimer);
+    foldTooltipExitTimer = 0;
+  }
   foldTooltipTarget = button;
   foldTooltip.textContent = button.getAttribute("aria-description") || button.getAttribute("aria-label");
   foldTooltip.dataset.side = button.dataset.foldSide;
+  foldTooltip.classList.remove("is-leaving");
   foldTooltip.hidden = false;
+  void foldTooltip.offsetWidth;
+  foldTooltip.classList.add("is-open");
   if (autoHideMs > 0) {
     foldTooltipTimer = window.setTimeout(() => {
       if (foldTooltipTarget === button) hideFoldTooltip();
@@ -504,7 +511,22 @@ function hideFoldTooltip() {
     foldTooltipTimer = 0;
   }
   foldTooltipTarget = null;
-  if (foldTooltip) foldTooltip.hidden = true;
+  if (!foldTooltip || foldTooltip.hidden) return;
+  foldTooltip.classList.remove("is-open");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    foldTooltip.classList.remove("is-leaving");
+    foldTooltip.hidden = true;
+    return;
+  }
+  if (foldTooltipExitTimer) clearTimeout(foldTooltipExitTimer);
+  foldTooltip.classList.add("is-leaving");
+  foldTooltipExitTimer = window.setTimeout(() => {
+    foldTooltipExitTimer = 0;
+    if (foldTooltip.classList.contains("is-leaving")) {
+      foldTooltip.classList.remove("is-leaving");
+      foldTooltip.hidden = true;
+    }
+  }, 115);
 }
 
 foldButtons.forEach((button) => {
@@ -706,7 +728,7 @@ export function renderBoard(state, handlers, animCtx = null) {
 
   // A flap must clone the settled logical bulbs. Covered boards keep no light data.
   if (needsRebuild || coverBoard) liquidLight.cancel();
-  if (needsRebuild || (foldGame?.board ?? null) !== renderedFoldBoard || foldGame?.hint) foldAnimation.cancel();
+  if (needsRebuild || coverBoard || !foldGame) foldAnimation.cancel();
   renderedFoldBoard = foldGame?.board ?? null;
   const closingFlap = folding ? foldAnimation.capture(foldGame.size, foldAxis, flapSide) : null;
 

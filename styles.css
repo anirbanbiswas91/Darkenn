@@ -172,6 +172,11 @@ summary:focus-visible,
   position: fixed;
   z-index: 0;
   pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.decor-lotus {
+  transition: opacity 200ms ease;
 }
 
 /* Give the scenic images their own paint layer so the color effect skips the page. */
@@ -1526,6 +1531,10 @@ body[data-play-view="daily"] .board-frame {
   pointer-events: none;
 }
 
+#board > .liquid-light[hidden] {
+  display: none;
+}
+
 /* Let the shared glow cross an opaque hinge on even sheets. */
 #board[data-fold-layout]:not([data-fold-fixed-center]) > .liquid-light {
   z-index: 3;
@@ -1655,17 +1664,22 @@ body[data-play-view="daily"] .board-frame {
   inset: 7%;
   border-radius: 50%;
   pointer-events: none;
+  opacity: var(--wave-settle, 1);
   background:
     radial-gradient(circle at 35% 24%, rgba(255, 255, 255, calc(.9 * var(--bulb-depth, 1))) 0 4%, rgba(255, 255, 255, calc(.28 * var(--bulb-depth, 1))) 9%, transparent 16%);
 }
 
 /* Keep the native on/off state for input and assistive technology. Only
-   the glass and halo are temporarily painted by the wave. */
+   the glass and halo are smoothly handed off to the liquid canvas. */
 #board > .board-cell[data-wave]:not(.is-hinted) {
-  transition: none;
-  transform: none;
-  border-color: rgba(117, 124, 119, 0.3);
-  box-shadow: none;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+#board > .board-cell[data-wave]:not(.is-on):not(.is-hinted) {
+  border-color: rgba(244, 186, 98, calc(0.58 * var(--wave-drain, 0)));
+  box-shadow:
+    inset 0 0 28px rgba(244, 186, 98, calc(0.2 * var(--wave-drain, 0))),
+    0 0 30px rgba(244, 186, 98, calc(0.18 * var(--wave-drain, 0)));
 }
 
 #board > .board-cell[data-wave].is-on:not(.is-hinted) {
@@ -1675,17 +1689,22 @@ body[data-play-view="daily"] .board-frame {
     0 0 30px rgba(244, 186, 98, calc(0.18 * var(--wave-settle, 0)));
 }
 
-#board > .board-cell[data-wave]:not(.is-hinted):not(:focus-visible)::after {
-  content: none;
-}
-
-.board-cell.is-hinted::after {
+.board-cell.is-hinted::after,
+.fold-button.is-hinted::after {
   content: "";
   position: absolute;
   inset: 4px;
-  border: 2px solid rgba(210, 190, 230, 0.6);
+  border: 2px solid var(--hint-peak);
   border-radius: 8px;
+  box-shadow: 0 0 14px 2px var(--hint-halo);
   pointer-events: none;
+  opacity: 0.45;
+  animation: board-hint-pulse 1.3s ease-in-out 3;
+}
+
+.fold-button.is-hinted::after {
+  inset: -4px;
+  border-radius: 50%;
 }
 
 /* Keep the sheet's footprint as individual stacks move into the folded area. */
@@ -1809,6 +1828,7 @@ body[data-play-view="daily"] .board-frame {
 
 #board > .board-cell[data-fold-flap-hidden] {
   opacity: 0;
+  pointer-events: none;
 }
 
 .fold-actions {
@@ -1919,8 +1939,18 @@ body[data-play-view="daily"] .fold-button:focus-visible { outline-color: var(--a
   letter-spacing: .025em;
   text-align: center;
   pointer-events: none;
+  opacity: 0;
   transform: translateX(-50%);
-  animation: fold-tip-in 140ms ease-out;
+  transition: opacity 110ms ease;
+}
+
+.fold-tooltip.is-open {
+  opacity: 1;
+}
+
+.fold-tooltip.is-leaving {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .fold-tooltip[data-side="right"] { left: calc(var(--fold-size) / 2 + var(--step)); }
@@ -2019,7 +2049,6 @@ body[data-play-view="daily"] .fold-button:focus-visible { outline-color: var(--a
   outline: 3px solid var(--hint-stroke);
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--hint-edge), 0 0 12px var(--hint-halo);
-  animation: board-hint-pulse 1.3s ease-in-out 3;
 }
 
 .board-cell.is-hinted {
@@ -2047,10 +2076,7 @@ body[data-play-view="daily"] .fold-button:focus-visible { outline-color: var(--a
 }
 
 @keyframes board-hint-pulse {
-  50% {
-    outline-color: var(--hint-peak);
-    box-shadow: 0 0 0 5px var(--hint-edge), 0 0 18px 3px var(--hint-halo);
-  }
+  50% { opacity: 1; }
 }
 
 .action-stack [data-action]:disabled,
@@ -2394,6 +2420,12 @@ body[data-play-view="daily"] .footer-ornament {
   visibility: hidden;
 }
 
+#ink-overlay .ink-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+
 /* Lightweight mobile/tablet win bloom: a single transform-scaled radial gradient
    (no SVG filters, no backdrop-filter, no animated blur). Same z-index as the SVG
    overlay (below the modal at z:35); only one path runs per device. */
@@ -2421,9 +2453,9 @@ body[data-play-view="daily"] .footer-ornament {
      phone), so corners stay fully covered behind the modal. */
   background: radial-gradient(circle,
     rgba(22, 27, 26, 1) 0%,
-    rgba(22, 27, 26, 1) 58%,
-    rgba(28, 34, 33, 0.92) 70%,
-    rgba(28, 34, 33, 0.6) 82%,
+    rgba(22, 27, 26, 1) 64%,
+    rgba(28, 34, 33, 0.92) 76%,
+    rgba(28, 34, 33, 0.58) 88%,
     rgba(28, 34, 33, 0) 100%);
   will-change: transform;
 }
@@ -2469,6 +2501,11 @@ body.is-solving-transition::after {
   /* #win-modal backdrop is the ink bloom; #forfeit-modal adds a quiet calm scrim below */
   opacity: 0;
   visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
+
+.modal-overlay:not(.is-visible) {
+  pointer-events: none;
 }
 
 #forfeit-modal {
@@ -2478,6 +2515,7 @@ body.is-solving-transition::after {
 .modal-overlay.is-visible {
   opacity: 1;
   visibility: visible;
+  transition: opacity 200ms ease;
 }
 
 .win-modal {
@@ -2488,6 +2526,7 @@ body.is-solving-transition::after {
   overscroll-behavior: contain;
   opacity: 0;
   transform: scale(0.95);
+  transition: transform 160ms ease-in, opacity 160ms ease-in;
   border: 1px solid rgba(201, 168, 76, 0.22);
   border-radius: var(--radius-lg);
   padding: clamp(28px, 4vw, 40px);
@@ -3224,11 +3263,34 @@ body.is-solving-transition::after {
   .lotus-mode-control,
   .lotus-mode-option,
   .toggle-slider,
+  .primary-button,
   .ghost-button,
+  .option-button,
+  .leaderboard-trigger,
+  .onboarding-skip,
+  .onboarding-light-button,
+  .daily-provider-btn,
+  .sound-toggle::after,
+  .decor,
+  .decor-lotus,
+  body.is-solving-transition .decor,
+  body.is-solving-transition .decor-lotus,
+  body.is-solving-transition::before,
+  body.is-solving-transition::after,
   .board-frame,
   .footer-band,
-  .board-cell {
+  .board-cell,
+  .modal-overlay,
+  .win-modal,
+  .ritual-menu-popover,
+  .about-darkenn-modal,
+  .about-darkenn-dialog,
+  .fold-tooltip {
     transition: none;
+  }
+
+  :is(.primary-button, .ghost-button, .option-button, .board-cell, .onboarding-light-button, .leaderboard-trigger, .daily-start-btn):hover {
+    transform: none;
   }
 
   .modal-overlay.is-visible .win-modal {
@@ -3242,8 +3304,9 @@ body.is-solving-transition::after {
     transform: translate(-50%, -50%) scale(1);
   }
 
-  /* Toast keeps its fade but drops the slide */
+  /* Toast keeps its opacity fade but sits flat at final y to avoid any jump. */
   .toast {
+    transform: translate(-50%, 0);
     transition: opacity 220ms ease, visibility 0s linear 220ms;
   }
 
@@ -3350,6 +3413,20 @@ body.is-solving-transition::after {
   background: rgba(251, 247, 239, 0.97);
   box-shadow: 0 20px 46px rgba(65, 58, 45, 0.2);
   backdrop-filter: blur(12px);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.ritual-menu-popover.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+.ritual-menu-popover.is-leaving {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  pointer-events: none;
 }
 
 .ritual-menu-popover[hidden] {
@@ -3469,6 +3546,17 @@ body.is-solving-transition::after {
   padding: clamp(12px, 3vw, 28px);
   background: rgba(28, 34, 33, 0.62);
   backdrop-filter: blur(7px);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.about-darkenn-modal.is-open {
+  opacity: 1;
+}
+
+.about-darkenn-modal.is-leaving {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .about-darkenn-modal[hidden] {
@@ -3490,6 +3578,14 @@ body.is-solving-transition::after {
   box-shadow: 0 36px 90px rgba(26, 29, 28, 0.35);
   scrollbar-color: rgba(88, 108, 84, 0.45) transparent;
   text-align: left;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 180ms ease, transform 180ms ease-out;
+}
+
+.about-darkenn-modal.is-open .about-darkenn-dialog {
+  opacity: 1;
+  transform: none;
 }
 
 .about-darkenn-close {
@@ -3906,14 +4002,28 @@ body.is-solving-transition::after {
   font-size: clamp(0.78rem, 1vw, 0.9rem);
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  position: relative;
+  isolation: isolate;
   cursor: pointer;
   box-shadow:
-    0 0 20px rgba(244, 186, 98, 0.6),
-    0 0 50px rgba(244, 186, 98, 0.28),
+    0 0 18px rgba(244, 186, 98, 0.5),
+    0 0 44px rgba(244, 186, 98, 0.22),
     inset 0 2px 12px rgba(255, 255, 255, 0.6),
     inset -8px -10px 18px rgba(150, 80, 16, 0.22);
-  animation: onboarding-light-glow 2.6s ease-in-out infinite;
   transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.onboarding-light-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 28px rgba(244, 186, 98, 0.78),
+    0 0 68px rgba(244, 186, 98, 0.4);
+  opacity: 0;
+  animation: onboarding-light-glow 2.6s ease-in-out infinite;
 }
 
 .onboarding-light-button:hover {
@@ -3930,20 +4040,8 @@ body.is-solving-transition::after {
 }
 
 @keyframes onboarding-light-glow {
-  0%, 100% {
-    box-shadow:
-      0 0 18px rgba(244, 186, 98, 0.5),
-      0 0 44px rgba(244, 186, 98, 0.22),
-      inset 0 2px 12px rgba(255, 255, 255, 0.6),
-      inset -8px -10px 18px rgba(150, 80, 16, 0.22);
-  }
-  50% {
-    box-shadow:
-      0 0 28px rgba(244, 186, 98, 0.78),
-      0 0 68px rgba(244, 186, 98, 0.4),
-      inset 0 2px 14px rgba(255, 255, 255, 0.72),
-      inset -8px -10px 18px rgba(150, 80, 16, 0.24);
-  }
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 1; }
 }
 
 /* Smaller 3x3 tutorial board, centred in the same frame. */
@@ -3975,8 +4073,8 @@ body.is-solving-transition::after {
 }
 
 @keyframes onboarding-teach-neighbor {
-  0%, 100% { transform: scale(1); filter: brightness(1); }
-  50% { transform: scale(1.03); filter: brightness(1.2); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
 }
 
 /* Soft plus-shaped teaching wash over centre + four neighbours. */
@@ -4334,10 +4432,15 @@ body.is-solving-transition::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tutorial-phases { visibility: hidden; }
+  .tutorial-phases { display: none; }
+  .tutorial-tap-label {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(20, 25, 24, 0.74);
+  }
   .tutorial-phases span:first-child,
   .tutorial-phases span:last-child,
-  .onboarding-light-button,
+  .onboarding-light-button::after,
   .tutorial-board .board-cell.is-teach-neighbor,
   .teach-plus,
   .teach-arrow-glyph,
@@ -4480,7 +4583,9 @@ body.is-solving-transition::after {
   }
 
   .board-cell.is-hinted,
+  .board-cell.is-hinted::after,
   .fold-button.is-hinted,
+  .fold-button.is-hinted::after,
   .fold-button.is-active.is-unfold-ready,
   .fold-tooltip {
     animation: none;

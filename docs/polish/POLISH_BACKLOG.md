@@ -542,7 +542,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser visual check on `4×4` & `8×8` single and reverse folds.
 
 ### `POL-029` — Smooth Liquid Light CSS/Canvas handoff snaps (`t=0` border snap, `t=450ms` glint pop, & `-1px` late hover bounce)
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Motion / Board Craftsmanship | **Type:** `[UX Judgement]` | **Tier:** `P1` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 05, PASS 06, PASS 07
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 5 / 5 / 4` ÷ `3 / 2` = `4.45 / 2.60` → **Priority Score: `1.71`**
@@ -560,7 +560,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `tests/liquidLight.test.mjs` + live Chromium slow-replay visual check.
 
 ### `POL-030` — Eliminate per-frame CPU SVG filter re-rasterization on desktop `#ink-overlay` and clean up ink timer re-entry
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Performance / Animation Smoothness | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 07, PASS 11, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 5 / 4` ÷ `3 / 2` = `3.95 / 2.60` → **Priority Score: `1.52`**
@@ -578,7 +578,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** DevTools Performance trace during win transition + `tests/liquidWin.test.mjs`.
 
 ### `POL-031` — Close remaining `prefers-reduced-motion: reduce` CSS & onboarding copy gaps
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Accessibility / Motion | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 07, PASS 13, PASS 14
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 2 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.70`**
@@ -690,7 +690,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 ## P2 — Meaningful Craftsmanship, Responsiveness, Microcopy & Invisible Polish
 
 ### `POL-037` — Add cohesive exit transitions to `.win-modal`, `#forfeit-modal`, `.ritual-menu-popover`, `#about-darkenn-modal`, & `#fold-tooltip`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Motion / Visual Craftsmanship | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 05, PASS 07
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 5 / 5` ÷ `2 / 1` = `4.05 / 1.60` → **Priority Score: `2.53`**
@@ -708,7 +708,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Visual check + rapid open/close interruption test.
 
 ### `POL-038` — Keep `.fold-flap` smooth across mid-fold taps/hints/reversals, disable clicking hidden unfolding cells, & restore logical focus
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Motion / Interaction Safety | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 05, PASS 06, PASS 07
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 3 / 5 / 4` ÷ `3 / 2` = `3.60 / 2.60` → **Priority Score: `1.38`**
@@ -744,7 +744,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test tests/foldTheNight.test.mjs` + Chromium pointer swipe verification.
 
 ### `POL-040` — Refine Liquid Light `birth` hold timing, proportional reversal speed, & `64`-bulb brush atlas guard
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Motion / Performance | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 07, PASS 11
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 4` ÷ `2 / 2` = `3.65 / 2.00` → **Priority Score: `1.82`**
@@ -1179,7 +1179,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser test on `3×3` Full Light and `4×4` Half Light.
 
 ### `POL-064` — Move animated `box-shadow` & `filter: brightness()` keyframes onto GPU-composited `::after` `opacity` layers
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Performance / Animation | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 07, PASS 11
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 4 / 4 / 5` ÷ `2 / 1` = `3.50 / 1.60` → **Priority Score: `2.19`**
@@ -1197,7 +1197,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** DevTools Performance/Paint Flashing check on First Light.
 
 ### `POL-065` — Retain Liquid Light `<canvas>` DOM mount (toggle `hidden` instead of `remove()/append()`), drop redundant resize listener, & pool typed arrays
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Performance / Rendering | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 11
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 5 / 4 / 4` ÷ `2 / 1` = `3.55 / 1.60` → **Priority Score: `2.22`**
@@ -1215,7 +1215,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test tests/liquid*.test.mjs` + Chrome Layers / Performance recording across rapid taps.
 
 ### `POL-066` — Expand mobile `playFastInk` corner coverage (`62%` core stop / `620ms`) and add clean fade-in transition on `resetInkTransition()`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 8)*
 - **Category:** Motion / Mobile Visual Polish | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 02, PASS 07, PASS 10
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.60`**

@@ -69,10 +69,43 @@ export function createRitualMenu({
     }
   }
 
+  const exitTimers = new WeakMap();
+
+  function revealLayer(el) {
+    const timer = exitTimers.get(el);
+    if (timer) {
+      clearTimeout(timer);
+      exitTimers.delete(el);
+    }
+    el.classList.remove("is-leaving");
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add("is-open");
+  }
+
+  function concealLayer(el, durationMs) {
+    el.classList.remove("is-open");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.classList.remove("is-leaving");
+      el.hidden = true;
+      return;
+    }
+    const prev = exitTimers.get(el);
+    if (prev) clearTimeout(prev);
+    el.classList.add("is-leaving");
+    exitTimers.set(el, window.setTimeout(() => {
+      exitTimers.delete(el);
+      if (el.classList.contains("is-leaving")) {
+        el.classList.remove("is-leaving");
+        el.hidden = true;
+      }
+    }, durationMs));
+  }
+
   function openMenu() {
     if (!trigger || !popover) return;
     sync();
-    popover.hidden = false;
+    revealLayer(popover);
     isMenuOpen = true;
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-label", "Close Darkenn menu");
@@ -81,7 +114,7 @@ export function createRitualMenu({
 
   function closeMenu({ restoreFocus = false } = {}) {
     if (!trigger || !popover) return;
-    popover.hidden = true;
+    concealLayer(popover, 140);
     isMenuOpen = false;
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-label", "Open Darkenn menu");
@@ -92,7 +125,7 @@ export function createRitualMenu({
     if (!aboutModal) return;
     returnFocusElement = trigger;
     closeMenu();
-    aboutModal.hidden = false;
+    revealLayer(aboutModal);
     aboutModal.setAttribute("aria-hidden", "false");
     pageRoots.forEach((root) => {
       root.inert = true;
@@ -105,7 +138,7 @@ export function createRitualMenu({
   function closeAbout() {
     if (!aboutModal || !isAboutOpen) return;
     aboutModal.setAttribute("aria-hidden", "true");
-    aboutModal.hidden = true;
+    concealLayer(aboutModal, 180);
     const modalStillOpen = Boolean(document.querySelector(".modal-overlay.is-visible"));
     pageRoots.forEach((root) => {
       root.inert = modalStillOpen;

@@ -1,5 +1,5 @@
-import { position, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=edges-r1";
-import { createLiquidBrush } from "./liquidBrush.js?v=edges-r1";
+import { position, recycleField, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=polish-r8";
+import { createLiquidBrush } from "./liquidBrush.js?v=polish-r8";
 
 const DURATION_MS = 450;
 const WIN_LEAD_MS = 180;
@@ -21,6 +21,7 @@ export function createLiquidLight(board) {
   const motion = host.matchMedia("(prefers-reduced-motion: reduce)");
   const brush = createLiquidBrush(doc);
   const fields = new Map();
+  const slotWaveState = new Map();
   let current = null, geometry = null, canvas = null, ctx = null;
   let frame = null, revision = 0, flows = [], leadUntil = 0;
   let disposed = false, maxSamples = 64, slowFrames = 0;
@@ -50,9 +51,12 @@ export function createLiquidLight(board) {
   }
 
   function release(slot) {
-    const tile = current.tiles[slot];
+    slotWaveState.delete(slot);
+    const tile = current?.tiles?.[slot];
+    if (!tile) return;
     tile.removeAttribute("data-wave");
     tile.style.removeProperty("--wave-settle");
+    tile.style.removeProperty("--wave-drain");
   }
 
   function settle() {
@@ -60,12 +64,16 @@ export function createLiquidLight(board) {
     if (frame !== null) host.cancelAnimationFrame(frame);
     frame = null;
     leadUntil = 0;
-    for (const { bulb } of fields.values()) if (!bulb.layer) release(bulb.slot);
+    for (const field of fields.values()) {
+      if (!field.bulb.layer) release(field.bulb.slot);
+      recycleField(field);
+    }
+    slotWaveState.clear();
     fields.clear();
     flows = [];
-    if (canvas?.parentNode) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      canvas.remove();
+    if (canvas) {
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.hidden = true;
     }
   }
 
@@ -80,6 +88,7 @@ export function createLiquidLight(board) {
     // allocate a 2D surface or loses it during a transition.
     settle();
     brush.clear();
+    canvas?.remove?.();
     canvas = ctx = null;
     invalidateLayout();
   }
@@ -93,6 +102,7 @@ export function createLiquidLight(board) {
       if (!ctx) return false;
     }
     if (!geometry && !measure()) return false;
+    canvas.hidden = false;
     if (!canvas.parentNode) board.append(canvas);
     return true;
   }
@@ -114,13 +124,24 @@ export function createLiquidLight(board) {
       if (elapsed >= 500) {
         if (!layer) release(slot);
         fields.delete(key);
+        recycleField(field);
         continue;
       }
-      if (!layer && elapsed > 420 && current.values[slot].some(Boolean)) {
-        current.tiles[slot].style.setProperty("--wave-settle", smooth(420, 500, elapsed).toFixed(3));
+      if (!layer) {
+        const wave = slotWaveState.get(slot);
+        const nowLit = current.values[slot].some(Boolean);
+        if (nowLit) {
+          const level = wave?.wasLit
+            ? 1
+            : smooth(Math.max(180, (wave?.end ?? 450) - 90), wave?.end ?? 450, elapsed);
+          current.tiles[slot].style.setProperty("--wave-settle", level.toFixed(3));
+        } else if (wave?.wasLit) {
+          const drain = 1 - smooth(wave.begin, wave.end, elapsed);
+          current.tiles[slot].style.setProperty("--wave-drain", drain.toFixed(3));
+        }
       }
       sampleField(field, elapsed);
-      brush.queue(field, points[slot][layer]);
+      brush.queue(field, points[slot][layer], ctx);
     }
     if (!fields.size) return settle();
     flows = flows.filter(({ start, stop }) => now - start < 395 && (stop == null || now - stop < 60));
@@ -152,7 +173,10 @@ export function createLiquidLight(board) {
     const { values: after, columns, folded, tiles } = current;
     const { clickedIndex, changedIndices } = tap;
     const { bulbs, edges } = routeTap({ before, after, columns, clickedIndex, changedIndices }, folded);
-    if (!bulbs.length || !prepare()) return unavailable();
+    if (!bulbs.length || (!fields.size && bulbs.every((bulb) => bulb.from === bulb.to))) {
+      return fields.size ? undefined : unavailable();
+    }
+    if (!prepare()) return unavailable();
     for (const flow of flows) {
       if (flow.stop == null && flow.slots.some((slot) => changedIndices.includes(slot))) flow.stop = now;
     }
@@ -167,9 +191,22 @@ export function createLiquidLight(board) {
       const field = startField(bulb, n, light);
       field.start = now;
       fields.set(key, field);
+      if (previous) recycleField(previous);
       if (!layer) {
+        const wasLit = before[slot].some(Boolean);
+        const nowLit = after[slot].some(Boolean);
+        slotWaveState.set(slot, { wasLit, begin: field.begin, end: field.end });
         tiles[slot].setAttribute("data-wave", "");
-        tiles[slot].style.removeProperty("--wave-settle");
+        if (wasLit && nowLit) {
+          tiles[slot].style.setProperty("--wave-settle", "1");
+          tiles[slot].style.removeProperty("--wave-drain");
+        } else if (wasLit && !nowLit) {
+          tiles[slot].style.setProperty("--wave-drain", "1");
+          tiles[slot].style.removeProperty("--wave-settle");
+        } else if (nowLit) {
+          tiles[slot].style.setProperty("--wave-settle", "0");
+          tiles[slot].style.removeProperty("--wave-drain");
+        }
       }
     }
     leadUntil = accepted + WIN_LEAD_MS;
@@ -205,7 +242,7 @@ export function createLiquidLight(board) {
 
   const resize = host.ResizeObserver && new host.ResizeObserver(invalidateLayout);
   resize?.observe(board);
-  host.addEventListener("resize", invalidateLayout);
+  if (!resize) host.addEventListener("resize", invalidateLayout);
   host.addEventListener("pagehide", settle);
   doc.addEventListener("visibilitychange", settle);
   motion.addEventListener?.("change", settle);
@@ -214,9 +251,10 @@ export function createLiquidLight(board) {
     disposed = true;
     cancel();
     brush.clear();
+    canvas?.remove?.();
     canvas = ctx = null;
     resize?.disconnect();
-    host.removeEventListener("resize", invalidateLayout);
+    if (!resize) host.removeEventListener("resize", invalidateLayout);
     host.removeEventListener("pagehide", settle);
     doc.removeEventListener("visibilitychange", settle);
     motion.removeEventListener?.("change", settle);

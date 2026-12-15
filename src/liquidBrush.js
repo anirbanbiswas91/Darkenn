@@ -1,4 +1,4 @@
-import { smooth } from "./liquidField.js?v=edges-r1";
+import { smooth } from "./liquidField.js?v=polish-r8";
 import { drawWaveConnections } from "./liquidEdges.js?v=edges-r1";
 
 const stops = [
@@ -50,9 +50,27 @@ function texture(document, material, n) {
   return brush;
 }
 
-function queueBulb(document, material, field, point) {
+function drawBatch(ctx, n, brush) {
+  const count = brush.points.length;
+  if (!count) return;
+  brush.ctx.putImageData(brush.pixels, 0, 0, 0, 0, n, n * count);
+  for (let i = 0; i < count; i++) {
+    const { x, y, r } = brush.points[i];
+    ctx.globalAlpha = brush.opacity[i];
+    ctx.drawImage(brush.aura, x - 2 * r, y - 2 * r, 4 * r, 4 * r);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(brush.canvas, 0, n * i, n, n, x - r, y - r, 2 * r, 2 * r);
+  }
+  brush.points.length = 0;
+}
+
+function queueBulb(document, material, field, point, ctx = null) {
   const { light, accent, n } = field;
   const brush = texture(document, material, n);
+  if (brush.points.length >= 64) {
+    if (ctx) drawBatch(ctx, n, brush);
+    else return;
+  }
   const { data } = brush.pixels;
   const offset = brush.points.length * brush.base.length;
   let sum = 0;
@@ -70,25 +88,13 @@ function queueBulb(document, material, field, point) {
 }
 
 function drawBulbs(ctx, material) {
-  for (const [n, brush] of material) {
-    const count = brush.points.length;
-    if (!count) continue;
-    brush.ctx.putImageData(brush.pixels, 0, 0, 0, 0, n, n * count);
-    for (let i = 0; i < count; i++) {
-      const { x, y, r } = brush.points[i];
-      ctx.globalAlpha = brush.opacity[i];
-      ctx.drawImage(brush.aura, x - 2 * r, y - 2 * r, 4 * r, 4 * r);
-      ctx.globalAlpha = 1;
-      ctx.drawImage(brush.canvas, 0, n * i, n, n, x - r, y - r, 2 * r, 2 * r);
-    }
-    brush.points.length = 0;
-  }
+  for (const [n, brush] of material) drawBatch(ctx, n, brush);
 }
 
 export function createLiquidBrush(document) {
   const material = new Map();
   return {
-    queue: (field, point) => queueBulb(document, material, field, point),
+    queue: (field, point, ctx = null) => queueBulb(document, material, field, point, ctx),
     draw(ctx, geometry, flows, now) {
       drawBulbs(ctx, material);
       for (const flow of flows) drawWaveConnections(ctx, geometry, flow, now);
