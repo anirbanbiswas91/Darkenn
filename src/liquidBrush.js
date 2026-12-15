@@ -1,5 +1,5 @@
-import { smooth } from "./liquidField.js?v=polish-feedback-r1";
-import { drawWaveConnections } from "./liquidEdges.js?v=polish-feedback-r1";
+import { smooth } from "./liquidField.js?v=polish-feedback-r3";
+import { drawWaveConnections } from "./liquidEdges.js?v=polish-feedback-r3";
 
 const stops = [
   [0.06, 255, 255, 255], [0.14, 255, 246, 207], [0.34, 255, 224, 159],

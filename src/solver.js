@@ -1,4 +1,4 @@
-import { getNeighbourIndexes, toggleCellAndNeighbours } from "./board.js?v=polish-feedback-r1";
+import { getNeighbourIndexes, toggleCellAndNeighbours } from "./board.js?v=polish-feedback-r3";
 
 const TOGGLE_MATRIX_CACHE = new Map();
 

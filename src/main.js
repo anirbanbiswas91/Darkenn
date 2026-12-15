@@ -1,22 +1,22 @@
-import { APP_NAME } from "./config.js?v=polish-feedback-r1";
+import { APP_NAME } from "./config.js?v=polish-feedback-r3";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
-} from "./board.js?v=polish-feedback-r1";
-import { createAuthIntent } from "./authIntent.js?v=polish-feedback-r1";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-feedback-r1";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-feedback-r1";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-feedback-r1";
-import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-feedback-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=polish-feedback-r1";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-feedback-r1";
+} from "./board.js?v=polish-feedback-r3";
+import { createAuthIntent } from "./authIntent.js?v=polish-feedback-r3";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-feedback-r3";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-feedback-r3";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-feedback-r3";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-feedback-r3";
+import { createLeaderboardService } from "./leaderboardService.js?v=polish-feedback-r3";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-feedback-r3";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=polish-feedback-r1";
-import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-feedback-r1";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-feedback-r1";
+} from "./share.js?v=polish-feedback-r3";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-feedback-r3";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-feedback-r3";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,18 +26,18 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=polish-feedback-r1";
-import { getSessionHint } from "./foldHints.js?v=polish-feedback-r1";
+} from "./foldGame.js?v=polish-feedback-r3";
+import { getSessionHint } from "./foldHints.js?v=polish-feedback-r3";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=polish-feedback-r1";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-feedback-r1";
-import { wireFoldGestures } from "./foldInput.js?v=polish-feedback-r1";
-import { canFoldSide } from "./foldView.js?v=polish-feedback-r1";
-import { solveBoard } from "./solver.js?v=polish-feedback-r1";
-import { createInitialState } from "./state.js?v=polish-feedback-r1";
-import { createTimer } from "./timer.js?v=polish-feedback-r1";
+} from "./casualCampaign.js?v=polish-feedback-r3";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-feedback-r3";
+import { wireFoldGestures } from "./foldInput.js?v=polish-feedback-r3";
+import { canFoldSide } from "./foldView.js?v=polish-feedback-r3";
+import { solveBoard } from "./solver.js?v=polish-feedback-r3";
+import { createInitialState } from "./state.js?v=polish-feedback-r3";
+import { createTimer } from "./timer.js?v=polish-feedback-r3";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -58,11 +58,11 @@ import {
   renderTimer,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-feedback-r1";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-feedback-r1";
-import { createOnboarding } from "./onboarding.js?v=polish-feedback-r1";
-import { createRitualMenu } from "./ritualMenu.js?v=polish-feedback-r1";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-feedback-r1";
+} from "./ui.js?v=polish-feedback-r3";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-feedback-r3";
+import { createOnboarding } from "./onboarding.js?v=polish-feedback-r3";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-feedback-r3";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-feedback-r3";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
