@@ -1143,7 +1143,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test tests/share.test.mjs` + browser check on locked stage link.
 
 ### `POL-062` — Add cross-tab `localStorage` sync (`storage` event), offline mid-run toast & focus guard, & keep Daily grid/date across Casual toggles
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Edge Cases / State Sync | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 09, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 2 / 4 / 5` ÷ `2 / 1` = `3.35 / 1.60` → **Priority Score: `2.09`**
@@ -1273,7 +1273,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 ## P3 — Subtle Refinements, Asset Optimization & Pruning (`PASS 16: Subtraction`)
 
 ### `POL-069` — Tight-crop 70–82% empty canvas & clean faint baked checkerboard squares on scenic WebP assets, downscaling to 2× display size
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Performance / Asset Craft | **Type:** `[Objective Defect]` | **Tier:** `P3` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 02, PASS 11, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 5 / 4 / 5` ÷ `2 / 1` = `3.55 / 1.60` → **Priority Score: `2.34`**
@@ -1291,7 +1291,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** File byte check + `1440×900` & `2560×1440` before/after screenshot visual diff.
 
 ### `POL-070` — Replace `.decor-mist-left/right` `blur(0.3px)` filter and isolate `.decor` paint containment
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Performance / Compositing | **Type:** `[UX Judgement]` | **Tier:** `P3` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 11, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 5 / 3 / 5` ÷ `1 / 1` → **Priority Score: `3.55`**
@@ -1309,7 +1309,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser DevTools layer inspection + screenshot compare.
 
 ### `POL-071` — Delete orphaned `stats-heading-icon.png` (`158.4 KB`), unused `src/confetti.js`, & unused `src/storage.js`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Subtraction / Repo Hygiene | **Type:** `[Objective Defect]` | **Tier:** `P3` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 11, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `1 / 1 / 4 / 5` ÷ `1 / 1` → **Priority Score: `2.40`**
@@ -1327,7 +1327,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Full `node --test` run.
 
 ### `POL-072` — Prune ~120+ lines of unreferenced legacy CSS selectors from `styles.css`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Subtraction / CSS Payload | **Type:** `[Objective Defect]` | **Tier:** `P3` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 11, PASS 15, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `1 / 5 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.40`**
@@ -1345,7 +1345,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Grep verification + full desktop/mobile screenshot check.
 
 ### `POL-073` — Prune unused live JS exports/fields (`beginGoogleSignIn`, unused modal `state` fields, legacy `config.js` constants, `.is-static`)
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Code Hygiene / Subtraction | **Type:** `[UX Judgement]` | **Tier:** `P3` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 11, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `1 / 2 / 4 / 5` ÷ `1 / 1` → **Priority Score: `2.65`**
@@ -1439,7 +1439,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 ## P4 — `[Subjective Aesthetic]` Approved Art-Direction Polish
 
 ### `POL-078` — `[Subjective Aesthetic — APPROVED]` Align desktop side panels to one clean horizontal datum below centered Hero header
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Art Direction / Editorial Composition | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 02, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 5 / 3` ÷ `2 / 2` = `3.90 / 2.00` → **Priority Score: `1.95`**
@@ -1457,7 +1457,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Visual comparison at `1366×768`, `1440×900`, `1920×1080`, `2560×1440`.
 
 ### `POL-079` — `[Subjective Aesthetic — APPROVED]` Keep Daily `.footer-band` dark nocturnal slate (`#19232c`) instead of inverting to bright `#c6d4d6`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Colour / Atmosphere | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 04, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 5 / 4` ÷ `1 / 1` → **Priority Score: `3.85`**
@@ -1475,7 +1475,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Contrast check + screenshot compare in Daily Mode.
 
 ### `POL-080` — `[Subjective Aesthetic — APPROVED]` Calm the Twitch button's loud 3D purple drop-shadow to harmonize inside Daily sumi-e overlay
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Colour / Art Direction | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 04, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 2 / 4 / 4` ÷ `1 / 1` → **Priority Score: `2.80`**
@@ -1493,7 +1493,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Daily lobby auth screenshot inspection.
 
 ### `POL-081` — `[Subjective Aesthetic — APPROVED]` Right-align numeric Leaderboard columns & soften boxed `.score-cell` border inside rounded rows
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Typography / Table Polish | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 02, PASS 03, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 3 / 4 / 4` ÷ `1 / 1` → **Priority Score: `3.05`**
@@ -1511,7 +1511,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser check on `leaderboard.html`.
 
 ### `POL-082` — `[Subjective Aesthetic — APPROVED]` Show `Hall of Calm` below the left Puzzle panel in Casual mode too + add quiet `"Global Leaderboard"` link in Ritual Menu
-- **Status:** `PENDING` *(Approved by user for Round 13)*
+- **Status:** `DONE` *(Round 13)*
 - **Category:** Discoverability / Restraint | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 09, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 2 / 4 / 4` ÷ `1 / 1` → **Priority Score: `3.15`**

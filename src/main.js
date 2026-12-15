@@ -1,22 +1,22 @@
-import { APP_NAME } from "./config.js?v=polish-r12";
+import { APP_NAME } from "./config.js?v=polish-r13";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
-} from "./board.js?v=polish-r12";
-import { createAuthIntent } from "./authIntent.js?v=polish-r12";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-r12";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r12";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-r12";
-import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-r12";
-import { createLeaderboardService } from "./leaderboardService.js?v=polish-r12";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-r12";
+} from "./board.js?v=polish-r13";
+import { createAuthIntent } from "./authIntent.js?v=polish-r13";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-r13";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r13";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-r13";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-r13";
+import { createLeaderboardService } from "./leaderboardService.js?v=polish-r13";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-r13";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=polish-r12";
-import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-r12";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-r12";
+} from "./share.js?v=polish-r13";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-r13";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-r13";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,18 +26,18 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=polish-r12";
-import { getSessionHint } from "./foldHints.js?v=polish-r12";
+} from "./foldGame.js?v=polish-r13";
+import { getSessionHint } from "./foldHints.js?v=polish-r13";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=polish-r12";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-r12";
-import { wireFoldGestures } from "./foldInput.js?v=polish-r12";
-import { canFoldSide } from "./foldView.js?v=polish-r12";
-import { solveBoard } from "./solver.js?v=polish-r12";
-import { createInitialState } from "./state.js?v=polish-r12";
-import { createTimer } from "./timer.js?v=polish-r12";
+} from "./casualCampaign.js?v=polish-r13";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-r13";
+import { wireFoldGestures } from "./foldInput.js?v=polish-r13";
+import { canFoldSide } from "./foldView.js?v=polish-r13";
+import { solveBoard } from "./solver.js?v=polish-r13";
+import { createInitialState } from "./state.js?v=polish-r13";
+import { createTimer } from "./timer.js?v=polish-r13";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -58,11 +58,11 @@ import {
   renderTimer,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r12";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-r12";
-import { createOnboarding } from "./onboarding.js?v=polish-r12";
-import { createRitualMenu } from "./ritualMenu.js?v=polish-r12";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r12";
+} from "./ui.js?v=polish-r13";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-r13";
+import { createOnboarding } from "./onboarding.js?v=polish-r13";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-r13";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r13";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -130,6 +130,7 @@ const ritualMenu = createRitualMenu({
     status: state.authStatus,
     userId: state.authUserId,
   }),
+  getRuleset: () => state.ruleset,
   onReplayFirstLight: replayFirstLight,
   onContinueWithGoogle: () => {
     if (state.gameMode !== "daily") {
@@ -167,6 +168,10 @@ let authRevision = 0;
 let modeRevision = 0;
 let cancelFoldGesture = () => {};
 let casualSession = null;
+const lastDailySelection = {
+  dateByRuleset: { "full-light": null, "half-light": null },
+  gridSizeByRuleset: { "full-light": 4, "half-light": 4 },
+};
 
 const CASUAL_SESSION_FIELDS = [
   "gridSize", "board", "initialBoard", "moves", "started", "solved", "hintIndex",
@@ -204,9 +209,8 @@ function clearProfileState() {
 
 async function loadLeaderboardPreview({ force = false } = {}) {
   const requestVersion = ++leaderboardPreviewRequestVersion;
-  if (state.gameMode !== "daily") return;
   const ruleset = state.ruleset;
-  const lobby = state.rankedDaily;
+  const lobby = state.gameMode === "daily" ? state.rankedDaily : null;
   const demoRows = getDemoLeaderboard(window.location, { ruleset, limit: 5 });
   const params = new URLSearchParams({ ruleset });
   const linkDate = lobby?.serverDate ?? lobby?.date;
@@ -226,7 +230,7 @@ async function loadLeaderboardPreview({ force = false } = {}) {
   renderLeaderboardPreview({ status: "loading", ruleset });
 
   const result = await leaderboardService.loadRankedLeaderboard({ ruleset, limit: 5 });
-  if (requestVersion !== leaderboardPreviewRequestVersion || state.gameMode !== "daily" || state.ruleset !== ruleset) return;
+  if (requestVersion !== leaderboardPreviewRequestVersion || state.ruleset !== ruleset) return;
 
   if (!result.ok) {
     renderLeaderboardPreview({ status: "error", ruleset });
@@ -415,10 +419,6 @@ async function refreshAuthAfterPopup(revision) {
   }
   renderGame();
   if (state.rankedDaily) void rankedDaily.refresh();
-}
-
-async function beginGoogleSignIn() {
-  showToast("Use the Google button on the Daily Challenge screen.");
 }
 
 function createCurrentAuthIntent() {
@@ -1254,6 +1254,10 @@ function restoreCasualSession() {
 function doSetGameMode(mode, ruleset, { today = false } = {}) {
   deferredWin = null;
   const previousLobby = state.rankedDaily;
+  if (previousLobby) {
+    lastDailySelection.dateByRuleset[state.ruleset] = previousLobby.date ?? null;
+    lastDailySelection.gridSizeByRuleset[state.ruleset] = previousLobby.gridSize ?? 4;
+  }
   if (state.gameMode === "casual") retainCasualSession();
   if (state.gameMode === "fold") pauseFoldTimer();
   modeRevision += 1;
@@ -1269,7 +1273,9 @@ function doSetGameMode(mode, ruleset, { today = false } = {}) {
     state.foldGame ??= loadFoldCampaign({ previewAll: localFoldPreview });
     restoreFoldTimer();
   } else if (mode === "daily") {
-    rankedDaily.enter(today ? null : previousLobby?.date, previousLobby?.gridSize);
+    const savedDate = today ? null : (previousLobby?.date ?? lastDailySelection.dateByRuleset[ruleset]);
+    const savedGrid = previousLobby?.gridSize ?? lastDailySelection.gridSizeByRuleset[ruleset] ?? 4;
+    rankedDaily.enter(savedDate, savedGrid);
     if (!authInitPromise) {
       state.authStatus = "loading";
       void initializeAuth();
@@ -1375,8 +1381,13 @@ function wireStartChallenge() {
   });
   window.addEventListener("offline", () => {
     if (state.rankedDaily && isDailyRunning() && !state.dailyPracticeOnly) {
+      const boardHadFocus = Boolean(document.querySelector("#board")?.contains(document.activeElement));
       state.dailyInputPaused = true;
       renderGame();
+      showToast("Connection lost — reconnect to continue today’s run.", 4000);
+      if (boardHadFocus) {
+        requestAnimationFrame(() => document.querySelector("#daily-resume-connection")?.focus({ preventScroll: true }));
+      }
     }
   });
   document.querySelector("#start-challenge-btn")?.addEventListener("click", () => {
@@ -1449,7 +1460,37 @@ function init() {
   renderGame();
   if (eagerAuth) {
     void initializeAuth();
+  } else {
+    queueMicrotask(() => { void loadLeaderboardPreview(); });
   }
+
+  window.addEventListener("storage", (event) => {
+    if (!event.key || event.key === "darkenn:sound:v1") {
+      const soundBtn = document.querySelector("#sound-toggle");
+      if (soundBtn) _updateSoundToggleUI(soundBtn);
+    }
+    if (!event.key || event.key === "darkenn:campaign:full-light:v1") {
+      if (state.casualCampaign) {
+        const refreshed = loadCampaignSave(FULL_LIGHT, FULL_LIGHT_CAMPAIGN);
+        state.casualCampaign.progress = refreshed.progress;
+        state.casualCampaign.bestTimes = refreshed.bestTimes;
+      }
+    }
+    if (!event.key || event.key === "darkenn:campaign:half-light:v1") {
+      if (state.foldGame) {
+        const refreshed = loadCampaignSave(HALF_LIGHT, state.foldGame.stages);
+        state.foldGame.progress = refreshed.progress;
+        state.foldGame.bestTimes = refreshed.bestTimes;
+      }
+    }
+    if (
+      (!event.key || event.key.startsWith("darkenn:campaign:")) &&
+      !onboarding.isActive()
+    ) {
+      renderStats(state);
+      renderFoldControls(state);
+    }
+  });
 
   // Preload all audio elements + tile pool on the very first capture-phase gesture.
   const warmAudioOnce = () => {

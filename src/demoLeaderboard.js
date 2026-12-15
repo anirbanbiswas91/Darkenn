@@ -1,4 +1,4 @@
-import { computeRankedScore } from "./rankedScore.js?v=polish-r12";
+import { computeRankedScore } from "./rankedScore.js?v=polish-r13";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

@@ -2,12 +2,12 @@ import {
   SUPABASE_AUTH_CONFIG,
   SUPABASE_BROWSER_MODULE_URL,
   isSupabaseAuthConfigured,
-} from "./authConfig.js?v=polish-r12";
-import { createLeaderboardService } from "./leaderboardService.js?v=polish-r12";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-r12";
-import { FULL_LIGHT, HALF_LIGHT, rankedGridSizes, rulesetLabel } from "./rankedDaily.js?v=polish-r12";
-import { isValidPuzzleKey } from "./share.js?v=polish-r12";
-import { formatTimeMs } from "./timer.js?v=polish-r12";
+} from "./authConfig.js?v=polish-r13";
+import { createLeaderboardService } from "./leaderboardService.js?v=polish-r13";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-r13";
+import { FULL_LIGHT, HALF_LIGHT, rankedGridSizes, rulesetLabel } from "./rankedDaily.js?v=polish-r13";
+import { isValidPuzzleKey } from "./share.js?v=polish-r13";
+import { formatTimeMs } from "./timer.js?v=polish-r13";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 

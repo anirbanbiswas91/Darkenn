@@ -38,10 +38,5 @@ export function createInitialState() {
     profileNickname: null,
     profileError: null,
     profileErrorKind: null, // "load" | "save" | null
-    leaderboardOpen: false,
-    leaderboardStatus: "idle", // idle | loading | loaded | empty | error
-    leaderboardRows: [],
-    leaderboardError: null,
-    leaderboardFilters: null,
   };
 }

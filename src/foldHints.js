@@ -1,5 +1,5 @@
-import { getFoldSessionPuzzle } from "./foldGame.js?v=polish-r12";
-import { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=polish-r12";
+import { getFoldSessionPuzzle } from "./foldGame.js?v=polish-r13";
+import { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=polish-r13";
 
 const ruleCache = new Map();
 

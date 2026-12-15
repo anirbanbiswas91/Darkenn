@@ -1,5 +1,5 @@
-import { countLightsOn, getNeighbourIndexes, isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=polish-r12";
-import { playSound } from "./sound.js?v=polish-r12";
+import { countLightsOn, getNeighbourIndexes, isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=polish-r13";
+import { playSound } from "./sound.js?v=polish-r13";
 
 // First Light owns the tutorial board and its companion guide. Both use the
 // same 3×3 lesson, independent of the current game, timer and stats.
@@ -452,7 +452,6 @@ export function createOnboarding({ onExit }) {
       arrow.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
 
       const glyph = el("span", "teach-arrow-glyph");
-      if (reduced) glyph.classList.add("is-static");
       // Chevron pointing "up" in the arrow's local frame; the wrapper rotates it.
       glyph.innerHTML =
         '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">' +

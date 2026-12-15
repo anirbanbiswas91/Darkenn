@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js?v=polish-r12";
-import { formatTime, formatTimeMs } from "./timer.js?v=polish-r12";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=polish-r12";
-import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=polish-r12";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-r12";
-import { createFoldAnimation } from "./foldAnimation.js?v=polish-r12";
-import { createLiquidLight } from "./liquidLight.js?v=polish-r12";
+import { isBoardSolved } from "./board.js?v=polish-r13";
+import { formatTime, formatTimeMs } from "./timer.js?v=polish-r13";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=polish-r13";
+import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=polish-r13";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-r13";
+import { createFoldAnimation } from "./foldAnimation.js?v=polish-r13";
+import { createLiquidLight } from "./liquidLight.js?v=polish-r13";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);
@@ -148,7 +148,7 @@ export function renderModeToggle(state, { hidden = false } = {}) {
   const ruleset = state.ruleset ?? (state.gameMode === "fold" ? "half-light" : "full-light");
   const pending = Boolean(state.dailyStartPending);
   if (playSelectorsElement) playSelectorsElement.hidden = hidden;
-  if (leaderboardCardElement) leaderboardCardElement.hidden = hidden || playMode !== "daily";
+  if (leaderboardCardElement) leaderboardCardElement.hidden = hidden;
   document.body.dataset.playView = playMode;
   if (playTypeControl) playTypeControl.dataset.selected = playMode === "daily" ? "right" : "left";
   if (puzzleStyleControl) puzzleStyleControl.dataset.selected = ruleset === "half-light" ? "right" : "left";

@@ -7,6 +7,7 @@ const FOCUSABLE_SELECTOR = [
 export function createRitualMenu({
   isLocked,
   getAuthState,
+  getRuleset,
   onReplayFirstLight,
   onContinueWithGoogle,
   onSignOut,
@@ -19,6 +20,8 @@ export function createRitualMenu({
   const getMenuItems = () => Array.from(popover?.querySelectorAll(".ritual-menu-action") ?? [])
     .filter((item) => !item.hidden);
   const actions = Array.from(document.querySelectorAll("[data-ritual-action]"));
+  const links = Array.from(popover?.querySelectorAll("[data-ritual-link]") ?? []);
+  const leaderboardLink = popover?.querySelector('[data-ritual-link="leaderboard"]');
   const accountStatus = document.querySelector("#ritual-account-status");
   const accountAction = document.querySelector('[data-ritual-action="account"]');
   const aboutModal = document.querySelector("#about-darkenn-modal");
@@ -66,6 +69,15 @@ export function createRitualMenu({
         : authState.status === "loading"
           ? "Checking account"
           : "Sign in from Daily";
+    }
+    if (leaderboardLink) {
+      const linkParams = new URLSearchParams({
+        ruleset: getRuleset?.() === "half-light" ? "half-light" : "full-light",
+      });
+      if (new URLSearchParams(window.location.search).get("preview") === "off") {
+        linkParams.set("preview", "off");
+      }
+      leaderboardLink.setAttribute("href", `leaderboard.html?${linkParams}`);
     }
   }
 
@@ -214,6 +226,9 @@ export function createRitualMenu({
 
   actions.forEach((action) => {
     action.addEventListener("click", () => handleAction(action.dataset.ritualAction));
+  });
+  links.forEach((link) => {
+    link.addEventListener("click", () => closeMenu());
   });
   aboutClose?.addEventListener("click", closeAbout);
   aboutModal?.addEventListener("pointerdown", (event) => {
