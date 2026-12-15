@@ -78,12 +78,11 @@ A server still cannot prove elapsed time from a final client payload alone.
 **Action:** keep moves as the primary rank key, compare `time_ms` against server attempt timestamps,
 and reject impossible values.
 
-### KI-6 - Manual cache tokens are error-prone - OPEN
+### KI-6 - Manual cache tokens are error-prone - MITIGATED
 
 Every CSS or JavaScript change requires a matching `?v=` update. Missing a token can ship stale assets.
 
-**Action:** follow AGENTS.md and review cache tokens in every code PR. Sprint 0 is documentation-only
-and requires no token change.
+**Mitigation:** `tests/releaseCacheParity.test.mjs` enforces that HTML entrypoints and every published browser module share the same active `?v=` cache-bust token and validates `_headers` cache policy. Keep bumping tokens across every caller whenever changing browser assets.
 
 ### KI-7 - No general automated test suite - INFO
 
@@ -107,11 +106,10 @@ Sprint 9 replaces the placeholder panel with a public, clickable Global Leaderbo
 
 **Action:** keep signed-out public-read and privacy checks in hardening.
 
-### KI-10 - `confetti.js` appears unused - OPEN
+### KI-10 - `confetti.js` appears unused - RESOLVED
 
-The win flow uses `inkTransition.js`; `confetti.js` appears dormant.
-
-**Action:** verify and remove or document it in a separate cleanup.
+The win flow uses `inkTransition.js`. Unused `src/confetti.js`, dormant `src/storage.js`, and orphaned
+`assets/theme-zen/art/stats-heading-icon.png` were removed during the Product Polish Sprint cleanup (`POL-071`).
 
 ### KI-11 - `setStatusText` is a no-op - OPEN
 

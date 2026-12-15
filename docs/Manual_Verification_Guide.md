@@ -707,3 +707,15 @@ of this guide for the two-style rollout.
 Record dated pass/fail results for every sprint beyond Sprint 0.
 
 In each style, open today's Daily Challenge. Check that the covered board shows the lotus and offers no Practice button, then start a challenge and verify the cover disappears. Open a past date and check Replay Board.
+
+---
+
+## Product Polish Sprint Checks
+
+Run `node --test tests/*.test.mjs prototypes/liquid-light/*.test.mjs` (verifies `271/271` including `tests/releaseAssets.test.mjs` and `tests/releaseCacheParity.test.mjs`) and check the browser on `http://127.0.0.1:8000/`:
+
+1. **Multi-viewport fit:** Confirm zero horizontal overflow (`scrollWidth <= innerWidth`) across `320×568`, `360×800`, `390×844`, `844×390`, `768×1024`, `853×480`, `1366×768`, `1440×900`, `1920×1080`, and `2560×1440`.
+2. **Casual Hall of Calm & Darkenn Menu:** Confirm `Hall of Calm` appears directly below `Puzzle` in Casual `Full Light` and `Half Light` (and below `Stats` on `<= 820px` mobile), updating to the active style; open the top-right Darkenn menu (`#ritual-menu-button`) and confirm `"Global Leaderboard"` navigates to `leaderboard.html`, and `"About Darkenn"` locks background scrolling (`html.is-about-open`) and closes on `Escape`.
+3. **First Light Onboarding & Touch Targets:** Clear `darkenn:onboarding:v1` at `390×844` and `320×568` portrait; confirm `#first-light-guide` renders cleanly below `.hero` and above `.tutorial-board` without overlapping `.corner-tools`, `"Skip"` pill & `"Tap your first light"` (`>= 44px` tall), and `500ms` dark celebration beat + sound before `"Start Darkenn"`.
+4. **Daily Lobby, Nocturnal Footer & Cross-Tab Sync:** Switch to `Daily Challenge`; confirm `#daily-size-picker` renders inside `#daily-overlay` (`0px` board-frame jump when toggling Casual ↔ Daily or `Full Light` ↔ `Half Light`), `#twitch-signin-btn` renders calm matte purple, `.footer-band` renders nocturnal `#19232c`, toggling `#sound-toggle` syncs across open tabs via `storage` event, and switching Daily grid -> Casual -> Daily restores the chosen grid.
+5. **Global Leaderboard & Callback:** Open `/leaderboard.html` (`1366×768` & `390×844`), confirm `"All-Time Daily Rankings · Across all grids & days"` subtitle persists, `Score`, `Grid`, `Taps`, `Par`, and `Ranked time` right-align cleanly without inner square `.score-cell` borders, and `?` scoring details closes on `Escape`. Open `/auth-callback.html` and verify standalone rendering with `0` `styles.css` or `brand-top-ring.webp` requests.

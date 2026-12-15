@@ -42,3 +42,5 @@
 2. Ensure you are on branch `feature/product-polish-sprint`.
 3. Check the next pending round in `POLISH_PROGRESS.md` and item specs in `POLISH_BACKLOG.md`.
 4. Implement only that round's items, bump `?v=` cache-bust tokens cleanly, run `node --test tests/*.test.mjs prototypes/liquid-light/*.test.mjs` and `REGRESSION_CHECKLIST.md` browser checks, update `POLISH_PROGRESS.md` + `QUALITY_SCORECARD.md`, and commit cleanly.
+
+- **Sprint Status:** `COMPLETE` *(Rounds 0–14 completed on `feature/product-polish-sprint`; `271/271` Node tests + `49/49` ESM parse + 10-viewport Chromium verification pass with `0` errors; final scorecard `9.2 / 10`)*
