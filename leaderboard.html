@@ -6,17 +6,19 @@
   <title>Global Leaderboard | Darkenn</title>
   <meta name="description" content="Darkenn Global Leaderboard for the Full Light and Half Light Daily Challenges.">
 
-  <link rel="icon" type="image/webp" href="./assets/theme-zen/art/brand-top-ring.webp">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style"
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap"
     onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;600;700&display=swap">
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=polish-r4">
+  <link rel="stylesheet" href="styles.css?v=polish-r5">
 </head>
 <body class="leaderboard-page" data-play-view="daily">
   <div class="decor decor-bamboo" aria-hidden="true"></div>
@@ -26,15 +28,6 @@
 
   <main class="leaderboard-page-shell">
     <section class="leaderboard-page-hero" aria-labelledby="leaderboard-page-title">
-      <details class="leaderboard-info" id="leaderboard-scoring-info">
-        <summary aria-label="How Daily scoring works">i</summary>
-        <div class="leaderboard-info-panel">
-          <strong>Daily scoring</strong>
-          <p>Par is the fewest taps needed to clear the Daily puzzle. Folds and unfolds in Half Light are free.</p>
-          <p>Each grid has a base score. Solving with fewer taps and in less time earns more points.</p>
-          <p>Higher scores rank first across all grids and days. Faster ranked time breaks score ties.</p>
-        </div>
-      </details>
       <div class="leaderboard-page-lotus" aria-hidden="true"></div>
       <h1 id="leaderboard-page-title">
         <svg class="outline-icon leaderboard-title-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -49,24 +42,38 @@
     </section>
 
     <section class="leaderboard-table-card" aria-label="Darkenn rankings">
-      <div class="ranked-leaderboard-controls">
-        <div class="lotus-mode-control" id="leaderboard-ruleset" role="group" aria-label="Puzzle style" data-selected="left">
-          <div class="toggle-slider" aria-hidden="true"></div>
-          <button class="lotus-mode-option" type="button" data-rank-ruleset="full-light" aria-pressed="true">Full Light</button>
-          <button class="lotus-mode-option" type="button" data-rank-ruleset="half-light" aria-pressed="false">Half Light</button>
+      <div class="leaderboard-controls-bar">
+        <div class="ranked-leaderboard-controls">
+          <div class="lotus-mode-control" id="leaderboard-ruleset" role="group" aria-label="Puzzle style" data-selected="left">
+            <div class="toggle-slider" aria-hidden="true"></div>
+            <button class="lotus-mode-option" type="button" data-rank-ruleset="full-light" aria-pressed="true">Full Light</button>
+            <button class="lotus-mode-option" type="button" data-rank-ruleset="half-light" aria-pressed="false">Half Light</button>
+          </div>
         </div>
+        <details class="leaderboard-info" id="leaderboard-scoring-info">
+          <summary aria-label="How Daily scoring works">i</summary>
+          <div class="leaderboard-info-panel">
+            <strong>Daily scoring</strong>
+            <p>Par is the fewest taps needed to clear the Daily puzzle. Folds and unfolds in Half Light are free.</p>
+            <p>Each grid starts with a base score (4&times;4: 15,000 &middot; 5&times;5: 22,000 &middot; 6&times;6: 30,000 &middot; 7&times;7: 40,000 &middot; 8&times;8 Half Light: 50,000). Solving with fewer taps and in less time earns more points.</p>
+            <p>Higher scores rank first across all grids and days. Faster ranked time breaks score ties.</p>
+          </div>
+        </details>
       </div>
 
       <div class="leaderboard-page-status" id="leaderboard-page-status" role="status" aria-live="polite">
         Loading rankings.
       </div>
+      <div class="leaderboard-error-actions" id="leaderboard-error-actions" hidden>
+        <button class="leaderboard-try-again-btn" type="button" id="leaderboard-try-again-btn">Try Again</button>
+      </div>
 
-      <div class="leaderboard-empty-state" id="leaderboard-empty-state" hidden>
+      <div class="leaderboard-empty-state" id="leaderboard-empty-state" role="status" hidden>
         <strong>No official scores yet.</strong>
         <span>Finish a Daily Challenge to place on the Global Leaderboard.</span>
       </div>
 
-      <div class="leaderboard-table-scroll">
+      <div class="leaderboard-table-scroll" id="leaderboard-table-scroll" hidden>
         <table class="leaderboard-table" id="leaderboard-table" data-view="daily" aria-label="Full Light Daily scores">
           <thead>
             <tr id="leaderboard-page-columns">
@@ -74,9 +81,9 @@
               <th scope="col">Player</th>
               <th scope="col" class="score-column">Score</th>
               <th scope="col">Grid</th>
-              <th scope="col">Taps</th>
-              <th scope="col">Par</th>
-              <th scope="col">Ranked time</th>
+              <th scope="col" data-col="taps">Taps</th>
+              <th scope="col" class="par-column">Par</th>
+              <th scope="col" data-col="time">Ranked time</th>
             </tr>
           </thead>
           <tbody id="leaderboard-page-body"></tbody>
@@ -86,6 +93,11 @@
 
   </main>
 
-  <script type="module" src="src/leaderboardPage.js?v=polish-r2"></script>
+  <footer class="footer-band">
+    <span>Focus. Plan. Click. Darkenn.</span>
+    <span class="footer-ornament" aria-hidden="true"></span>
+  </footer>
+
+  <script type="module" src="src/leaderboardPage.js?v=polish-r5"></script>
 </body>
 </html>

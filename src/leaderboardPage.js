@@ -12,8 +12,12 @@ import { formatTimeMs } from "./timer.js?v=polish-r2";
 const numberFormatter = new Intl.NumberFormat("en-US");
 
 const statusElement = document.querySelector("#leaderboard-page-status");
+const errorActionsElement = document.querySelector("#leaderboard-error-actions");
+const tryAgainButton = document.querySelector("#leaderboard-try-again-btn");
 const bodyElement = document.querySelector("#leaderboard-page-body");
+const tableScrollElement = document.querySelector("#leaderboard-table-scroll");
 const emptyElement = document.querySelector("#leaderboard-empty-state");
+const scoringInfoElement = document.querySelector("#leaderboard-scoring-info");
 const backLink = document.querySelector("#leaderboard-back");
 const table = document.querySelector("#leaderboard-table");
 const subtitle = document.querySelector("#leaderboard-page-subtitle");
@@ -25,9 +29,14 @@ const previewOff = params.get("preview") === "off";
 let ruleset = params.get("ruleset") === HALF_LIGHT ? HALF_LIGHT : FULL_LIGHT;
 let requestVersion = 0;
 let publicClient;
+let renderedRowCount = 0;
 
-function setStatus(text) {
-  if (statusElement) statusElement.textContent = text;
+function setStatus(text, { isError = false } = {}) {
+  if (statusElement) {
+    statusElement.textContent = text;
+    statusElement.setAttribute("role", isError ? "alert" : "status");
+  }
+  if (errorActionsElement) errorActionsElement.hidden = !isError;
 }
 
 function setEmptyState(visible) {
@@ -50,8 +59,10 @@ const dailyColumns = [
   ...identityColumns,
   ["Score", "score-cell", (row) => formatInteger(row.score)],
   ["Grid", "grid-cell", (row) => formatGrid(row.gridSize)],
-  ["Taps", "moves-cell", (row) => formatInteger(row.moves)],
-  ["Par", "moves-cell", (row) => formatInteger(row.par)],
+  ["Taps", "moves-cell taps-cell", (row) => formatInteger(row.moves), (cell, row) => {
+    cell.dataset.par = formatInteger(row.par);
+  }],
+  ["Par", "moves-cell par-cell", (row) => formatInteger(row.par)],
   ["Ranked time", "time-cell", (row) => Number.isInteger(row.timeMs) ? formatTimeMs(row.timeMs) : "-"],
 ];
 
@@ -64,11 +75,19 @@ function createCell(tag, text, className = "") {
 }
 
 function renderRows(rows) {
+  renderedRowCount = rows.length;
   bodyElement.replaceChildren(...rows.map((row) => {
     const tr = document.createElement("tr");
-    tr.append(...dailyColumns.map(([, className, read]) => createCell("td", read(row), className)));
+    tr.append(...dailyColumns.map(([, className, read, decorate]) => {
+      const cell = createCell("td", read(row), className);
+      if (decorate) decorate(cell, row);
+      return cell;
+    }));
     return tr;
   }));
+  if (tableScrollElement) tableScrollElement.hidden = rows.length === 0;
+  table?.classList.remove("is-loading");
+  table?.removeAttribute("aria-busy");
 }
 
 async function createPublicClient() {
@@ -101,7 +120,10 @@ async function loadLeaderboard() {
   }
 
   setStatus("Loading rankings.");
-  renderRows([]);
+  if (renderedRowCount > 0) {
+    table?.classList.add("is-loading");
+    table?.setAttribute("aria-busy", "true");
+  }
 
   try {
     publicClient ??= createPublicClient();
@@ -113,7 +135,8 @@ async function loadLeaderboard() {
     if (version !== requestVersion) return;
 
     if (!result.ok) {
-      setStatus(result.error ?? "Global Leaderboard could not load.");
+      renderRows([]);
+      setStatus(result.error ?? "Global Leaderboard could not load.", { isError: true });
       return;
     }
 
@@ -125,7 +148,8 @@ async function loadLeaderboard() {
   } catch {
     if (version !== requestVersion) return;
     publicClient = null;
-    setStatus("Global Leaderboard could not load. Refresh this page in a moment.");
+    renderRows([]);
+    setStatus("Global Leaderboard could not load. Refresh this page in a moment.", { isError: true });
   }
 }
 
@@ -159,6 +183,33 @@ function setupView() {
     ruleset = button.dataset.rankRuleset;
     updateSelection();
   });
+  tryAgainButton?.addEventListener("click", () => {
+    void loadLeaderboard();
+  });
+  if (scoringInfoElement) {
+    const summary = scoringInfoElement.querySelector("summary");
+    const closeInfo = ({ restoreFocus = false } = {}) => {
+      if (!scoringInfoElement.open) return;
+      scoringInfoElement.open = false;
+      if (restoreFocus) summary?.focus();
+    };
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && scoringInfoElement.open) {
+        event.preventDefault();
+        closeInfo({ restoreFocus: true });
+      }
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (scoringInfoElement.open && !scoringInfoElement.contains(event.target)) {
+        closeInfo();
+      }
+    });
+    document.addEventListener("focusin", (event) => {
+      if (scoringInfoElement.open && !scoringInfoElement.contains(event.target)) {
+        closeInfo();
+      }
+    });
+  }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) void loadLeaderboard();
   });

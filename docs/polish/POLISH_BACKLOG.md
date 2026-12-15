@@ -272,7 +272,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser keyboard check + DOM attribute inspection.
 
 ### `POL-014` — Fix Leaderboard `(i)` scoring popover overlapping `"Global Leaderboard"` `<h1>`, and add `Escape`/outside dismiss + base scores
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5)*
 - **Category:** Visual Bug / Leaderboard UX | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 02, PASS 09, PASS 10, PASS 13, PASS 14
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 5 / 5` ÷ `2 / 1` = `4.15 / 1.60` → **Priority Score: `2.59`**
@@ -290,7 +290,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Live browser bounding-box check at `320×568`, `1366×768`, `2560×1440`.
 
 ### `POL-015` — Fix mobile Leaderboard (`<= 360px`) horizontal clipping & empty/error table header exposure
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5 — Choice A)*
 - **Category:** Responsive / Error States | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 02, PASS 10, PASS 12, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 5` ÷ `2 / 1` = `3.95 / 1.60` → **Priority Score: `2.47`**
@@ -596,7 +596,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser check with `emulateMedia({ reducedMotion: "reduce" })`.
 
 ### `POL-032` — Fix `.decor-stats-stones` overlapping Stats labels & center the 3-column desktop grid cleanly
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5)*
 - **Category:** Visual Refinement / Alignment | **Type:** `[UX Judgement]` | **Tier:** `P1` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 01, PASS 02, PASS 03
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 5 / 5` ÷ `1 / 1` → **Priority Score: `4.30`**
@@ -762,7 +762,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** `node --test tests/liquidField.test.mjs tests/liquidLight.test.mjs`.
 
 ### `POL-041` — Add `tabular-nums` everywhere, eliminate `"hint used"` timer column jump, format Win Modal score, & stabilize Daily timer unit switch
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5)*
 - **Category:** Typography / Visual Stability | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 02, PASS 03, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 5 / 5` ÷ `2 / 1` = `4.30 / 1.60` → **Priority Score: `2.69`**
@@ -780,7 +780,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser check tapping Hint on Casual & inspecting Daily Win Modal.
 
 ### `POL-042` — Align CSS font weights (`500`/`650`/`800`/`900` & Serif `700`) with loaded Google Fonts & add metric-matched `@font-face` fallbacks
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5)*
 - **Category:** Typography / CLS Performance | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 03, PASS 11, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 4 / 5` ÷ `2 / 1` = `4.10 / 1.60` → **Priority Score: `2.56`**
@@ -798,7 +798,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** DevTools Network WOFF2 check + Slow 3G visual load inspection.
 
 ### `POL-043` — Standardize cross-page chrome on `leaderboard.html` and `auth-callback.html` (favicons, fonts, padding, lotus treatment)
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5)*
 - **Category:** Cross-Screen Consistency | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 02, PASS 04, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 2 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.35`**
@@ -1050,7 +1050,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** High-DPI browser inspection of `.actions-card`, `.quick-actions`, `leaderboard.html`, and `#about-darkenn-modal`.
 
 ### `POL-057` — Microscopic optical fixes: `.hero-ornament` proportional offset, `.about-darkenn-lotus` `contain` + bottom padding, sticky close inset, & integer `2px` menu bars
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5)*
 - **Category:** Pixel-Level Refinement | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 02, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 4 / 5 / 5` ÷ `1 / 1` → **Priority Score: `3.70`**
@@ -1068,7 +1068,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser inspection at `1×` DPR (`1366×768`) and `390×844` mobile.
 
 ### `POL-058` — Consolidate micro-type scale & tracking tokens, sync `200ms` slider color/theme transitions, & compensate heavy uppercase tracking center-offset
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 5)*
 - **Category:** Design System / Typography & Theme Transition | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 5`
 - **Relevant Passing Audits:** PASS 02, PASS 03, PASS 07, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 5 / 4` ÷ `2 / 1` = `3.85 / 1.60` → **Priority Score: `2.41`**

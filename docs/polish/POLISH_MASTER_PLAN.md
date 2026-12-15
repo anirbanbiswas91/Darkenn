@@ -25,8 +25,8 @@
 | **Round 2** | `POL-006`–`POL-008`, `POL-022`, `POL-033` | Desktop/landscape footer clipping, scrollable modals + scrim/trap, nickname/time bounds | Done |
 | **Round 3** | `POL-016`, `017`, `019` | WCAG AA text & `:focus-visible` contrast + Daily dark-theme parity | Done |
 | **Round 4** | `POL-013`, `018`, `021`, `059` | Keyboard arrows everywhere, focus retention, `aria-live` cleanup, semantic HTML | Done |
-| **Round 5** | `POL-014`, `015`, `032`, `041`–`043`, `057`, `058` | Leaderboard `(i)` overlap & mobile table, optical alignment, tabular-nums, cross-page chrome | Next |
-| **Round 6** | `POL-028`, `054`, `056`, `067`, `068` | Board halo scaling, 1.2px vector icon parity, tooltip placement, grid browser cue | Pending |
+| **Round 5** | `POL-014`, `015`, `032`, `041`–`043`, `057`, `058` | Leaderboard `(i)` overlap & mobile table, optical alignment, tabular-nums, cross-page chrome | Done |
+| **Round 6** | `POL-028`, `054`, `056`, `067`, `068` | Board halo scaling, 1.2px vector icon parity, tooltip placement, grid browser cue | Next |
 | **Round 7** | `POL-011`, `012`, `023`, `039`, `055`, `063`, `076` | `aria-disabled` toast/tooltip triggers, unfold cue, window swipe capture, hint re-pulse | Pending |
 | **Round 8** | `POL-029`–`031`, `037`, `038`, `040`, `064`–`066` | Liquid Light handoffs, `.fold-flap` z-order/backface, cached SVG ink bloom, reduced motion | Pending |
 | **Round 9** | `POL-024`, `025`, `049`, `050`, `053`, `061`, `077` | First Light dark finale, audio pool/timing, Daily Practice lobby, Stage 60 & Share polish | Pending |

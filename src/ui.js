@@ -15,6 +15,7 @@ const selectedDifficultyElement = document.querySelector("#selected-difficulty")
 const movesElement = document.querySelector("#moves-value");
 const movesLabelElement = document.querySelector("#stats-moves-label");
 const timerElement = document.querySelector("#timer-value");
+const statsHintUsedElement = document.querySelector("#stats-hint-used");
 const parRowElement = document.querySelector("#stats-par-row");
 const parValueElement = document.querySelector("#stats-par-value");
 const personalStatRows = document.querySelectorAll("[data-personal-stat]");
@@ -762,6 +763,7 @@ export function renderStats(state) {
   if (rankedDaily) {
     const challenge = rankedDaily.challenge;
     const attempt = practiceRun ? null : rankedDaily.result;
+    if (statsHintUsedElement) statsHintUsedElement.hidden = true;
     selectedGridSizeElement.textContent = challenge ? formatGridSize(challenge.size) : "—";
     selectedDifficultyElement.textContent = challenge?.date ?? "—";
     parValueElement.textContent = String(attempt?.par ?? "—");
@@ -792,6 +794,11 @@ export function renderStats(state) {
 }
 
 function renderTimerValue(element, display, usedHint) {
+  if (element === timerElement && statsHintUsedElement) {
+    statsHintUsedElement.hidden = !usedHint;
+    element.textContent = display;
+    return;
+  }
   if (!usedHint) {
     element.textContent = display;
     return;
@@ -799,7 +806,7 @@ function renderTimerValue(element, display, usedHint) {
 
   const label = document.createElement("span");
   label.className = "hint-used-label";
-  label.textContent = "hint used";
+  label.textContent = "hint used · ";
   element.replaceChildren(label, display);
 }
 
@@ -861,7 +868,9 @@ function renderRankedResult(state) {
   dailySubmitNicknameElement.textContent = state.profileNickname ?? "—";
   dailySubmitParElement.textContent = String(result.par);
   dailySubmitRankElement.textContent = result.rank ?? "—";
-  dailySubmitScoreElement.textContent = String(result.score);
+  dailySubmitScoreElement.textContent = Number.isInteger(result.score)
+    ? leaderboardNumberFormatter.format(result.score)
+    : "—";
 }
 
 export function hideWinModal() {
