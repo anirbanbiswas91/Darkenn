@@ -14,9 +14,9 @@ import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=polish-r2";
+} from "./share.js?v=polish-r9";
 import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=launch-r3";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=fold-unlock-r1";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-r9";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,12 +26,12 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=fold-unlock-r1";
+} from "./foldGame.js?v=polish-r9";
 import { getSessionHint } from "./foldHints.js?v=fold-unlock-r1";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=launch-r3";
+} from "./casualCampaign.js?v=polish-r9";
 import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
 import { wireFoldGestures } from "./foldInput.js?v=polish-r7";
 import { canFoldSide } from "./foldView.js?v=edges-r1";
@@ -57,11 +57,11 @@ import {
   renderStats,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r8";
+} from "./ui.js?v=polish-r9";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-r8";
-import { createOnboarding } from "./onboarding.js?v=polish-r8";
-import { createRitualMenu } from "./ritualMenu.js?v=polish-r8";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r1";
+import { createOnboarding } from "./onboarding.js?v=polish-r9";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-r9";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r9";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -131,11 +131,16 @@ const ritualMenu = createRitualMenu({
   }),
   onReplayFirstLight: replayFirstLight,
   onContinueWithGoogle: () => {
-    showToast("Open Daily Challenge to sign in with Google or Twitch.");
+    if (state.gameMode !== "daily") {
+      setModeSelection("daily", state.ruleset);
+      showToast("Daily Challenge opened — sign in below to join the rankings.");
+    } else {
+      showToast("Sign in using Google or Twitch below.");
+    }
   },
   onSignOut: signOut,
   onAuthUnavailable: () => {
-    showToast(state.authError ?? "Google sign-in is temporarily unavailable.");
+    showToast(state.authError ?? "Account sign-in is temporarily unavailable.");
   },
   onBlocked: () => showToast(state.dailyStartPending
     ? "Wait for the Daily Challenge to start."
@@ -332,6 +337,14 @@ function restoreAuthIntent(intent, revision) {
   return true;
 }
 
+function toastSignedIn(duration = 3600) {
+  const ready = state.profileStatus === "ready" && state.profileNickname;
+  showToast(
+    ready ? `Signed in as ${state.profileNickname}.` : "Signed in. Choose a leaderboard name before starting Daily.",
+    duration,
+  );
+}
+
 async function initializeAuth() {
   const revision = modeRevision;
   const result = await authSession.initialize();
@@ -343,7 +356,7 @@ async function initializeAuth() {
   }
 
   if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
-    showToast("Signed in. Start the Daily when you are ready.", 3200);
+    toastSignedIn(3200);
     void loadLeaderboardPreview();
     return;
   }
@@ -366,7 +379,7 @@ async function refreshAuthAfterPopup(revision) {
   }
 
   if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
-    showToast("Signed in. Choose a leaderboard name before starting Daily.", 3600);
+    toastSignedIn(3600);
     return;
   }
 
@@ -411,7 +424,8 @@ async function handleGoogleCredential({ credential, nonce }) {
   applyAuthSnapshot(result.snapshot);
   await loadPlayerProfile();
   const restored = restoreAuthIntent(result.intent, revision);
-  showToast(restored ? "Signed in. Choose a leaderboard name before starting Daily." : "Signed in.", 3600);
+  if (restored) toastSignedIn(3600);
+  else showToast(state.profileStatus === "ready" && state.profileNickname ? `Signed in as ${state.profileNickname}.` : "Signed in.", 3600);
 }
 
 async function beginTwitchSignIn() {
@@ -678,10 +692,11 @@ function updateFoldGame(next, animCtx = null) {
   const foldMotion = renderGame(animCtx);
 
   if (justSolved) {
-    playSound("solved");
+    if (!animCtx?.foldAxis) playSound("solved");
     const isCurrentRun = () => state.gameMode === "fold" && state.foldGame === run && !onboarding.isActive();
     const showFoldWin = () => {
       if (!isCurrentRun()) return;
+      if (animCtx?.foldAxis) playSound("solved");
       scheduleWinReveal(() => {
         if (isCurrentRun()) showWinModal(state);
       }, animCtx?.foldAxis ? 0 : getWinLeadTime());
@@ -709,11 +724,13 @@ function changeFold(axis, side) {
   const game = daily ? state.dailyFoldGame : state.gameMode === "fold" ? state.foldGame : null;
   if (!game || onboarding.isActive() || !canFoldSide(game, daily ? game : getFoldSessionPuzzle(game), axis, side)) return;
   if (daily) {
+    playSound("fold");
     rankedDaily.act({ type: "fold", axis }, side);
     return;
   }
   const next = toggleFoldAxis(game, axis);
   if (next === game) return;
+  playSound("fold");
   updateFoldGame({ ...next, foldSides: { ...game.foldSides, [axis]: side } }, { foldAxis: axis });
 }
 
@@ -983,8 +1000,15 @@ function createCurrentSharePayload() {
   }
 
   if (state.rankedDaily?.challenge) {
-    return buildRankedDailySharePayload({ ...base, challenge: state.rankedDaily.challenge,
-      result: state.rankedDaily.result });
+    const practiceResult = state.dailyStatus === "solved" && !state.rankedDaily.result
+      ? { moves: state.dailyFoldGame?.moves ?? state.moves, elapsedMs: state.timerMs }
+      : null;
+    return buildRankedDailySharePayload({
+      ...base,
+      challenge: state.rankedDaily.challenge,
+      result: state.rankedDaily.result,
+      practiceResult,
+    });
   }
 
   return buildCampaignSharePayload({ ...base, ruleset: FULL_LIGHT,
@@ -1012,7 +1036,7 @@ async function shareCurrentPuzzle() {
     await navigator.clipboard.writeText(payload.clipboardText);
     showToast("Copied to clipboard");
   } catch {
-    /* clipboard blocked (rare) - silently ignore */
+    showToast("Could not copy — copy the page link from your address bar.", 3200);
   }
 }
 
@@ -1026,15 +1050,24 @@ function wireModalButtons() {
       hideWinModal();
       if (state.gameMode === "fold") {
         resetInkTransition();
-        advanceFoldPuzzle();
+        if (selectFoldPuzzle(state.foldGame, state.foldGame.puzzleIndex + 1) !== state.foldGame) {
+          advanceFoldPuzzle();
+        }
         return;
       }
-      playSound("start");
-      if (state.gameMode === 'daily') {
+      if (state.gameMode === "daily") {
+        resetInkTransition();
         returnToDailyIdle();
         return;
       }
-      showFullLightStage(state.casualCampaign.puzzleIndex + 1);
+      const nextIndex = state.casualCampaign.puzzleIndex + 1;
+      if (canSelectCampaignStage(state.casualCampaign.stages, state.casualCampaign.progress,
+        nextIndex, state.casualCampaign.previewAll)) {
+        playSound("start");
+        showFullLightStage(nextIndex);
+      } else {
+        resetInkTransition();
+      }
     },
     onShare: shareCurrentPuzzle,
   });
@@ -1045,7 +1078,12 @@ function applyUrlParams() {
   if (params.get("mode") === "fold") {
     state.gameMode = "fold";
     state.ruleset = HALF_LIGHT;
-    state.foldGame = loadFoldCampaign({ previewAll: localFoldPreview, stageId: params.get("stage") });
+    const requestedStage = params.get("stage");
+    state.foldGame = loadFoldCampaign({ previewAll: localFoldPreview, stageId: requestedStage });
+    if (requestedStage && state.foldGame.stages.some(({ id }) => id === requestedStage)
+      && getFoldSessionPuzzle(state.foldGame).id !== requestedStage) {
+      showToast("That stage unlocks after earlier clears — opened your next stage.", 3400);
+    }
     syncModeUrl();
     return;
   }
@@ -1066,6 +1104,8 @@ function applyUrlParams() {
     const requested = stageId ? campaign.stages.findIndex(({ id }) => id === stageId) : legacySize?.first;
     if (canSelectCampaignStage(campaign.stages, campaign.progress, requested, campaign.previewAll)) {
       campaign.puzzleIndex = requested;
+    } else if (stageId && requested !== -1) {
+      showToast("That stage unlocks after earlier clears — opened your next stage.", 3400);
     }
   }
 
@@ -1096,7 +1136,7 @@ function syncModeUrl() {
 }
 
 function isRitualMenuLocked() {
-  return isDailyRunning() || state.dailyStartPending;
+  return (isDailyRunning() && !state.dailyPracticeOnly) || state.dailyStartPending;
 }
 
 function replayFirstLight() {
@@ -1316,7 +1356,10 @@ function wireSoundToggle() {
 
 function _updateSoundToggleUI(btn) {
   const on = isSoundEnabled();
-  btn.setAttribute("aria-label", on ? "Mute sound" : "Unmute sound");
+  const label = on ? "Mute sound" : "Unmute sound";
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("aria-pressed", String(on));
+  btn.title = label;
   btn.classList.toggle("is-muted", !on);
 }
 
@@ -1358,10 +1401,14 @@ function init() {
   renderGame();
   initializeAuth();
 
-  // Preload all audio elements after the first user gesture so the first
-  // sound plays instantly without a perceptible delay.
-  document.addEventListener("click", initSounds, { once: true });
-
+  // Preload all audio elements + tile pool on the very first capture-phase gesture.
+  const warmAudioOnce = () => {
+    initSounds();
+    document.removeEventListener("pointerdown", warmAudioOnce, true);
+    document.removeEventListener("keydown", warmAudioOnce, true);
+  };
+  document.addEventListener("pointerdown", warmAudioOnce, { capture: true, once: true });
+  document.addEventListener("keydown", warmAudioOnce, { capture: true, once: true });
 }
 
 init();

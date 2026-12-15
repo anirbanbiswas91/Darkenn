@@ -27,7 +27,7 @@ export function buildCampaignSharePayload({ origin, pathname, ruleset, stage, mo
   return { title, text, url: url.toString(), clipboardText: `${text}\n${url.toString()}` };
 }
 
-export function buildRankedDailySharePayload({ origin, pathname, challenge, result }) {
+export function buildRankedDailySharePayload({ origin, pathname, challenge, result, practiceResult = null }) {
   const url = createUrl(origin, pathname);
   url.searchParams.set("mode", "daily");
   url.searchParams.set("ruleset", challenge.ruleset);
@@ -38,7 +38,9 @@ export function buildRankedDailySharePayload({ origin, pathname, challenge, resu
   const title = `Darkenn Daily · ${rulesetLabel(challenge.ruleset)}${sizeLabel}`;
   const text = result
     ? `${title} ${challenge.date}\n${result.moves} taps · Par ${result.par} · ${formatTimeMs(result.elapsedMs)} · Score ${result.score}`
-    : `${title} ${challenge.date}`;
+    : practiceResult
+      ? `${title} ${challenge.date} (Practice)\n${practiceResult.moves} ${practiceResult.moves === 1 ? "tap" : "taps"} · ${formatTimeMs(practiceResult.elapsedMs)}`
+      : `${title} ${challenge.date}`;
   return { title, text, url: url.toString(), clipboardText: `${text}\n${url.toString()}` };
 }
 

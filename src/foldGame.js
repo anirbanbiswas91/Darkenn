@@ -2,7 +2,7 @@ import { isBoardSolved } from "./board.js";
 import { FOLD_EXPANSION } from "./foldExpansion.js?v=fold-r1";
 import { BOARD_SIZE, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=fold-r1";
 import { HALF_LIGHT_STAGE_ADDITIONS } from "./campaignCatalogues.js?v=launch-r3";
-import { canSelectCampaignStage, getCampaignResumeIndex, loadCampaignSave } from "./casualCampaign.js?v=launch-r3";
+import { canSelectCampaignStage, getCampaignResumeIndex, loadCampaignSave } from "./casualCampaign.js?v=polish-r9";
 
 export { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=fold-r1";
 

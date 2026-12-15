@@ -452,7 +452,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser playtest on Half Light Stage 1 & Daily Practice.
 
 ### `POL-024` — Uncover Practice CTA on solved/forfeited/closed Daily lobbies & indicate already-played grids in Daily size picker
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 9)*
 - **Category:** Daily UX / Cognitive Load | **Type:** `[UX Judgement]` | **Tier:** `P1` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 08, PASS 09, PASS 12, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 5` ÷ `3 / 1` = `3.95 / 2.20` → **Priority Score: `1.80`**
@@ -470,7 +470,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Unit tests on `renderDailyResult` + simulated Daily states in browser.
 
 ### `POL-025` — Fix post-sign-in toast mismatch & streamline Ritual Menu Daily Sign-In / About locking
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 9)*
 - **Category:** Microcopy / Navigation Friction | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 09, PASS 12, PASS 14, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.60`**
@@ -906,7 +906,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser wheel-scroll test while About modal open + Google/Twitch visual layout check.
 
 ### `POL-049` — Surface subtle Half Light stage context (`Stage 1 · First Fold`), proactive `12`-clear unlock cue, & lock icons on locked grids/stages
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 9)*
 - **Category:** Onboarding & Discoverability | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 01, PASS 08, PASS 09, PASS 14
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 4 / 4 / 4` ÷ `2 / 1` = `4.00 / 1.60` → **Priority Score: `2.50`**
@@ -924,7 +924,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser inspection across `3×3` Full Light Stage 1 and `4×4` Half Light Stage 2.
 
 ### `POL-050` — Polish First Light completion rhythm (`500ms` all-dark celebration pause + sound), visible `"Skip"` button, wrong-tap recovery, & synced `4s` animations
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 9)*
 - **Category:** Onboarding / Emotional Game Feel | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 01, PASS 07, PASS 08, PASS 09, PASS 14
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 5 / 4` ÷ `2 / 1` = `3.95 / 1.60` → **Priority Score: `2.47`**
@@ -978,7 +978,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Mobile emulation click/tap checks + CSS `@media (hover: hover)` verification.
 
 ### `POL-053` — Audio refinement: capture-phase warmup, audio pool eliminating `cloneNode()` first-tap lag, fold-to-win sync, quiet fold audio cue, & `#sound-toggle` `aria-pressed`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 9)*
 - **Category:** Audio / Tactile Micro-Feedback | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 06, PASS 08, PASS 11, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 4` ÷ `2 / 2` = `3.65 / 2.00` → **Priority Score: `1.82`**
@@ -1125,7 +1125,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Test suite + visual text review across every screen state.
 
 ### `POL-061` — Polish Share fallback, Daily Practice share stats, locked share-link toast, toast `aria-hidden` bug, & repeat-toast re-pulse/SR trigger
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 9)*
 - **Category:** Sharing / Notifications | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 06, PASS 09, PASS 12, PASS 13, PASS 14
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 2 / 4 / 5` ÷ `2 / 1` = `3.35 / 1.60` → **Priority Score: `2.09`**
@@ -1417,7 +1417,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Keyboard gameplay check in Chromium.
 
 ### `POL-077` — Polish Half Light Stage 60 (`8×8` Chapter Finale) win modal celebration & action clarity
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 9)*
 - **Category:** Emotional Satisfaction | **Type:** `[UX Judgement]` | **Tier:** `P3` | **Target Round:** `Round 9`
 - **Relevant Passing Audits:** PASS 08, PASS 09
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 1 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.45`**

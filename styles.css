@@ -1406,6 +1406,49 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   border-style: dashed;
 }
 
+#fold-size-options .is-locked::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 9px;
+  margin-right: 3px;
+  vertical-align: -1px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.4' d='M2.8 5V3.6a2.2 2.2 0 1 1 4.4 0V5M2 5h6v5.2H2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.daily-size-picker .option-button[data-daily-status]:not([data-daily-status=""])::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.daily-size-picker .option-button[data-daily-status="solved"]::after {
+  background: var(--sage-dark);
+}
+
+.daily-size-picker .option-button[data-daily-status="forfeited"]::after,
+.daily-size-picker .option-button[data-daily-status="expired"]::after {
+  background: var(--amber-deep);
+}
+
+.campaign-stage-title {
+  margin: -4px 0 2px;
+  color: var(--sage-dark);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.campaign-stage-title[hidden] {
+  display: none;
+}
+
 #fold-size-options .option-button.is-playing:not(.is-active) {
   border-color: rgba(64, 83, 63, 0.48);
   box-shadow:
@@ -3254,6 +3297,16 @@ body.is-solving-transition::after {
   transition: opacity 220ms ease, transform 220ms ease;
 }
 
+.toast.is-visible.is-pulsing {
+  animation: toast-repulse 180ms ease-out;
+}
+
+@keyframes toast-repulse {
+  0% { transform: translate(-50%, 0) scale(0.97); }
+  55% { transform: translate(-50%, 0) scale(1.02); }
+  100% { transform: translate(-50%, 0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   .hero h1,
@@ -3312,6 +3365,10 @@ body.is-solving-transition::after {
 
   .toast.is-visible {
     transition: opacity 220ms ease;
+  }
+
+  .toast.is-visible.is-pulsing {
+    animation: none;
   }
 }
 
@@ -3928,29 +3985,27 @@ body.is-solving-transition::after {
 
 .onboarding-skip {
   position: absolute;
-  top: 12px;
-  right: 14px;
+  top: 10px;
+  right: 12px;
   z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  background: rgba(28, 34, 33, 0.42);
-  color: rgba(251, 247, 238, 0.66);
-  font-size: 1.2rem;
+  background: rgba(28, 34, 33, 0.56);
+  color: rgba(251, 247, 238, 0.84);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   line-height: 1;
   cursor: pointer;
   transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
-}
-
-.onboarding-skip svg {
-  width: 16px;
-  height: 16px;
-  color: currentColor;
-  stroke-width: 1.5;
 }
 
 .onboarding-skip:hover {
@@ -4061,7 +4116,7 @@ body.is-solving-transition::after {
   box-shadow:
     0 0 0 2px rgba(223, 230, 215, 0.5),
     0 0 14px rgba(88, 108, 84, 0.34);
-  animation: onboarding-teach-neighbor 2.2s ease-in-out infinite;
+  animation: onboarding-teach-neighbor var(--preview-cycle, 4s) ease-in-out infinite;
 }
 
 /* Lit neighbours keep their warm glow and gain the sage teaching ring. */
@@ -4075,45 +4130,6 @@ body.is-solving-transition::after {
 @keyframes onboarding-teach-neighbor {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.03); }
-}
-
-/* Soft plus-shaped teaching wash over centre + four neighbours. */
-.teach-plus {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.72;
-  animation: onboarding-teach-plus 2.2s ease-in-out infinite;
-}
-
-.teach-plus::before,
-.teach-plus::after {
-  content: "";
-  position: absolute;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(244, 186, 98, 0.22), rgba(88, 108, 84, 0.12) 60%, transparent 80%);
-  filter: blur(3px);
-}
-
-.teach-plus::before {
-  left: 5%;
-  right: 5%;
-  top: 33.333%;
-  height: 33.333%;
-}
-
-.teach-plus::after {
-  top: 5%;
-  bottom: 5%;
-  left: 33.333%;
-  width: 33.333%;
-}
-
-@keyframes onboarding-teach-plus {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.95; }
 }
 
 /* Transient directional arrows (built in JS) showing how lights toggle.
@@ -4345,6 +4361,16 @@ body.is-solving-transition::after {
   color: #ecd9a6;
 }
 
+.onboarding-feedback {
+  margin: -4px 0 0;
+  min-height: 1.2em;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--amber-soft);
+}
+
 /* Mark the two still moments in the board preview, either side of the flip. */
 .tutorial-phases {
   display: inline-flex;
@@ -4442,7 +4468,6 @@ body.is-solving-transition::after {
   .tutorial-phases span:last-child,
   .onboarding-light-button::after,
   .tutorial-board .board-cell.is-teach-neighbor,
-  .teach-plus,
   .teach-arrow-glyph,
   .teach-arrow--dim .teach-arrow-glyph,
   .teach-arrow--glow .teach-arrow-glyph,

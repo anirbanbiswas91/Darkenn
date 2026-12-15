@@ -45,7 +45,7 @@ export function createRitualMenu({
       const authUnavailable =
         action === accountAction &&
         (authStatus === "loading" || authStatus === "unavailable");
-      const disabled = menuLocked || authUnavailable;
+      const disabled = action === "about" ? false : (menuLocked || authUnavailable);
       action.classList.toggle("is-disabled", disabled);
       action.setAttribute("aria-disabled", String(disabled));
     });
@@ -151,15 +151,15 @@ export function createRitualMenu({
   }
 
   function handleAction(action) {
-    if (locked()) {
-      closeMenu({ restoreFocus: true });
-      onBlocked?.();
-      return;
-    }
-
     if (action === "about") {
       closeMenu();
       openAbout();
+      return;
+    }
+
+    if (locked()) {
+      closeMenu({ restoreFocus: true });
+      onBlocked?.();
       return;
     }
 

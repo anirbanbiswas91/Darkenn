@@ -6,7 +6,7 @@ import {
 import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
 import { getDemoLeaderboard } from "./demoLeaderboard.js?v=global-score-r1";
 import { FULL_LIGHT, HALF_LIGHT, rankedGridSizes, rulesetLabel } from "./rankedDaily.js?v=launch-r3";
-import { isValidPuzzleKey } from "./share.js?v=polish-r2";
+import { isValidPuzzleKey } from "./share.js?v=polish-r9";
 import { formatTimeMs } from "./timer.js?v=polish-r2";
 
 const numberFormatter = new Intl.NumberFormat("en-US");

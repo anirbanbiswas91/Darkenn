@@ -104,15 +104,20 @@ export function createRankedDailyGame({
     state.dailyLinkStatus = challenge?.closed || reply.closed || remaining <= 0 ? "historical" : null;
     state.puzzleKey = lobby.serverDate ?? lobby.date;
 
+    lobby.status = reply.ok && reply.challenge ? "ready" : "unavailable";
+    lobby.errorCode = reply.ok ? null : (reply.code ?? null);
     if (!reply.ok || !reply.challenge) {
-      lobby.status = "unavailable";
       lobby.error = reply.code === "challenge_unavailable"
         ? `The ${lobby.gridSize}×${lobby.gridSize} Daily is unavailable for this date.`
         : reply.error || STATUS_ERROR;
     } else {
-      lobby.status = "ready";
       lobby.error = "";
       state.gridSize = challenge.size;
+    }
+    const statusDate = lobby.serverDate ?? lobby.date ?? "today";
+    state.dailySizeStatuses ??= {};
+    if (lobby.attemptStatus) {
+      state.dailySizeStatuses[`${statusDate}:${selected.ruleset}:${selected.gridSize}`] = lobby.attemptStatus;
     }
     lobby.deadline = Number.isFinite(remaining) && remaining > 0 ? now() + remaining : null;
     if (lobby.deadline !== null) rollover = schedule(() => { void wake(); }, remaining);

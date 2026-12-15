@@ -73,8 +73,11 @@ export function getCampaignUnlock(stages, after, before, index) {
   if (previous.cleared < CAMPAIGN_SIZE_MILESTONE && status.cleared === CAMPAIGN_SIZE_MILESTONE && nextSize) {
     return `${nextSize}×${nextSize} unlocked.`;
   }
-  return status.cleared === CAMPAIGN_STAGE_COUNT && previous.cleared < CAMPAIGN_STAGE_COUNT
-    ? `${size}×${size} complete.` : "";
+  if (status.cleared === CAMPAIGN_STAGE_COUNT && previous.cleared < CAMPAIGN_STAGE_COUNT) {
+    const allComplete = Object.keys(after).length === stages.length;
+    return allComplete ? `All ${stages.length} stages complete.` : `${size}×${size} complete.`;
+  }
+  return "";
 }
 
 export function recordCampaignClear(stages, save, index, { moves, timeMs, usedHint = false, previewAll = false }) {

@@ -4,6 +4,7 @@ import {
   canSelectCampaignStage,
   discardPrelaunchProgress,
   getCampaignSizeStatus,
+  getCampaignUnlock,
   loadCampaignSave,
   recordCampaignClear,
   saveCampaign,
@@ -81,4 +82,15 @@ test("the launch reset removes old gameplay keys and preserves account, campaign
   discardPrelaunchProgress(storage);
   discardPrelaunchProgress(storage);
   assert.deepEqual([...keys.keys()], ["darkenn:auth:v1", "darkenn:campaign:half-light:v1", "darkenn:sound:v1"]);
+});
+
+test("unlock messages mark 12-clear grid milestones and full-campaign completion", () => {
+  const beforeSizeDone = clear(loadCampaignSave("full-light", stages), 0, 59);
+  const afterSizeDone = recordCampaignClear(stages, beforeSizeDone, 59, { moves: 3, timeMs: 1000 });
+  assert.equal(getCampaignUnlock(stages, afterSizeDone.progress, beforeSizeDone.progress, 59), "3×3 complete.");
+
+  let almostAll = clear(afterSizeDone, 60, 60);
+  almostAll = clear(almostAll, 120, 59);
+  const finalSave = recordCampaignClear(stages, almostAll, 179, { moves: 3, timeMs: 1000 });
+  assert.equal(getCampaignUnlock(stages, finalSave.progress, almostAll.progress, 179), "All 180 stages complete.");
 });

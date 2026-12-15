@@ -2,7 +2,7 @@ import { isBoardSolved } from "./board.js";
 import { formatTime, formatTimeMs } from "./timer.js?v=polish-r2";
 import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
 import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=launch-r3";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-r9";
 import { createFoldAnimation } from "./foldAnimation.js?v=polish-r8";
 import { createLiquidLight } from "./liquidLight.js?v=polish-r8";
 
@@ -69,6 +69,7 @@ const foldSizeButtons = document.querySelectorAll("[data-fold-size]");
 const foldPuzzleOptionsElement = document.querySelector("#fold-puzzle-options");
 const foldPuzzleRangeElement = document.querySelector("#fold-puzzle-range");
 const campaignProgressElement = document.querySelector("#campaign-progress");
+const campaignStageTitleElement = document.querySelector("#campaign-stage-title");
 const campaignWinNote = document.querySelector("#campaign-win-note");
 const foldPageBackButton = document.querySelector("#fold-page-back");
 const foldPageNextButton = document.querySelector("#fold-page-next");
@@ -273,13 +274,17 @@ export function renderDailyResult(state, { hidden = false } = {}) {
       state.profileStatus === "saving" ||
       (state.profileStatus === "error" && !profileLoadError));
 
+  const dateKey = rankedDaily?.serverDate ?? rankedDaily?.date ?? "today";
   if (dailySizePicker) dailySizePicker.hidden = hidden || !isDailyIdle || !rankedDaily;
   dailySizeButtons?.forEach((button) => {
     const size = Number(button.dataset.dailySize);
     const selected = size === rankedDaily?.gridSize;
+    const sizeStatus = state.dailySizeStatuses?.[`${dateKey}:${state.ruleset}:${size}`] ?? "";
     button.hidden = size === 8 && state.ruleset !== "half-light";
     button.classList.toggle("is-active", selected);
+    button.dataset.dailyStatus = sizeStatus;
     button.setAttribute("aria-pressed", String(selected));
+    button.setAttribute("aria-label", `${formatGridSize(size)}${sizeStatus ? `, ${sizeStatus}` : ""}`);
     button.disabled = Boolean(state.dailyStartPending
       || (rankedDaily?.availableSizes && !rankedDaily.availableSizes.includes(size)));
   });
@@ -365,13 +370,15 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     startBtn.disabled = pending;
   }
   if (dailyReplayButton) {
-    dailyReplayButton.hidden = !historicalLink;
+    const showPracticeButton = Boolean(historicalLink || (isDailyIdle && rankedReady && !canRank && canPracticeSelectedSize));
+    dailyReplayButton.hidden = !showPracticeButton;
+    dailyReplayButton.textContent = historicalLink ? "Replay Board" : "Practice Board";
     dailyReplayButton.disabled = pending || rankedDaily?.status === "loading" || currentAttemptStatus === "running"
       || !canPracticeSelectedSize || practiceUnavailable;
-
   }
+  const permanentUnavailable = rankedDaily?.errorCode === "wrong_daily_date" || rankedDaily?.errorCode === "challenge_unavailable";
   if (dailyRetryButton) {
-    dailyRetryButton.hidden = !isDailyIdle || (rankedDaily?.status !== "unavailable" && !(canRank && profileLoadError));
+    dailyRetryButton.hidden = !isDailyIdle || permanentUnavailable || (rankedDaily?.status !== "unavailable" && !(canRank && profileLoadError));
     dailyRetryButton.disabled = pending;
   }
   if (dailyTodayButton) {
@@ -437,15 +444,34 @@ function renderFoldPicker(game) {
     button.classList.toggle("is-playing", playing);
     button.classList.toggle("is-complete", complete);
     button.classList.toggle("is-locked", locked);
+    if (locked) {
+      button.title = `Clear ${sizeStatus.remaining || 12} stages on ${formatGridSize(sizeStatus.previousSize)} to unlock`;
+    } else {
+      button.removeAttribute("title");
+    }
     button.setAttribute("aria-label", `${formatGridSize(size)}${playing ? ", active board" : ""}${complete ? ", completed" : locked ? ", locked" : ""}`);
     button.setAttribute("aria-pressed", String(selected));
   });
+  if (campaignStageTitleElement) {
+    const stageNumber = game.puzzleIndex - status.first + 1;
+    if (puzzle.title && foldPicker.size === puzzle.size) {
+      campaignStageTitleElement.textContent = `${formatGridSize(puzzle.size)} · Stage ${stageNumber} · ${puzzle.title}`;
+      campaignStageTitleElement.hidden = false;
+    } else {
+      campaignStageTitleElement.textContent = "";
+      campaignStageTitleElement.hidden = true;
+    }
+  }
   const length = status.end - status.first;
+  const nextSize = sizes[sizes.indexOf(foldPicker.size) + 1];
+  const nextSizeStatus = nextSize ? getCampaignSizeStatus(game.stages, game.progress, nextSize) : null;
   const progressText = !(status.unlocked || game.previewAll)
     ? `${status.remaining || 12} more clears on ${formatGridSize(status.previousSize)} to unlock ${formatGridSize(foldPicker.size)}`
     : foldPicker.size !== puzzle.size
       ? `Playing ${formatGridSize(puzzle.size)} · Pick a ${formatGridSize(foldPicker.size)} stage`
-      : `${status.cleared} of ${length} cleared`;
+      : nextSizeStatus && !nextSizeStatus.unlocked && !game.previewAll
+        ? `${status.cleared} of ${length} cleared · ${nextSizeStatus.remaining} unlocks ${formatGridSize(nextSize)}`
+        : `${status.cleared} of ${length} cleared`;
   if (campaignProgressElement && campaignProgressElement.textContent !== progressText) campaignProgressElement.textContent = progressText;
   foldPageBackButton.setAttribute("aria-disabled", String(foldPicker.page === 0));
   foldPageNextButton.setAttribute("aria-disabled", String(first + CAMPAIGN_PAGE_SIZE >= status.end));
@@ -926,11 +952,14 @@ export function showWinModal(state) {
   const rankedResult = state.dailyPracticeOnly ? null : rankedDaily?.result;
   if (modalDifficultyLabel) modalDifficultyLabel.textContent = campaign ? "Stage" : "Date (UTC)";
   if (modalMovesLabel) modalMovesLabel.textContent = rankedDaily ? "Taps" : "Moves";
-  modalNewPuzzleButton.textContent = campaign && canSelectCampaignStage(campaign.stages, campaign.progress,
-    campaign.puzzleIndex + 1, campaign.previewAll) ? "Next Stage" : "Back to Game";
+  const hasNextStage = Boolean(campaign && canSelectCampaignStage(campaign.stages, campaign.progress,
+    campaign.puzzleIndex + 1, campaign.previewAll));
+  modalNewPuzzleButton.textContent = campaign ? (hasNextStage ? "Next Stage" : "Back to Board") : "Back to Game";
   if (campaignWinNote) {
-    campaignWinNote.hidden = !campaign || !state.campaignUnlock;
-    campaignWinNote.textContent = campaign ? state.campaignUnlock ?? "" : "";
+    const finaleNote = campaign && !hasNextStage && !state.campaignUnlock ? "Final stage complete." : "";
+    const note = campaign ? (state.campaignUnlock || finaleNote) : "";
+    campaignWinNote.hidden = !note;
+    campaignWinNote.textContent = note;
   }
 
   if (campaign) {
@@ -1055,12 +1084,25 @@ export function bindForfeitHandlers({ onContinue, onConfirm }) {
 
 let toastTimer = null;
 export function showToast(message, duration = 2200) {
+  const alreadyVisible = toastElement.classList.contains("is-visible");
   toastElement.textContent = message;
   toastElement.classList.add("is-visible");
-  if (toastAnnouncementElement) toastAnnouncementElement.textContent = message;
+  if (alreadyVisible) {
+    toastElement.classList.remove("is-pulsing");
+    void toastElement.offsetWidth;
+    toastElement.classList.add("is-pulsing");
+  } else {
+    toastElement.classList.remove("is-pulsing");
+  }
+  if (toastAnnouncementElement) {
+    toastAnnouncementElement.textContent = "";
+    requestAnimationFrame(() => {
+      if (toastElement.textContent === message) toastAnnouncementElement.textContent = message;
+    });
+  }
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    toastElement.classList.remove("is-visible");
+    toastElement.classList.remove("is-visible", "is-pulsing");
     if (toastAnnouncementElement) toastAnnouncementElement.textContent = "";
   }, duration);
 }
