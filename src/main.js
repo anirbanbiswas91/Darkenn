@@ -3,9 +3,9 @@ import {
   isBoardSolved,
   toggleCellAndNeighbours,
 } from "./board.js";
-import { createAuthIntent } from "./authIntent.js?v=launch-r3";
+import { createAuthIntent } from "./authIntent.js?v=polish-r2";
 import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=release-origin-r1";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r1";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r2";
 import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
@@ -14,7 +14,7 @@ import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=launch-r3";
+} from "./share.js?v=polish-r2";
 import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=launch-r3";
 import { createRankedDailyGame } from "./rankedDailyGame.js?v=fold-unlock-r1";
 import {
@@ -37,7 +37,7 @@ import { wireFoldGestures } from "./foldInput.js?v=edges-r1";
 import { canFoldSide } from "./foldView.js?v=edges-r1";
 import { solveBoard } from "./solver.js";
 import { createInitialState } from "./state.js?v=polish-r1";
-import { createTimer } from "./timer.js?v=daily-ranked-r1";
+import { createTimer } from "./timer.js?v=polish-r2";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -57,7 +57,7 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r1";
+} from "./ui.js?v=polish-r2";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
 import { createOnboarding } from "./onboarding.js?v=polish-r1";
 import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";

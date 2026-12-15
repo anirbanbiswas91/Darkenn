@@ -27,7 +27,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 | **P1** | `POL-011` – `POL-036` | 26 | High-impact WCAG contrast & focus rings, Daily dark-mode gaps, focus management, disabled toast/tooltip blocks, board `aria-live` chatter, fold z-index/backface, Liquid Light wave snaps, heavy SVG/image bloat, CLS |
 | **P2** | `POL-037` – `POL-068` | 32 | Micro-interactions, modal/flap exit transitions, swipe physics, tabular numbers, render/timer optimization, touch targets & landscape responsiveness, iconography unification, microcopy & cross-tab resilience |
 | **P3** | `POL-069` – `POL-077` | 9 | Asset cropping/checkerboard cleanup, SVG grain replacement, dead file/CSS pruning, modulepreload & HTTP caching headers, keyboard press parity |
-| **P4** | `POL-078` – `POL-082` | 5 | Subjective art-direction upgrades (centered desktop header, nocturnal Daily footer, calm auth buttons, leaderboard table styling, Ritual Menu leaderboard link) |
+| **P4** | `POL-078` – `POL-082` | 5 | Approved art-direction upgrades (centered desktop header, nocturnal Daily footer, calm auth buttons, leaderboard table styling, Casual Hall of Calm + Ritual Menu shortcut) |
 
 ---
 
@@ -124,7 +124,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser bounding-box + screenshot check at `390×844`.
 
 ### `POL-006` — Eliminate fixed-footer occlusion & desktop/landscape board clipping (`1366×768`, `1440×900`, `1024×768`, `844×390`, `853×480`)
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 2)*
 - **Category:** Responsive Layout / Gameplay | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 2`
 - **Relevant Passing Audits:** PASS 01, PASS 02, PASS 05, PASS 10, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `5 / 4 / 5 / 5` ÷ `3 / 2` = `4.75 / 2.60` → **Priority Score: `1.83`**
@@ -142,7 +142,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Live browser bounding-box checks across all 13 desktop/mobile/landscape viewports.
 
 ### `POL-007` — Make `#win-modal` and `#forfeit-modal` vertically scrollable, and add scrim + `Tab` focus trap + `inert` on `#forfeit-modal`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 2)*
 - **Category:** Accessibility / Responsive Modal | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 2`
 - **Relevant Passing Audits:** PASS 02, PASS 10, PASS 12, PASS 13, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `5 / 3 / 4 / 5` ÷ `2 / 1` = `4.30 / 1.60` → **Priority Score: `2.69`**
@@ -160,7 +160,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser verification at `320×568`, `844×390`, and desktop with Daily `#daily-submit-panel` active + Tab traversal test.
 
 ### `POL-008` — Fix `.daily-overlay` `aspect-ratio: 1` vertical clipping and `.daily-profile-form p` `white-space: nowrap` overflow
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 2)*
 - **Category:** Mobile Layout / Forms | **Type:** `[Objective Defect]` | **Tier:** `P0` | **Target Round:** `Round 2`
 - **Relevant Passing Audits:** PASS 02, PASS 03, PASS 10, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.95`**
@@ -301,7 +301,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Proposed Improvement:** On `<= 620px`, optimize column presentation cleanly (either `min-width: 0` with compact mobile columns hiding `Par`—keeping `Rank`, `Player`, `Score`, `Grid`, `Taps`, `Time`—OR subtle right-edge horizontal scroll gradient mask + generous `min-width` columns with `15`-char nickname fit); hide `.leaderboard-table-scroll` whenever `rows.length === 0` or `status === "error"`; give errors `role="alert"` + Retry button and `#leaderboard-empty-state` `role="status"`.
 - **Why It Improves Experience:** Makes all key metrics scannable at `320×568` without awkward truncation and delivers clean, actionable empty/offline UI.
 - **Relevant Source Files:** `leaderboard.html`, `styles.css`, `src/leaderboardPage.js`
-- **Exact Implementation Approach:** Hide `.leaderboard-table-scroll` when empty/error in `leaderboardPage.js`, add Retry button cleanly on error, keep existing rows visible (`aria-busy="true"`) during background reloads, and refine `<= 620px` table widths (`#`, `Player`, `Score`, `Grid`, `Taps`, `Time`, with `Par` shown in `Taps` like `4/3` or kept cleanly scrollable with fade indicator — decide during design review: keeping `Taps / Par` combined `4/3` or hiding `Par` below 400px preserves every column fits cleanly at `320px` without horizontal scroll!).
+- **Exact Implementation Approach:** Hide `.leaderboard-table-scroll` when empty/error in `leaderboardPage.js`, add Retry button cleanly on error, keep existing rows visible (`aria-busy="true"`) during background reloads, and refine `<= 420px` table widths (**Choice A Locked:** combine `Taps` & `Par` into a compact `Tap/Par` `4/3` column alongside `#`, `Player`, `Score`, `Grid`, `Time` so all data stays readable with zero horizontal scroll!).
 - **Expected Outcome:** Zero clipped columns at `320×568`; clean empty/error states without dangling headers.
 - **Estimated Effort:** `2` | **Regression Risk:** `1` | **Dependencies:** None
 - **Acceptance Criteria:** `leaderboard.html` table columns readable at `320×568` and `360×800`; empty & failed API responses hide `<table>` cleanly.
@@ -416,7 +416,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser keyboard test across Full Light & Half Light grids.
 
 ### `POL-022` — Fix `"Next Stage"` 2-line wrap in Win Modal, `#forfeit-continue-btn` wrapping at `<= 390px`, & add safe Close/Inspect dismiss button on Win Modal
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 2)*
 - **Category:** Mobile Layout / UX | **Type:** `[UX Judgement]` | **Tier:** `P1` | **Target Round:** `Round 2`
 - **Relevant Passing Audits:** PASS 02, PASS 08, PASS 09, PASS 10
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 4 / 4 / 5` ÷ `2 / 1` = `4.20 / 1.60` → **Priority Score: `2.63`**
@@ -614,7 +614,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Bounding-box horizontal center measurement + visual screenshot check.
 
 ### `POL-033` — Protect `#win-modal` and `leaderboard.html` against 15-character uppercase nicknames (`WWWWWWWWWWWWWWW`) and `60:00+` / `3600.00s+` timers
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 2)*
 - **Category:** Edge Cases / Responsive Typography | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 2`
 - **Relevant Passing Audits:** PASS 03, PASS 10, PASS 12
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 2 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.35`**
@@ -1112,7 +1112,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Exact Before → After Microcopy Consolidation:**
   1. Dialect consistency (`src/onboarding.js:19, 27` & intro): `"neighbors"` → `"neighbours"` (matches `index.html:7, 510`); `"Skip tutorial"` / `"Replay Tutorial"` → `"Skip"` / `"Replay Tutorial"` / `"First Light Tutorial"`.
   2. Meta description (`index.html:23`): `"A calm Lights Out-style logic puzzle built with AI coding tools."` → `"Turn every light off across Full Light and Half Light puzzles, or compete in the Daily Challenge."`
-  3. Stats labels (`index.html:322, 334`, `src/ui.js:512, 663, 705-708`): `"Personal History"` → `"Stage Best"` (or `"Stage History"`); fix `"hint used00:12"` spacing (`"Hint used · "` visually & `"Hint used, "` SR spacing); fix folded layer label accuracy (`"back light ..., front light ..."` reflecting `foldSides` side rather than static `"bottom/top"`). Note: also consider labeling Casual Half Light move counter `"Taps"` (matching Ranked Daily) since folds cost zero moves!
+  3. Stats labels (`index.html:322, 334`, `src/ui.js:512, 663, 705-708`): `"Personal History"` → `"Stage Best"` (or `"Stage History"`); fix `"hint used00:12"` spacing (`"Hint used · "` visually & `"Hint used, "` SR spacing); fix folded layer label accuracy (`"back light ..., front light ..."` reflecting `foldSides` side rather than static `"bottom/top"`). (**Choice B Locked:** keep `"Moves"` across Casual campaigns `Full Light` & `Half Light`, reserving `"Taps"` for Ranked Daily & Global Leaderboard.)
   4. Daily lobby (`index.html:177, 213-214`, `src/ui.js:188, 240, 285`): Keep `index.html` fallback & `ui.js` in sync: `"One ranked attempt per grid each UTC day. Clock starts on reveal; Reset & Hints are disabled."`; unify `"Start Challenge"` (or `"Begin Challenge"`) across HTML/JS; unplayed closed historical date: `"You can replay the board in practice."` / `"Replay Board"` → `"You can still play this board in practice."` / `"Practice Board"`.
   5. Nickname help & Forfeit dialog (`index.html:207, 428`, `src/ui.js:804-806`): `"4-15 letters or numbers. No symbols or space."` → `"4–15 letters or numbers. No spaces or symbols."`; Forfeit dialog: `"Forfeiting ends today’s leaderboard-eligible run."` → `"Forfeiting ends today’s ranked ${grid} ${style} run. Other grid sizes stay open."` (standardize curly apostrophe `today’s`, drop unreachable `"Forfeiting ends this practice run."` branch).
   6. Leaderboard (`leaderboard.html:47, 79`, `src/ui.js:897, 911`, `src/leaderboardPage.js`): Subtitle `"Daily Challenge"` → `"All-Time Daily Rankings · Across all grids & days"`; column `"Ranked time"` → `"Ranked Time"` (Title Case matching `"Score"`, `"Best Time"`); clarify Hall of Calm error (`"Rankings unavailable right now."` + retry instead of `"Rankings are resting."` for actual errors; keep `"Demo · Grid"` clearly labeled on local preview or `"Sample · Grid"`).
@@ -1436,9 +1436,9 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 
 ---
 
-## P4 — `[Subjective Aesthetic]` Optional Art-Direction Polish
+## P4 — `[Subjective Aesthetic]` Approved Art-Direction Polish
 
-### `POL-078` — `[Subjective Aesthetic]` Align desktop side panels to one clean horizontal datum below centered Hero header
+### `POL-078` — `[Subjective Aesthetic — APPROVED]` Align desktop side panels to one clean horizontal datum below centered Hero header
 - **Status:** `PENDING`
 - **Category:** Art Direction / Editorial Composition | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 02, PASS 16
@@ -1456,7 +1456,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Acceptance Criteria:** Side card tops align either cleanly with `#play-selectors` or `.board-frame` top without inducing scroll at `1440×900`.
 - **Verification Method:** Visual comparison at `1366×768`, `1440×900`, `1920×1080`, `2560×1440`.
 
-### `POL-079` — `[Subjective Aesthetic]` Keep Daily `.footer-band` dark nocturnal slate (`#19232c`) instead of inverting to bright `#c6d4d6`
+### `POL-079` — `[Subjective Aesthetic — APPROVED]` Keep Daily `.footer-band` dark nocturnal slate (`#19232c`) instead of inverting to bright `#c6d4d6`
 - **Status:** `PENDING`
 - **Category:** Colour / Atmosphere | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 04, PASS 16
@@ -1474,7 +1474,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Acceptance Criteria:** Footer text achieves `>= 4.5:1` over `#19232c`; board remains brightest focal region.
 - **Verification Method:** Contrast check + screenshot compare in Daily Mode.
 
-### `POL-080` — `[Subjective Aesthetic]` Calm the Twitch button's loud 3D purple drop-shadow to harmonize inside Daily sumi-e overlay
+### `POL-080` — `[Subjective Aesthetic — APPROVED]` Calm the Twitch button's loud 3D purple drop-shadow to harmonize inside Daily sumi-e overlay
 - **Status:** `PENDING`
 - **Category:** Colour / Art Direction | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 04, PASS 16
@@ -1492,7 +1492,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Acceptance Criteria:** White text over matte Twitch purple `>= 5.5:1`; clean visual pairing beside Google Sign-In.
 - **Verification Method:** Daily lobby auth screenshot inspection.
 
-### `POL-081` — `[Subjective Aesthetic]` Right-align numeric Leaderboard columns & soften boxed `.score-cell` border inside rounded rows
+### `POL-081` — `[Subjective Aesthetic — APPROVED]` Right-align numeric Leaderboard columns & soften boxed `.score-cell` border inside rounded rows
 - **Status:** `PENDING`
 - **Category:** Typography / Table Polish | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 02, PASS 03, PASS 15
@@ -1510,20 +1510,20 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Acceptance Criteria:** Numeric columns align cleanly down their right digits across `390px–2560px`.
 - **Verification Method:** Browser check on `leaderboard.html`.
 
-### `POL-082` — `[Subjective Aesthetic]` Add a subtle `"Global Leaderboard"` link inside Ritual Menu so Casual players can view rankings in 1 click without adding clutter to Casual screens
-- **Status:** `PENDING`
+### `POL-082` — `[Subjective Aesthetic — APPROVED]` Show `Hall of Calm` below the left Puzzle panel in Casual mode too + add quiet `"Global Leaderboard"` link in Ritual Menu
+- **Status:** `PENDING` *(Approved by user for Round 13)*
 - **Category:** Discoverability / Restraint | **Type:** `[Subjective Aesthetic]` | **Tier:** `P4` | **Target Round:** `Round 13`
 - **Relevant Passing Audits:** PASS 01, PASS 09, PASS 16
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 2 / 4 / 4` ÷ `1 / 1` → **Priority Score: `3.15`**
-- **Screen / Component:** `#ritual-menu-popover` (`index.html:560-576`, `src/ritualMenu.js`)
-- **Current Behaviour:** Clicking `Daily Challenge` is the *only* way to reach `leaderboard.html` (`#leaderboard-card` stays hidden during Casual play).
-- **Observed Problem:** Casual players curious about Darkenn's community rankings have no visible shortcut without knowing `Daily Challenge` hides the link card.
-- **Evidence:** `src/ui.js:99`; `index.html:110-138, 560-576`.
-- **Proposed Improvement:** Keep `Hall of Calm` hidden in Casual (preserving solitary calm!), and add a single quiet `"Global Leaderboard"` anchor/action inside `#ritual-menu-popover` between `First Light Tutorial` and the Account divider.
-- **Why It Improves Experience:** Gives Casual players 1-click access to rankings inside the existing menu without adding a single pixel of screen clutter to the main game.
-- **Relevant Source Files:** `index.html`, `src/ritualMenu.js`, `styles.css`
-- **Exact Implementation Approach:** Add `<a class="ritual-menu-action" href="leaderboard.html" data-ritual-link="leaderboard">Global Leaderboard</a>` inside `#ritual-menu-popover` cleanly matching `.ritual-menu-action` styles & keyboard Arrow nav (`FOCUSABLE_SELECTOR`).
-- **Expected Outcome:** Zero visual clutter on Casual board; clean keyboard-accessible route to `leaderboard.html`.
-- **Estimated Effort:** `1` | **Regression Risk:** `1` | **Dependencies:** Include `<a>` links inside Ritual Menu keyboard Arrow traversal (`POL-018`)
-- **Acceptance Criteria:** Opening `Menu` from Casual Full/Half Light allows direct keyboard/click navigation to `leaderboard.html`.
-- **Verification Method:** Browser menu navigation test from Casual `3×3`.
+- **Screen / Component:** `#leaderboard-card` (`src/ui.js`, `src/main.js`, `styles.css`), `#ritual-menu-popover` (`index.html`, `src/ritualMenu.js`)
+- **Current Behaviour:** Clicking `Daily Challenge` is the *only* way to see `Hall of Calm` or reach `leaderboard.html` (`#leaderboard-card` stays hidden whenever `playMode !== "daily"`).
+- **Observed Problem:** Casual players cannot view community rankings cleanly alongside Casual play or jump straight to `leaderboard.html` without switching to Daily first.
+- **Evidence:** `src/ui.js:99-100`; `index.html:110-138, 560-576`.
+- **Proposed Improvement:** Show `Hall of Calm` (`#leaderboard-card`) in **Casual mode too**, anchored cleanly below the left Puzzle panel inside `<aside class="control-panel">` (hidden only during active First Light onboarding), automatically filtering/displaying top 5 Daily rankings for the active puzzle style (`Full Light` or `Half Light`, with cached/non-blocking fetch), AND add a single quiet `"Global Leaderboard"` anchor/action inside `#ritual-menu-popover` between `First Light Tutorial` and the Account divider.
+- **Why It Improves Experience:** Gives Casual players calm community presence right under the left Puzzle card (and 1-click Ritual Menu access) while keeping the right `Stats` & board focus serene.
+- **Relevant Source Files:** `src/ui.js`, `src/main.js`, `src/ritualMenu.js`, `index.html`, `styles.css`
+- **Exact Implementation Approach:** Remove `|| playMode !== "daily"` from `leaderboardCardElement.hidden` in `renderModeToggle` (`ui.js:100`) so `#leaderboard-card` shows whenever `!hidden` (both Casual & Daily), ensure `main.js` refreshes Hall of Calm cleanly for Casual style switches & startup (cached, non-blocking), preserve mobile ordering below Stats (`order: 4`), and add `<a class="ritual-menu-action" href="leaderboard.html" data-ritual-link="leaderboard">Global Leaderboard</a>` inside `#ritual-menu-popover`.
+- **Expected Outcome:** Left column displays `Puzzle` card stacked neatly above `Hall of Calm` in Casual mode; vertical desktop layout fits cleanly; Ritual Menu links directly to `leaderboard.html`.
+- **Estimated Effort:** `2` | **Regression Risk:** `1` | **Dependencies:** Coordinate desktop vertical space with `POL-006`/`POL-032`/`POL-078` and Ritual Menu Arrow nav (`POL-018`)
+- **Acceptance Criteria:** `Hall of Calm` renders cleanly below Puzzle in both Casual Full Light & Half Light (hidden only during onboarding), updates context subtitle/entries when switching style, and remains keyboard-navigable via Ritual Menu.
+- **Verification Method:** Browser verification across `1366×768`, `1440×900`, `390×844` in Casual Full Light & Half Light + Daily.

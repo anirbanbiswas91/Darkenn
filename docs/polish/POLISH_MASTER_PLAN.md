@@ -10,14 +10,20 @@
 3. **Zero bundler / zero new deps / pure gameplay modules (`AGENTS.md` Rules 1 & 6):** Keep `board.js`, `solver.js`, `puzzleGenerator.js`, `foldGame.js`, `storage.js`, `timer.js`, `state.js` DOM-free (exceptions noted only if clean helper clamping in `timer.js` preserves pure behavior). Keep `src/supabase.js` & `src/scoreSubmission.js` quarantined per `tests/releaseHardening.test.mjs`.
 4. **No out-of-scope rule changes:** Do NOT change puzzle rules, move/tap counting, `par`, scoring formulas, Daily replay verification, timing semantics, or existing `localStorage` keys (`darkenn:campaign:*:v1`, `darkenn:onboarding:v1`, `darkenn:sound:v1`, `darkenn:auth:v1`).
 
+## Locked User Decisions
+
+- **`POL-015` (Round 5 Mobile Leaderboard):** **Choice A** — combine `Taps` and `Par` (`Tap/Par`, e.g., `4/3`) on `<= 420px` viewports so all metrics fit inside a 6-column table with zero horizontal overflow or clipping.
+- **`POL-060` (Round 10 Move Label):** **Choice B** — retain **`Moves`** across Casual campaigns (`Full Light` & `Half Light`), keeping **`Taps`** exclusively for Ranked Daily and Global Leaderboard.
+- **`POL-078` – `POL-082` (Round 13 P4 Art Direction):** **All Approved**, with explicit directive for **`POL-082`** to show **`Hall of Calm`** in Casual mode too directly below the left Puzzle panel (hidden only during First Light onboarding), plus the quiet `"Global Leaderboard"` shortcut inside Ritual Menu.
+
 ## Round-by-Round Roadmap
 
 | Round | Scope (`POL-###`) | Focus | Status |
 |---|---|---|---|
 | **Round 0** | Setup | `docs/polish/` charter, baseline tests & payload capture | Done |
 | **Round 1** | `POL-001`–`005`, `009`, `010`, `020` | Critical P0 traps, storage crashes, watermark removal, broken CSS tokens | Done |
-| **Round 2** | `POL-006`–`POL-008`, `POL-022`, `POL-033` | Desktop/landscape footer clipping, scrollable modals + scrim/trap, nickname/time bounds | Next |
-| **Round 3** | `POL-016`, `017`, `019` | WCAG AA text & `:focus-visible` contrast + Daily dark-theme parity | Pending |
+| **Round 2** | `POL-006`–`POL-008`, `POL-022`, `POL-033` | Desktop/landscape footer clipping, scrollable modals + scrim/trap, nickname/time bounds | Done |
+| **Round 3** | `POL-016`, `017`, `019` | WCAG AA text & `:focus-visible` contrast + Daily dark-theme parity | Next |
 | **Round 4** | `POL-013`, `018`, `021`, `059` | Keyboard arrows everywhere, focus retention, `aria-live` cleanup, semantic HTML | Pending |
 | **Round 5** | `POL-014`, `015`, `032`, `041`–`043`, `057`, `058` | Leaderboard `(i)` overlap & mobile table, optical alignment, tabular-nums, cross-page chrome | Pending |
 | **Round 6** | `POL-028`, `054`, `056`, `067`, `068` | Board halo scaling, 1.2px vector icon parity, tooltip placement, grid browser cue | Pending |
@@ -27,7 +33,7 @@
 | **Round 10** | `POL-060` | Microcopy & terminology consistency sweep | Pending |
 | **Round 11** | `POL-047`, `048`, `051`, `052` | Mobile >=44px hit targets, landscape threshold, touch hovers, mobile onboarding fit | Pending |
 | **Round 12** | `POL-026`, `027`, `034`–`036`, `044`–`046`, `074`, `075` | Asset weight trimming (`-2 MB+`), lazy solve, deduped ESM/fetches, cold CLS, `_headers` | Pending |
-| **Round 13** | `POL-062`, `069`–`073`, approved `P4` (`078`–`082`) | Scenic WebP crop/cleanup, dead code/CSS pruning, cross-tab sync, approved art direction | Pending |
+| **Round 13** | `POL-062`, `POL-069`–`073`, `POL-078`–`082` | Scenic WebP crop/cleanup, dead code/CSS pruning, cross-tab sync, Casual Hall of Calm & P4 polish | Pending |
 | **Round 14** | Full QA | Full screenshot & browser regression, scorecard sign-off, doc sync | Pending |
 
 ## Fresh-Session Continuation Steps

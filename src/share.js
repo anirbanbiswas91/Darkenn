@@ -1,4 +1,4 @@
-import { formatTimeMs } from "./timer.js";
+import { formatTimeMs } from "./timer.js?v=polish-r2";
 import { HALF_LIGHT, rankedGridSizes, isRankedRuleset, rulesetLabel } from "./rankedDaily.js?v=launch-r3";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;

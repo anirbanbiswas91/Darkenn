@@ -1,4 +1,4 @@
-import { formatTime, formatTimeMs } from "./timer.js";
+import { formatTime, formatTimeMs } from "./timer.js?v=polish-r2";
 import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
 import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
 import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=launch-r3";
@@ -26,6 +26,8 @@ const leaderboardCardElement = document.querySelector(".leaderboard-card");
 const leaderboardListElement = document.querySelector("#leaderboard-list");
 const leaderboardPreviewMetric = document.querySelector("#leaderboard-preview-metric");
 const winModalElement = document.querySelector("#win-modal");
+const winDialogElement = winModalElement?.querySelector(".win-modal");
+const winModalCloseButton = document.querySelector("#win-modal-close");
 const modalGridSizeElement = document.querySelector("#modal-grid-size");
 const modalDifficultyElement = document.querySelector("#modal-difficulty");
 const modalDifficultyLabel = document.querySelector("#modal-difficulty-label");
@@ -76,9 +78,54 @@ const newPuzzleButtons = document.querySelectorAll('[data-action="new-puzzle"]')
 const resetButtons = document.querySelectorAll('[data-action="reset"]');
 const hintButtons = document.querySelectorAll('[data-action="hint"]');
 const forfeitModalElement = document.querySelector("#forfeit-modal");
+const forfeitDialogElement = forfeitModalElement?.querySelector(".forfeit-modal");
 const forfeitContinueButton = document.querySelector("#forfeit-continue-btn");
 const forfeitConfirmButton = document.querySelector("#forfeit-confirm-btn");
 const forfeitDescriptionElement = forfeitModalElement?.querySelector(".modal-copy p:last-child");
+const MODAL_FOCUSABLE_SELECTOR = [
+  "button:not([disabled]):not([hidden])",
+  "a[href]",
+  "input:not([disabled])",
+  "[tabindex]:not([tabindex=\"-1\"])",
+].join(", ");
+const backgroundLandmarks = [
+  document.querySelector(".app-shell"),
+  document.querySelector(".footer-band"),
+  document.querySelector(".corner-tools"),
+].filter(Boolean);
+
+function syncBackgroundInert() {
+  const modalOpen = Boolean(
+    winModalElement?.classList.contains("is-visible")
+    || forfeitModalElement?.classList.contains("is-visible"),
+  );
+  backgroundLandmarks.forEach((el) => {
+    el.inert = modalOpen;
+  });
+}
+
+function getDialogFocusables(dialog) {
+  if (!dialog) return [];
+  return [...dialog.querySelectorAll(MODAL_FOCUSABLE_SELECTOR)].filter((el) => (
+    !el.closest("[hidden]")
+    && (typeof getComputedStyle !== "function"
+      || (getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden"))
+  ));
+}
+
+function trapDialogTab(dialog, event) {
+  const focusables = getDialogFocusables(dialog);
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const currentIndex = focusables.indexOf(document.activeElement);
+  event.preventDefault();
+  if (event.shiftKey) {
+    (currentIndex <= 0 ? last : focusables[currentIndex - 1]).focus();
+  } else {
+    (currentIndex === -1 || currentIndex === focusables.length - 1 ? first : focusables[currentIndex + 1]).focus();
+  }
+}
 const leaderboardNumberFormatter = new Intl.NumberFormat("en-US");
 
 // DOM rendering helpers for the current playable Darkenn shell.
@@ -768,6 +815,7 @@ export function showWinModal(state) {
   foldModalFocus = document.activeElement ?? boardElement;
   winModalElement.classList.add("is-visible");
   winModalElement.setAttribute("aria-hidden", "false");
+  syncBackgroundInert();
   modalNewPuzzleButton.focus();
 }
 
@@ -787,6 +835,7 @@ function renderRankedResult(state) {
 export function hideWinModal() {
   winModalElement.classList.remove("is-visible");
   winModalElement.setAttribute("aria-hidden", "true");
+  syncBackgroundInert();
   if (!foldModalFocus) return;
   const previousFocus = foldModalFocus;
   foldModalFocus = null;
@@ -798,16 +847,17 @@ export function hideWinModal() {
 export function bindModalHandlers(handlers) {
   modalNewPuzzleButton.addEventListener("click", handlers.onNewPuzzle);
   if (handlers.onShare) modalShareButton.addEventListener("click", handlers.onShare);
+  winModalCloseButton?.addEventListener("click", () => (handlers.onClose ?? hideWinModal)());
+  winModalElement?.addEventListener("click", (event) => {
+    if (event.target === winModalElement) (handlers.onClose ?? hideWinModal)();
+  });
   winModalElement.addEventListener("keydown", (event) => {
-    if (!foldModalFocus) return;
+    if (!winModalElement.classList.contains("is-visible")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       (handlers.onClose ?? hideWinModal)();
     } else if (event.key === "Tab") {
-      event.preventDefault();
-      const otherButton = document.activeElement === modalNewPuzzleButton
-        ? modalShareButton : modalNewPuzzleButton;
-      otherButton.focus();
+      trapDialogTab(winDialogElement, event);
     }
   });
 }
@@ -823,6 +873,7 @@ export function showForfeitModal(state) {
   }
   forfeitModalElement.classList.add("is-visible");
   forfeitModalElement.setAttribute("aria-hidden", "false");
+  syncBackgroundInert();
   // Default focus to the safe, non-destructive choice.
   forfeitContinueButton?.focus();
 }
@@ -831,6 +882,7 @@ export function hideForfeitModal() {
   if (!forfeitModalElement) return;
   forfeitModalElement.classList.remove("is-visible");
   forfeitModalElement.setAttribute("aria-hidden", "true");
+  syncBackgroundInert();
 }
 
 // onContinue = cancel (keep state unchanged); onConfirm = commit the forfeit.
@@ -841,10 +893,14 @@ export function bindForfeitHandlers({ onContinue, onConfirm }) {
   forfeitModalElement?.addEventListener("click", (event) => {
     if (event.target === forfeitModalElement) onContinue();
   });
-  // Escape also cancels, but only while the dialog is open.
+  // Escape cancels and Tab cycles strictly inside the forfeit dialog while open.
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && forfeitModalElement?.classList.contains("is-visible")) {
+    if (!forfeitModalElement?.classList.contains("is-visible")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
       onContinue();
+    } else if (event.key === "Tab") {
+      trapDialogTab(forfeitDialogElement, event);
     }
   });
 }

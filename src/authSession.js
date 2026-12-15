@@ -10,7 +10,7 @@ import {
   consumeAuthIntent,
   createAuthIntent,
   saveAuthIntent,
-} from "./authIntent.js?v=launch-r3";
+} from "./authIntent.js?v=polish-r2";
 
 export const AUTH_PROVIDERS = Object.freeze({
   google: "google",
