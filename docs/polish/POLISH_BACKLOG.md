@@ -870,7 +870,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Unit tests + clean profile Network tab verification.
 
 ### `POL-047` — Upgrade all sub-44px interactive controls (`32–42px`) & preserve `>= 44px` tap usability on `7×7` / `8×8` mobile boards
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 11)*
 - **Category:** Mobile / Accessibility Hit Targets | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 11`
 - **Relevant Passing Audits:** PASS 02, PASS 10, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 4 / 4 / 5` ÷ `2 / 1` = `4.20 / 1.60` → **Priority Score: `2.63`**
@@ -888,7 +888,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Live Mobile browser bounding-box verification at `320×568`, `360×800`, `390×844`, `821×900`.
 
 ### `POL-048` — Remove unnecessary `backdrop-filter` cost on opaque cards, fix `body.is-about-open` scroll lock (`html`), & unify Daily overlay button shapes
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 11)*
 - **Category:** Performance / Mobile Polish | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 11`
 - **Relevant Passing Audits:** PASS 01, PASS 11, PASS 12, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 4` ÷ `2 / 1` = `3.65 / 1.60` → **Priority Score: `2.28`**
@@ -942,7 +942,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Live Desktop & Mobile First Light playthrough from start to `"Start Darkenn"`.
 
 ### `POL-051` — Keep mobile First Light guide & step cue visible alongside board and hide redundant empty `.stats-card` during mobile onboarding
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 11)*
 - **Category:** Mobile UX / First Impressions | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 11`
 - **Relevant Passing Audits:** PASS 01, PASS 09, PASS 10
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 4` ÷ `2 / 2` = `3.75 / 2.00` → **Priority Score: `1.88`**
@@ -960,7 +960,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Fresh-profile screenshot at `320×568`, `390×844`, `1366×768`.
 
 ### `POL-052` — Touch ergonomics sweep: wrap hover states in `@media (hover: hover)`, add `touch-action: manipulation` + `user-select: none` across all buttons/cells, & fix mobile menu scroll detachment
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 11)*
 - **Category:** Mobile / Interaction Feel | **Type:** `[Objective Defect]` | **Tier:** `P2` | **Target Round:** `Round 11`
 - **Relevant Passing Audits:** PASS 06, PASS 10
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 4 / 5` ÷ `2 / 1` = `4.10 / 1.60` → **Priority Score: `2.56`**

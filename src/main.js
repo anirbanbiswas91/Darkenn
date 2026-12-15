@@ -6,7 +6,7 @@ import {
 import { createAuthIntent } from "./authIntent.js?v=polish-r2";
 import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=release-origin-r1";
 import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-r2";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-r11";
 import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
 import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
 import { getDemoLeaderboard } from "./demoLeaderboard.js?v=global-score-r1";
@@ -57,10 +57,10 @@ import {
   renderStats,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r10";
+} from "./ui.js?v=polish-r11";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-r8";
 import { createOnboarding } from "./onboarding.js?v=polish-r10";
-import { createRitualMenu } from "./ritualMenu.js?v=polish-r9";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-r11";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r9";
 
 const state = createInitialState();
@@ -501,6 +501,7 @@ const elements = {
 function renderGame(animCtx = null) {
   document.title = APP_NAME;
   const onboardingActive = onboarding.isActive();
+  document.body.dataset.onboarding = onboardingActive ? "active" : "idle";
   const board = document.querySelector("#board");
   const dailyOverlay = document.querySelector("#daily-overlay");
   const lotusContainer = document.querySelector("#lotus-container");

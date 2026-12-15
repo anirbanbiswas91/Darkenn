@@ -102,6 +102,7 @@ body {
   transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), color 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+html.is-about-open,
 body.is-about-open {
   overflow: hidden;
 }
@@ -132,6 +133,18 @@ body::after {
 
 button {
   font: inherit;
+}
+
+.board-grid,
+.board-cell,
+button,
+.leaderboard-trigger,
+.leaderboard-back-link,
+.ritual-menu-action,
+.leaderboard-info summary {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 button:focus-visible,
@@ -453,13 +466,23 @@ body[data-play-view="daily"] .daily-size-picker .option-button[aria-pressed="tru
   border: 1px solid rgba(168, 157, 138, 0.42);
   border-radius: var(--radius-lg);
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(250, 246, 238, 0.82) 55%, rgba(247, 242, 233, 0.8)),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(250, 246, 238, 0.92) 55%, rgba(247, 242, 233, 0.9)),
     var(--panel);
   box-shadow:
     var(--shadow-panel),
     0 1px 0 rgba(255, 255, 255, 0.6) inset;
-  backdrop-filter: blur(12px);
   transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body[data-onboarding="active"] .info-panel {
+  display: none;
+}
+
+@media (min-width: 821px) and (min-height: 541px) {
+  body[data-onboarding="active"] .game-layout {
+    grid-template-columns: minmax(260px, 324px) minmax(0, var(--board-width, 582px));
+    justify-content: center;
+  }
 }
 
 .control-panel {
@@ -694,7 +717,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   justify-content: center;
   gap: 12px;
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   margin-top: 12px;
   padding: 0 14px;
   border: 1px solid rgba(77, 101, 72, 0.46);
@@ -710,10 +733,12 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
 }
 
-.leaderboard-trigger:hover {
-  border-color: rgba(77, 101, 72, 0.7);
-  background: rgba(77, 101, 72, 0.13);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .leaderboard-trigger:hover {
+    border-color: rgba(77, 101, 72, 0.7);
+    background: rgba(77, 101, 72, 0.13);
+    transform: translateY(-1px);
+  }
 }
 
 .leaderboard-trigger:focus-visible {
@@ -766,8 +791,8 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 .leaderboard-info summary {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--daily-paper-edge);
   border-radius: 999px;
   background: var(--daily-paper);
@@ -792,9 +817,11 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   stroke-width: 1.5;
 }
 
-.leaderboard-info summary:hover,
-.leaderboard-back-link:hover {
-  background: var(--daily-accent);
+@media (hover: hover) {
+  .leaderboard-info summary:hover,
+  .leaderboard-back-link:hover {
+    background: var(--daily-accent);
+  }
 }
 
 .leaderboard-info summary:focus-visible,
@@ -886,7 +913,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 }
 
 .leaderboard-back-link {
-  min-height: 42px;
+  min-height: 44px;
   display: inline-grid;
   place-items: center;
   margin-top: 20px;
@@ -945,8 +972,10 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   text-transform: uppercase;
 }
 
-.leaderboard-try-again-btn:hover {
-  filter: brightness(1.06);
+@media (hover: hover) {
+  .leaderboard-try-again-btn:hover {
+    filter: brightness(1.06);
+  }
 }
 
 .leaderboard-empty-state {
@@ -1219,26 +1248,28 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   box-shadow: 0 8px 16px rgba(65, 58, 45, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-.primary-button:hover,
-.ghost-button:hover,
-.option-button:not(.is-active):not([aria-pressed="true"]):not(:disabled):not(.is-locked):not([aria-disabled="true"]):not(.daily-control-locked):hover {
-  transform: translateY(-1px);
-  border-color: var(--sage);
-}
+@media (hover: hover) {
+  .primary-button:hover,
+  .ghost-button:hover,
+  .option-button:not(.is-active):not([aria-pressed="true"]):not(:disabled):not(.is-locked):not([aria-disabled="true"]):not(.daily-control-locked):hover {
+    transform: translateY(-1px);
+    border-color: var(--sage);
+  }
 
-.primary-button:hover {
-  box-shadow: 0 17px 30px rgba(64, 83, 63, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-}
+  .primary-button:hover {
+    box-shadow: 0 17px 30px rgba(64, 83, 63, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
 
-.ghost-button:hover,
-.option-button:not(.is-active):not([aria-pressed="true"]):not(:disabled):not(.is-locked):not([aria-disabled="true"]):not(.daily-control-locked):hover {
-  background: rgba(255, 254, 249, 0.78);
-  box-shadow: 0 12px 22px rgba(65, 58, 45, 0.085), inset 0 1px 0 rgba(255, 255, 255, 0.68);
-}
+  .ghost-button:hover,
+  .option-button:not(.is-active):not([aria-pressed="true"]):not(:disabled):not(.is-locked):not([aria-disabled="true"]):not(.daily-control-locked):hover {
+    background: rgba(255, 254, 249, 0.78);
+    box-shadow: 0 12px 22px rgba(65, 58, 45, 0.085), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  }
 
-.option-button.is-active:hover,
-.daily-size-picker .option-button[aria-pressed="true"]:hover {
-  border-color: var(--sage-dark);
+  .option-button.is-active:hover,
+  .daily-size-picker .option-button[aria-pressed="true"]:hover {
+    border-color: var(--sage-dark);
+  }
 }
 
 .primary-button:active,
@@ -1385,7 +1416,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 }
 
 .fold-picker-pages .option-button {
-  min-height: 36px;
+  min-height: 44px;
   font-size: 1.12rem;
 }
 
@@ -1643,9 +1674,11 @@ body[data-play-view="daily"] .board-frame {
     0 5px 11px rgba(0, 0, 0, calc(.4 * var(--bulb-depth, 1)));
 }
 
-.board-cell:hover {
-  transform: translateY(-1px);
-  border-color: rgba(244, 186, 98, 0.36);
+@media (hover: hover) {
+  .board-cell:hover {
+    transform: translateY(-1px);
+    border-color: rgba(244, 186, 98, 0.36);
+  }
 }
 
 .board-cell:active {
@@ -2606,9 +2639,11 @@ body.is-solving-transition::after {
   stroke-width: 1.5;
 }
 
-.win-modal-close:hover {
-  background: rgba(201, 168, 76, 0.2);
-  border-color: rgba(201, 168, 76, 0.55);
+@media (hover: hover) {
+  .win-modal-close:hover {
+    background: rgba(201, 168, 76, 0.2);
+    border-color: rgba(201, 168, 76, 0.55);
+  }
 }
 
 .win-modal :is(button, a):focus-visible,
@@ -2901,9 +2936,11 @@ body.is-solving-transition::after {
   padding: 0 24px;
 }
 
-.win-modal .modal-actions .primary-button:hover {
-  background: linear-gradient(135deg, #e0be64 0%, #c9a84c 100%);
-  border-color: #e0be64;
+@media (hover: hover) {
+  .win-modal .modal-actions .primary-button:hover {
+    background: linear-gradient(135deg, #e0be64 0%, #c9a84c 100%);
+    border-color: #e0be64;
+  }
 }
 
 .win-modal .modal-actions .ghost-button {
@@ -2915,11 +2952,13 @@ body.is-solving-transition::after {
   box-shadow: none;
 }
 
-.win-modal .modal-actions .ghost-button:hover {
-  transform: translateY(-1px);
-  background: rgba(244, 186, 98, 0.1);
-  border-color: var(--amber);
-  color: var(--amber-soft);
+@media (hover: hover) {
+  .win-modal .modal-actions .ghost-button:hover {
+    transform: translateY(-1px);
+    background: rgba(244, 186, 98, 0.1);
+    border-color: var(--amber);
+    color: var(--amber-soft);
+  }
 }
 
 /* Daily forfeit confirmation: "Continue Challenge" inherits the prominent gold
@@ -2956,11 +2995,15 @@ body.is-solving-transition::after {
     --app-top-space: clamp(12px, 2vw, 18px);
     --hero-bottom-space: clamp(22px, 3vw, 30px);
     --action-button-height: clamp(52px, 5vw, 58px);
-    --option-button-height: clamp(42px, 4.1vw, 48px);
+    --option-button-height: clamp(44px, 4.1vw, 48px);
   }
 
   .game-layout {
     grid-template-columns: minmax(240px, 0.8fr) minmax(340px, 1.2fr);
+  }
+
+  #fold-size-options {
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
   }
 
   .info-panel {
@@ -3046,7 +3089,7 @@ body.is-solving-transition::after {
     border: 1px solid rgba(168, 157, 138, 0.42);
     border-radius: var(--radius-lg);
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(250, 246, 238, 0.82) 55%, rgba(247, 242, 233, 0.8)),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(250, 246, 238, 0.92) 55%, rgba(247, 242, 233, 0.9)),
       var(--panel);
     box-shadow:
       var(--shadow-panel),
@@ -3223,6 +3266,17 @@ body.is-solving-transition::after {
 
   .board-caption {
     font-size: 0.68rem;
+  }
+
+  @media (max-width: 420px) {
+    .app-shell {
+      width: min(100% - 12px, 1340px);
+    }
+
+    .board-frame:has(#board[style*="--grid-size: 7"]),
+    .board-frame:has(#board[style*="--grid-size: 8"]) {
+      padding: 8px;
+    }
   }
 
   .decor-bamboo {
@@ -3442,9 +3496,11 @@ body.is-solving-transition::after {
   transform: translateY(-6px) rotate(-45deg);
 }
 
-.ritual-menu-button:hover,
-.sound-toggle:hover {
-  transform: translateY(-1px) scale(1.04);
+@media (hover: hover) {
+  .ritual-menu-button:hover,
+  .sound-toggle:hover {
+    transform: translateY(-1px) scale(1.04);
+  }
 }
 
 .ritual-menu-button:active,
@@ -3499,11 +3555,13 @@ body.is-solving-transition::after {
 }
 
 .ritual-menu-action {
-  display: block;
+  display: flex;
+  align-items: center;
   width: 100%;
+  min-height: 44px;
   border: 0;
   border-radius: 9px;
-  padding: 11px 12px;
+  padding: 10px 12px;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
@@ -3516,7 +3574,12 @@ body.is-solving-transition::after {
   text-transform: uppercase;
 }
 
-.ritual-menu-action:not(.is-disabled):hover,
+@media (hover: hover) {
+  .ritual-menu-action:not(.is-disabled):hover {
+    background: rgba(88, 108, 84, 0.1);
+  }
+}
+
 .ritual-menu-action:focus-visible {
   background: rgba(88, 108, 84, 0.1);
 }
@@ -3652,8 +3715,8 @@ body.is-solving-transition::after {
   display: grid;
   float: right;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   margin: calc(clamp(28px, 5vw, 54px) * -0.65) calc(clamp(22px, 5vw, 58px) * -0.55) 0 0;
   border: 1px solid rgba(92, 82, 66, 0.2);
   border-radius: 50%;
@@ -3671,8 +3734,10 @@ body.is-solving-transition::after {
   stroke-width: 1.5;
 }
 
-.about-darkenn-close:hover {
-  background: var(--sage-soft);
+@media (hover: hover) {
+  .about-darkenn-close:hover {
+    background: var(--sage-soft);
+  }
 }
 
 .about-darkenn-enso {
@@ -3753,12 +3818,6 @@ body.is-solving-transition::after {
     top: max(8px, env(safe-area-inset-top));
     right: max(8px, env(safe-area-inset-right));
     gap: 6px;
-  }
-
-  .ritual-menu-popover {
-    position: fixed;
-    top: calc(max(8px, env(safe-area-inset-top)) + 52px);
-    right: max(8px, env(safe-area-inset-right));
   }
 
   .about-darkenn-dialog {
@@ -3948,6 +4007,54 @@ body.is-solving-transition::after {
     width: min(100%, 216px);
     justify-self: center;
   }
+
+  body[data-onboarding="active"] #first-light-guide {
+    order: 0;
+    padding: 0;
+    gap: 8px;
+  }
+
+  body[data-onboarding="active"] .first-light-guide .stats-divider {
+    display: none;
+  }
+
+  body[data-onboarding="active"] .first-light-comparison {
+    width: min(100%, 172px);
+    gap: 8px;
+    font-size: 0.72rem;
+  }
+
+  body[data-onboarding="active"] .first-light-label small {
+    display: block;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 820px) and (min-height: 541px) {
+  body[data-onboarding="active"] .board-zone {
+    display: contents;
+  }
+
+  body[data-onboarding="active"] .hero {
+    order: 0;
+    margin-bottom: 0;
+  }
+
+  body[data-onboarding="active"] .setup-group {
+    order: 1;
+    padding: 10px 14px;
+  }
+
+  body[data-onboarding="active"] .board-frame {
+    order: 2;
+    align-self: center;
+    --board-width: min(100%, 582px);
+  }
+
+  body[data-onboarding="active"] .board-caption {
+    order: 3;
+    align-self: center;
+  }
 }
 
 /* While onboarding owns the frame, fully hide the real board. The id+attr
@@ -4008,10 +4115,12 @@ body.is-solving-transition::after {
   transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
 }
 
-.onboarding-skip:hover {
-  color: #fbf7ee;
-  border-color: rgba(244, 186, 98, 0.6);
-  background: rgba(40, 47, 45, 0.6);
+@media (hover: hover) {
+  .onboarding-skip:hover {
+    color: #fbf7ee;
+    border-color: rgba(244, 186, 98, 0.6);
+    background: rgba(40, 47, 45, 0.6);
+  }
 }
 
 /* display:grid above would otherwise defeat the [hidden] attribute. */
@@ -4044,6 +4153,10 @@ body.is-solving-transition::after {
 
 /* The "Tap your first light" CTA — reads like a lit board cell. */
 .onboarding-light-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   margin-top: 4px;
   padding: clamp(13px, 1.6vw, 16px) clamp(26px, 3vw, 36px);
   border: 1px solid rgba(244, 186, 98, 0.6);
@@ -4081,13 +4194,15 @@ body.is-solving-transition::after {
   animation: onboarding-light-glow 2.6s ease-in-out infinite;
 }
 
-.onboarding-light-button:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 0 26px rgba(244, 186, 98, 0.74),
-    0 0 64px rgba(244, 186, 98, 0.36),
-    inset 0 2px 12px rgba(255, 255, 255, 0.68),
-    inset -8px -10px 18px rgba(150, 80, 16, 0.24);
+@media (hover: hover) {
+  .onboarding-light-button:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 26px rgba(244, 186, 98, 0.74),
+      0 0 64px rgba(244, 186, 98, 0.36),
+      inset 0 2px 12px rgba(255, 255, 255, 0.68),
+      inset -8px -10px 18px rgba(150, 80, 16, 0.24);
+  }
 }
 
 .onboarding-light-button:active {
@@ -4403,8 +4518,8 @@ body.is-solving-transition::after {
 }
 
 .onboarding-replay-button {
-  min-height: 34px;
-  padding: 6px 16px;
+  min-height: 44px;
+  padding: 10px 18px;
   border-radius: 999px;
   border: 1px solid rgba(251, 247, 238, 0.35);
   background: transparent;
@@ -4414,15 +4529,17 @@ body.is-solving-transition::after {
   cursor: pointer;
 }
 
-.onboarding-replay-button:hover,
 .onboarding-replay-button:focus-visible {
   border-color: var(--amber);
   color: #ffe09f;
   outline-color: var(--amber);
 }
 
-@media (pointer: coarse) {
-  .onboarding-replay-button { min-height: 44px; }
+@media (hover: hover) {
+  .onboarding-replay-button:hover {
+    border-color: var(--amber);
+    color: #ffe09f;
+  }
 }
 
 /* The square can be narrow on a phone or between the two desktop panels. */
@@ -4454,6 +4571,17 @@ body.is-solving-transition::after {
 
   .tutorial-board {
     width: max(132px, 54cqi);
+  }
+}
+
+@container (max-width: 320px) {
+  .onboarding:has(.onboarding-skip:not([hidden])) .onboarding-inner {
+    padding: 46px 10px 8px;
+    gap: 6px;
+  }
+
+  .onboarding:has(.onboarding-skip:not([hidden])) .tutorial-board {
+    width: max(120px, 50cqi);
   }
 }
 
@@ -4805,9 +4933,9 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
 
 .daily-provider-btn {
   width: min(260px, 100%);
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid rgba(201, 168, 76, 0.55);
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(16, 20, 20, 0.18);
   color: var(--amber);
   cursor: pointer;
@@ -4819,7 +4947,6 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
   transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
-.daily-provider-btn:hover,
 .daily-provider-btn:focus-visible {
   border-color: rgba(255, 207, 125, 0.78);
   background: rgba(201, 168, 76, 0.12);
@@ -4836,7 +4963,7 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
   gap: clamp(10px, 3vw, 16px);
   min-height: 44px;
   border: 0;
-  border-radius: 13px;
+  border-radius: 10px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%),
     linear-gradient(180deg, #7f39db 0%, #6f2ecb 55%, #5b22ad 100%);
@@ -4849,11 +4976,23 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
   text-transform: none;
 }
 
-.daily-provider-btn--twitch:hover,
 .daily-provider-btn--twitch:focus-visible {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 34%),
     linear-gradient(180deg, #8744e0 0%, #7736d4 55%, #6228b5 100%);
+}
+
+@media (hover: hover) {
+  .daily-provider-btn:hover {
+    border-color: rgba(255, 207, 125, 0.78);
+    background: rgba(201, 168, 76, 0.12);
+  }
+
+  .daily-provider-btn--twitch:hover {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 34%),
+      linear-gradient(180deg, #8744e0 0%, #7736d4 55%, #6228b5 100%);
+  }
 }
 
 .twitch-provider-mark {
@@ -4891,9 +5030,9 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
 
 .daily-profile-form input {
   width: min(260px, 100%);
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid rgba(245, 240, 232, 0.34);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 0 14px;
   background: rgba(245, 240, 232, 0.08);
   color: #f5f0e8;
@@ -4933,10 +5072,11 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   margin-top: 6px;
   padding: 11px 26px;
   border: 1px solid rgba(244, 186, 98, 0.48);
-  border-radius: var(--radius-sm, 8px);
+  border-radius: 10px;
   background: transparent;
   color: var(--amber);
   font-family: var(--font-ui);
@@ -4948,9 +5088,11 @@ body[data-play-view="daily"] .ghost-button.daily-control-locked:hover {
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
-.daily-start-btn:hover {
-  background: rgba(244, 186, 98, 0.07);
-  border-color: rgba(244, 186, 98, 0.75);
+@media (hover: hover) {
+  .daily-start-btn:hover {
+    background: rgba(244, 186, 98, 0.07);
+    border-color: rgba(244, 186, 98, 0.75);
+  }
 }
 
 .daily-start-btn[hidden] {

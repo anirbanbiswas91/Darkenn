@@ -130,6 +130,7 @@ export function createRitualMenu({
     pageRoots.forEach((root) => {
       root.inert = true;
     });
+    document.documentElement.classList.add("is-about-open");
     document.body.classList.add("is-about-open");
     isAboutOpen = true;
     requestAnimationFrame(() => aboutClose?.focus());
@@ -143,6 +144,7 @@ export function createRitualMenu({
     pageRoots.forEach((root) => {
       root.inert = modalStillOpen;
     });
+    document.documentElement.classList.remove("is-about-open");
     document.body.classList.remove("is-about-open");
     isAboutOpen = false;
     returnFocusElement?.focus();

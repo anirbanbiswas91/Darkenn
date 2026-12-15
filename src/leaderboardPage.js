@@ -159,7 +159,7 @@ function renderFilters() {
     button.setAttribute("aria-pressed", String(button.dataset.rankRuleset === ruleset));
   });
   table.setAttribute("aria-label", `${rulesetLabel(ruleset)} Daily scores`);
-  subtitle.textContent = "Daily Challenge";
+  subtitle.textContent = "All-Time Daily Rankings · Across all grids & days";
   const game = new URLSearchParams({ mode: "daily", ruleset });
   if (linkedDate) game.set("date", linkedDate);
   if (rankedGridSizes(ruleset).includes(linkedSize)) game.set("size", String(linkedSize));

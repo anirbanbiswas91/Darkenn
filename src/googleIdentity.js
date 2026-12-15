@@ -88,7 +88,7 @@ export async function renderGoogleSignInButton({
     theme: "outline",
     size: "large",
     text: "signin_with",
-    shape: "pill",
+    shape: "rectangular",
     logo_alignment: "left",
     width: Math.max(220, Math.round(container.getBoundingClientRect?.().width ?? 240)),
   });
