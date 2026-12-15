@@ -23,8 +23,8 @@
 | **Round 0** | Setup | `docs/polish/` charter, baseline tests & payload capture | Done |
 | **Round 1** | `POL-001`–`005`, `009`, `010`, `020` | Critical P0 traps, storage crashes, watermark removal, broken CSS tokens | Done |
 | **Round 2** | `POL-006`–`POL-008`, `POL-022`, `POL-033` | Desktop/landscape footer clipping, scrollable modals + scrim/trap, nickname/time bounds | Done |
-| **Round 3** | `POL-016`, `017`, `019` | WCAG AA text & `:focus-visible` contrast + Daily dark-theme parity | Next |
-| **Round 4** | `POL-013`, `018`, `021`, `059` | Keyboard arrows everywhere, focus retention, `aria-live` cleanup, semantic HTML | Pending |
+| **Round 3** | `POL-016`, `017`, `019` | WCAG AA text & `:focus-visible` contrast + Daily dark-theme parity | Done |
+| **Round 4** | `POL-013`, `018`, `021`, `059` | Keyboard arrows everywhere, focus retention, `aria-live` cleanup, semantic HTML | Next |
 | **Round 5** | `POL-014`, `015`, `032`, `041`–`043`, `057`, `058` | Leaderboard `(i)` overlap & mobile table, optical alignment, tabular-nums, cross-page chrome | Pending |
 | **Round 6** | `POL-028`, `054`, `056`, `067`, `068` | Board halo scaling, 1.2px vector icon parity, tooltip placement, grid browser cue | Pending |
 | **Round 7** | `POL-011`, `012`, `023`, `039`, `055`, `063`, `076` | `aria-disabled` toast/tooltip triggers, unfold cue, window swipe capture, hint re-pulse | Pending |

@@ -308,7 +308,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser verification at `320×568`, `360×800`, `390×844` + mocked offline API response.
 
 ### `POL-016` — Upgrade `:focus-visible` indicators to >= 3:1 WCAG AA contrast across dark boards, Daily, modals & inputs
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 3)*
 - **Category:** Accessibility / Contrast | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 3`
 - **Relevant Passing Audits:** PASS 04, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 4 / 5` ÷ `2 / 1` = `3.95 / 1.60` → **Priority Score: `2.47`**
@@ -326,7 +326,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Keyboard Tab sweep across every screen + contrast calculation check.
 
 ### `POL-017` — Fix failing `< 4.5:1` AA text contrast across `--muted`, `.primary-button`, `.hint-used-label`, `.win-modal`, and Twitch button
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 3)*
 - **Category:** Typography / Accessibility | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 3`
 - **Relevant Passing Audits:** PASS 03, PASS 04, PASS 13
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 5 / 4 / 5` ÷ `2 / 1` = `4.45 / 1.60` → **Priority Score: `2.78`**
@@ -362,7 +362,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Keyboard-only QA playthrough checking `document.activeElement` after each step.
 
 ### `POL-019` — Complete Daily dark-mode theming across `.actions-card`, toggles, size buttons, Ritual menu, ghost buttons, `#modal-share`, & `.footer-ornament`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 3)*
 - **Category:** Visual Consistency / Theme Parity | **Type:** `[UX Judgement]` | **Tier:** `P1` | **Target Round:** `Round 3`
 - **Relevant Passing Audits:** PASS 04, PASS 15, PASS 17
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 4 / 5 / 4` ÷ `2 / 1` = `4.20 / 1.60` → **Priority Score: `2.63`**

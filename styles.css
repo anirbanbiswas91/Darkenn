@@ -9,8 +9,8 @@
   --charcoal: #202624;
   --charcoal-soft: #303532;
   --ink: #1d2020;
-  --muted: #827e73;
-  --muted-dark: #b9b1a3;
+  --muted: #5e5b52;
+  --muted-dark: #c4bdb0;
   --line: #ded6c6;
   --line-strong: #cfc4b1;
   --sage: #586c54;
@@ -111,9 +111,16 @@ button {
 }
 
 button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
 .board-cell:focus-visible {
-  outline: 3px solid rgba(88, 108, 84, 0.86);
+  outline: 3px solid var(--sage-dark);
   outline-offset: 4px;
+}
+
+.board-cell:focus-visible,
+.primary-button:focus-visible {
+  outline: 3px solid var(--amber-soft);
 }
 
 .visually-hidden {
@@ -186,6 +193,57 @@ body[data-play-view="daily"] .hero h1 {
 
 body[data-play-view="daily"] .subtitle {
   color: var(--daily-muted);
+}
+
+body[data-play-view="daily"] :is(.daily-size-picker, .corner-tools) :focus-visible {
+  outline: 3px solid var(--amber-soft);
+  outline-offset: 3px;
+}
+
+body[data-play-view="daily"] .stats-card :focus-visible,
+body[data-play-view="daily"] .actions-card :focus-visible,
+body[data-play-view="daily"] .control-panel :focus-visible {
+  outline-color: var(--sage-dark);
+}
+
+body[data-play-view="daily"] :is(.actions-card, .lotus-mode-control, .ritual-menu-button, .ritual-menu-popover) {
+  border-color: var(--daily-paper-edge);
+  background: var(--daily-paper);
+  box-shadow: var(--daily-shadow);
+}
+
+body[data-play-view="daily"] :is(.actions-card .card-heading h2, .ritual-menu-heading, .ritual-menu-account-status) {
+  color: var(--ink);
+}
+
+body[data-play-view="daily"] .actions-card .card-heading {
+  color: var(--sage-dark);
+}
+
+body[data-play-view="daily"] .ritual-menu-action {
+  color: var(--ink);
+}
+
+body[data-play-view="daily"] .ritual-menu-action:hover,
+body[data-play-view="daily"] .ritual-menu-action:focus-visible {
+  background: rgba(64, 83, 63, 0.14);
+}
+
+body[data-play-view="daily"] :is(.ghost-button, .daily-size-picker .option-button) {
+  border-color: var(--daily-paper-edge);
+  background: linear-gradient(180deg, #f6faf8, #e0eaeb);
+  color: var(--ink);
+}
+
+body[data-play-view="daily"] :is(.ghost-button, .daily-size-picker .option-button):hover {
+  border-color: var(--sage-dark);
+  background: #edf4f2;
+}
+
+body[data-play-view="daily"] .daily-size-picker .option-button[aria-pressed="true"] {
+  border-color: var(--sage-dark);
+  background: linear-gradient(180deg, #e7f0eb, #d0dfe0);
+  color: var(--sage-dark);
 }
 
 .decor-bamboo {
@@ -316,7 +374,7 @@ body[data-play-view="daily"] .subtitle {
 
 .subtitle {
   margin: 0;
-  color: #6f6b61;
+  color: var(--muted);
   font-size: clamp(0.54rem, 0.8vw, 0.65rem);
   font-weight: 500;
   letter-spacing: 0.32em;
@@ -503,7 +561,6 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 
 .lb-microcopy--sub {
   margin-bottom: 10px;
-  opacity: 0.75;
 }
 
 .leaderboard-preview {
@@ -518,7 +575,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) minmax(62px, auto);
   gap: 8px;
-  color: rgba(77, 101, 72, 0.82);
+  color: var(--sage-dark);
   font-size: 0.61rem;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -616,7 +673,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 }
 
 .leaderboard-trigger:focus-visible {
-  outline: 2px solid rgba(77, 101, 72, 0.65);
+  outline: 3px solid var(--sage-dark);
   outline-offset: 4px;
 }
 
@@ -678,7 +735,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 
 .leaderboard-info summary:focus-visible,
 .leaderboard-back-link:focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 3px solid var(--amber-soft);
   outline-offset: 4px;
 }
 
@@ -1016,8 +1073,8 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 .primary-button {
   border-color: rgba(64, 83, 63, 0.52);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 42%),
-    linear-gradient(180deg, #6c7e65, var(--sage-dark));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 42%),
+    linear-gradient(180deg, #4c6047, var(--sage-dark));
   color: #fbf7ee;
   box-shadow:
     0 16px 30px rgba(64, 83, 63, 0.24),
@@ -1191,7 +1248,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 }
 
 .campaign-win-note:not([hidden]) {
-  color: var(--sage-dark);
+  color: #d8e0c2;
   font-weight: 600;
 }
 
@@ -1304,8 +1361,8 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
   position: absolute;
   inset: 0;
   z-index: 4;
-  outline: 3px solid rgba(88, 108, 84, 0.86);
-  outline-offset: 5px;
+  outline: 3px solid var(--amber-soft);
+  outline-offset: 4px;
   border-radius: inherit;
   pointer-events: none;
   background: none;
@@ -1592,7 +1649,7 @@ body[data-play-view="daily"] :is(.leaderboard-preview-header, .leaderboard-place
 }
 
 .fold-button:focus-visible {
-  outline: 2px solid var(--sage-dark);
+  outline: 3px solid var(--sage-dark);
   outline-offset: 4px;
 }
 
@@ -1772,7 +1829,7 @@ body[data-play-view="daily"] .fold-button:focus-visible { outline-color: var(--a
 
 .board-caption {
   margin: 2px 0 0;
-  color: #969084;
+  color: var(--muted);
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.34em;
@@ -1965,10 +2022,14 @@ body[data-play-view="daily"] .decor-stats-stones {
   display: inline;
   margin-right: 6px;
   font-size: 0.62rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #d96a6a;
+  color: #a93737;
+}
+
+body[data-play-view="daily"] .hint-used-label {
+  color: #f2a29d;
 }
 
 .stats-divider {
@@ -2056,6 +2117,11 @@ body[data-play-view="daily"] .footer-band {
 .footer-ornament::after {
   content: none;
   display: none;
+}
+
+body[data-play-view="daily"] .footer-ornament {
+  background: #627579;
+  opacity: 0.9;
 }
 
 
@@ -2197,6 +2263,12 @@ body.is-solving-transition::after {
   border-color: rgba(201, 168, 76, 0.55);
 }
 
+.win-modal :is(button, a):focus-visible,
+.forfeit-modal :is(button, a):focus-visible {
+  outline: 3px solid var(--amber-soft);
+  outline-offset: 3px;
+}
+
 .modal-overlay.is-visible .win-modal {
   opacity: 1;
   transform: scale(1);
@@ -2254,7 +2326,7 @@ body.is-solving-transition::after {
 }
 
 .win-modal .modal-copy p {
-  color: rgba(201, 168, 76, 0.55);
+  color: rgba(245, 237, 211, 0.82);
 }
 
 /* Stats: vertical list with gold hairline dividers */
@@ -2285,7 +2357,7 @@ body.is-solving-transition::after {
 }
 
 .modal-stat span {
-  color: rgba(201, 168, 76, 0.6);
+  color: rgba(226, 195, 110, 0.86);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -2300,7 +2372,7 @@ body.is-solving-transition::after {
 }
 
 .modal-stat strong .hint-used-label {
-  color: #d96a6a;
+  color: #f2a29d;
 }
 
 /* Lotus divider between stats and action button.
@@ -2387,7 +2459,7 @@ body.is-solving-transition::after {
 }
 
 .daily-submit-result span {
-  color: rgba(201, 168, 76, 0.58);
+  color: rgba(226, 195, 110, 0.86);
   font-size: 0.63rem;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -2403,7 +2475,7 @@ body.is-solving-transition::after {
 }
 
 .daily-submit-result .daily-submit-score strong {
-  color: rgba(245, 237, 211, 0.74);
+  color: rgba(245, 237, 211, 0.88);
   font-size: 0.92rem;
 }
 
@@ -2449,7 +2521,7 @@ body.is-solving-transition::after {
 }
 
 .daily-submit-retry:focus-visible {
-  outline: 2px solid rgba(246, 213, 131, 0.42);
+  outline: 3px solid var(--amber-soft);
   outline-offset: 3px;
 }
 
@@ -2486,6 +2558,17 @@ body.is-solving-transition::after {
 .win-modal .modal-actions .ghost-button {
   min-width: 132px;
   padding: 0 22px;
+  background: transparent;
+  border-color: rgba(244, 186, 98, 0.5);
+  color: var(--amber);
+  box-shadow: none;
+}
+
+.win-modal .modal-actions .ghost-button:hover {
+  transform: translateY(-1px);
+  background: rgba(244, 186, 98, 0.1);
+  border-color: var(--amber);
+  color: var(--amber-soft);
 }
 
 /* Daily forfeit confirmation: "Continue Challenge" inherits the prominent gold
@@ -2963,7 +3046,7 @@ body.is-solving-transition::after {
 
 .ritual-menu-button:focus-visible,
 .sound-toggle:focus-visible {
-  outline: 2px solid rgba(88, 108, 84, 0.78);
+  outline: 3px solid var(--sage-dark);
   outline-offset: 3px;
 }
 
@@ -3017,7 +3100,7 @@ body.is-solving-transition::after {
 }
 
 .ritual-menu-action.is-disabled {
-  color: rgba(29, 32, 32, 0.43);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
@@ -4029,7 +4112,7 @@ body.is-solving-transition::after {
   bottom: 3px;
   left: 3px;
   width: calc((100% - 10px) / 2);
-  background: linear-gradient(180deg, #6c7e65, var(--sage-dark));
+  background: linear-gradient(180deg, #4c6047, var(--sage-dark));
   border-radius: calc(var(--radius-md) - 5px);
   border: 1px solid rgba(64, 83, 63, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(64, 83, 63, 0.2);
@@ -4074,8 +4157,12 @@ body.is-solving-transition::after {
 }
 
 .lotus-mode-option:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
+  outline: 3px solid var(--sage-dark);
+  outline-offset: -3px;
+}
+
+.lotus-mode-option[aria-pressed="true"]:focus-visible {
+  outline-color: var(--amber-soft);
 }
 
 .lotus-mode-option:disabled {
@@ -4305,12 +4392,12 @@ body.is-solving-transition::after {
   border: 0;
   border-radius: 13px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 34%),
-    linear-gradient(180deg, #a658ff 0%, #9146ff 55%, #772ce8 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #7f39db 0%, #6f2ecb 55%, #5b22ad 100%);
   color: #fff;
   box-shadow:
-    inset 0 2px 0 rgba(219, 192, 255, 0.42),
-    inset 0 -2px 0 rgba(70, 15, 143, 0.34);
+    inset 0 2px 0 rgba(219, 192, 255, 0.35),
+    inset 0 -2px 0 rgba(54, 12, 114, 0.38);
   font-size: clamp(0.83rem, 2.4vw, 0.95rem);
   letter-spacing: -0.01em;
   text-transform: none;
@@ -4319,8 +4406,8 @@ body.is-solving-transition::after {
 .daily-provider-btn--twitch:hover,
 .daily-provider-btn--twitch:focus-visible {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 34%),
-    linear-gradient(180deg, #ad68ff 0%, #9952ff 55%, #7d35eb 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, #8744e0 0%, #7736d4 55%, #6228b5 100%);
 }
 
 .twitch-provider-mark {
@@ -4359,7 +4446,7 @@ body.is-solving-transition::after {
 .daily-profile-form input {
   width: min(260px, 100%);
   min-height: 42px;
-  border: 1px solid rgba(245, 240, 232, 0.28);
+  border: 1px solid rgba(245, 240, 232, 0.34);
   border-radius: 12px;
   padding: 0 14px;
   background: rgba(245, 240, 232, 0.08);
@@ -4367,18 +4454,24 @@ body.is-solving-transition::after {
   font-family: var(--font-ui);
   font-size: 0.92rem;
   text-align: center;
-  outline: none;
 }
 
-.daily-profile-form input:focus {
-  border-color: rgba(255, 207, 125, 0.78);
-  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
+.daily-profile-form input:focus-visible {
+  border-color: rgba(255, 207, 125, 0.85);
+  outline: 3px solid var(--amber-soft);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.daily-overlay :focus-visible {
+  outline: 3px solid var(--amber-soft);
+  outline-offset: 3px;
 }
 
 .daily-profile-form p {
   margin: 0;
   max-width: min(36ch, 100%);
-  color: rgba(245, 240, 232, 0.62);
+  color: rgba(245, 240, 232, 0.78);
   font-family: var(--font-ui);
   font-size: 0.68rem;
   line-height: 1.4;
