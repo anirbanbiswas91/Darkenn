@@ -524,7 +524,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser Network tab payload check on desktop `index.html`, `390×844` mobile, `leaderboard.html`, and `auth-callback.html`.
 
 ### `POL-028` — Fix `.fold-flap` z-index (`1` behind hinge `2` & hints `4`) and prevent upside-down mirrored backface during 90°–180° turn
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 6)*
 - **Category:** Motion / Game Board Craftsmanship | **Type:** `[Objective Defect]` | **Tier:** `P1` | **Target Round:** `Round 8`
 - **Relevant Passing Audits:** PASS 05, PASS 07
 - **Scores (`I/F/C/Conf / E/R`):** `4 / 3 / 5 / 5` ÷ `2 / 1` = `4.15 / 1.60` → **Priority Score: `2.59`**
@@ -996,7 +996,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser audio & `aria-pressed` inspection + solve via final unfold check.
 
 ### `POL-054` — Scale `is-on` glow radius by `--grid-size`, trim `88px` halo shadows on tablets, keep `is-hinted` border `1px`, & distinguish `.is-hinted:focus-visible`
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 6)*
 - **Category:** Game Board Visual Craft | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 6`
 - **Relevant Passing Audits:** PASS 02, PASS 04, PASS 05, PASS 11
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 5 / 5 / 4` ÷ `2 / 1` = `4.15 / 1.60` → **Priority Score: `2.56`**
@@ -1032,7 +1032,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser mouse hover + touch tap checks on desktop and `390×844` mobile.
 
 ### `POL-056` — Unify UI icons onto `1.2px`-stroke inline `<svg class="outline-icon">` & fix `.leaderboard-title-icon` stroke inflation + equator gap
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 6)*
 - **Category:** Visual Craft / Iconography | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 6`
 - **Relevant Passing Audits:** PASS 02, PASS 15
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 5 / 5 / 5` ÷ `2 / 1` = `3.95 / 1.60` → **Priority Score: `2.47`**
@@ -1233,7 +1233,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser solve at `390×844` & `412×915`.
 
 ### `POL-067` — Align `#fold-tooltip` neatly below `.fold-actions` (or tighter offset) so it never covers `.board-frame`'s bottom bezel
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 6)*
 - **Category:** Pixel-Level Refinement / Board Clarity | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 6`
 - **Relevant Passing Audits:** PASS 02, PASS 05, PASS 06
 - **Scores (`I/F/C/Conf / E/R`):** `2 / 3 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.25`**
@@ -1251,7 +1251,7 @@ Each score factor uses a `1–5` integer scale (`Impact`, `Frequency`, `Craftsma
 - **Verification Method:** Browser hover check at `320×568` and `1366×768`.
 
 ### `POL-068` — Clarify active vs browsing grid state and preserve `.option-button.is-active` hover contrast
-- **Status:** `PENDING`
+- **Status:** `DONE` *(Round 6)*
 - **Category:** Interaction Feedback / Visual Distinction | **Type:** `[UX Judgement]` | **Tier:** `P2` | **Target Round:** `Round 7`
 - **Relevant Passing Audits:** PASS 05, PASS 06
 - **Scores (`I/F/C/Conf / E/R`):** `3 / 4 / 4 / 5` ÷ `1 / 1` → **Priority Score: `3.85`**

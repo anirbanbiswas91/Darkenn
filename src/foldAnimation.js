@@ -48,12 +48,14 @@ export function createFoldAnimation(board) {
     const keyframes = folding
       ? [
         { transform: rotate(0), opacity: 1 },
-        { transform: rotate(turn * 0.94), opacity: 1, offset: 0.82 },
+        { transform: rotate(turn * 0.48), opacity: 1, offset: 0.46 },
+        { transform: rotate(turn * 0.52), opacity: 0, offset: 0.52 },
         { transform: rotate(turn), opacity: 0 },
       ]
       : [
-        { transform: rotate(turn), opacity: 0.55 },
-        { transform: rotate(turn * 0.88), opacity: 1, offset: 0.18 },
+        { transform: rotate(turn), opacity: 0 },
+        { transform: rotate(turn * 0.52), opacity: 0, offset: 0.46 },
+        { transform: rotate(turn * 0.48), opacity: 1, offset: 0.52 },
         { transform: rotate(0), opacity: 1 },
       ];
 

@@ -57,9 +57,9 @@ import {
   setStatusText,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-r5";
+} from "./ui.js?v=polish-r6";
 import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
-import { createOnboarding } from "./onboarding.js?v=polish-r1";
+import { createOnboarding } from "./onboarding.js?v=polish-r6";
 import { createRitualMenu } from "./ritualMenu.js?v=polish-r4";
 import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-r1";
 

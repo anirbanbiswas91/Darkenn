@@ -106,7 +106,15 @@ export function createOnboarding({ onExit }) {
     skipButton = el("button", "onboarding-skip");
     skipButton.type = "button";
     skipButton.setAttribute("aria-label", "Skip tutorial");
-    skipButton.textContent = "×";
+    const skipSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    skipSvg.setAttribute("class", "outline-icon");
+    skipSvg.setAttribute("viewBox", "0 0 20 20");
+    skipSvg.setAttribute("aria-hidden", "true");
+    skipSvg.setAttribute("focusable", "false");
+    const skipPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    skipPath.setAttribute("d", "M5.5 5.5l9 9m0-9l-9 9");
+    skipSvg.appendChild(skipPath);
+    skipButton.appendChild(skipSvg);
     skipButton.addEventListener("click", exit);
     rootElement.appendChild(skipButton);
 

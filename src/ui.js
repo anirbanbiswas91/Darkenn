@@ -2,7 +2,7 @@ import { formatTime, formatTimeMs } from "./timer.js?v=polish-r2";
 import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
 import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
 import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=launch-r3";
-import { createFoldAnimation } from "./foldAnimation.js?v=edges-r1";
+import { createFoldAnimation } from "./foldAnimation.js?v=polish-r6";
 import { createLiquidLight } from "./liquidLight.js?v=edges-r1";
 
 const boardElement = document.querySelector("#board");
@@ -186,7 +186,9 @@ export function renderDailyActionStates(state, { onboardingActive = false } = {}
   newPuzzleButtons.forEach((btn) => {
     const label = btn.querySelector('.action-label');
     const showForfeit = isRunning && !(rankedDaily && state.dailyPracticeOnly);
+    const nextStage = Boolean(campaign && solved && canAdvance);
     btn.classList.toggle('daily-forfeit-action', showForfeit);
+    btn.dataset.icon = showForfeit ? "forfeit" : nextStage ? "next" : "plus";
     if (label) label.textContent = campaign ? "Next Stage" : showForfeit ? "Forfeit Daily"
       : rankedDaily ? "Back to Daily" : "New Puzzle";
     btn.disabled = Boolean(onboardingActive || isPending || (campaign && !canAdvance)
@@ -417,25 +419,30 @@ function renderFoldPicker(game) {
     const title = level.title ? `, ${level.title}` : "";
     button.setAttribute("aria-label", `Stage ${button.textContent}${title}${status}`);
   });
+  const puzzle = game.stages[game.puzzleIndex];
   const sizes = [...new Set(game.stages.map(({ size }) => size))];
   foldSizeButtons.forEach((button, index) => {
     const size = sizes[index];
     const sizeStatus = getCampaignSizeStatus(game.stages, game.progress, size);
     const selected = size === foldPicker.size;
+    const playing = size === puzzle.size;
     const complete = sizeStatus.cleared === sizeStatus.end - sizeStatus.first;
     const locked = !sizeStatus.unlocked && !game.previewAll;
     button.dataset.foldSize = String(size);
     button.textContent = formatGridSize(size);
     button.classList.toggle("is-active", selected);
+    button.classList.toggle("is-playing", playing);
     button.classList.toggle("is-complete", complete);
     button.classList.toggle("is-locked", locked);
-    button.setAttribute("aria-label", `${formatGridSize(size)}${complete ? ", completed" : locked ? ", locked" : ""}`);
+    button.setAttribute("aria-label", `${formatGridSize(size)}${playing ? ", active board" : ""}${complete ? ", completed" : locked ? ", locked" : ""}`);
     button.setAttribute("aria-pressed", String(selected));
   });
   const length = status.end - status.first;
-  const progressText = status.unlocked || game.previewAll
-    ? `${status.cleared} of ${length} cleared`
-    : `${status.remaining || 12} more clears on ${formatGridSize(status.previousSize)} to unlock ${formatGridSize(foldPicker.size)}`;
+  const progressText = !(status.unlocked || game.previewAll)
+    ? `${status.remaining || 12} more clears on ${formatGridSize(status.previousSize)} to unlock ${formatGridSize(foldPicker.size)}`
+    : foldPicker.size !== puzzle.size
+      ? `Playing ${formatGridSize(puzzle.size)} · Pick a ${formatGridSize(foldPicker.size)} stage`
+      : `${status.cleared} of ${length} cleared`;
   if (campaignProgressElement && campaignProgressElement.textContent !== progressText) campaignProgressElement.textContent = progressText;
   foldPageBackButton.setAttribute("aria-disabled", String(foldPicker.page === 0));
   foldPageNextButton.setAttribute("aria-disabled", String(first + CAMPAIGN_PAGE_SIZE >= status.end));

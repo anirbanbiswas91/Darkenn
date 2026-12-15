@@ -37,7 +37,7 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="stylesheet" href="styles.css?v=polish-r5">
+  <link rel="stylesheet" href="styles.css?v=polish-r6">
 </head>
 <body>
   <header class="page-header">
@@ -219,15 +219,22 @@
 
         <div class="quick-actions" role="group" aria-label="Quick actions">
           <button class="primary-button" type="button" data-action="new-puzzle">
-            <span class="button-icon" aria-hidden="true">+</span>
+            <span class="button-icon" aria-hidden="true">
+              <svg class="button-icon-svg icon-plus" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4.5v11M4.5 10h11" /></svg>
+              <svg class="button-icon-svg icon-next" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10h11m-4.5-4.5 4.5 4.5-4.5 4.5" /></svg>
+            </span>
             <span class="action-label">New Puzzle</span>
           </button>
           <button class="ghost-button" type="button" data-action="reset">
-            <span class="button-icon" aria-hidden="true">&#8634;</span>
+            <span class="button-icon" aria-hidden="true">
+              <svg class="button-icon-svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.8 9.2a5.5 5.5 0 1 1 1.4 4.9M4.5 5.2v4h4" /></svg>
+            </span>
             Reset
           </button>
           <button class="ghost-button" type="button" data-action="hint">
-            <span class="button-icon" aria-hidden="true">?</span>
+            <span class="button-icon" aria-hidden="true">
+              <svg class="button-icon-svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.6 7.5a2.5 2.5 0 0 1 4.9.8c0 1.8-2.5 2.1-2.5 4" /><circle cx="10" cy="15.3" r=".7" fill="currentColor" /></svg>
+            </span>
             Hint
           </button>
         </div>
@@ -333,20 +340,33 @@
       <aside class="info-panel" aria-label="Game information">
         <section class="info-card actions-card" aria-label="Game controls">
           <div class="card-heading">
-            <span class="card-icon controls-icon" aria-hidden="true"></span>
+            <svg class="outline-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <circle cx="10" cy="10" r="9.3" />
+              <path d="M5 7h10M5 10h10M5 13h10" />
+              <circle cx="7.5" cy="7" r="1.2" fill="currentColor" />
+              <circle cx="12.5" cy="10" r="1.2" fill="currentColor" />
+              <circle cx="8.5" cy="13" r="1.2" fill="currentColor" />
+            </svg>
             <h2>Controls</h2>
           </div>
           <div class="action-stack">
             <button class="primary-button" type="button" data-action="new-puzzle">
-              <span class="button-icon" aria-hidden="true">+</span>
+              <span class="button-icon" aria-hidden="true">
+                <svg class="button-icon-svg icon-plus" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4.5v11M4.5 10h11" /></svg>
+                <svg class="button-icon-svg icon-next" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10h11m-4.5-4.5 4.5 4.5-4.5 4.5" /></svg>
+              </span>
               <span class="action-label">New Puzzle</span>
             </button>
             <button class="ghost-button" type="button" data-action="reset">
-              <span class="button-icon" aria-hidden="true">&#8634;</span>
+              <span class="button-icon" aria-hidden="true">
+                <svg class="button-icon-svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.8 9.2a5.5 5.5 0 1 1 1.4 4.9M4.5 5.2v4h4" /></svg>
+              </span>
               Reset
             </button>
             <button class="ghost-button" type="button" data-action="hint">
-              <span class="button-icon" aria-hidden="true">?</span>
+              <span class="button-icon" aria-hidden="true">
+                <svg class="button-icon-svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.6 7.5a2.5 2.5 0 0 1 4.9.8c0 1.8-2.5 2.1-2.5 4" /><circle cx="10" cy="15.3" r=".7" fill="currentColor" /></svg>
+              </span>
               Hint
             </button>
           </div>
@@ -411,7 +431,7 @@
         type="button"
         aria-label="Close completion dialog"
       >
-        <span aria-hidden="true">&times;</span>
+        <svg class="outline-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 5.5l9 9m0-9l-9 9" /></svg>
       </button>
       <div class="modal-ornament" aria-hidden="true"></div>
 
@@ -551,7 +571,7 @@
         type="button"
         aria-label="Close About Darkenn"
       >
-        <span aria-hidden="true">&times;</span>
+        <svg class="outline-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 5.5l9 9m0-9l-9 9" /></svg>
       </button>
 
       <div class="about-darkenn-enso" aria-hidden="true"></div>
@@ -595,6 +615,6 @@
     </section>
   </div>
 
-  <script type="module" src="src/main.js?v=polish-r5"></script>
+  <script type="module" src="src/main.js?v=polish-r6"></script>
 </body>
 </html>
