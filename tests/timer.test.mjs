@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { createTimer } from "../src/timer.js";
+import { createTimer, formatTime, formatTimeMs } from "../src/timer.js";
 
 function createTimerHarness() {
   let nowMs = 0;
@@ -109,4 +109,16 @@ test("a resumed timer excludes the milliseconds it spent paused", () => {
   harness.advance(1400);
   assert.equal(harness.timer.stop(), 3150);
   assert.equal(harness.timer.getSeconds(), 3);
+});
+
+test("formatTime and formatTimeMs clamp negatives and format multi-hour sessions cleanly", () => {
+  assert.equal(formatTime(-5), "00:00");
+  assert.equal(formatTime(Number.NaN), "00:00");
+  assert.equal(formatTime(0), "00:00");
+  assert.equal(formatTime(3599), "59:59");
+  assert.equal(formatTime(3600), "1:00:00");
+  assert.equal(formatTime(3661), "1:01:01");
+  assert.equal(formatTimeMs(-50), "0.00s");
+  assert.equal(formatTimeMs(Number.NaN), "0.00s");
+  assert.equal(formatTimeMs(18420), "18.42s");
 });

@@ -7,24 +7,30 @@ const FOCUSABLE_SELECTOR = [
 export function createRitualMenu({
   isLocked,
   getAuthState,
+  getRuleset,
   onReplayFirstLight,
   onContinueWithGoogle,
   onSignOut,
   onAuthUnavailable,
   onBlocked,
+  onAboutClose,
 }) {
   const trigger = document.querySelector("#ritual-menu-button");
   const popover = document.querySelector("#ritual-menu-popover");
+  const getMenuItems = () => Array.from(popover?.querySelectorAll(".ritual-menu-action") ?? [])
+    .filter((item) => !item.hidden);
   const actions = Array.from(document.querySelectorAll("[data-ritual-action]"));
+  const links = Array.from(popover?.querySelectorAll("[data-ritual-link]") ?? []);
+  const leaderboardLink = popover?.querySelector('[data-ritual-link="leaderboard"]');
   const accountStatus = document.querySelector("#ritual-account-status");
   const accountAction = document.querySelector('[data-ritual-action="account"]');
   const aboutModal = document.querySelector("#about-darkenn-modal");
   const aboutDialog = aboutModal?.querySelector(".about-darkenn-dialog");
   const aboutClose = document.querySelector("#about-darkenn-close");
   const pageRoots = [
+    document.querySelector(".page-header") ?? document.querySelector(".corner-tools"),
     document.querySelector("main"),
     document.querySelector(".footer-band"),
-    document.querySelector(".corner-tools"),
   ].filter(Boolean);
 
   let isMenuOpen = false;
@@ -42,7 +48,7 @@ export function createRitualMenu({
       const authUnavailable =
         action === accountAction &&
         (authStatus === "loading" || authStatus === "unavailable");
-      const disabled = menuLocked || authUnavailable;
+      const disabled = action === "about" ? false : (menuLocked || authUnavailable);
       action.classList.toggle("is-disabled", disabled);
       action.setAttribute("aria-disabled", String(disabled));
     });
@@ -64,21 +70,63 @@ export function createRitualMenu({
           ? "Checking account"
           : "Sign in from Daily";
     }
+    if (leaderboardLink) {
+      const linkParams = new URLSearchParams({
+        ruleset: getRuleset?.() === "half-light" ? "half-light" : "full-light",
+      });
+      if (new URLSearchParams(window.location.search).get("preview") === "off") {
+        linkParams.set("preview", "off");
+      }
+      leaderboardLink.setAttribute("href", `leaderboard.html?${linkParams}`);
+    }
+  }
+
+  const exitTimers = new WeakMap();
+
+  function revealLayer(el) {
+    const timer = exitTimers.get(el);
+    if (timer) {
+      clearTimeout(timer);
+      exitTimers.delete(el);
+    }
+    el.classList.remove("is-leaving");
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add("is-open");
+  }
+
+  function concealLayer(el, durationMs) {
+    el.classList.remove("is-open");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.classList.remove("is-leaving");
+      el.hidden = true;
+      return;
+    }
+    const prev = exitTimers.get(el);
+    if (prev) clearTimeout(prev);
+    el.classList.add("is-leaving");
+    exitTimers.set(el, window.setTimeout(() => {
+      exitTimers.delete(el);
+      if (el.classList.contains("is-leaving")) {
+        el.classList.remove("is-leaving");
+        el.hidden = true;
+      }
+    }, durationMs));
   }
 
   function openMenu() {
     if (!trigger || !popover) return;
     sync();
-    popover.hidden = false;
+    revealLayer(popover);
     isMenuOpen = true;
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-label", "Close Darkenn menu");
-    requestAnimationFrame(() => actions[0]?.focus());
+    requestAnimationFrame(() => getMenuItems()[0]?.focus());
   }
 
   function closeMenu({ restoreFocus = false } = {}) {
     if (!trigger || !popover) return;
-    popover.hidden = true;
+    concealLayer(popover, 140);
     isMenuOpen = false;
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-label", "Open Darkenn menu");
@@ -89,11 +137,12 @@ export function createRitualMenu({
     if (!aboutModal) return;
     returnFocusElement = trigger;
     closeMenu();
-    aboutModal.hidden = false;
+    revealLayer(aboutModal);
     aboutModal.setAttribute("aria-hidden", "false");
     pageRoots.forEach((root) => {
       root.inert = true;
     });
+    document.documentElement.classList.add("is-about-open");
     document.body.classList.add("is-about-open");
     isAboutOpen = true;
     requestAnimationFrame(() => aboutClose?.focus());
@@ -102,35 +151,39 @@ export function createRitualMenu({
   function closeAbout() {
     if (!aboutModal || !isAboutOpen) return;
     aboutModal.setAttribute("aria-hidden", "true");
-    aboutModal.hidden = true;
+    concealLayer(aboutModal, 180);
+    const modalStillOpen = Boolean(document.querySelector(".modal-overlay.is-visible"));
     pageRoots.forEach((root) => {
-      root.inert = false;
+      root.inert = modalStillOpen;
     });
+    document.documentElement.classList.remove("is-about-open");
     document.body.classList.remove("is-about-open");
     isAboutOpen = false;
     returnFocusElement?.focus();
     returnFocusElement = null;
+    onAboutClose?.();
   }
 
   function handleAction(action) {
-    closeMenu();
-
-    if (locked()) {
-      onBlocked?.();
-      trigger?.focus();
-      return;
-    }
-
     if (action === "about") {
+      closeMenu();
       openAbout();
       return;
     }
 
+    if (locked()) {
+      closeMenu({ restoreFocus: true });
+      onBlocked?.();
+      return;
+    }
+
     if (action === "first-light") {
+      closeMenu();
       onReplayFirstLight?.();
       return;
     }
 
+    closeMenu({ restoreFocus: true });
     if (action === "account") {
       const authState = getAuthState?.() ?? { status: "unavailable" };
       if (authState.status === "signed-in") {
@@ -174,9 +227,32 @@ export function createRitualMenu({
   actions.forEach((action) => {
     action.addEventListener("click", () => handleAction(action.dataset.ritualAction));
   });
+  links.forEach((link) => {
+    link.addEventListener("click", () => closeMenu());
+  });
   aboutClose?.addEventListener("click", closeAbout);
   aboutModal?.addEventListener("pointerdown", (event) => {
     if (event.target === aboutModal) closeAbout();
+  });
+
+  popover?.addEventListener("keydown", (event) => {
+    if (!isMenuOpen) return;
+    const items = getMenuItems();
+    if (items.length === 0) return;
+    const idx = items.indexOf(document.activeElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(idx + 1) % items.length].focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(idx - 1 + items.length) % items.length].focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0].focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1].focus();
+    }
   });
 
   document.addEventListener("pointerdown", (event) => {
@@ -204,6 +280,7 @@ export function createRitualMenu({
   return {
     close: closeMenu,
     closeAbout,
+    isAboutOpen: () => isAboutOpen,
     sync,
   };
 }

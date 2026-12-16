@@ -109,9 +109,32 @@ function arrival({ kind, ports, to }, n) {
 
 // The renderer scales the approved 500 ms reference clock to the actual duration.
 const TIMING = { birth: [0, 260], sink: [165, 465], radial: [20, 350] };
+const BUFFER_POOL = new Map();
+
+function takeBuffer(length) {
+  const bucket = BUFFER_POOL.get(length);
+  return bucket?.length ? bucket.pop() : new Float32Array(length);
+}
+
+export function recycleField(field) {
+  if (!field) return;
+  const length = field.n * field.n;
+  let bucket = BUFFER_POOL.get(length);
+  if (!bucket) {
+    bucket = [];
+    BUFFER_POOL.set(length, bucket);
+  }
+  for (const buf of [field.initial, field.light, field.accent]) {
+    if (buf && bucket.length < 192) bucket.push(buf);
+  }
+}
+
 export function startField(bulb, n, previous) {
   const map = arrival(bulb, n);
-  const initial = previous ? previous.slice() : new Float32Array(n * n).fill(bulb.from);
+  const length = n * n;
+  const initial = takeBuffer(length);
+  if (previous) initial.set(previous);
+  else initial.fill(bulb.from);
   let min = 1, max = 0;
   // Retarget the actual shape. Restrict the new front to pixels that still
   // need to change so a quick reversal starts moving immediately.
@@ -129,8 +152,12 @@ export function startField(bulb, n, previous) {
   const [begin, end] = TIMING[bulb.kind] ?? (bulb.kind === "wave"
     ? (bulb.to ? [90, 420] : [60, 385])
     : (bulb.to ? [120, 450] : [40, 355]));
+  const light = takeBuffer(length);
+  light.set(initial);
+  const accent = takeBuffer(length);
+  accent.fill(0);
   return {
-    bulb, map, n, initial, light: initial.slice(), accent: new Float32Array(n * n),
+    bulb, map, n, initial, light, accent,
     min, max, begin: previous ? 0 : begin + bulb.delay, end,
   };
 }

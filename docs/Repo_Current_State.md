@@ -63,8 +63,7 @@ The root `.assetsignore` excludes it and its playback controls from deployment.
 - Daily uses inverted scenery on a slate and teal background, including on the start screen. The
   Stats card uses light text on slate, and the board, control boxes, and lotus keep their original
   colors. Both switch groups have accessible names.
-- The standings preview and Global Leaderboard link appear in Daily only. Stats, Puzzle, and both
-  leaderboard icons use circular line art alongside the Controls icon.
+- `Hall of Calm` standings preview and the `Global Leaderboard` link appear below the left `Puzzle` card in Casual (`Full Light` and `Half Light`) as well as in Daily Challenge (hidden only during First Light onboarding), alongside a direct `Global Leaderboard` link inside the Darkenn menu. Stats, Puzzle, and both leaderboard icons use circular line art alongside the Controls icon, matched by an inline SVG `#sound-toggle` pill in the top-right corner tools.
 - Loopback preview unlocks both Casual campaigns. Only the exact HTTPS origins darkenn.com
   and www.darkenn.com initialize live Supabase. Local and hosted previews use offline Practice
   when the Daily service is unavailable. Real ranked QA requires an isolated test configuration.
@@ -125,8 +124,9 @@ to that entry point. Half Light uses the homepage board, controls, stats, and wi
   set a Best Time for the active puzzle.
 - `darkenn:campaign:half-light:v1` stores stage completions, bests, and the active stage. The active
   board stays in memory during mode switches. If browser storage is unavailable, progress lasts for the tab.
-- Loopback preview opens all 300 stages and keeps demo solves separate from saved progress.
-  Add `preview=off` to the URL to check normal unlocks.
+- Loopback preview opens all 300 stages and saves clears (`Best Moves`, `Best Time`, and solved
+  counts) locally so Stage Best populates while testing (`allowAnyStage: previewAll`). Add
+  `preview=off` to the URL to check sequential chapter unlocks.
 - Casual Half Light plays signed out and records campaign results locally.
 
 See the [Half Light playtest](Manual_Verification_Guide.md#half-light) for the controls and
@@ -464,4 +464,11 @@ git diff --check
 Browser verification remains mandatory. Focused Daily modules use built-in `node:test` without
 introducing a production build step.
 
-The covered Daily lobby displays the lotus artwork in both styles. Today's lobby offers ranked play, and historical links retain Replay Board.
+The covered Daily lobby displays the lotus artwork and `#daily-size-picker` cleanly inside `.daily-overlay` (paired with a nocturnal slate `#19232c` footer band). Today's lobby offers ranked play, and historical links retain Replay Board.
+
+## Product Polish Sprint Updates (`feature/product-polish-sprint`)
+
+- **Cache policy & asset footprint:** Root `_headers` serves HTML with `max-age=0, must-revalidate` and versioned CSS/JS with long immutable caching; `tests/releaseAssets.test.mjs` and `tests/releaseCacheParity.test.mjs` verify `.assetsignore`, `_headers`, and `?v=` parity across all HTML entrypoints and published modules. Removed obsolete `sound-icon.png`, duplicate `mist-bottom-left-o.webp`, `stats-heading-icon.png`, `src/confetti.js`, and `src/storage.js`; replaced `auth-callback.html` styles and ring image with lightweight self-contained markup (`< 3 KB`); and resized scenic WebPs to `2×` desktop scale (`~451 KB` total art).
+- **Performance & resilience:** `src/solver.js` caches per-size toggle matrices and computes hints lazily on Hint click; `renderTimer()` updates only the timer node on 1s ticks; `renderFoldPicker()` memoizes stage button state; sessionless Casual loads defer importing Supabase Auth until Daily Challenge is opened; and `main.js` syncs mute state and campaign progress across tabs via `storage` events while preserving chosen Daily grid/date selections across Casual switches.
+- **Accessibility & layout polish:** Non-grid UI targets meet `>= 44×44px` hit areas across mobile and tablet breakpoints; Full Light and Half Light share steady board-frame dimensions on desktop laptops; First Light displays its step checklist & Before/After comparison cleanly above the tutorial board on phones; and `leaderboard.html` right-aligns numeric columns inside borderless `.score-cell` highlights.
+- **Post-sprint feedback fixes (`fix/polish-feedback`):** Removed the visible Half Light stage subtitle (`#campaign-stage-title`) from the Puzzle card, restored the circular `.card-icon.controls-icon` heading mark on the `Controls` card, restored `--side-panel-offset: clamp(60px, 5.6vw, 80px)` (with `--app-bottom-space: clamp(10px, 1.4vw, 20px)`) so both desktop side panels align vertically with `main`, rounded fractional `performance.now()` clear times cleanly to integer milliseconds in `stopTimerForStats()` and `recordCampaignClear()`, and enabled local preview-unlocked stage solves to record `Best Moves`, `Best Time`, and `Total Solved` (`allowAnyStage`).

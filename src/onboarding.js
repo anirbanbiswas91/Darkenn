@@ -1,5 +1,5 @@
-import { countLightsOn, getNeighbourIndexes, isBoardSolved, toggleCellAndNeighbours } from "./board.js";
-import { playSound } from "./sound.js";
+import { countLightsOn, getNeighbourIndexes, isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=polish-feedback-r3";
+import { playSound } from "./sound.js?v=polish-feedback-r3";
 
 // First Light owns the tutorial board and its companion guide. Both use the
 // same 3×3 lesson, independent of the current game, timer and stats.
@@ -16,7 +16,7 @@ const TUTORIAL_STEPS = Object.freeze([
     targetIndex: 4,
     position: "Center",
     title: "Center tap",
-    detail: "Four neighbors flip.",
+    detail: "Four neighbours flip.",
     heading: "First Light",
     subheading: "Watch one move. Then tap the highlighted light.",
   }),
@@ -24,7 +24,7 @@ const TUTORIAL_STEPS = Object.freeze([
     targetIndex: 2,
     position: "Top right",
     title: "Corner tap",
-    detail: "Two neighbors flip.",
+    detail: "Two neighbours flip.",
     heading: "Nearby lights changed.",
     subheading: "Now tap the highlighted corner.",
   }),
@@ -83,6 +83,9 @@ export function createOnboarding({ onExit }) {
   let innerElement = null;
   let skipButton = null;
   let hintElement = null;
+  let feedbackElement = null;
+  let completionTimer = null;
+  let feedbackTimer = null;
 
   // Onboarding-only state — kept fully separate from the real game state.
   let phase = "intro"; // "intro" | "tutorial" | "complete"
@@ -103,10 +106,9 @@ export function createOnboarding({ onExit }) {
     rootElement = el("div", "onboarding");
     rootElement.id = "onboarding-root";
 
-    skipButton = el("button", "onboarding-skip");
+    skipButton = el("button", "onboarding-skip", "Skip");
     skipButton.type = "button";
     skipButton.setAttribute("aria-label", "Skip tutorial");
-    skipButton.textContent = "×";
     skipButton.addEventListener("click", exit);
     rootElement.appendChild(skipButton);
 
@@ -119,7 +121,15 @@ export function createOnboarding({ onExit }) {
     restartLesson();
   }
 
+  function clearLessonTimers() {
+    clearTimeout(completionTimer);
+    completionTimer = null;
+    clearTimeout(feedbackTimer);
+    feedbackTimer = null;
+  }
+
   function restartLesson() {
+    clearLessonTimers();
     tutorialStepIndex = 0;
     tutorialBoard = [...TUTORIAL_PUZZLE];
     renderGuide();
@@ -138,6 +148,7 @@ export function createOnboarding({ onExit }) {
   }
 
   function exit() {
+    clearLessonTimers();
     guide.hidden = true;
     rootElement = null; // mark inactive before calling onExit so isActive() returns false immediately
     completeOnboarding();
@@ -197,6 +208,9 @@ export function createOnboarding({ onExit }) {
     innerElement.replaceChildren();
     tutorialCellNodes = [];
     hintElement = null;
+    feedbackElement = null;
+    clearTimeout(feedbackTimer);
+    feedbackTimer = null;
     skipButton.hidden = phase === "complete";
 
     if (phase === "intro") {
@@ -210,7 +224,7 @@ export function createOnboarding({ onExit }) {
 
   function renderIntro() {
     const heading = el("p", "onboarding-heading");
-    heading.innerHTML = "Tap a light. It flips itself<br>and its four nearest neighbors:<br>Top, Bottom, Left &amp; Right.";
+    heading.innerHTML = "Tap a light. It flips itself<br>and its four nearest neighbours:<br>Top, Bottom, Left &amp; Right.";
 
     const button = el("button", "onboarding-light-button", "Tap your first light");
     button.type = "button";
@@ -257,7 +271,10 @@ export function createOnboarding({ onExit }) {
 
     const heading = el("p", "onboarding-heading", step.heading);
 
-    const sub = el("p", "onboarding-sub", step.subheading);
+    const subheading = tutorialStepIndex === 0 && prefersReducedMotion()
+      ? "Check the highlighted light and its four neighbours, then tap it."
+      : step.subheading;
+    const sub = el("p", "onboarding-sub", subheading);
     sub.setAttribute("aria-live", "polite");
 
     const boardEl = el("div", "tutorial-board");
@@ -271,12 +288,6 @@ export function createOnboarding({ onExit }) {
       return cell;
     });
 
-    if (tutorialStepIndex === 0) {
-      const plus = el("div", "teach-plus");
-      plus.setAttribute("aria-hidden", "true");
-      boardEl.appendChild(plus);
-    }
-
     hintElement = el("p", "onboarding-hint");
     hintElement.setAttribute("aria-live", "polite");
     const phases = el("span", "tutorial-phases");
@@ -284,7 +295,11 @@ export function createOnboarding({ onExit }) {
     phases.append(el("span", "", "Before"), " → ", el("span", "", "After"));
     hintElement.appendChild(phases);
 
-    innerElement.append(heading, sub, boardEl, hintElement);
+    feedbackElement = el("p", "onboarding-feedback");
+    feedbackElement.setAttribute("role", "status");
+    feedbackElement.setAttribute("aria-live", "polite");
+
+    innerElement.append(heading, sub, boardEl, hintElement, feedbackElement);
     paintTutorialCells();
     showTeachingArrows(boardEl);
     showTogglePreview(boardEl);
@@ -364,7 +379,11 @@ export function createOnboarding({ onExit }) {
       const frames = turningOn
         ? [{ transform: "scale(1)" }, { transform: "scale(1.06)", offset: 0.45 }, { transform: "scale(1)" }]
         : [{ transform: "scale(1)" }, { transform: "scale(0.98)", offset: 0.45 }, { transform: "scale(1)" }];
-      cell.animate(frames, { duration: 260, delay: dist * 45, easing: "ease-out", fill: "none" });
+      try {
+        cell.animate(frames, { duration: 260, delay: dist * 45, easing: "ease-out", fill: "none", composite: "add" });
+      } catch {
+        cell.animate(frames, { duration: 260, delay: dist * 45, easing: "ease-out", fill: "none" });
+      }
     });
   }
 
@@ -433,7 +452,6 @@ export function createOnboarding({ onExit }) {
       arrow.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
 
       const glyph = el("span", "teach-arrow-glyph");
-      if (reduced) glyph.classList.add("is-static");
       // Chevron pointing "up" in the arrow's local frame; the wrapper rotates it.
       glyph.innerHTML =
         '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">' +
@@ -457,13 +475,17 @@ export function createOnboarding({ onExit }) {
   }
 
   function handleTutorialClick(index) {
-    if (phase !== "tutorial") return;
+    if (phase !== "tutorial" || completionTimer !== null) return;
 
     const target = teachTarget();
     if (index !== target) {
-      showHint("Tap the highlighted light.");
+      showWrongTapFeedback("Tap the highlighted light.");
       return;
     }
+
+    clearTimeout(feedbackTimer);
+    feedbackTimer = null;
+    if (feedbackElement) feedbackElement.textContent = "";
 
     playSound("tile");
     const before = tutorialBoard;
@@ -472,7 +494,16 @@ export function createOnboarding({ onExit }) {
     renderGuide(before);
 
     if (isBoardSolved(tutorialBoard)) {
-      setPhase("complete");
+      const boardEl = innerElement?.querySelector(".tutorial-board");
+      boardEl?.querySelectorAll(".tutorial-preview, .teach-arrow").forEach((node) => node.remove());
+      paintTutorialCells();
+      tutorialCellNodes.forEach((cell) => { cell.disabled = true; });
+      bounceTutorialCells(changedIndexes(before, tutorialBoard), index);
+      playSound("solved");
+      completionTimer = window.setTimeout(() => {
+        completionTimer = null;
+        if (isActive()) setPhase("complete");
+      }, prefersReducedMotion() ? 0 : 500);
       return;
     }
 
@@ -480,9 +511,14 @@ export function createOnboarding({ onExit }) {
     bounceTutorialCells(changedIndexes(before, tutorialBoard), index);
   }
 
-  function showHint(message) {
-    if (!hintElement) return;
-    hintElement.textContent = message;
+  function showWrongTapFeedback(message) {
+    if (!feedbackElement) return;
+    feedbackElement.textContent = message;
+    clearTimeout(feedbackTimer);
+    feedbackTimer = window.setTimeout(() => {
+      feedbackTimer = null;
+      if (feedbackElement) feedbackElement.textContent = "";
+    }, 1800);
   }
 
   function renderComplete() {

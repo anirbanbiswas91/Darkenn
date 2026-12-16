@@ -153,6 +153,31 @@ test("touch gestures keep a primary swipe, ignore exact diagonals, and suppress 
   assert.equal(click(), false);
 });
 
+test("near-diagonal swipes reject cleanly, proportional distance scales, and off-board mouse releases finish", () => {
+  assert.equal(getFoldSwipeAxis("none", 40, 38), null);
+  assert.equal(getFoldSwipeAxis("none", 36, 0, false, {}, 40), null);
+  assert.equal(getFoldSwipeAxis("none", 42, 0, false, {}, 40), "vertical");
+
+  const win = new EventTarget();
+  const board = Object.assign(new EventTarget(), {
+    ownerDocument: { defaultView: win },
+    getBoundingClientRect: () => ({ width: 500 }),
+  });
+  const events = [];
+  wireFoldGestures({
+    board,
+    getOrientation: () => "none",
+    canStackFolds: () => false,
+    onFold: (axis, side) => events.push([axis, side]),
+  });
+
+  const mouse = { pointerId: 9, pointerType: "mouse", isPrimary: true, button: 0 };
+  board.dispatchEvent(Object.assign(new Event("pointerdown"), mouse, { clientX: 50, clientY: 50 }));
+  board.dispatchEvent(Object.assign(new Event("pointerleave"), mouse));
+  win.dispatchEvent(Object.assign(new Event("pointerup"), mouse, { clientX: 110, clientY: 52 }));
+  assert.deepEqual(events, [["vertical", "left"]]);
+});
+
 const mixedLight = () => PUZZLES.find(({ id }) => id === "fold-04");
 const crossCrease = () => PUZZLES.find(({ id }) => id === "fold-09");
 

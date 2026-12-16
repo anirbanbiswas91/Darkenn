@@ -4,14 +4,121 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Returning to Darkenn</title>
-  <link rel="stylesheet" href="styles.css?v=global-score-r2">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap">
+  </noscript>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f4efe5;
+      --ink: #1d2020;
+      --muted: #5e5b52;
+      --sage: #586c54;
+      --sage-dark: #40533f;
+      --amber: #f4ba62;
+    }
+
+    * { box-sizing: border-box; }
+
+    body.auth-callback-page {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(201, 168, 76, 0.16), transparent 34%),
+        var(--page);
+      color: var(--ink);
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+
+    .auth-callback-card {
+      width: min(420px, 100%);
+      padding: 40px 28px;
+      border: 1px solid rgba(168, 157, 138, 0.42);
+      border-radius: 24px;
+      background: rgba(250, 247, 239, 0.94);
+      box-shadow: 0 18px 42px rgba(65, 58, 45, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+      text-align: center;
+    }
+
+    .auth-callback-ring {
+      display: block;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto;
+      color: var(--sage-dark);
+    }
+
+    .auth-callback-card h1 {
+      margin: 14px 0 8px;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 8vw, 2.35rem);
+      font-weight: 400;
+    }
+
+    .auth-callback-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .auth-callback-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      margin-top: 20px;
+      padding: 0 22px;
+      border: 1px solid rgba(88, 108, 84, 0.28);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #657860, var(--sage));
+      color: #fbf7ee;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background 180ms ease;
+    }
+
+    .auth-callback-link[hidden] { display: none; }
+
+    .auth-callback-link:hover {
+      background: linear-gradient(180deg, #5d7058, var(--sage-dark));
+    }
+
+    .auth-callback-link:focus-visible {
+      outline: 3px solid var(--sage-dark);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-callback-link { transition: none; }
+    }
+  </style>
 </head>
 <body class="auth-callback-page">
-  <main class="auth-callback-card" aria-live="polite">
-    <div class="daily-overlay-ring" aria-hidden="true"></div>
+  <main class="auth-callback-card">
+    <svg class="auth-callback-ring" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" focusable="false">
+      <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="132 22" stroke-opacity="0.72" />
+      <circle cx="32" cy="32" r="20.5" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="78 52" stroke-opacity="0.55" transform="rotate(-35 32 32)" />
+    </svg>
     <h1>Returning to Darkenn</h1>
-    <p id="auth-callback-status">Finishing sign-in.</p>
+    <p id="auth-callback-status" role="status" aria-live="polite" aria-atomic="true">Finishing sign-in.</p>
+    <a class="auth-callback-link" id="auth-return-link" href="index.html?mode=daily" hidden>Return to Darkenn</a>
   </main>
-  <script type="module" src="src/authCallback.js?v=release-origin-r1"></script>
+  <script type="module" src="src/authCallback.js?v=polish-feedback-r3"></script>
 </body>
 </html>

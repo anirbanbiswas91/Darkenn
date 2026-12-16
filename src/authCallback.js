@@ -1,9 +1,14 @@
-import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL, isSupabaseAuthConfigured } from "./authConfig.js?v=release-origin-r1";
+import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL, isSupabaseAuthConfigured } from "./authConfig.js?v=polish-feedback-r3";
 
 const statusElement = document.querySelector("#auth-callback-status");
+const returnLinkElement = document.querySelector("#auth-return-link");
 
 function setStatus(text) {
   if (statusElement) statusElement.textContent = text;
+}
+
+function revealReturnLink() {
+  if (returnLinkElement) returnLinkElement.hidden = false;
 }
 
 function notifyOpener(payload) {
@@ -18,8 +23,16 @@ function notifyOpener(payload) {
   return true;
 }
 
-function closeSoon() {
-  window.setTimeout(() => window.close(), 500);
+function finishWindow(deliveredToOpener) {
+  if (!deliveredToOpener) {
+    revealReturnLink();
+    return;
+  }
+  window.setTimeout(() => {
+    window.close();
+    // If the browser blocks window.close(), provide a visible path back.
+    window.setTimeout(revealReturnLink, 450);
+  }, 500);
 }
 
 async function finishAuthCallback() {
@@ -27,21 +40,21 @@ async function finishAuthCallback() {
     const url = new URL(window.location.href);
     if (!isSupabaseAuthConfigured()) {
       window.history.replaceState(null, "", url.pathname);
-      setStatus("Sign-in is unavailable on this preview. You can close this window.");
-      notifyOpener({ status: "error", error: "unavailable" });
+      setStatus("Sign-in is unavailable on this preview. Return to Darkenn to continue.");
+      if (!notifyOpener({ status: "error", error: "unavailable" })) revealReturnLink();
       return;
     }
     const error = url.searchParams.get("error_description") || url.searchParams.get("error");
     if (error) {
-      setStatus("Sign-in did not finish. You can close this window.");
-      notifyOpener({ status: "error", error });
+      setStatus("Sign-in did not finish. Return to Darkenn and try again.");
+      if (!notifyOpener({ status: "error", error })) revealReturnLink();
       return;
     }
 
     const code = url.searchParams.get("code");
     if (!code) {
-      setStatus("No sign-in response was found. You can close this window.");
-      notifyOpener({ status: "error", error: "missing_code" });
+      setStatus("No sign-in response was found. Return to Darkenn to continue.");
+      if (!notifyOpener({ status: "error", error: "missing_code" })) revealReturnLink();
       return;
     }
 
@@ -65,11 +78,10 @@ async function finishAuthCallback() {
 
     window.history.replaceState(null, "", "/auth-callback.html");
     setStatus("Sign-in complete. Returning to Darkenn.");
-    notifyOpener({ status: "success" });
-    closeSoon();
+    finishWindow(notifyOpener({ status: "success" }));
   } catch {
-    setStatus("Darkenn could not finish sign-in. You can close this window and try again.");
-    notifyOpener({ status: "error", error: "callback_failed" });
+    setStatus("Darkenn could not finish sign-in. Return to Darkenn and try again.");
+    if (!notifyOpener({ status: "error", error: "callback_failed" })) revealReturnLink();
   }
 }
 

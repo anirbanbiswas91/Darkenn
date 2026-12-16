@@ -27,6 +27,12 @@ test("ranked share links identify both styles by UTC day and grid and redact the
     assert.deepEqual(parseRankedDailyLink(params), { date, ruleset, gridSize: size });
     assert.doesNotMatch(payload.clipboardText, /private|boardHash|difficulty/);
     assert.match(payload.clipboardText, /Score 7234/);
+    const practice = buildRankedDailySharePayload({ ...urlOptions,
+      challenge: { date, ruleset, size },
+      result: null,
+      practiceResult: { moves: 5, elapsedMs: 12_340 } });
+    assert.match(practice.clipboardText, /\(Practice\)/);
+    assert.match(practice.clipboardText, /5 taps · 12\.34s/);
   }
   assert.equal(isValidPuzzleKey("2028-02-29"), true);
   assert.equal(isValidPuzzleKey("2026-02-29"), false);

@@ -1,9 +1,10 @@
-import { formatTime, formatTimeMs } from "./timer.js";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=fold-unlock-r1";
-import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=edges-r1";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=launch-r3";
-import { createFoldAnimation } from "./foldAnimation.js?v=edges-r1";
-import { createLiquidLight } from "./liquidLight.js?v=edges-r1";
+import { isBoardSolved } from "./board.js?v=polish-feedback-r3";
+import { formatTime, formatTimeMs } from "./timer.js?v=polish-feedback-r3";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=polish-feedback-r3";
+import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=polish-feedback-r3";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-feedback-r3";
+import { createFoldAnimation } from "./foldAnimation.js?v=polish-feedback-r3";
+import { createLiquidLight } from "./liquidLight.js?v=polish-feedback-r3";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);
@@ -15,6 +16,7 @@ const selectedDifficultyElement = document.querySelector("#selected-difficulty")
 const movesElement = document.querySelector("#moves-value");
 const movesLabelElement = document.querySelector("#stats-moves-label");
 const timerElement = document.querySelector("#timer-value");
+const statsHintUsedElement = document.querySelector("#stats-hint-used");
 const parRowElement = document.querySelector("#stats-par-row");
 const parValueElement = document.querySelector("#stats-par-value");
 const personalStatRows = document.querySelectorAll("[data-personal-stat]");
@@ -26,6 +28,8 @@ const leaderboardCardElement = document.querySelector(".leaderboard-card");
 const leaderboardListElement = document.querySelector("#leaderboard-list");
 const leaderboardPreviewMetric = document.querySelector("#leaderboard-preview-metric");
 const winModalElement = document.querySelector("#win-modal");
+const winDialogElement = winModalElement?.querySelector(".win-modal");
+const winModalCloseButton = document.querySelector("#win-modal-close");
 const modalGridSizeElement = document.querySelector("#modal-grid-size");
 const modalDifficultyElement = document.querySelector("#modal-difficulty");
 const modalDifficultyLabel = document.querySelector("#modal-difficulty-label");
@@ -69,6 +73,7 @@ const campaignWinNote = document.querySelector("#campaign-win-note");
 const foldPageBackButton = document.querySelector("#fold-page-back");
 const foldPageNextButton = document.querySelector("#fold-page-next");
 const foldActionsElement = document.querySelector("#fold-actions");
+const foldBoardCueElement = document.querySelector("#fold-board-cue");
 const foldTooltip = document.querySelector("#fold-tooltip");
 const foldStatusElement = document.querySelector("#fold-status");
 const foldButtons = document.querySelectorAll("[data-fold-axis]");
@@ -76,9 +81,54 @@ const newPuzzleButtons = document.querySelectorAll('[data-action="new-puzzle"]')
 const resetButtons = document.querySelectorAll('[data-action="reset"]');
 const hintButtons = document.querySelectorAll('[data-action="hint"]');
 const forfeitModalElement = document.querySelector("#forfeit-modal");
+const forfeitDialogElement = forfeitModalElement?.querySelector(".forfeit-modal");
 const forfeitContinueButton = document.querySelector("#forfeit-continue-btn");
 const forfeitConfirmButton = document.querySelector("#forfeit-confirm-btn");
 const forfeitDescriptionElement = forfeitModalElement?.querySelector(".modal-copy p:last-child");
+const MODAL_FOCUSABLE_SELECTOR = [
+  "button:not([disabled]):not([hidden])",
+  "a[href]",
+  "input:not([disabled])",
+  "[tabindex]:not([tabindex=\"-1\"])",
+].join(", ");
+const backgroundLandmarks = [
+  document.querySelector(".page-header") ?? document.querySelector(".corner-tools"),
+  document.querySelector(".app-shell"),
+  document.querySelector(".footer-band"),
+].filter(Boolean);
+
+function syncBackgroundInert() {
+  const modalOpen = Boolean(
+    winModalElement?.classList.contains("is-visible")
+    || forfeitModalElement?.classList.contains("is-visible"),
+  );
+  backgroundLandmarks.forEach((el) => {
+    el.inert = modalOpen;
+  });
+}
+
+function getDialogFocusables(dialog) {
+  if (!dialog) return [];
+  return [...dialog.querySelectorAll(MODAL_FOCUSABLE_SELECTOR)].filter((el) => (
+    !el.closest("[hidden]")
+    && (typeof getComputedStyle !== "function"
+      || (getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden"))
+  ));
+}
+
+function trapDialogTab(dialog, event) {
+  const focusables = getDialogFocusables(dialog);
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const currentIndex = focusables.indexOf(document.activeElement);
+  event.preventDefault();
+  if (event.shiftKey) {
+    (currentIndex <= 0 ? last : focusables[currentIndex - 1]).focus();
+  } else {
+    (currentIndex === -1 || currentIndex === focusables.length - 1 ? first : focusables[currentIndex + 1]).focus();
+  }
+}
 const leaderboardNumberFormatter = new Intl.NumberFormat("en-US");
 
 // DOM rendering helpers for the current playable Darkenn shell.
@@ -86,9 +136,10 @@ const leaderboardNumberFormatter = new Intl.NumberFormat("en-US");
 let cellNodes = [];
 let boardLayoutKey = null;
 let renderedFoldBoard = null;
-const foldPicker = { game: null, puzzleIndex: -1, size: 4, page: 0, firstIndex: -1, buttons: [] };
+const foldPicker = { game: null, puzzleIndex: -1, size: 4, page: 0, firstIndex: -1, buttons: [], renderKey: "" };
 let foldModalFocus = null;
-let foldTabCell = null;
+let boardTabCell = null;
+let lastProfileInputUser = null;
 const FOLD_QUADRANTS = ["bottom right", "bottom left", "top right", "top left"];
 
 export function renderModeToggle(state, { hidden = false } = {}) {
@@ -96,7 +147,7 @@ export function renderModeToggle(state, { hidden = false } = {}) {
   const ruleset = state.ruleset ?? (state.gameMode === "fold" ? "half-light" : "full-light");
   const pending = Boolean(state.dailyStartPending);
   if (playSelectorsElement) playSelectorsElement.hidden = hidden;
-  if (leaderboardCardElement) leaderboardCardElement.hidden = hidden || playMode !== "daily";
+  if (leaderboardCardElement) leaderboardCardElement.hidden = hidden;
   document.body.dataset.playView = playMode;
   if (playTypeControl) playTypeControl.dataset.selected = playMode === "daily" ? "right" : "left";
   if (puzzleStyleControl) puzzleStyleControl.dataset.selected = ruleset === "half-light" ? "right" : "left";
@@ -137,7 +188,9 @@ export function renderDailyActionStates(state, { onboardingActive = false } = {}
   newPuzzleButtons.forEach((btn) => {
     const label = btn.querySelector('.action-label');
     const showForfeit = isRunning && !(rankedDaily && state.dailyPracticeOnly);
+    const nextStage = Boolean(campaign && solved && canAdvance);
     btn.classList.toggle('daily-forfeit-action', showForfeit);
+    btn.dataset.icon = showForfeit ? "forfeit" : nextStage ? "next" : "plus";
     if (label) label.textContent = campaign ? "Next Stage" : showForfeit ? "Forfeit Daily"
       : rankedDaily ? "Back to Daily" : "New Puzzle";
     btn.disabled = Boolean(onboardingActive || isPending || (campaign && !canAdvance)
@@ -151,7 +204,8 @@ export function renderDailyActionStates(state, { onboardingActive = false } = {}
 
   resetButtons.forEach((btn) => {
     const locked = !onboardingActive && (isRunning || rankedDaily);
-    btn.disabled = Boolean(onboardingActive || isPending || rankedDaily);
+    // Keep Daily Reset enabled natively so clicks surface the explanatory toast via aria-disabled.
+    btn.disabled = Boolean(onboardingActive || isPending);
     btn.classList.toggle('daily-control-locked', locked);
     if (locked) {
       btn.setAttribute('aria-disabled', 'true');
@@ -164,10 +218,11 @@ export function renderDailyActionStates(state, { onboardingActive = false } = {}
     }
   });
 
-  // Hints are never available in Daily — disable the button throughout the mode.
+  // Hints are never available in Daily — keep clickable via aria-disabled so taps explain why.
   hintButtons.forEach((btn) => {
     const locked = !onboardingActive && isDaily;
-    btn.disabled = Boolean(onboardingActive || isPending || foldGame?.solved || rankedDaily);
+    const solvedDisable = !isDaily && Boolean((state.gameMode === "casual" && state.solved) || foldGame?.solved);
+    btn.disabled = Boolean(onboardingActive || isPending || solvedDisable);
     btn.classList.toggle('daily-control-locked', locked);
     if (locked) {
       btn.setAttribute('aria-disabled', 'true');
@@ -185,7 +240,7 @@ function getRankedLobbyMessage(rankedDaily, historical) {
   if (rankedDaily.status === "loading" || rankedDaily.status === "idle") return "Loading the Daily schedule.";
   if (rankedDaily.status === "unavailable") return rankedDaily.error || "Ranked play is unavailable right now.";
   if (!rankedDaily.rankedOpen && !historical) return "Ranked Daily is closed.";
-  if (historical) return "This Daily has closed. You can replay the board in practice.";
+  if (historical) return "This Daily has closed. You can still play this board in practice.";
   if (rankedDaily.attemptStatus === "running") return `Resume your ${formatGridSize(rankedDaily.gridSize)} ranked attempt.`;
   if (rankedDaily.attemptStatus === "solved") return "Your ranked result has been recorded.";
   if (rankedDaily.attemptStatus === "forfeited") return "Your ranked attempt for this grid has ended.";
@@ -210,20 +265,25 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     && (currentAttemptStatus === null || currentAttemptStatus === "running");
   const signedIn = state.authStatus === "signed-in";
   const profileReady = signedIn && state.profileStatus === "ready";
+  const profileLoadError = signedIn && state.profileStatus === "error" && state.profileErrorKind === "load";
   const profilePending =
     signedIn &&
     (state.profileStatus === "loading" ||
       state.profileStatus === "required" ||
       state.profileStatus === "saving" ||
-      state.profileStatus === "error");
+      (state.profileStatus === "error" && !profileLoadError));
 
+  const dateKey = rankedDaily?.serverDate ?? rankedDaily?.date ?? "today";
   if (dailySizePicker) dailySizePicker.hidden = hidden || !isDailyIdle || !rankedDaily;
   dailySizeButtons?.forEach((button) => {
     const size = Number(button.dataset.dailySize);
     const selected = size === rankedDaily?.gridSize;
+    const sizeStatus = state.dailySizeStatuses?.[`${dateKey}:${state.ruleset}:${size}`] ?? "";
     button.hidden = size === 8 && state.ruleset !== "half-light";
     button.classList.toggle("is-active", selected);
+    button.dataset.dailyStatus = sizeStatus;
     button.setAttribute("aria-pressed", String(selected));
+    button.setAttribute("aria-label", `${formatGridSize(size)}${sizeStatus ? `, ${sizeStatus}` : ""}`);
     button.disabled = Boolean(state.dailyStartPending
       || (rankedDaily?.availableSizes && !rankedDaily.availableSizes.includes(size)));
   });
@@ -237,7 +297,7 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     dailyOverlayDetailsElement.hidden = !isDailyIdle || details.length === 0;
   }
   if (dailyOverlayCopyElement) {
-    dailyOverlayCopyElement.textContent = "One ranked attempt per grid each UTC day.";
+    dailyOverlayCopyElement.textContent = "One ranked attempt per grid each UTC day. Clock starts on reveal; Reset & Hints are disabled.";
     dailyOverlayCopyElement.hidden = !canRank;
   }
 
@@ -252,7 +312,7 @@ export function renderDailyResult(state, { hidden = false } = {}) {
         loading: "Loading your leaderboard profile.",
         required: "Choose a leaderboard name before revealing the Daily board.",
         saving: "Saving your leaderboard name.",
-        error: "",
+        error: profileLoadError ? (state.profileError ?? "Darkenn could not load your leaderboard profile.") : "",
       }[state.profileStatus]
       : {
         loading: "Checking your account before Daily play.",
@@ -272,13 +332,34 @@ export function renderDailyResult(state, { hidden = false } = {}) {
   }
   if (dailyProfileFormElement) {
     dailyProfileFormElement.hidden = !canRank || !profilePending;
+    const submitBtn = dailyProfileFormElement.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = state.profileStatus === "saving";
   }
-  if (leaderboardNameInputElement && profilePending && document.activeElement !== leaderboardNameInputElement) {
-    leaderboardNameInputElement.value = state.profileNickname ?? "";
+  if (leaderboardNameInputElement) {
+    leaderboardNameInputElement.disabled = state.profileStatus === "saving";
+    if (!signedIn) {
+      lastProfileInputUser = null;
+      leaderboardNameInputElement.value = "";
+    } else if (profilePending) {
+      if (lastProfileInputUser !== state.authUserId) {
+        lastProfileInputUser = state.authUserId;
+        leaderboardNameInputElement.value = state.profileNickname ?? "";
+      } else if (state.profileNickname && document.activeElement !== leaderboardNameInputElement) {
+        leaderboardNameInputElement.value = state.profileNickname;
+      }
+    }
   }
   if (dailyProfileErrorElement) {
-    dailyProfileErrorElement.textContent = state.profileError ?? "";
-    dailyProfileErrorElement.hidden = !state.profileError || state.profileStatus !== "error";
+    const showSaveError = Boolean(state.profileError) && state.profileStatus === "error" && !profileLoadError;
+    dailyProfileErrorElement.textContent = showSaveError ? state.profileError : "";
+    dailyProfileErrorElement.hidden = !showSaveError;
+    if (leaderboardNameInputElement) {
+      leaderboardNameInputElement.setAttribute("aria-invalid", showSaveError ? "true" : "false");
+      leaderboardNameInputElement.setAttribute(
+        "aria-describedby",
+        showSaveError ? "leaderboard-name-help daily-profile-error" : "leaderboard-name-help",
+      );
+    }
   }
   const pending = Boolean(state.dailyStartPending);
   if (startBtn) {
@@ -288,13 +369,15 @@ export function renderDailyResult(state, { hidden = false } = {}) {
     startBtn.disabled = pending;
   }
   if (dailyReplayButton) {
-    dailyReplayButton.hidden = !historicalLink;
+    const showPracticeButton = Boolean(historicalLink || (isDailyIdle && rankedReady && !canRank && canPracticeSelectedSize));
+    dailyReplayButton.hidden = !showPracticeButton;
+    dailyReplayButton.textContent = "Practice Board";
     dailyReplayButton.disabled = pending || rankedDaily?.status === "loading" || currentAttemptStatus === "running"
       || !canPracticeSelectedSize || practiceUnavailable;
-
   }
+  const permanentUnavailable = rankedDaily?.errorCode === "wrong_daily_date" || rankedDaily?.errorCode === "challenge_unavailable";
   if (dailyRetryButton) {
-    dailyRetryButton.hidden = !isDailyIdle || rankedDaily?.status !== "unavailable";
+    dailyRetryButton.hidden = !isDailyIdle || permanentUnavailable || (rankedDaily?.status !== "unavailable" && !(canRank && profileLoadError));
     dailyRetryButton.disabled = pending;
   }
   if (dailyTodayButton) {
@@ -311,7 +394,10 @@ function renderFoldPicker(game) {
     const status = getCampaignSizeStatus(game.stages, game.progress, puzzle.size);
     foldPicker.page = Math.floor((game.puzzleIndex - status.first) / CAMPAIGN_PAGE_SIZE);
   }
-  if (changedCampaign) foldPicker.firstIndex = -1;
+  if (changedCampaign) {
+    foldPicker.firstIndex = -1;
+    foldPicker.renderKey = "";
+  }
   foldPicker.game = game;
   foldPicker.puzzleIndex = game.puzzleIndex;
 
@@ -331,7 +417,12 @@ function renderFoldPicker(game) {
     foldPuzzleOptionsElement.replaceChildren(...foldPicker.buttons);
     foldPicker.firstIndex = first;
     foldPuzzleRangeElement.textContent = `Stages ${first - status.first + 1}–${first - status.first + page.length}`;
+    foldPicker.renderKey = "";
   }
+
+  const stateKey = `${puzzle.id}:${foldPicker.firstIndex}:${foldPicker.size}:${foldPicker.page}:${game.puzzleIndex}:${game.previewAll}:${Object.keys(game.progress).length}`;
+  if (foldPicker.renderKey === stateKey) return;
+  foldPicker.renderKey = stateKey;
 
   foldPicker.buttons.forEach((button, offset) => {
     const index = first + offset;
@@ -351,20 +442,33 @@ function renderFoldPicker(game) {
     const size = sizes[index];
     const sizeStatus = getCampaignSizeStatus(game.stages, game.progress, size);
     const selected = size === foldPicker.size;
+    const playing = size === puzzle.size;
     const complete = sizeStatus.cleared === sizeStatus.end - sizeStatus.first;
     const locked = !sizeStatus.unlocked && !game.previewAll;
     button.dataset.foldSize = String(size);
     button.textContent = formatGridSize(size);
     button.classList.toggle("is-active", selected);
+    button.classList.toggle("is-playing", playing);
     button.classList.toggle("is-complete", complete);
     button.classList.toggle("is-locked", locked);
-    button.setAttribute("aria-label", `${formatGridSize(size)}${complete ? ", completed" : locked ? ", locked" : ""}`);
+    if (locked) {
+      button.title = `Clear ${sizeStatus.remaining || 12} stages on ${formatGridSize(sizeStatus.previousSize)} to unlock`;
+    } else {
+      button.removeAttribute("title");
+    }
+    button.setAttribute("aria-label", `${formatGridSize(size)}${playing ? ", active board" : ""}${complete ? ", completed" : locked ? ", locked" : ""}`);
     button.setAttribute("aria-pressed", String(selected));
   });
   const length = status.end - status.first;
-  const progressText = status.unlocked || game.previewAll
-    ? `${status.cleared} of ${length} cleared`
-    : `${status.remaining || 12} more clears on ${formatGridSize(status.previousSize)} to unlock ${formatGridSize(foldPicker.size)}`;
+  const nextSize = sizes[sizes.indexOf(foldPicker.size) + 1];
+  const nextSizeStatus = nextSize ? getCampaignSizeStatus(game.stages, game.progress, nextSize) : null;
+  const progressText = !(status.unlocked || game.previewAll)
+    ? `${status.remaining || 12} more clears on ${formatGridSize(status.previousSize)} to unlock ${formatGridSize(foldPicker.size)}`
+    : foldPicker.size !== puzzle.size
+      ? `Playing ${formatGridSize(puzzle.size)} · Pick a ${formatGridSize(foldPicker.size)} stage`
+      : nextSizeStatus && !nextSizeStatus.unlocked && !game.previewAll
+        ? `${status.cleared} of ${length} cleared · ${nextSizeStatus.remaining} unlocks ${formatGridSize(nextSize)}`
+        : `${status.cleared} of ${length} cleared`;
   if (campaignProgressElement && campaignProgressElement.textContent !== progressText) campaignProgressElement.textContent = progressText;
   foldPageBackButton.setAttribute("aria-disabled", String(foldPicker.page === 0));
   foldPageNextButton.setAttribute("aria-disabled", String(first + CAMPAIGN_PAGE_SIZE >= status.end));
@@ -397,18 +501,55 @@ turnFoldPage(foldPageNextButton, 1);
 // One tooltip for the whole row. Its text is already available to screen readers
 // through the button's name and, for unavailable actions, its description.
 let foldTooltipTarget = null;
+let foldTooltipTimer = 0;
+let foldTooltipExitTimer = 0;
 
-function showFoldTooltip(button) {
+function showFoldTooltip(button, { autoHideMs = 0 } = {}) {
   if (!foldTooltip || !button) return;
+  if (foldTooltipTimer) {
+    clearTimeout(foldTooltipTimer);
+    foldTooltipTimer = 0;
+  }
+  if (foldTooltipExitTimer) {
+    clearTimeout(foldTooltipExitTimer);
+    foldTooltipExitTimer = 0;
+  }
   foldTooltipTarget = button;
   foldTooltip.textContent = button.getAttribute("aria-description") || button.getAttribute("aria-label");
   foldTooltip.dataset.side = button.dataset.foldSide;
+  foldTooltip.classList.remove("is-leaving");
   foldTooltip.hidden = false;
+  void foldTooltip.offsetWidth;
+  foldTooltip.classList.add("is-open");
+  if (autoHideMs > 0) {
+    foldTooltipTimer = window.setTimeout(() => {
+      if (foldTooltipTarget === button) hideFoldTooltip();
+    }, autoHideMs);
+  }
 }
 
 function hideFoldTooltip() {
+  if (foldTooltipTimer) {
+    clearTimeout(foldTooltipTimer);
+    foldTooltipTimer = 0;
+  }
   foldTooltipTarget = null;
-  if (foldTooltip) foldTooltip.hidden = true;
+  if (!foldTooltip || foldTooltip.hidden) return;
+  foldTooltip.classList.remove("is-open");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    foldTooltip.classList.remove("is-leaving");
+    foldTooltip.hidden = true;
+    return;
+  }
+  if (foldTooltipExitTimer) clearTimeout(foldTooltipExitTimer);
+  foldTooltip.classList.add("is-leaving");
+  foldTooltipExitTimer = window.setTimeout(() => {
+    foldTooltipExitTimer = 0;
+    if (foldTooltip.classList.contains("is-leaving")) {
+      foldTooltip.classList.remove("is-leaving");
+      foldTooltip.hidden = true;
+    }
+  }, 115);
 }
 
 foldButtons.forEach((button) => {
@@ -417,6 +558,13 @@ foldButtons.forEach((button) => {
   });
   button.addEventListener("focus", () => {
     if (button.matches(":focus-visible")) showFoldTooltip(button);
+  });
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-disabled") === "true") {
+      showFoldTooltip(button, { autoHideMs: 1800 });
+    } else if (button.matches(":not(:focus-visible)")) {
+      hideFoldTooltip();
+    }
   });
   const dismiss = () => {
     if (foldTooltipTarget === button) hideFoldTooltip();
@@ -436,11 +584,19 @@ export function renderFoldControls(state, { hidden = false } = {}) {
   foldSetupElement.hidden = !(campaign || casual);
   foldActionsElement.hidden = !foldGame;
   if (campaign || casual) renderFoldPicker(campaign ? foldGame : casual);
-  else foldPicker.game = null;
-  if (!foldGame) return hideFoldTooltip();
+  else {
+    foldPicker.game = null;
+    foldPicker.renderKey = "";
+  }
+  if (!foldGame) {
+    if (foldBoardCueElement) foldBoardCueElement.hidden = true;
+    return hideFoldTooltip();
+  }
 
   const rules = campaign ? getFoldSessionPuzzle(foldGame) : foldGame;
   const inputPaused = state.gameMode === "daily" && (state.dailyInputPaused || state.dailyStartPending);
+  const allDarkFolded = Boolean(!foldGame.solved && isBoardSolved(foldGame.board) && foldGame.orientation !== "none");
+  if (foldBoardCueElement) foldBoardCueElement.hidden = !allDarkFolded;
 
   foldButtons.forEach((button) => {
     const { foldAxis: axis, foldSide: side } = button.dataset;
@@ -450,9 +606,13 @@ export function renderFoldControls(state, { hidden = false } = {}) {
     const hint = campaign ? foldGame.hint : null;
     const hinted = selected === side && hint?.action === (active ? "unfold" : "fold")
       && (hint.axis ?? foldGame.orientation) === axis;
-    button.disabled = inputPaused || !canFoldSide(foldGame, rules, axis, side);
+    const unavailable = inputPaused || !canFoldSide(foldGame, rules, axis, side);
+    button.disabled = false;
+    button.classList.toggle("is-disabled", unavailable);
+    button.setAttribute("aria-disabled", String(unavailable));
     button.classList.toggle("is-active", active);
     button.classList.toggle("is-hinted", hinted);
+    button.classList.toggle("is-unfold-ready", Boolean(allDarkFolded && active));
     const verb = active ? "Unfold" : "Fold";
     button.setAttribute("aria-label", `${verb} ${side} side`);
     button.setAttribute("aria-pressed", String(active));
@@ -460,7 +620,7 @@ export function renderFoldControls(state, { hidden = false } = {}) {
       : foldGame.solved ? "Board cleared"
       : !rules.axes.includes(axis) ? "Locked on this stage"
       : folded && !active ? `Unfold ${selected} first`
-      : button.disabled ? "One fold at a time" : "";
+      : unavailable ? "One fold at a time" : "";
     if (reason) button.setAttribute("aria-description", reason);
     else button.removeAttribute("aria-description");
     if (button === foldTooltipTarget) showFoldTooltip(button);
@@ -468,7 +628,8 @@ export function renderFoldControls(state, { hidden = false } = {}) {
     else button.removeAttribute("aria-describedby");
   });
 
-  const message = campaign ? getFoldHintMessage(foldGame) : "";
+  const message = (campaign ? getFoldHintMessage(foldGame) : "")
+    || (allDarkFolded ? "All lights off. Unfold to finish." : "");
   if (foldStatusElement && foldStatusElement.textContent !== message) foldStatusElement.textContent = message;
 }
 
@@ -491,7 +652,7 @@ function getFoldHintMessage(game) {
   return "";
 }
 
-export function revealFoldHint() {
+export function revealHint() {
   const target = document.querySelector("#board .is-hinted, #fold-actions .is-hinted");
   if (!target) return;
 
@@ -504,12 +665,33 @@ export function revealFoldHint() {
   target.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
 }
 
+export function retriggerHintPulse() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("#board .is-hinted, #fold-actions .is-hinted").forEach((element) => {
+    element.classList.remove("is-hinted");
+    void element.offsetWidth;
+    element.classList.add("is-hinted");
+  });
+}
+
+function triggerKeyboardPress(cell) {
+  if (!cell || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cell.dataset.keyPressUntil = String(Date.now() + 110);
+  cell.classList.add("is-key-pressing");
+  window.setTimeout(() => {
+    if (Number(cell.dataset.keyPressUntil || 0) <= Date.now()) {
+      delete cell.dataset.keyPressUntil;
+      cell.classList.remove("is-key-pressing");
+    }
+  }, 115);
+}
+
 function renderFoldCell(cell, index, layout, lights, foldGame, isHinted) {
   cell.dataset.slot = String(index);
   const row = Math.floor(index / layout.columns) + 1;
   const column = index % layout.columns + 1;
   const states = lights.map((light) => light ? "on" : "off");
-  const layerNames = lights.length === 4 ? FOLD_QUADRANTS : ["bottom", "top"];
+  const layerNames = lights.length === 4 ? FOLD_QUADRANTS : ["back", "front"];
   const description = lights.length === 1 ? `light ${states[0]}`
     : states.map((state, layer) => `${layerNames[layer]} light ${state}`).join(", ");
   cell.setAttribute("aria-label", `Row ${row}, column ${column}, ${description}`);
@@ -523,12 +705,13 @@ function renderFoldCell(cell, index, layout, lights, foldGame, isHinted) {
   }
 }
 
-function wireFoldKeyboard(cell, index, { rows, columns }) {
-  cell.tabIndex = index === 0 ? 0 : -1;
+function wireBoardKeyboard(cell, index, rows, columns, { initialTab = false } = {}) {
+  cell.tabIndex = initialTab ? 0 : -1;
+  if (initialTab) boardTabCell = cell;
   cell.addEventListener("focus", () => {
-    if (foldTabCell) foldTabCell.tabIndex = -1;
+    if (boardTabCell && boardTabCell !== cell) boardTabCell.tabIndex = -1;
     cell.tabIndex = 0;
-    foldTabCell = cell;
+    boardTabCell = cell;
   });
   cell.addEventListener("keydown", (event) => {
     const row = Math.floor(index / columns);
@@ -538,8 +721,10 @@ function wireFoldKeyboard(cell, index, { rows, columns }) {
       ArrowDown: row + 1 < rows ? index + columns : index,
       ArrowLeft: column > 0 ? index - 1 : index,
       ArrowRight: column + 1 < columns ? index + 1 : index,
+      Home: row * columns,
+      End: row * columns + columns - 1,
     }[event.key];
-    if (next === undefined) return;
+    if (next === undefined || !cellNodes[next] || cellNodes[next].disabled) return;
     event.preventDefault();
     cellNodes[next].focus();
   });
@@ -548,6 +733,10 @@ function wireFoldKeyboard(cell, index, { rows, columns }) {
 export function renderBoard(state, handlers, animCtx = null) {
   const isDaily = state.gameMode === "daily";
   const coverBoard = isDaily && !["running", "solved"].includes(state.dailyStatus);
+  const wasCover = Boolean(dailyOverlayElement && !dailyOverlayElement.hidden);
+  const prevFocusedCell = boardElement.contains(document.activeElement)
+    ? document.activeElement.closest(".board-cell") : null;
+  const focusInOverlay = Boolean(dailyOverlayElement?.contains(document.activeElement));
   const foldGame = getVisibleFoldGame(state);
   const layout = foldGame ? getFoldView(foldGame.orientation, foldGame.size, foldGame.foldSides) : null;
   const layoutKey = layout
@@ -556,6 +745,7 @@ export function renderBoard(state, handlers, animCtx = null) {
     ? layout.stacks.map((stack) => stack.map((index) => foldGame.board[index]))
     : state.board.map((light) => [light]);
   const columns = layout?.columns ?? state.gridSize;
+  const rows = layout?.rows ?? state.gridSize;
   const fixedTrack = foldGame?.size % 2 ? Math.ceil(foldGame.size / 2) : 0;
   const needsRebuild = layoutKey !== boardLayoutKey || visibleCells.length !== cellNodes.length;
   const foldAxis = foldGame && needsRebuild ? animCtx?.foldAxis : null;
@@ -564,7 +754,7 @@ export function renderBoard(state, handlers, animCtx = null) {
 
   // A flap must clone the settled logical bulbs. Covered boards keep no light data.
   if (needsRebuild || coverBoard) liquidLight.cancel();
-  if (needsRebuild || (foldGame?.board ?? null) !== renderedFoldBoard || foldGame?.hint) foldAnimation.cancel();
+  if (needsRebuild || coverBoard || !foldGame) foldAnimation.cancel();
   renderedFoldBoard = foldGame?.board ?? null;
   const closingFlap = folding ? foldAnimation.capture(foldGame.size, foldAxis, flapSide) : null;
 
@@ -580,15 +770,27 @@ export function renderBoard(state, handlers, animCtx = null) {
   }
 
   if (needsRebuild) {
-    const restoreBoardFocus = foldGame && boardElement.contains(document.activeElement);
+    const restoreSheetIndex = prevFocusedCell?.dataset.sheetIndex != null
+      ? Number(prevFocusedCell.dataset.sheetIndex) : null;
+    const restoredVisible = restoreSheetIndex === null ? 0
+      : layout
+        ? Math.max(0, layout.stacks.findIndex((stack) => stack.includes(restoreSheetIndex)))
+        : (restoreSheetIndex < visibleCells.length ? restoreSheetIndex : 0);
     boardElement.replaceChildren();
     boardLayoutKey = layoutKey;
-    foldTabCell = null;
+    boardTabCell = null;
     cellNodes = visibleCells.map((cellValue, index) => {
       const cell = document.createElement("button");
       cell.type = "button";
       const engineIndex = layout ? layout.toEngine(index) : index;
-      cell.addEventListener("click", () => handlers.onCellClick(engineIndex));
+      const topSheetIndex = layout ? layout.stacks[index][layout.stacks[index].length - 1] : index;
+      cell.dataset.sheetIndex = String(topSheetIndex);
+      cell.addEventListener("click", (event) => {
+        const keyboardClick = event.detail === 0;
+        handlers.onCellClick(engineIndex);
+        if (keyboardClick) triggerKeyboardPress(cellNodes[index] ?? cell);
+      });
+      wireBoardKeyboard(cell, index, rows, columns, { initialTab: index === restoredVisible });
       if (layout) {
         const row = layout.rowOffset + Math.floor(index / columns) + 1;
         const column = layout.columnOffset + (index % columns) + 1;
@@ -596,7 +798,6 @@ export function renderBoard(state, handlers, animCtx = null) {
         cell.style.gridColumnStart = String(column);
         if (row === fixedTrack) cell.dataset.foldCenterRow = "";
         if (column === fixedTrack) cell.dataset.foldCenterColumn = "";
-        if (foldGame.size > 4) wireFoldKeyboard(cell, index, layout);
         if (cellValue.length > 1) {
           cell.dataset.layers = String(cellValue.length);
           cellValue.forEach(() => {
@@ -610,8 +811,13 @@ export function renderBoard(state, handlers, animCtx = null) {
       boardElement.appendChild(cell);
       return cell;
     });
-    if (restoreBoardFocus) cellNodes[0]?.focus({ preventScroll: true });
+    if (restoreSheetIndex !== null) {
+      cellNodes[restoredVisible]?.focus({ preventScroll: true });
+    }
   }
+
+  const boardSolved = !coverBoard && Boolean(foldGame?.solved ?? (isDaily ? state.dailyStatus === "solved" : state.solved));
+  boardElement.dataset.solved = String(boardSolved);
 
   visibleCells.forEach((cellValue, index) => {
     const cell = cellNodes[index];
@@ -620,15 +826,28 @@ export function renderBoard(state, handlers, animCtx = null) {
       : index === state.hintIndex);
     const classes = ["board-cell", isOn ? "is-on" : "is-off"];
     if (isHinted) classes.push("is-hinted");
+    if (Number(cell.dataset.keyPressUntil || 0) > Date.now()) classes.push("is-key-pressing");
     cell.className = classes.join(" ");
     if (foldGame) {
       renderFoldCell(cell, index, layout, cellValue, foldGame, isHinted);
     } else {
       cell.setAttribute("aria-label", `Cell ${index + 1}, ${isOn ? "on" : "off"}`);
       cell.setAttribute("aria-pressed", String(isOn));
+      if (isHinted) cell.setAttribute("aria-describedby", "fold-status");
+      else cell.removeAttribute("aria-describedby");
     }
     cell.disabled = isDaily && Boolean(state.dailyInputPaused || state.dailyStartPending);
   });
+
+  if (!foldGame && foldStatusElement) {
+    let statusMessage = "";
+    if (state.gameMode === "casual" && !coverBoard && state.hintIndex !== null && !state.solved) {
+      const row = Math.floor(state.hintIndex / state.gridSize) + 1;
+      const column = state.hintIndex % state.gridSize + 1;
+      statusMessage = `Tap row ${row}, column ${column}.`;
+    }
+    if (foldStatusElement.textContent !== statusMessage) foldStatusElement.textContent = statusMessage;
+  }
 
   if (!coverBoard) {
     // Engine taps are indexed from the canonical sheet. Canvas, focus and
@@ -648,6 +867,14 @@ export function renderBoard(state, handlers, animCtx = null) {
   if (dailyOverlayElement) {
     boardElement.hidden = coverBoard;
     dailyOverlayElement.hidden = !coverBoard;
+    if (wasCover && !coverBoard && (focusInOverlay || document.activeElement === document.body)) {
+      cellNodes.find((cell) => !cell.disabled)?.focus({ preventScroll: true });
+    } else if (!wasCover && coverBoard && (prevFocusedCell || document.activeElement === document.body)) {
+      const target = dailyOverlayElement.querySelector(
+        "#start-challenge-btn:not([hidden]):not([disabled]), #daily-replay-btn:not([hidden]):not([disabled]), #leaderboard-name-input:not([disabled]), #daily-auth-options:not([hidden]) button, #daily-retry-btn:not([hidden]):not([disabled]), #daily-today-btn:not([hidden]):not([disabled])",
+      );
+      if (target && !target.closest("[hidden]")) target.focus({ preventScroll: true });
+    }
   }
 
   if (!foldAxis) return null;
@@ -667,6 +894,7 @@ export function renderStats(state) {
   if (rankedDaily) {
     const challenge = rankedDaily.challenge;
     const attempt = practiceRun ? null : rankedDaily.result;
+    if (statsHintUsedElement) statsHintUsedElement.hidden = true;
     selectedGridSizeElement.textContent = challenge ? formatGridSize(challenge.size) : "—";
     selectedDifficultyElement.textContent = challenge?.date ?? "—";
     parValueElement.textContent = String(attempt?.par ?? "—");
@@ -696,7 +924,23 @@ export function renderStats(state) {
   renderTimerValue(timerElement, formatTime(state.timerSeconds), state.usedHint);
 }
 
+export function renderTimer(state) {
+  if (!timerElement) return;
+  const foldGame = state.gameMode === "fold" ? state.foldGame : null;
+  const rankedDaily = state.gameMode === "daily" ? state.rankedDaily : null;
+  const practiceRun = state.dailyPracticeOnly && state.dailyStatus !== "idle";
+  const attempt = rankedDaily && !practiceRun ? rankedDaily.result : null;
+  const usedHint = rankedDaily ? false : Boolean(foldGame?.usedHint ?? state.usedHint);
+  const display = attempt ? formatTimeMs(attempt.elapsedMs) : formatTime(state.timerSeconds);
+  renderTimerValue(timerElement, display, usedHint);
+}
+
 function renderTimerValue(element, display, usedHint) {
+  if (element === timerElement && statsHintUsedElement) {
+    statsHintUsedElement.hidden = !usedHint;
+    element.textContent = display;
+    return;
+  }
   if (!usedHint) {
     element.textContent = display;
     return;
@@ -704,12 +948,13 @@ function renderTimerValue(element, display, usedHint) {
 
   const label = document.createElement("span");
   label.className = "hint-used-label";
-  label.textContent = "hint used";
+  label.textContent = "Hint used · ";
   element.replaceChildren(label, display);
 }
 
-// Brief status messages for edge cases — currently no-op since the timer card was removed.
-export function setStatusText(_text) {}
+export function setStatusText(text) {
+  if (text) showToast(text);
+}
 
 export function showWinModal(state) {
   const foldGame = state.gameMode === "fold" ? state.foldGame : null;
@@ -718,11 +963,14 @@ export function showWinModal(state) {
   const rankedResult = state.dailyPracticeOnly ? null : rankedDaily?.result;
   if (modalDifficultyLabel) modalDifficultyLabel.textContent = campaign ? "Stage" : "Date (UTC)";
   if (modalMovesLabel) modalMovesLabel.textContent = rankedDaily ? "Taps" : "Moves";
-  modalNewPuzzleButton.textContent = campaign && canSelectCampaignStage(campaign.stages, campaign.progress,
-    campaign.puzzleIndex + 1, campaign.previewAll) ? "Next Stage" : "Back to Game";
+  const hasNextStage = Boolean(campaign && canSelectCampaignStage(campaign.stages, campaign.progress,
+    campaign.puzzleIndex + 1, campaign.previewAll));
+  modalNewPuzzleButton.textContent = campaign ? (hasNextStage ? "Next Stage" : "Back to Board") : "Back to Game";
   if (campaignWinNote) {
-    campaignWinNote.hidden = !campaign || !state.campaignUnlock;
-    campaignWinNote.textContent = campaign ? state.campaignUnlock ?? "" : "";
+    const finaleNote = campaign && !hasNextStage && !state.campaignUnlock ? "Final stage complete." : "";
+    const note = campaign ? (state.campaignUnlock || finaleNote) : "";
+    campaignWinNote.hidden = !note;
+    campaignWinNote.textContent = note;
   }
 
   if (campaign) {
@@ -752,6 +1000,7 @@ export function showWinModal(state) {
   foldModalFocus = document.activeElement ?? boardElement;
   winModalElement.classList.add("is-visible");
   winModalElement.setAttribute("aria-hidden", "false");
+  syncBackgroundInert();
   modalNewPuzzleButton.focus();
 }
 
@@ -765,33 +1014,38 @@ function renderRankedResult(state) {
   dailySubmitNicknameElement.textContent = state.profileNickname ?? "—";
   dailySubmitParElement.textContent = String(result.par);
   dailySubmitRankElement.textContent = result.rank ?? "—";
-  dailySubmitScoreElement.textContent = String(result.score);
+  dailySubmitScoreElement.textContent = Number.isInteger(result.score)
+    ? leaderboardNumberFormatter.format(result.score)
+    : "—";
 }
 
 export function hideWinModal() {
   winModalElement.classList.remove("is-visible");
   winModalElement.setAttribute("aria-hidden", "true");
+  syncBackgroundInert();
   if (!foldModalFocus) return;
   const previousFocus = foldModalFocus;
   foldModalFocus = null;
   const canRestore = previousFocus !== document.body && previousFocus.isConnected &&
     !previousFocus.disabled && previousFocus.getAttribute("aria-disabled") !== "true";
-  (canRestore ? previousFocus : boardElement).focus({ preventScroll: true });
+  const fallbackFocus = boardElement.querySelector('.board-cell[tabindex="0"]:not(:disabled), .board-cell:not(:disabled)') ?? boardElement;
+  (canRestore ? previousFocus : fallbackFocus).focus({ preventScroll: true });
 }
 
 export function bindModalHandlers(handlers) {
   modalNewPuzzleButton.addEventListener("click", handlers.onNewPuzzle);
   if (handlers.onShare) modalShareButton.addEventListener("click", handlers.onShare);
+  winModalCloseButton?.addEventListener("click", () => (handlers.onClose ?? hideWinModal)());
+  winModalElement?.addEventListener("click", (event) => {
+    if (event.target === winModalElement) (handlers.onClose ?? hideWinModal)();
+  });
   winModalElement.addEventListener("keydown", (event) => {
-    if (!foldModalFocus) return;
+    if (!winModalElement.classList.contains("is-visible")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       (handlers.onClose ?? hideWinModal)();
     } else if (event.key === "Tab") {
-      event.preventDefault();
-      const otherButton = document.activeElement === modalNewPuzzleButton
-        ? modalShareButton : modalNewPuzzleButton;
-      otherButton.focus();
+      trapDialogTab(winDialogElement, event);
     }
   });
 }
@@ -801,12 +1055,15 @@ export function bindModalHandlers(handlers) {
 export function showForfeitModal(state) {
   if (!forfeitModalElement) return;
   if (forfeitDescriptionElement) {
+    const grid = formatGridSize(state.rankedDaily?.gridSize ?? state.gridSize);
+    const style = state.ruleset === "half-light" ? "Half Light" : "Full Light";
     forfeitDescriptionElement.textContent = state.dailyPracticeOnly
       ? "Forfeiting ends this practice run."
-      : "Forfeiting ends today's leaderboard-eligible run.";
+      : `Forfeiting ends today’s ranked ${grid} ${style} run. Other grid sizes stay open.`;
   }
   forfeitModalElement.classList.add("is-visible");
   forfeitModalElement.setAttribute("aria-hidden", "false");
+  syncBackgroundInert();
   // Default focus to the safe, non-destructive choice.
   forfeitContinueButton?.focus();
 }
@@ -815,6 +1072,7 @@ export function hideForfeitModal() {
   if (!forfeitModalElement) return;
   forfeitModalElement.classList.remove("is-visible");
   forfeitModalElement.setAttribute("aria-hidden", "true");
+  syncBackgroundInert();
 }
 
 // onContinue = cancel (keep state unchanged); onConfirm = commit the forfeit.
@@ -825,22 +1083,39 @@ export function bindForfeitHandlers({ onContinue, onConfirm }) {
   forfeitModalElement?.addEventListener("click", (event) => {
     if (event.target === forfeitModalElement) onContinue();
   });
-  // Escape also cancels, but only while the dialog is open.
+  // Escape cancels and Tab cycles strictly inside the forfeit dialog while open.
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && forfeitModalElement?.classList.contains("is-visible")) {
+    if (!forfeitModalElement?.classList.contains("is-visible")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
       onContinue();
+    } else if (event.key === "Tab") {
+      trapDialogTab(forfeitDialogElement, event);
     }
   });
 }
 
 let toastTimer = null;
 export function showToast(message, duration = 2200) {
+  const alreadyVisible = toastElement.classList.contains("is-visible");
   toastElement.textContent = message;
   toastElement.classList.add("is-visible");
-  if (toastAnnouncementElement) toastAnnouncementElement.textContent = message;
+  if (alreadyVisible) {
+    toastElement.classList.remove("is-pulsing");
+    void toastElement.offsetWidth;
+    toastElement.classList.add("is-pulsing");
+  } else {
+    toastElement.classList.remove("is-pulsing");
+  }
+  if (toastAnnouncementElement) {
+    toastAnnouncementElement.textContent = "";
+    requestAnimationFrame(() => {
+      if (toastElement.textContent === message) toastAnnouncementElement.textContent = message;
+    });
+  }
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    toastElement.classList.remove("is-visible");
+    toastElement.classList.remove("is-visible", "is-pulsing");
     if (toastAnnouncementElement) toastAnnouncementElement.textContent = "";
   }, duration);
 }
@@ -894,21 +1169,26 @@ export function renderLeaderboardPreview({
   if (!leaderboardListElement) return;
 
   const rankedLabel = { "full-light": "Full Light Daily", "half-light": "Half Light Daily" }[ruleset];
-  if (leaderboardPreviewMetric) leaderboardPreviewMetric.textContent = demo ? "Demo · Grid" : "Score · Grid";
+  if (leaderboardPreviewMetric) leaderboardPreviewMetric.textContent = demo ? "Sample · Grid" : "Score · Grid";
   if (rankedLabel) {
-    leaderboardListElement.setAttribute("aria-label", `Top five ${rankedLabel} ${demo ? "demo " : ""}scores`);
+    leaderboardListElement.setAttribute("aria-label", `Top five ${rankedLabel} ${demo ? "sample " : ""}scores`);
   } else {
     leaderboardListElement.setAttribute("aria-label", "Top five all-time players");
   }
-  leaderboardListElement.replaceChildren();
-
   if (status === "loading") {
-    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Loading rankings."));
+    if (leaderboardListElement.querySelector(".leaderboard-row")) {
+      leaderboardListElement.setAttribute("aria-busy", "true");
+      return;
+    }
+    leaderboardListElement.replaceChildren(createLeaderboardPreviewMessage("Loading rankings."));
     return;
   }
 
+  leaderboardListElement.removeAttribute("aria-busy");
+  leaderboardListElement.replaceChildren();
+
   if (status === "error") {
-    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Rankings are resting."));
+    leaderboardListElement.appendChild(createLeaderboardPreviewMessage("Rankings unavailable right now."));
     return;
   }
 

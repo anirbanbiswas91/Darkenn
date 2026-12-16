@@ -12,7 +12,7 @@ import {
   getApprovedAuthRedirectUrl,
   isGoogleIdentityConfigured,
   isSupabaseAuthConfigured,
-} from "../src/authConfig.js?v=release-origin-r1";
+} from "../src/authConfig.js?v=polish-feedback-r3";
 
 const TEST_CONFIG = {
   url: "https://project.supabase.co",
@@ -416,4 +416,25 @@ test("OAuth cleanup removes auth data but keeps harmless parameters", () => {
   );
 
   assert.equal(calls[0][2], "/?grid=5#error");
+});
+
+test("blocked sessionStorage access does not throw when creating auth session", (t) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    get() {
+      throw new Error("SecurityError: sessionStorage blocked");
+    },
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "sessionStorage", original);
+    else delete globalThis.sessionStorage;
+  });
+
+  const auth = createAuthSession({
+    config: TEST_CONFIG,
+    locationLike: { href: "https://darkenn.com/", origin: "https://darkenn.com" },
+    historyLike: { replaceState() {} },
+  });
+  assert.equal(auth.getSnapshot().status, "loading");
 });

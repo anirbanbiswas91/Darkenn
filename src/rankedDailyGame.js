@@ -1,12 +1,13 @@
-import { getPuzzleKeyUTC } from "./config.js";
-import { canFoldSide } from "./foldView.js?v=edges-r1";
-import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=fold-unlock-r1";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
+import { getPuzzleKeyUTC } from "./config.js?v=polish-feedback-r3";
+import { canFoldSide } from "./foldView.js?v=polish-feedback-r3";
+import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=polish-feedback-r3";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-feedback-r3";
 import {
   applyRankedAction, createRankedRun, HALF_LIGHT, rankedGridSizes, rankedSnapshot,
-} from "./rankedDaily.js?v=launch-r3";
+} from "./rankedDaily.js?v=polish-feedback-r3";
 
 const STATUS_ERROR = "Ranked Daily is unavailable.";
+const BACKGROUND_POLL_COOLDOWN_MS = 60_000;
 const foldViewKey = (size) => `darkenn:daily-fold-sides:${size}:v1`;
 
 // Restoring a view never restores a puzzle or an attempt. Only the server
@@ -35,6 +36,7 @@ export function createRankedDailyGame({
   let statusRequest = 0;
   let reconnecting = false;
   let rollover = null;
+  let lastServerCheckAt = 0;
 
   function identity(lobby, date = lobby.challenge?.date ?? lobby.serverDate ?? lobby.date) {
     const ruleset = state.ruleset;
@@ -104,17 +106,24 @@ export function createRankedDailyGame({
     state.dailyLinkStatus = challenge?.closed || reply.closed || remaining <= 0 ? "historical" : null;
     state.puzzleKey = lobby.serverDate ?? lobby.date;
 
+    lobby.status = reply.ok && reply.challenge ? "ready" : "unavailable";
+    lobby.errorCode = reply.ok ? null : (reply.code ?? null);
     if (!reply.ok || !reply.challenge) {
-      lobby.status = "unavailable";
       lobby.error = reply.code === "challenge_unavailable"
         ? `The ${lobby.gridSize}×${lobby.gridSize} Daily is unavailable for this date.`
         : reply.error || STATUS_ERROR;
     } else {
-      lobby.status = "ready";
       lobby.error = "";
       state.gridSize = challenge.size;
     }
+    const statusDate = lobby.serverDate ?? lobby.date ?? "today";
+    state.dailySizeStatuses ??= {};
+    if (lobby.attemptStatus) {
+      state.dailySizeStatuses[`${statusDate}:${selected.ruleset}:${selected.gridSize}`] = lobby.attemptStatus;
+    }
     lobby.deadline = Number.isFinite(remaining) && remaining > 0 ? now() + remaining : null;
+    lobby.closesAtEpochMs = Number.isFinite(remaining) && remaining > 0 ? Date.now() + remaining : null;
+    lastServerCheckAt = Date.now();
     if (lobby.deadline !== null) rollover = schedule(() => { void wake(); }, remaining);
     render();
     onLobbyChange?.();
@@ -123,7 +132,10 @@ export function createRankedDailyGame({
   function wake({ checkServer = false } = {}) {
     const lobby = state.rankedDaily;
     if (!lobby || state.dailyStatus !== "idle" || state.dailyStartPending || lobby.status === "loading") return;
-    if (checkServer && !state.dailyLinkStatus) return refresh();
+    if (lobby.closesAtEpochMs !== null && Date.now() >= lobby.closesAtEpochMs) return refresh();
+    if (checkServer && !state.dailyLinkStatus && Date.now() - lastServerCheckAt >= BACKGROUND_POLL_COOLDOWN_MS) {
+      return refresh();
+    }
     if (lobby.deadline !== null && now() < lobby.deadline) {
       stopRollover();
       rollover = schedule(() => { void wake(); }, Math.ceil(lobby.deadline - now()));
@@ -382,6 +394,7 @@ export function createRankedDailyGame({
       leaveRun();
     } else {
       message(reply.error || "Could not reconnect. Please try again.");
+      render();
     }
   }
 

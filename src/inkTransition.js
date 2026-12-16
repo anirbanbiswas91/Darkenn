@@ -57,6 +57,11 @@ export function playInkTransition(onComplete, delayMs = 0) {
     else playSvgInk(fire);
   };
   clearTimeout(_inkStartTimer);
+  _inkStartTimer = null;
+  clearTimeout(_modalTimer);
+  _modalTimer = null;
+  clearTimeout(_fastTimer);
+  _fastTimer = null;
   if (delayMs > 0 && !prefersReducedMotion()) {
     _inkStartTimer = setTimeout(start, Math.ceil(delayMs));
   } else start();
@@ -100,16 +105,15 @@ function playSvgInk(fire) {
   svg.style.visibility = "visible";
   svg.style.opacity = "1";
 
-  // Start all layer animations — they run independently for EXPANSION_MS
+  // Cache the filtered watercolor geometry once at full target radius and scale on the GPU.
   layers.forEach((layer) => {
     const mult = parseFloat(layer.dataset.mult || "1");
-    const target = diag * COVERAGE * mult; // outer layers reach further → they lead the bleed
-    const anim = layer.animate(
-      [{ r: "0px" }, { r: `${target}px` }],
+    const target = diag * COVERAGE * mult;
+    layer.setAttribute("r", String(target));
+    layer.animate(
+      [{ transform: "scale(0)" }, { transform: "scale(1)" }],
       { duration: EXPANSION_MS, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "forwards" },
     );
-    // Persist radius attribute once animation ends (prevents snap-back if fill is cleared)
-    anim.finished.then(() => layer.setAttribute("r", String(target))).catch(() => {});
   });
 
   // Fire modal callback at 500ms — ink continues spreading behind it as backdrop
@@ -144,6 +148,7 @@ export function resetInkTransition() {
   svg.getAnimations?.().forEach((a) => a.cancel());
   layers.forEach((layer) => {
     layer.getAnimations?.().forEach((a) => a.cancel());
+    if (layer.style) layer.style.transform = "";
     layer.setAttribute("r", "0");
   });
   svg.style.opacity = "";

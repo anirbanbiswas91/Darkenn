@@ -4,13 +4,13 @@ import {
   getApprovedAuthRedirectUrl,
   isGoogleIdentityConfigured,
   isSupabaseAuthConfigured,
-} from "./authConfig.js?v=release-origin-r1";
+} from "./authConfig.js?v=polish-feedback-r3";
 import {
   clearAuthIntent,
   consumeAuthIntent,
   createAuthIntent,
   saveAuthIntent,
-} from "./authIntent.js?v=launch-r3";
+} from "./authIntent.js?v=polish-feedback-r3";
 
 export const AUTH_PROVIDERS = Object.freeze({
   google: "google",
@@ -95,12 +95,20 @@ export function cleanOAuthUrl(locationLike, historyLike) {
   historyLike.replaceState(null, "", cleanUrl);
 }
 
+function getDefaultSessionStorage() {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function createAuthSession({
   config = SUPABASE_AUTH_CONFIG,
   clientModuleLoader = loadSupabaseBrowserClient,
   locationLike = globalThis.location,
   historyLike = globalThis.history,
-  intentStorage = globalThis.sessionStorage,
+  intentStorage = getDefaultSessionStorage(),
   onChange = () => {},
 } = {}) {
   let client = null;

@@ -1,22 +1,22 @@
-import { APP_NAME } from "./config.js?v=fold-r1";
+import { APP_NAME } from "./config.js?v=polish-feedback-r3";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
-} from "./board.js";
-import { createAuthIntent } from "./authIntent.js?v=launch-r3";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=release-origin-r1";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=release-origin-r1";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-auth-r4a-button-polish";
-import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-auth-r4a-button-polish";
-import { createLeaderboardService } from "./leaderboardService.js?v=global-score-r1";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=global-score-r1";
+} from "./board.js?v=polish-feedback-r3";
+import { createAuthIntent } from "./authIntent.js?v=polish-feedback-r3";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-feedback-r3";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-feedback-r3";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-feedback-r3";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-feedback-r3";
+import { createLeaderboardService } from "./leaderboardService.js?v=polish-feedback-r3";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-feedback-r3";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=launch-r3";
-import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=launch-r3";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=fold-unlock-r1";
+} from "./share.js?v=polish-feedback-r3";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-feedback-r3";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-feedback-r3";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,18 +26,18 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=fold-unlock-r1";
-import { getSessionHint } from "./foldHints.js?v=fold-unlock-r1";
+} from "./foldGame.js?v=polish-feedback-r3";
+import { getSessionHint } from "./foldHints.js?v=polish-feedback-r3";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=launch-r3";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=launch-r3";
-import { wireFoldGestures } from "./foldInput.js?v=edges-r1";
-import { canFoldSide } from "./foldView.js?v=edges-r1";
-import { solveBoard } from "./solver.js";
-import { createInitialState } from "./state.js?v=launch-r3";
-import { createTimer } from "./timer.js?v=daily-ranked-r1";
+} from "./casualCampaign.js?v=polish-feedback-r3";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-feedback-r3";
+import { wireFoldGestures } from "./foldInput.js?v=polish-feedback-r3";
+import { canFoldSide } from "./foldView.js?v=polish-feedback-r3";
+import { solveBoard } from "./solver.js?v=polish-feedback-r3";
+import { createInitialState } from "./state.js?v=polish-feedback-r3";
+import { createTimer } from "./timer.js?v=polish-feedback-r3";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -47,21 +47,22 @@ import {
   showForfeitModal,
   hideForfeitModal,
   renderBoard,
-  revealFoldHint,
+  revealHint,
+  retriggerHintPulse,
   renderModeToggle,
   renderDailyActionStates,
   renderDailyResult,
   renderFoldControls,
   renderLeaderboardPreview,
   renderStats,
-  setStatusText,
+  renderTimer,
   showToast,
   showWinModal,
-} from "./ui.js?v=fold-unlock-r1";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=wave-r1";
-import { createOnboarding } from "./onboarding.js?v=r19";
-import { createRitualMenu } from "./ritualMenu.js?v=ritual-menu-r1";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js";
+} from "./ui.js?v=polish-feedback-r3";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-feedback-r3";
+import { createOnboarding } from "./onboarding.js?v=polish-feedback-r3";
+import { createRitualMenu } from "./ritualMenu.js?v=polish-feedback-r3";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-feedback-r3";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -111,11 +112,11 @@ const rankedDaily = createRankedDailyGame({
   win: () => {
     const lobby = state.rankedDaily;
     // A ranked receipt may arrive partway through the drain or after it settled.
-    playInkTransition(() => {
+    scheduleWinReveal(() => {
       if (lobby === state.rankedDaily && state.dailyStatus === "solved" && !onboarding.isActive()) showWinModal(state);
     }, getWinLeadTime());
   },
-  onResult: () => { void loadLeaderboardPreview(); },
+  onResult: () => { void loadLeaderboardPreview({ force: true }); },
   onProfileRequired: loadPlayerProfile,
   onLobbyChange() {
     syncModeUrl();
@@ -129,30 +130,48 @@ const ritualMenu = createRitualMenu({
     status: state.authStatus,
     userId: state.authUserId,
   }),
+  getRuleset: () => state.ruleset,
   onReplayFirstLight: replayFirstLight,
   onContinueWithGoogle: () => {
-    showToast("Open Daily Challenge to sign in with Google or Twitch.");
+    if (state.gameMode !== "daily") {
+      setModeSelection("daily", state.ruleset);
+      showToast("Daily Challenge opened — sign in below to join the rankings.");
+    } else {
+      showToast("Sign in using Google or Twitch below.");
+    }
   },
   onSignOut: signOut,
   onAuthUnavailable: () => {
-    showToast(state.authError ?? "Google sign-in is temporarily unavailable.");
+    showToast(state.authError ?? "Account sign-in is temporarily unavailable.");
   },
   onBlocked: () => showToast(state.dailyStartPending
     ? "Wait for the Daily Challenge to start."
     : "Finish or forfeit the Daily Challenge first."),
+  onAboutClose: () => {
+    const pending = deferredWin;
+    deferredWin = null;
+    pending?.();
+  },
 });
 
 // Retain the requested navigation and its focus target until the decision is made.
 let pendingForfeit = null;
+let deferredWin = null;
 let profileRequestVersion = 0;
 let leaderboardPreviewRequestVersion = 0;
+let loadedPreviewKey = null;
 let googleButtonRenderKey = null;
+let authInitPromise = null;
 let authPopup = null;
 let authPopupModeRevision = null;
 let authRevision = 0;
 let modeRevision = 0;
 let cancelFoldGesture = () => {};
 let casualSession = null;
+const lastDailySelection = {
+  dateByRuleset: { "full-light": null, "half-light": null },
+  gridSizeByRuleset: { "full-light": 4, "half-light": 4 },
+};
 
 const CASUAL_SESSION_FIELDS = [
   "gridSize", "board", "initialBoard", "moves", "started", "solved", "hintIndex",
@@ -185,13 +204,13 @@ function clearProfileState() {
   state.profileStatus = "unknown";
   state.profileNickname = null;
   state.profileError = null;
+  state.profileErrorKind = null;
 }
 
-async function loadLeaderboardPreview() {
+async function loadLeaderboardPreview({ force = false } = {}) {
   const requestVersion = ++leaderboardPreviewRequestVersion;
-  if (state.gameMode !== "daily") return;
   const ruleset = state.ruleset;
-  const lobby = state.rankedDaily;
+  const lobby = state.gameMode === "daily" ? state.rankedDaily : null;
   const demoRows = getDemoLeaderboard(window.location, { ruleset, limit: 5 });
   const params = new URLSearchParams({ ruleset });
   const linkDate = lobby?.serverDate ?? lobby?.date;
@@ -200,27 +219,33 @@ async function loadLeaderboardPreview() {
   if (new URLSearchParams(window.location.search).get("preview") === "off") params.set("preview", "off");
   document.querySelector("#leaderboard-trigger")?.setAttribute("href", `leaderboard.html?${params}`);
 
+  const previewKey = `${ruleset}:${demoRows ? "demo" : "live"}`;
+  if (!force && loadedPreviewKey === previewKey) return;
+
   if (demoRows) {
+    loadedPreviewKey = previewKey;
     renderLeaderboardPreview({ rows: demoRows, ruleset, demo: true });
     return;
   }
   renderLeaderboardPreview({ status: "loading", ruleset });
 
   const result = await leaderboardService.loadRankedLeaderboard({ ruleset, limit: 5 });
-  if (requestVersion !== leaderboardPreviewRequestVersion || state.gameMode !== "daily" || state.ruleset !== ruleset) return;
+  if (requestVersion !== leaderboardPreviewRequestVersion || state.ruleset !== ruleset) return;
 
   if (!result.ok) {
     renderLeaderboardPreview({ status: "error", ruleset });
     return;
   }
 
+  loadedPreviewKey = previewKey;
   renderLeaderboardPreview({ rows: result.rows, ruleset });
 }
 
-function applyProfileResult(result) {
+function applyProfileResult(result, errorKind = "load") {
   state.profileStatus = result.status;
   state.profileNickname = result.profile?.nickname ?? null;
   state.profileError = result.error ?? null;
+  state.profileErrorKind = result.status === "error" ? errorKind : null;
 }
 
 async function loadPlayerProfile() {
@@ -232,13 +257,23 @@ async function loadPlayerProfile() {
   const requestVersion = ++profileRequestVersion;
   state.profileStatus = "loading";
   state.profileError = null;
+  state.profileErrorKind = null;
   renderGame();
 
   const result = await playerProfile.loadOwnProfile();
   if (requestVersion !== profileRequestVersion) return;
 
-  applyProfileResult(result);
+  applyProfileResult(result, "load");
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 async function saveLeaderboardName(nickname) {
@@ -251,6 +286,7 @@ async function saveLeaderboardName(nickname) {
   if (!validation.ok) {
     state.profileStatus = "error";
     state.profileError = validation.error;
+    state.profileErrorKind = "save";
     renderGame();
     return;
   }
@@ -258,6 +294,7 @@ async function saveLeaderboardName(nickname) {
   const requestVersion = ++profileRequestVersion;
   state.profileStatus = "saving";
   state.profileError = null;
+  state.profileErrorKind = null;
   renderGame();
 
   const result = await playerProfile.createOwnProfile({
@@ -266,7 +303,7 @@ async function saveLeaderboardName(nickname) {
   });
   if (requestVersion !== profileRequestVersion) return;
 
-  applyProfileResult(result);
+  applyProfileResult(result, "save");
   renderGame();
   if (result.status === "ready") {
     showToast("Leaderboard name saved.");
@@ -288,6 +325,15 @@ function handleAuthStateChange(snapshot) {
   }
 
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function restoreAuthIntent(intent, revision) {
@@ -303,28 +349,55 @@ function restoreAuthIntent(intent, revision) {
   return true;
 }
 
-async function initializeAuth() {
+function toastSignedIn(duration = 3600) {
+  const ready = state.profileStatus === "ready" && state.profileNickname;
+  showToast(
+    ready ? `Signed in as ${state.profileNickname}.` : "Signed in. Choose a leaderboard name before starting Daily.",
+    duration,
+  );
+}
+
+function hasOAuthUrlResponse(locationLike) {
+  if (!locationLike?.search) return false;
+  const searchParams = new URLSearchParams(locationLike.search);
+  return ["code", "error", "error_code", "error_description"].some((key) => searchParams.has(key));
+}
+
+function hasPersistedSupabaseSession(storageKey) {
+  if (!storageKey) return false;
+  try {
+    return Boolean(window.localStorage?.getItem(storageKey));
+  } catch {
+    return false;
+  }
+}
+
+function initializeAuth() {
+  if (authInitPromise) return authInitPromise;
   const revision = modeRevision;
-  const result = await authSession.initialize();
-  applyAuthSnapshot(result.snapshot);
-  if (result.snapshot.status === "signed-in") {
-    await loadPlayerProfile();
-  } else {
-    clearProfileState();
-  }
+  authInitPromise = (async () => {
+    const result = await authSession.initialize();
+    applyAuthSnapshot(result.snapshot);
+    if (result.snapshot.status === "signed-in") {
+      await loadPlayerProfile();
+    } else {
+      clearProfileState();
+    }
 
-  if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
-    showToast("Signed in. Start the Daily when you are ready.", 3200);
+    if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
+      toastSignedIn(3200);
+      void loadLeaderboardPreview();
+      return;
+    }
+
+    if (result.snapshot.status === "error") {
+      showToast(result.snapshot.error, 3600);
+    }
+    renderGame();
+    if (state.rankedDaily) void rankedDaily.refresh();
     void loadLeaderboardPreview();
-    return;
-  }
-
-  if (result.snapshot.status === "error") {
-    showToast(result.snapshot.error, 3600);
-  }
-  renderGame();
-  if (state.rankedDaily) void rankedDaily.refresh();
-  void loadLeaderboardPreview();
+  })();
+  return authInitPromise;
 }
 
 async function refreshAuthAfterPopup(revision) {
@@ -337,7 +410,7 @@ async function refreshAuthAfterPopup(revision) {
   }
 
   if (result.snapshot.status === "signed-in" && restoreAuthIntent(result.intent, revision)) {
-    showToast("Signed in. Choose a leaderboard name before starting Daily.", 3600);
+    toastSignedIn(3600);
     return;
   }
 
@@ -346,10 +419,6 @@ async function refreshAuthAfterPopup(revision) {
   }
   renderGame();
   if (state.rankedDaily) void rankedDaily.refresh();
-}
-
-async function beginGoogleSignIn() {
-  showToast("Use the Google button on the Daily Challenge screen.");
 }
 
 function createCurrentAuthIntent() {
@@ -382,10 +451,16 @@ async function handleGoogleCredential({ credential, nonce }) {
   applyAuthSnapshot(result.snapshot);
   await loadPlayerProfile();
   const restored = restoreAuthIntent(result.intent, revision);
-  showToast(restored ? "Signed in. Choose a leaderboard name before starting Daily." : "Signed in.", 3600);
+  if (restored) toastSignedIn(3600);
+  else showToast(state.profileStatus === "ready" && state.profileNickname ? `Signed in as ${state.profileNickname}.` : "Signed in.", 3600);
 }
 
 async function beginTwitchSignIn() {
+  if (!authInitPromise) {
+    state.authStatus = "loading";
+    renderGame();
+    await initializeAuth();
+  }
   if (state.authStatus === "loading") {
     showToast("Checking your account.");
     return;
@@ -458,6 +533,7 @@ const elements = {
 function renderGame(animCtx = null) {
   document.title = APP_NAME;
   const onboardingActive = onboarding.isActive();
+  document.body.dataset.onboarding = onboardingActive ? "active" : "idle";
   const board = document.querySelector("#board");
   const dailyOverlay = document.querySelector("#daily-overlay");
   const lotusContainer = document.querySelector("#lotus-container");
@@ -473,7 +549,7 @@ function renderGame(animCtx = null) {
     foldMotion = renderBoard(state, { onCellClick: handleCellClick }, animCtx);
   }
   if (lotusContainer) lotusContainer.hidden = onboardingActive;
-  const shellState = onboardingActive && state.gameMode === "fold" ? { ...state, gameMode: "casual" } : state;
+  const shellState = onboardingActive ? { ...state, gameMode: "casual" } : state;
   renderStats(shellState);
   renderModeToggle(state, { hidden: onboardingActive });
   renderFoldControls(state, { hidden: onboardingActive });
@@ -489,6 +565,7 @@ async function syncGoogleSignInButton() {
   if (!container) return;
 
   const shouldShow =
+    !onboarding.isActive() &&
     state.gameMode === "daily" &&
     state.dailyStatus === "idle" &&
     state.authStatus !== "signed-in" &&
@@ -507,7 +584,7 @@ async function syncGoogleSignInButton() {
     return;
   }
 
-  const renderKey = `${state.ruleset}:${state.gridSize}:${state.puzzleKey}:${state.authStatus}`;
+  const renderKey = state.authStatus;
   if (googleButtonRenderKey === renderKey) return;
   googleButtonRenderKey = renderKey;
   container.textContent = "";
@@ -537,7 +614,6 @@ function startNewPuzzle() {
   state.board = [...stage.initialBoard];
   state.initialBoard = [...stage.initialBoard];
   resetLifecycle();
-  updateSolutionInfo();
 }
 
 function resetCurrentPuzzle() {
@@ -545,7 +621,6 @@ function resetCurrentPuzzle() {
   hideWinModal();
   state.board = [...state.initialBoard];
   resetLifecycle();
-  updateSolutionInfo();
 }
 
 function resetLifecycle() {
@@ -557,6 +632,8 @@ function resetLifecycle() {
   state.hintIndex = null;
   state.campaignUnlock = "";
   state.usedHint = false;
+  state.solutionMoves = [];
+  state.solutionMoveCount = null;
   state.timerSeconds = 0;
   state.timerMs = 0;
   state.dailyStartPending = false;
@@ -591,24 +668,42 @@ function handleCellClick(index) {
   playSound("tile"); // subtle tap on every valid player move
 
   state.moves++;
+  state.solutionMoves = [];
+  state.solutionMoveCount = null;
   state.solved = isBoardSolved(state.board);
   if (state.solved) {
     stopTimerForStats();
     saveFullLightClear();
   }
-  updateSolutionInfo();
   renderGame({ clickedIndex: index, changedIndices });
 
   if (state.solved) {
     playSound("solved"); // dark-wave calm on solve
     const solvedBoard = state.board;
     const solvedMode = state.gameMode;
-    playInkTransition(() => {
+    scheduleWinReveal(() => {
       if (state.gameMode === solvedMode && state.board === solvedBoard && state.solved && !onboarding.isActive()) {
         showWinModal(state);
       }
     }, getWinLeadTime());
   }
+}
+
+function scheduleWinReveal(showFn, leadTime) {
+  const trigger = () => {
+    if (ritualMenu.isAboutOpen?.()) {
+      deferredWin = trigger;
+      return;
+    }
+    playInkTransition(() => {
+      if (ritualMenu.isAboutOpen?.()) {
+        deferredWin = () => playInkTransition(showFn, 0);
+        return;
+      }
+      showFn();
+    }, leadTime);
+  };
+  trigger();
 }
 
 function updateFoldGame(next, animCtx = null) {
@@ -618,25 +713,24 @@ function updateFoldGame(next, animCtx = null) {
   if (justSolved) {
     stopTimerForStats();
     run = { ...next, elapsedMs: state.timerMs };
-    if (!run.previewAll) {
-      const before = state.foldGame;
-      const clear = recordCampaignClear(run.stages, before, run.puzzleIndex, {
-        moves: run.moves, usedHint: run.usedHint, timeMs: state.timerMs,
-      });
-      const saved = saveCampaign(HALF_LIGHT, run.stages, clear);
-      run = { ...run, ...saved };
-      state.campaignUnlock = getCampaignUnlock(run.stages, run.progress, before.progress, run.puzzleIndex);
-    }
+    const before = state.foldGame;
+    const clear = recordCampaignClear(run.stages, before, run.puzzleIndex, {
+      moves: run.moves, usedHint: run.usedHint, timeMs: state.timerMs, allowAnyStage: run.previewAll,
+    });
+    const saved = saveCampaign(HALF_LIGHT, run.stages, clear);
+    run = { ...run, ...saved };
+    state.campaignUnlock = getCampaignUnlock(run.stages, run.progress, before.progress, run.puzzleIndex);
   }
   state.foldGame = run;
   const foldMotion = renderGame(animCtx);
 
   if (justSolved) {
-    playSound("solved");
+    if (!animCtx?.foldAxis) playSound("solved");
     const isCurrentRun = () => state.gameMode === "fold" && state.foldGame === run && !onboarding.isActive();
     const showFoldWin = () => {
       if (!isCurrentRun()) return;
-      playInkTransition(() => {
+      if (animCtx?.foldAxis) playSound("solved");
+      scheduleWinReveal(() => {
         if (isCurrentRun()) showWinModal(state);
       }, animCtx?.foldAxis ? 0 : getWinLeadTime());
     };
@@ -663,11 +757,13 @@ function changeFold(axis, side) {
   const game = daily ? state.dailyFoldGame : state.gameMode === "fold" ? state.foldGame : null;
   if (!game || onboarding.isActive() || !canFoldSide(game, daily ? game : getFoldSessionPuzzle(game), axis, side)) return;
   if (daily) {
+    playSound("fold");
     rankedDaily.act({ type: "fold", axis }, side);
     return;
   }
   const next = toggleFoldAxis(game, axis);
   if (next === game) return;
+  playSound("fold");
   updateFoldGame({ ...next, foldSides: { ...game.foldSides, [axis]: side } }, { foldAxis: axis });
 }
 
@@ -698,10 +794,9 @@ function advanceFoldPuzzle() {
 
 function saveFullLightClear() {
   const campaign = state.casualCampaign;
-  if (campaign.previewAll) return;
   const { puzzleIndex, progress, stages } = campaign;
   const clear = recordCampaignClear(stages, campaign, puzzleIndex, {
-    moves: state.moves, usedHint: state.usedHint, timeMs: state.timerMs,
+    moves: state.moves, usedHint: state.usedHint, timeMs: state.timerMs, allowAnyStage: campaign.previewAll,
   });
   Object.assign(campaign, saveCampaign(FULL_LIGHT, stages, clear));
   state.campaignUnlock = getCampaignUnlock(stages, campaign.progress, progress, puzzleIndex);
@@ -733,7 +828,8 @@ function handleFoldAction(action) {
     stopTimerForStats();
     state.foldGame = { ...game, hint, usedHint: true, elapsedMs: state.timerMs };
     renderGame();
-    revealFoldHint();
+    retriggerHintPulse();
+    revealHint();
   }
 }
 
@@ -754,12 +850,13 @@ function startTimer(elapsedMs = 0) {
   return gameTimer.start(() => {
     state.timerMs = gameTimer.getMs();
     state.timerSeconds = gameTimer.getSeconds();
-    renderStats(state);
+    renderTimer(state);
   }, elapsedMs);
 }
 
 function stopTimerForStats() {
-  state.timerMs = gameTimer.stop();
+  const elapsedMs = gameTimer.stop();
+  state.timerMs = Number.isFinite(elapsedMs) ? Math.round(elapsedMs) : 0;
   state.timerSeconds = Math.floor(state.timerMs / 1000);
 }
 
@@ -834,8 +931,9 @@ function handleDailyAction(action) {
   // dailyStatus === 'idle' - today's puzzle is fixed; never regenerate a Daily board.
   if (action === "new-puzzle") {
     showToast("Today's Daily puzzle is fixed.");
+  } else if (action === "reset" && state.rankedDaily) {
+    showToast("Reset is disabled in Daily Challenge");
   }
-  // reset in idle is a no-op (board is already hidden, nothing to restore).
 }
 
 function showHint() {
@@ -845,12 +943,13 @@ function showHint() {
   }
 
   if (state.solved) {
-    setStatusText("Already solved");
+    showToast("Already solved");
     return;
   }
 
+  updateSolutionInfo();
   if (state.solutionMoves.length === 0) {
-    setStatusText("No hint available");
+    showToast("No hint available");
     return;
   }
 
@@ -859,6 +958,17 @@ function showHint() {
   // Freeze timer on first hint - hint runs don't count toward personal bests.
   stopTimerForStats();
   renderGame();
+  retriggerHintPulse();
+  revealHint();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function wireActionButtons() {
@@ -870,7 +980,9 @@ function wireActionButtons() {
 function wireFoldControls() {
   document.querySelector("#fold-actions")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-fold-axis]");
-    if (button && !button.disabled) changeFold(button.dataset.foldAxis, button.dataset.foldSide);
+    if (button && !button.disabled && button.getAttribute("aria-disabled") !== "true") {
+      changeFold(button.dataset.foldAxis, button.dataset.foldSide);
+    }
   });
   document.querySelector("#fold-puzzle-options")?.addEventListener("click", (event) => {
     if (state.gameMode === "daily" || onboarding.isActive()) return;
@@ -922,8 +1034,15 @@ function createCurrentSharePayload() {
   }
 
   if (state.rankedDaily?.challenge) {
-    return buildRankedDailySharePayload({ ...base, challenge: state.rankedDaily.challenge,
-      result: state.rankedDaily.result });
+    const practiceResult = state.dailyStatus === "solved" && !state.rankedDaily.result
+      ? { moves: state.dailyFoldGame?.moves ?? state.moves, elapsedMs: state.timerMs }
+      : null;
+    return buildRankedDailySharePayload({
+      ...base,
+      challenge: state.rankedDaily.challenge,
+      result: state.rankedDaily.result,
+      practiceResult,
+    });
   }
 
   return buildCampaignSharePayload({ ...base, ruleset: FULL_LIGHT,
@@ -951,7 +1070,7 @@ async function shareCurrentPuzzle() {
     await navigator.clipboard.writeText(payload.clipboardText);
     showToast("Copied to clipboard");
   } catch {
-    /* clipboard blocked (rare) - silently ignore */
+    showToast("Could not copy — copy the page link from your address bar.", 3200);
   }
 }
 
@@ -959,21 +1078,30 @@ function wireModalButtons() {
   bindModalHandlers({
     onClose: () => {
       hideWinModal();
-      if (state.gameMode === "fold") resetInkTransition();
+      resetInkTransition();
     },
     onNewPuzzle: () => {
       hideWinModal();
       if (state.gameMode === "fold") {
         resetInkTransition();
-        advanceFoldPuzzle();
+        if (selectFoldPuzzle(state.foldGame, state.foldGame.puzzleIndex + 1) !== state.foldGame) {
+          advanceFoldPuzzle();
+        }
         return;
       }
-      playSound("start");
-      if (state.gameMode === 'daily') {
+      if (state.gameMode === "daily") {
+        resetInkTransition();
         returnToDailyIdle();
         return;
       }
-      showFullLightStage(state.casualCampaign.puzzleIndex + 1);
+      const nextIndex = state.casualCampaign.puzzleIndex + 1;
+      if (canSelectCampaignStage(state.casualCampaign.stages, state.casualCampaign.progress,
+        nextIndex, state.casualCampaign.previewAll)) {
+        playSound("start");
+        showFullLightStage(nextIndex);
+      } else {
+        resetInkTransition();
+      }
     },
     onShare: shareCurrentPuzzle,
   });
@@ -984,7 +1112,12 @@ function applyUrlParams() {
   if (params.get("mode") === "fold") {
     state.gameMode = "fold";
     state.ruleset = HALF_LIGHT;
-    state.foldGame = loadFoldCampaign({ previewAll: localFoldPreview, stageId: params.get("stage") });
+    const requestedStage = params.get("stage");
+    state.foldGame = loadFoldCampaign({ previewAll: localFoldPreview, stageId: requestedStage });
+    if (requestedStage && state.foldGame.stages.some(({ id }) => id === requestedStage)
+      && getFoldSessionPuzzle(state.foldGame).id !== requestedStage) {
+      showToast("That stage unlocks after earlier clears — opened your next stage.", 3400);
+    }
     syncModeUrl();
     return;
   }
@@ -1005,6 +1138,8 @@ function applyUrlParams() {
     const requested = stageId ? campaign.stages.findIndex(({ id }) => id === stageId) : legacySize?.first;
     if (canSelectCampaignStage(campaign.stages, campaign.progress, requested, campaign.previewAll)) {
       campaign.puzzleIndex = requested;
+    } else if (stageId && requested !== -1) {
+      showToast("That stage unlocks after earlier clears — opened your next stage.", 3400);
     }
   }
 
@@ -1035,19 +1170,39 @@ function syncModeUrl() {
 }
 
 function isRitualMenuLocked() {
-  return isDailyRunning() || state.dailyStartPending;
+  return (isDailyRunning() && !state.dailyPracticeOnly) || state.dailyStartPending;
 }
 
 function replayFirstLight() {
+  deferredWin = null;
   hideWinModal();
   resetInkTransition();
+  if (onboarding.isActive()) {
+    onboarding.replay();
+    renderGame();
+    return;
+  }
   if (state.gameMode === "fold") {
     cancelLiquidLight();
     cancelFoldGesture();
     pauseFoldTimer();
-  } else resetLifecycle();
+  } else if (state.gameMode === "casual") {
+    retainCasualSession();
+    cancelLiquidLight();
+  } else {
+    cancelLiquidLight();
+  }
   onboarding.replay();
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function exitOnboarding() {
@@ -1056,10 +1211,23 @@ function exitOnboarding() {
   if (root) root.remove();
   const board = document.querySelector("#board");
   if (board) board.hidden = false;
-  // Restore the selected campaign after First Light lets go of the board.
-  if (state.gameMode === "fold") restoreFoldTimer();
-  else startNewPuzzle();
+  // Restore any paused session after First Light lets go of the board.
+  if (state.gameMode === "fold") {
+    restoreFoldTimer();
+  } else if (state.gameMode === "casual") {
+    if (casualSession) restoreCasualSession();
+    else startNewPuzzle();
+  }
   renderGame();
+  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
+  if (focusCell) {
+    focusCell.focus({ preventScroll: true });
+  } else {
+    const lobbyCta = document.querySelector(
+      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
+    );
+    lobbyCta?.focus({ preventScroll: true });
+  }
 }
 
 function returnToDailyIdle() {
@@ -1072,8 +1240,22 @@ function retainCasualSession() {
   casualSession = { running, fields: Object.fromEntries(CASUAL_SESSION_FIELDS.map((key) => [key, state[key]])) };
 }
 
+function restoreCasualSession() {
+  if (!casualSession) return;
+  const saved = casualSession;
+  casualSession = null;
+  Object.assign(state, saved.fields);
+  if (saved.running) startTimer(state.timerMs);
+  else gameTimer.restore(state.timerMs);
+}
+
 function doSetGameMode(mode, ruleset, { today = false } = {}) {
+  deferredWin = null;
   const previousLobby = state.rankedDaily;
+  if (previousLobby) {
+    lastDailySelection.dateByRuleset[state.ruleset] = previousLobby.date ?? null;
+    lastDailySelection.gridSizeByRuleset[state.ruleset] = previousLobby.gridSize ?? 4;
+  }
   if (state.gameMode === "casual") retainCasualSession();
   if (state.gameMode === "fold") pauseFoldTimer();
   modeRevision += 1;
@@ -1089,11 +1271,15 @@ function doSetGameMode(mode, ruleset, { today = false } = {}) {
     state.foldGame ??= loadFoldCampaign({ previewAll: localFoldPreview });
     restoreFoldTimer();
   } else if (mode === "daily") {
-    rankedDaily.enter(today ? null : previousLobby?.date, previousLobby?.gridSize);
+    const savedDate = today ? null : (previousLobby?.date ?? lastDailySelection.dateByRuleset[ruleset]);
+    const savedGrid = previousLobby?.gridSize ?? lastDailySelection.gridSizeByRuleset[ruleset] ?? 4;
+    rankedDaily.enter(savedDate, savedGrid);
+    if (!authInitPromise) {
+      state.authStatus = "loading";
+      void initializeAuth();
+    }
   } else if (casualSession) {
-    Object.assign(state, casualSession.fields);
-    if (casualSession.running) startTimer(state.timerMs);
-    else gameTimer.restore(state.timerMs);
+    restoreCasualSession();
   } else {
     state.gridSize = 3;
     startNewPuzzle();
@@ -1133,9 +1319,16 @@ async function confirmForfeitDaily() {
   const decision = pendingForfeit;
   pendingForfeit = null;
   if (!decision) return;
-  const { followUp, trigger } = decision;
-  if (await rankedDaily.forfeit()) followUp?.();
-  else trigger?.focus();
+  const { reason, followUp, trigger } = decision;
+  if (await rankedDaily.forfeit()) {
+    followUp?.();
+    if (reason === "switch-mode" && document.activeElement === document.body) {
+      if (trigger?.isConnected && !trigger.disabled) trigger.focus({ preventScroll: true });
+      else document.querySelector('#board .board-cell[tabindex="0"], #board .board-cell')?.focus({ preventScroll: true });
+    }
+  } else {
+    trigger?.focus();
+  }
 }
 
 // "Continue Challenge" - close the dialog and leave the run exactly as it was.
@@ -1167,7 +1360,12 @@ function wireStartChallenge() {
   document.querySelector("#daily-replay-btn")?.addEventListener("click", () => {
     if (!onboarding.isActive()) void rankedDaily.practice();
   });
-  document.querySelector("#daily-retry-btn")?.addEventListener("click", () => { void rankedDaily.refresh(); });
+  document.querySelector("#daily-retry-btn")?.addEventListener("click", () => {
+    if (state.authStatus === "signed-in" && state.profileStatus === "error" && state.profileErrorKind === "load") {
+      void loadPlayerProfile();
+    }
+    if (state.rankedDaily?.status === "unavailable") void rankedDaily.refresh();
+  });
   document.querySelector("#daily-resume-connection")?.addEventListener("click", () => { void rankedDaily.reconnect(); });
   window.addEventListener("online", () => {
     void rankedDaily.reconnect();
@@ -1181,8 +1379,13 @@ function wireStartChallenge() {
   });
   window.addEventListener("offline", () => {
     if (state.rankedDaily && isDailyRunning() && !state.dailyPracticeOnly) {
+      const boardHadFocus = Boolean(document.querySelector("#board")?.contains(document.activeElement));
       state.dailyInputPaused = true;
       renderGame();
+      showToast("Connection lost — reconnect to continue today’s run.", 4000);
+      if (boardHadFocus) {
+        requestAnimationFrame(() => document.querySelector("#daily-resume-connection")?.focus({ preventScroll: true }));
+      }
     }
   });
   document.querySelector("#start-challenge-btn")?.addEventListener("click", () => {
@@ -1202,7 +1405,10 @@ function wireSoundToggle() {
 
 function _updateSoundToggleUI(btn) {
   const on = isSoundEnabled();
-  btn.setAttribute("aria-label", on ? "Mute sound" : "Unmute sound");
+  const label = on ? "Mute sound" : "Unmute sound";
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("aria-pressed", String(on));
+  btn.title = label;
   btn.classList.toggle("is-muted", !on);
 }
 
@@ -1240,14 +1446,58 @@ function init() {
   wireStartChallenge();
   wireSoundToggle();
   wireAuthPopupMessages();
+  const eagerAuth =
+    !SUPABASE_AUTH_CONFIG ||
+    state.gameMode === "daily" ||
+    hasOAuthUrlResponse(window.location) ||
+    hasPersistedSupabaseSession(SUPABASE_AUTH_CONFIG?.storageKey);
+  if (!eagerAuth) {
+    state.authStatus = "signed-out";
+  }
   if (showOnboarding) onboarding.start();
   renderGame();
-  initializeAuth();
+  if (eagerAuth) {
+    void initializeAuth();
+  } else {
+    queueMicrotask(() => { void loadLeaderboardPreview(); });
+  }
 
-  // Preload all audio elements after the first user gesture so the first
-  // sound plays instantly without a perceptible delay.
-  document.addEventListener("click", initSounds, { once: true });
+  window.addEventListener("storage", (event) => {
+    if (!event.key || event.key === "darkenn:sound:v1") {
+      const soundBtn = document.querySelector("#sound-toggle");
+      if (soundBtn) _updateSoundToggleUI(soundBtn);
+    }
+    if (!event.key || event.key === "darkenn:campaign:full-light:v1") {
+      if (state.casualCampaign) {
+        const refreshed = loadCampaignSave(FULL_LIGHT, FULL_LIGHT_CAMPAIGN);
+        state.casualCampaign.progress = refreshed.progress;
+        state.casualCampaign.bestTimes = refreshed.bestTimes;
+      }
+    }
+    if (!event.key || event.key === "darkenn:campaign:half-light:v1") {
+      if (state.foldGame) {
+        const refreshed = loadCampaignSave(HALF_LIGHT, state.foldGame.stages);
+        state.foldGame.progress = refreshed.progress;
+        state.foldGame.bestTimes = refreshed.bestTimes;
+      }
+    }
+    if (
+      (!event.key || event.key.startsWith("darkenn:campaign:")) &&
+      !onboarding.isActive()
+    ) {
+      renderStats(state);
+      renderFoldControls(state);
+    }
+  });
 
+  // Preload all audio elements + tile pool on the very first capture-phase gesture.
+  const warmAudioOnce = () => {
+    initSounds();
+    document.removeEventListener("pointerdown", warmAudioOnce, true);
+    document.removeEventListener("keydown", warmAudioOnce, true);
+  };
+  document.addEventListener("pointerdown", warmAudioOnce, { capture: true, once: true });
+  document.addEventListener("keydown", warmAudioOnce, { capture: true, once: true });
 }
 
 init();

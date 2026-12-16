@@ -65,12 +65,18 @@ export function createTimer(options = {}) {
 }
 
 export function formatTime(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
+  const clamped = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
+  const hours = Math.floor(clamped / 3600);
+  const minutes = Math.floor((clamped % 3600) / 60);
+  const seconds = clamped % 60;
 
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 export function formatTimeMs(ms) {
-  return `${(ms / 1000).toFixed(2)}s`;
+  const clamped = Number.isFinite(ms) ? Math.max(0, ms) : 0;
+  return `${(clamped / 1000).toFixed(2)}s`;
 }

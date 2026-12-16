@@ -12,8 +12,7 @@ no framework, no bundler, no build step, no npm dependencies. It ships as plain 
 
 ## Run, deploy, verify
 
-```bash
-# Run locally (from the darkenn/ repo root — this folder)
+# Run (Clean static files; pure-module & release tests via Node)
 python -m http.server 8000 --bind 127.0.0.1
 # then open http://127.0.0.1:8000   (any static server works: npx serve . etc.)
 
@@ -21,10 +20,11 @@ python -m http.server 8000 --bind 127.0.0.1
 npx wrangler deploy
 ```
 
-There is no npm test script and no linter wired up. Focused pure-module checks use the built-in
-`node --test` runner, while browser behavior follows
-[docs/Manual_Verification_Guide.md](docs/Manual_Verification_Guide.md). Do not invent `npm test` or
-`npm run build` commands; they do not exist.
+There is no npm test script and no linter wired up. Focused pure-module and asset-contract checks use the
+built-in `node --test tests/*.test.mjs prototypes/liquid-light/*.test.mjs` runner (including `releaseAssets.test.mjs`
+and `releaseCacheParity.test.mjs` which enforce matching `?v=` tokens across HTML and published browser modules),
+while browser behavior follows [docs/Manual_Verification_Guide.md](docs/Manual_Verification_Guide.md). Do not
+invent `npm test` or `npm run build` commands; they do not exist.
 
 ## Hard rules
 
@@ -89,16 +89,16 @@ There is no npm test script and no linter wired up. Focused pure-module checks u
 | `src/puzzleGenerator.js` | Solvable puzzle generation (apply random clicks to a solved board) |
 | `src/solver.js` | GF(2) Gaussian-elimination solver → hints + minimum move count |
 | `src/state.js` | Initial in-memory state shape |
-| `src/storage.js` | localStorage persistence for personal bests (pure-ish, guarded) |
-| `src/timer.js` | DOM-free seconds timer + `formatTime` |
-| `src/ui.js` | Board/stats/modal/toast rendering + on-tap bounce |
+| `src/timer.js` | DOM-free seconds timer + `formatTime` / `formatTimeMs` |
+| `src/ui.js` | Board/stats/timer/modal/toast rendering, memoized stage picker + on-tap bounce |
 | `src/onboarding.js` | First-run tutorial (owns its own DOM + tiny 3×3 state) |
-| `src/sound.js` | All audio (paths, volumes, mute pref) |
+| `src/ritualMenu.js` | Darkenn menu popover, About dialog, Global Leaderboard link & account summary |
+| `src/sound.js` | All audio (paths, pooled playback, volumes, mute pref) |
 | `src/inkTransition.js` | Win "ink bloom" transition |
-| `src/confetti.js` | Confetti effect (verify if still wired before editing) |
 | `src/authConfig.js` | Public Supabase Auth configuration and approved redirect origins |
 | `src/authIntent.js` | Safe pre-OAuth Daily bracket intent; no board or eligibility state |
 | `src/authSession.js` | Pinned Supabase client loading, PKCE session lifecycle, URL cleanup |
+| `_headers` | Cloudflare Workers cache policy (revalidated HTML, immutable versioned JS/CSS) |
 | `src/scoreSubmission.js`, `src/supabase.js` | **Dormant** leaderboard scaffolding — not called in the live game |
 
 Full architecture: [docs/MVP_Technical_Design.md](docs/MVP_Technical_Design.md).
