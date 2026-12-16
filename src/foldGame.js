@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js?v=daily-selector-r2";
-import { FOLD_EXPANSION } from "./foldExpansion.js?v=daily-selector-r2";
-import { BOARD_SIZE, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=daily-selector-r2";
-import { HALF_LIGHT_STAGE_ADDITIONS } from "./campaignCatalogues.js?v=daily-selector-r2";
-import { canSelectCampaignStage, getCampaignResumeIndex, loadCampaignSave } from "./casualCampaign.js?v=daily-selector-r2";
+import { isBoardSolved } from "./board.js?v=forfeit-modal-r1";
+import { FOLD_EXPANSION } from "./foldExpansion.js?v=forfeit-modal-r1";
+import { BOARD_SIZE, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=forfeit-modal-r1";
+import { HALF_LIGHT_STAGE_ADDITIONS } from "./campaignCatalogues.js?v=forfeit-modal-r1";
+import { canSelectCampaignStage, getCampaignResumeIndex, loadCampaignSave } from "./casualCampaign.js?v=forfeit-modal-r1";
 
-export { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=daily-selector-r2";
+export { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=forfeit-modal-r1";
 
 const PROGRESS_KEY = "darkenn:fold-progress:v1";
 const BEST_TIMES_KEY = "darkenn:fold-best-times:v1";

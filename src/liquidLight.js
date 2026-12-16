@@ -1,5 +1,5 @@
-import { position, recycleField, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=daily-selector-r2";
-import { createLiquidBrush } from "./liquidBrush.js?v=daily-selector-r2";
+import { position, recycleField, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=forfeit-modal-r1";
+import { createLiquidBrush } from "./liquidBrush.js?v=forfeit-modal-r1";
 
 const DURATION_MS = 450;
 const WIN_LEAD_MS = 180;

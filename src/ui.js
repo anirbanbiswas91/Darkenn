@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js?v=daily-selector-r2";
-import { formatTime, formatTimeMs } from "./timer.js?v=daily-selector-r2";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=daily-selector-r2";
-import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=daily-selector-r2";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=daily-selector-r2";
-import { createFoldAnimation } from "./foldAnimation.js?v=daily-selector-r2";
-import { createLiquidLight } from "./liquidLight.js?v=daily-selector-r2";
+import { isBoardSolved } from "./board.js?v=forfeit-modal-r1";
+import { formatTime, formatTimeMs } from "./timer.js?v=forfeit-modal-r1";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=forfeit-modal-r1";
+import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=forfeit-modal-r1";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=forfeit-modal-r1";
+import { createFoldAnimation } from "./foldAnimation.js?v=forfeit-modal-r1";
+import { createLiquidLight } from "./liquidLight.js?v=forfeit-modal-r1";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);

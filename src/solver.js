@@ -1,4 +1,4 @@
-import { getNeighbourIndexes, toggleCellAndNeighbours } from "./board.js?v=daily-selector-r2";
+import { getNeighbourIndexes, toggleCellAndNeighbours } from "./board.js?v=forfeit-modal-r1";
 
 const TOGGLE_MATRIX_CACHE = new Map();
 

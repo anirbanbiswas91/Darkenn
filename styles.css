@@ -276,13 +276,13 @@ body[data-play-view="daily"] .ritual-menu-action.is-disabled:hover {
   background: transparent;
 }
 
-body[data-play-view="daily"] :is(.ghost-button, .daily-size-picker .option-button) {
+body[data-play-view="daily"] :is(.ghost-button:not(.modal-actions .ghost-button), .daily-size-picker .option-button) {
   border-color: var(--daily-paper-edge);
   background: linear-gradient(180deg, #f6faf8, #e0eaeb);
   color: var(--ink);
 }
 
-body[data-play-view="daily"] :is(.ghost-button, .daily-size-picker .option-button:not([aria-pressed="true"]):not(:disabled)):hover {
+body[data-play-view="daily"] :is(.ghost-button:not(.modal-actions .ghost-button), .daily-size-picker .option-button:not([aria-pressed="true"]):not(:disabled)):hover {
   border-color: var(--sage-dark);
   background: #edf4f2;
 }
@@ -2839,18 +2839,27 @@ body.is-solving-transition::after {
 
 /* Daily forfeit confirmation: "Continue Challenge" inherits the prominent gold
    primary; "Forfeit Daily" is a restrained amber-outline secondary (no red). */
+.forfeit-modal {
+  width: min(496px, 100%);
+}
+
 .forfeit-modal .modal-actions {
   flex-wrap: wrap;
 }
 
 .forfeit-modal .modal-actions .primary-button,
 .forfeit-modal .modal-actions .ghost-button {
-  flex: 1 1 160px;
+  flex: 1 1 max-content;
   width: auto;
-  min-width: 148px;
-  padding: 0 20px;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 12px 22px;
+  font-size: clamp(0.76rem, 2.5vw, 0.86rem);
   white-space: nowrap;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
 }
 
 .forfeit-modal .modal-actions .ghost-button {
@@ -2860,10 +2869,13 @@ body.is-solving-transition::after {
   box-shadow: none;
 }
 
-.forfeit-modal .modal-actions .ghost-button:hover {
-  transform: translateY(-1px);
-  background: rgba(244, 186, 98, 0.08);
-  border-color: var(--amber);
+@media (hover: hover) {
+  .forfeit-modal .modal-actions .ghost-button:hover {
+    transform: translateY(-1px);
+    background: rgba(244, 186, 98, 0.08);
+    border-color: var(--amber);
+    color: var(--amber-soft);
+  }
 }
 
 @media (max-width: 1120px) {
@@ -3171,12 +3183,23 @@ body.is-solving-transition::after {
     flex: 1 1 155px;
     width: auto;
     min-width: 0;
+    max-width: 100%;
     height: auto;
     min-height: 48px;
     padding: 12px 18px;
     font-size: 0.88rem;
     letter-spacing: 0.13em;
     line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .forfeit-modal .modal-actions .primary-button,
+  .forfeit-modal .modal-actions .ghost-button {
+    flex: 1 1 220px;
+    font-size: clamp(0.78rem, 3.2vw, 0.86rem);
+    letter-spacing: 0.1em;
+    white-space: normal;
   }
 }
 

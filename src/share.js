@@ -1,5 +1,5 @@
-import { formatTimeMs } from "./timer.js?v=daily-selector-r2";
-import { HALF_LIGHT, rankedGridSizes, isRankedRuleset, rulesetLabel } from "./rankedDaily.js?v=daily-selector-r2";
+import { formatTimeMs } from "./timer.js?v=forfeit-modal-r1";
+import { HALF_LIGHT, rankedGridSizes, isRankedRuleset, rulesetLabel } from "./rankedDaily.js?v=forfeit-modal-r1";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
