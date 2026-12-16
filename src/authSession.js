@@ -4,13 +4,13 @@ import {
   getApprovedAuthRedirectUrl,
   isGoogleIdentityConfigured,
   isSupabaseAuthConfigured,
-} from "./authConfig.js?v=polish-feedback-r3";
+} from "./authConfig.js?v=daily-selector-r2";
 import {
   clearAuthIntent,
   consumeAuthIntent,
   createAuthIntent,
   saveAuthIntent,
-} from "./authIntent.js?v=polish-feedback-r3";
+} from "./authIntent.js?v=daily-selector-r2";
 
 export const AUTH_PROVIDERS = Object.freeze({
   google: "google",

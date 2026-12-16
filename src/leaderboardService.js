@@ -1,4 +1,4 @@
-import { isRankedRuleset } from "./rankedDaily.js?v=polish-feedback-r3";
+import { isRankedRuleset } from "./rankedDaily.js?v=daily-selector-r2";
 
 const DEFAULT_LIMIT = 50;
 const RANKED_DAILY_VIEW = "daily_launch_leaderboard";

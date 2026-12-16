@@ -1,22 +1,22 @@
-import { APP_NAME } from "./config.js?v=polish-feedback-r3";
+import { APP_NAME } from "./config.js?v=daily-selector-r2";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
-} from "./board.js?v=polish-feedback-r3";
-import { createAuthIntent } from "./authIntent.js?v=polish-feedback-r3";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=polish-feedback-r3";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=polish-feedback-r3";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=polish-feedback-r3";
-import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=polish-feedback-r3";
-import { createLeaderboardService } from "./leaderboardService.js?v=polish-feedback-r3";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=polish-feedback-r3";
+} from "./board.js?v=daily-selector-r2";
+import { createAuthIntent } from "./authIntent.js?v=daily-selector-r2";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=daily-selector-r2";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=daily-selector-r2";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=daily-selector-r2";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=daily-selector-r2";
+import { createLeaderboardService } from "./leaderboardService.js?v=daily-selector-r2";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=daily-selector-r2";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=polish-feedback-r3";
-import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=polish-feedback-r3";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=polish-feedback-r3";
+} from "./share.js?v=daily-selector-r2";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=daily-selector-r2";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=daily-selector-r2";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,18 +26,18 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=polish-feedback-r3";
-import { getSessionHint } from "./foldHints.js?v=polish-feedback-r3";
+} from "./foldGame.js?v=daily-selector-r2";
+import { getSessionHint } from "./foldHints.js?v=daily-selector-r2";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=polish-feedback-r3";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-feedback-r3";
-import { wireFoldGestures } from "./foldInput.js?v=polish-feedback-r3";
-import { canFoldSide } from "./foldView.js?v=polish-feedback-r3";
-import { solveBoard } from "./solver.js?v=polish-feedback-r3";
-import { createInitialState } from "./state.js?v=polish-feedback-r3";
-import { createTimer } from "./timer.js?v=polish-feedback-r3";
+} from "./casualCampaign.js?v=daily-selector-r2";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=daily-selector-r2";
+import { wireFoldGestures } from "./foldInput.js?v=daily-selector-r2";
+import { canFoldSide } from "./foldView.js?v=daily-selector-r2";
+import { solveBoard } from "./solver.js?v=daily-selector-r2";
+import { createInitialState } from "./state.js?v=daily-selector-r2";
+import { createTimer } from "./timer.js?v=daily-selector-r2";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -58,11 +58,11 @@ import {
   renderTimer,
   showToast,
   showWinModal,
-} from "./ui.js?v=polish-feedback-r3";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=polish-feedback-r3";
-import { createOnboarding } from "./onboarding.js?v=polish-feedback-r3";
-import { createRitualMenu } from "./ritualMenu.js?v=polish-feedback-r3";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=polish-feedback-r3";
+} from "./ui.js?v=daily-selector-r2";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=daily-selector-r2";
+import { createOnboarding } from "./onboarding.js?v=daily-selector-r2";
+import { createRitualMenu } from "./ritualMenu.js?v=daily-selector-r2";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=daily-selector-r2";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -265,15 +265,20 @@ async function loadPlayerProfile() {
 
   applyProfileResult(result, "load");
   renderGame();
+  focusActiveBoardOrLobby();
+}
+
+/** Moves focus to the active board cell, or to the primary control in the visible Daily overlay. */
+function focusActiveBoardOrLobby() {
   const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
   if (focusCell) {
     focusCell.focus({ preventScroll: true });
-  } else {
-    const lobbyCta = document.querySelector(
-      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
-    );
-    lobbyCta?.focus({ preventScroll: true });
+    return;
   }
+  const lobbyCta = document.querySelector(
+    "#daily-overlay:not([hidden]) .daily-entry-actions button:not([hidden]):not(:disabled), #daily-overlay:not([hidden]) input:not([disabled]), #daily-overlay:not([hidden]) .daily-auth-options button:not([hidden]):not(:disabled), #daily-overlay:not([hidden]) .daily-size-picker button[aria-pressed='true']:not([hidden]):not(:disabled)",
+  );
+  lobbyCta?.focus({ preventScroll: true });
 }
 
 async function saveLeaderboardName(nickname) {
@@ -325,15 +330,7 @@ function handleAuthStateChange(snapshot) {
   }
 
   renderGame();
-  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
-  if (focusCell) {
-    focusCell.focus({ preventScroll: true });
-  } else {
-    const lobbyCta = document.querySelector(
-      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
-    );
-    lobbyCta?.focus({ preventScroll: true });
-  }
+  focusActiveBoardOrLobby();
 }
 
 function restoreAuthIntent(intent, revision) {
@@ -960,15 +957,7 @@ function showHint() {
   renderGame();
   retriggerHintPulse();
   revealHint();
-  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
-  if (focusCell) {
-    focusCell.focus({ preventScroll: true });
-  } else {
-    const lobbyCta = document.querySelector(
-      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
-    );
-    lobbyCta?.focus({ preventScroll: true });
-  }
+  focusActiveBoardOrLobby();
 }
 
 function wireActionButtons() {
@@ -1194,15 +1183,7 @@ function replayFirstLight() {
   }
   onboarding.replay();
   renderGame();
-  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
-  if (focusCell) {
-    focusCell.focus({ preventScroll: true });
-  } else {
-    const lobbyCta = document.querySelector(
-      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
-    );
-    lobbyCta?.focus({ preventScroll: true });
-  }
+  focusActiveBoardOrLobby();
 }
 
 function exitOnboarding() {
@@ -1219,15 +1200,7 @@ function exitOnboarding() {
     else startNewPuzzle();
   }
   renderGame();
-  const focusCell = document.querySelector('#board:not([hidden]) .board-cell[tabindex="0"]:not(:disabled), #board:not([hidden]) .board-cell:not(:disabled)');
-  if (focusCell) {
-    focusCell.focus({ preventScroll: true });
-  } else {
-    const lobbyCta = document.querySelector(
-      "#daily-overlay:not([hidden]) button:not([hidden]):not([disabled]), #daily-overlay:not([hidden]) input:not([disabled])",
-    );
-    lobbyCta?.focus({ preventScroll: true });
-  }
+  focusActiveBoardOrLobby();
 }
 
 function returnToDailyIdle() {

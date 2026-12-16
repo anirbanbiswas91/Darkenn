@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js?v=polish-feedback-r3";
-import { formatTime, formatTimeMs } from "./timer.js?v=polish-feedback-r3";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=polish-feedback-r3";
-import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=polish-feedback-r3";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=polish-feedback-r3";
-import { createFoldAnimation } from "./foldAnimation.js?v=polish-feedback-r3";
-import { createLiquidLight } from "./liquidLight.js?v=polish-feedback-r3";
+import { isBoardSolved } from "./board.js?v=daily-selector-r2";
+import { formatTime, formatTimeMs } from "./timer.js?v=daily-selector-r2";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=daily-selector-r2";
+import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=daily-selector-r2";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=daily-selector-r2";
+import { createFoldAnimation } from "./foldAnimation.js?v=daily-selector-r2";
+import { createLiquidLight } from "./liquidLight.js?v=daily-selector-r2";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);

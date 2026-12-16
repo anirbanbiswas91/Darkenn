@@ -464,7 +464,7 @@ git diff --check
 Browser verification remains mandatory. Focused Daily modules use built-in `node:test` without
 introducing a production build step.
 
-The covered Daily lobby displays the lotus artwork and `#daily-size-picker` cleanly inside `.daily-overlay` (paired with a nocturnal slate `#19232c` footer band). Today's lobby offers ranked play, and historical links retain Replay Board.
+The covered Daily lobby displays the lotus artwork and `#daily-size-picker` cleanly inside `.daily-overlay` (highlighting the active grid button in deep sage green with a golden border/glow, paired with a nocturnal slate `#19232c` footer band). Today's lobby offers ranked play, and historical links retain Replay Board.
 
 ## Product Polish Sprint Updates (`feature/product-polish-sprint`)
 
