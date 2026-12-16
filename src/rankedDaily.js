@@ -1,5 +1,5 @@
-import { isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=daily-selector-r2";
-import { getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=daily-selector-r2";
+import { isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=forfeit-modal-r1";
+import { getLayout, isFoldAxisActive, toggleStack } from "./foldGeometry.js?v=forfeit-modal-r1";
 
 export const FULL_LIGHT = "full-light";
 export const HALF_LIGHT = "half-light";

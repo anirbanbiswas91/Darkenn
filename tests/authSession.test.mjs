@@ -12,7 +12,7 @@ import {
   getApprovedAuthRedirectUrl,
   isGoogleIdentityConfigured,
   isSupabaseAuthConfigured,
-} from "../src/authConfig.js?v=daily-selector-r2";
+} from "../src/authConfig.js?v=forfeit-modal-r1";
 
 const TEST_CONFIG = {
   url: "https://project.supabase.co",

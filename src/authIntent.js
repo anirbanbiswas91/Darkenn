@@ -1,5 +1,5 @@
-import { isRankedRuleset, rankedGridSizes } from "./rankedDaily.js?v=daily-selector-r2";
-import { isValidPuzzleKey } from "./share.js?v=daily-selector-r2";
+import { isRankedRuleset, rankedGridSizes } from "./rankedDaily.js?v=forfeit-modal-r1";
+import { isValidPuzzleKey } from "./share.js?v=forfeit-modal-r1";
 
 export const AUTH_INTENT_STORAGE_KEY = "darkenn:auth-intent:v2";
 
