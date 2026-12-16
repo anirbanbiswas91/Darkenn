@@ -1,10 +1,10 @@
-import { getPuzzleKeyUTC } from "./config.js?v=polish-feedback-r3";
-import { canFoldSide } from "./foldView.js?v=polish-feedback-r3";
-import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=polish-feedback-r3";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=polish-feedback-r3";
+import { getPuzzleKeyUTC } from "./config.js?v=daily-selector-r2";
+import { canFoldSide } from "./foldView.js?v=daily-selector-r2";
+import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=daily-selector-r2";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=daily-selector-r2";
 import {
   applyRankedAction, createRankedRun, HALF_LIGHT, rankedGridSizes, rankedSnapshot,
-} from "./rankedDaily.js?v=polish-feedback-r3";
+} from "./rankedDaily.js?v=daily-selector-r2";
 
 const STATUS_ERROR = "Ranked Daily is unavailable.";
 const BACKGROUND_POLL_COOLDOWN_MS = 60_000;

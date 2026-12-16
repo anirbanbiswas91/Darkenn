@@ -1,5 +1,5 @@
-import { countLightsOn, getNeighbourIndexes, isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=polish-feedback-r3";
-import { playSound } from "./sound.js?v=polish-feedback-r3";
+import { countLightsOn, getNeighbourIndexes, isBoardSolved, toggleCellAndNeighbours } from "./board.js?v=daily-selector-r2";
+import { playSound } from "./sound.js?v=daily-selector-r2";
 
 // First Light owns the tutorial board and its companion guide. Both use the
 // same 3×3 lesson, independent of the current game, timer and stats.

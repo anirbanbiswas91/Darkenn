@@ -1,4 +1,4 @@
-import { isFoldAxisActive } from "./foldGeometry.js?v=polish-feedback-r3";
+import { isFoldAxisActive } from "./foldGeometry.js?v=daily-selector-r2";
 
 const SWIPE_DISTANCE = 32;
 const SWIPE_RATIO = 1.4;

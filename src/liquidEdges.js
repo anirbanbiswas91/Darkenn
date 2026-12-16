@@ -1,4 +1,4 @@
-import { smooth } from "./liquidField.js?v=polish-feedback-r3";
+import { smooth } from "./liquidField.js?v=daily-selector-r2";
 
 // A soft skirt and a narrow moving highlight form a single continuous mark.
 export function ribbon(ctx, length, width, peak, strength) {
