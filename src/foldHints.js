@@ -1,5 +1,5 @@
-import { getFoldSessionPuzzle } from "./foldGame.js?v=forfeit-modal-r1";
-import { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=forfeit-modal-r1";
+import { getFoldSessionPuzzle } from "./foldGame.js?v=win-bloom-r1";
+import { BOARD_SIZE, getAffectedStacks, getFoldLayouts, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=win-bloom-r1";
 
 const ruleCache = new Map();
 

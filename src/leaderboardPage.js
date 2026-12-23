@@ -2,12 +2,12 @@ import {
   SUPABASE_AUTH_CONFIG,
   SUPABASE_BROWSER_MODULE_URL,
   isSupabaseAuthConfigured,
-} from "./authConfig.js?v=forfeit-modal-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=forfeit-modal-r1";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=forfeit-modal-r1";
-import { FULL_LIGHT, HALF_LIGHT, rankedGridSizes, rulesetLabel } from "./rankedDaily.js?v=forfeit-modal-r1";
-import { isValidPuzzleKey } from "./share.js?v=forfeit-modal-r1";
-import { formatTimeMs } from "./timer.js?v=forfeit-modal-r1";
+} from "./authConfig.js?v=win-bloom-r1";
+import { createLeaderboardService } from "./leaderboardService.js?v=win-bloom-r1";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=win-bloom-r1";
+import { FULL_LIGHT, HALF_LIGHT, rankedGridSizes, rulesetLabel } from "./rankedDaily.js?v=win-bloom-r1";
+import { isValidPuzzleKey } from "./share.js?v=win-bloom-r1";
+import { formatTimeMs } from "./timer.js?v=win-bloom-r1";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 

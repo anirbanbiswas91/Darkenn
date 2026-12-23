@@ -4,13 +4,13 @@ import {
   getApprovedAuthRedirectUrl,
   isGoogleIdentityConfigured,
   isSupabaseAuthConfigured,
-} from "./authConfig.js?v=forfeit-modal-r1";
+} from "./authConfig.js?v=win-bloom-r1";
 import {
   clearAuthIntent,
   consumeAuthIntent,
   createAuthIntent,
   saveAuthIntent,
-} from "./authIntent.js?v=forfeit-modal-r1";
+} from "./authIntent.js?v=win-bloom-r1";
 
 export const AUTH_PROVIDERS = Object.freeze({
   google: "google",

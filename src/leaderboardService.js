@@ -1,4 +1,4 @@
-import { isRankedRuleset } from "./rankedDaily.js?v=forfeit-modal-r1";
+import { isRankedRuleset } from "./rankedDaily.js?v=win-bloom-r1";
 
 const DEFAULT_LIMIT = 50;
 const RANKED_DAILY_VIEW = "daily_launch_leaderboard";

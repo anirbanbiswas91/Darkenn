@@ -1,4 +1,4 @@
-import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL, isSupabaseAuthConfigured } from "./authConfig.js?v=forfeit-modal-r1";
+import { SUPABASE_AUTH_CONFIG, SUPABASE_BROWSER_MODULE_URL, isSupabaseAuthConfigured } from "./authConfig.js?v=win-bloom-r1";
 
 const statusElement = document.querySelector("#auth-callback-status");
 const returnLinkElement = document.querySelector("#auth-return-link");

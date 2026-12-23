@@ -2419,79 +2419,49 @@ body[data-play-view="daily"] .footer-ornament {
 }
 
 
+/* A single clipped bloom stays in place behind the dialog until dismissal. */
 #ink-overlay {
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
   z-index: 30;
   pointer-events: none;
-  visibility: hidden;
-}
-
-#ink-overlay .ink-layer {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform;
-}
-
-/* Lightweight mobile/tablet win bloom: a single transform-scaled radial gradient
-   (no SVG filters, no backdrop-filter, no animated blur). Same z-index as the SVG
-   overlay (below the modal at z:35); only one path runs per device. */
-.ink-overlay-fast {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  opacity: 0;
   visibility: hidden;
   overflow: hidden;
 }
 
-.ink-overlay-fast::before {
+#ink-overlay::before {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 200vmax;
-  height: 200vmax;
-  border-radius: 50%;
-  transform: translate(-50%, -50%) scale(0);
-  /* Solid charcoal core to ~58% then a soft ink edge. 58% of a 200vmax circle
-     (radius 58vmax) exceeds the worst-case half-diagonal (~52vmax on a tall
-     phone), so corners stay fully covered behind the modal. */
-  background: radial-gradient(circle,
-    rgba(22, 27, 26, 1) 0%,
-    rgba(22, 27, 26, 1) 64%,
-    rgba(28, 34, 33, 0.92) 76%,
-    rgba(28, 34, 33, 0.58) 88%,
-    rgba(28, 34, 33, 0) 100%);
-  will-change: transform;
+  /* The opaque core covers even the half-diagonal of a square viewport. */
+  width: 212vmax;
+  height: 212vmax;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle closest-side, #161b1a 68%, transparent 98%);
 }
 
-.ink-overlay-fast.is-active {
-  opacity: 1;
+@media (min-width: 821px) and (pointer: fine) {
+  #ink-overlay::before {
+    /* The original three SVG washes are rasterized together at 1024px.
+       A solid center also covers the board while the texture loads. */
+    background:
+      url("./assets/theme-zen/art/ink-bloom.webp") center / contain no-repeat,
+      radial-gradient(circle closest-side, #1c2221 68%, transparent 72%);
+  }
+}
+
+#ink-overlay.is-active {
   visibility: visible;
 }
 
-.ink-overlay-fast.is-active::before {
-  animation: fast-ink-bloom 1152ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+#ink-overlay.is-active::before {
+  animation: ink-bloom 1152ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-@keyframes fast-ink-bloom {
+@keyframes ink-bloom {
   from { transform: translate(-50%, -50%) scale(0); }
   to   { transform: translate(-50%, -50%) scale(1); }
-}
-
-/* While the mobile bloom plays, dim the heaviest decorative layers (they're
-   covered by the dark bloom anyway). Class is added only on the fast path, so
-   desktop is never affected. Restored by resetInkTransition() on New Puzzle/Reset. */
-body.is-solving-transition .decor,
-body.is-solving-transition .decor-lotus,
-body.is-solving-transition::before,
-body.is-solving-transition::after {
-  opacity: 0;
-  transition: opacity 200ms ease;
 }
 
 .modal-overlay {
@@ -2785,6 +2755,35 @@ body.is-solving-transition::after {
   color: #f2dfaa;
   font-size: 1.08rem;
   font-weight: 700;
+}
+
+/* Keep both win actions in view on short phones without shrinking tap targets. */
+@media (max-height: 680px) {
+  #win-modal .win-modal {
+    padding: 18px 20px;
+  }
+
+  #win-modal .modal-ornament {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+  }
+
+  #win-modal .modal-copy {
+    margin-bottom: 12px;
+  }
+
+  #win-modal .modal-stat-grid {
+    margin-top: 12px;
+  }
+
+  #win-modal .modal-stat {
+    padding-block: 8px;
+  }
+
+  #win-modal .modal-lotus-divider {
+    height: 40px;
+  }
 }
 
 .modal-actions {
@@ -3262,10 +3261,6 @@ body.is-solving-transition::after {
   .sound-mute-slash,
   .decor,
   .decor-lotus,
-  body.is-solving-transition .decor,
-  body.is-solving-transition .decor-lotus,
-  body.is-solving-transition::before,
-  body.is-solving-transition::after,
   .board-frame,
   .footer-band,
   .board-cell,
@@ -3286,11 +3281,8 @@ body.is-solving-transition::after {
     transition: none;
   }
 
-  /* Defense-in-depth: JS already short-circuits the transition under reduced
-     motion (modal fires immediately, overlay never activates). */
-  .ink-overlay-fast.is-active::before {
+  #ink-overlay.is-active::before {
     animation: none;
-    transform: translate(-50%, -50%) scale(1);
   }
 
   /* Toast keeps its opacity fade but sits flat at final y to avoid any jump. */

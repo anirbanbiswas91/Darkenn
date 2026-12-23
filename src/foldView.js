@@ -1,4 +1,4 @@
-import { BOARD_SIZE, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=forfeit-modal-r1";
+import { BOARD_SIZE, getLayout, isFoldAxisActive } from "./foldGeometry.js?v=win-bloom-r1";
 
 const EDGES = { vertical: ["left", "right"], horizontal: ["top", "bottom"] };
 

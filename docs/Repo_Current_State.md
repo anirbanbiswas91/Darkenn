@@ -42,9 +42,11 @@ change at the tap and curved waves in neighboring layers.
 Playing boards use 8% stronger highlights and shadows to give the bulbs more depth.
 First Light retains its original styling and animation.
 
-The board, tap count and timer update independently of the animation. A winning tap gives the final
-drain 180 ms before the ink bloom. Ranked wins also wait for confirmation. Finishing by unfolding
-uses the fold sequence. Reduced motion skips the wave and its lead time. See the
+The board, tap count and timer update independently of the animation. A winning tap finishes its
+450 ms drain before the ink bloom starts. Ranked wins also wait for confirmation. A winning
+unfold waits for the flap to settle. One backdrop expands behind the result, using a pre-rendered
+watercolor texture on desktop and a gradient on mobile. The dialog enters 280 ms into the bloom.
+Reduced motion shows the settled backdrop and result immediately. See the
 [game checks](Manual_Verification_Guide.md#luminous-wave-in-the-game).
 
 ## Liquid Light preview

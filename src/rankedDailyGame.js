@@ -1,10 +1,10 @@
-import { getPuzzleKeyUTC } from "./config.js?v=forfeit-modal-r1";
-import { canFoldSide } from "./foldView.js?v=forfeit-modal-r1";
-import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=forfeit-modal-r1";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=forfeit-modal-r1";
+import { getPuzzleKeyUTC } from "./config.js?v=win-bloom-r1";
+import { canFoldSide } from "./foldView.js?v=win-bloom-r1";
+import { getAffectedStacks, HALF_LIGHT_CAMPAIGN } from "./foldGame.js?v=win-bloom-r1";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=win-bloom-r1";
 import {
   applyRankedAction, createRankedRun, HALF_LIGHT, rankedGridSizes, rankedSnapshot,
-} from "./rankedDaily.js?v=forfeit-modal-r1";
+} from "./rankedDaily.js?v=win-bloom-r1";
 
 const STATUS_ERROR = "Ranked Daily is unavailable.";
 const BACKGROUND_POLL_COOLDOWN_MS = 60_000;
@@ -188,6 +188,7 @@ export function createRankedDailyGame({
   }
 
   function finish(lobby, result = null) {
+    if (lobby !== state.rankedDaily || state.dailyStatus !== "running") return;
     lobby.result = result;
     lobby.attemptStatus = result ? "solved" : lobby.attemptStatus;
     state.dailyStatus = "solved";
@@ -383,6 +384,7 @@ export function createRankedDailyGame({
     const reply = await request("resume", identity(lobby), { attemptId: state.dailyAttemptId });
     if (lobby !== state.rankedDaily) return;
     reconnecting = false;
+    if (state.dailyStatus !== "running") return;
     if (reply.ok && reply.attempt?.status === "running") {
       run.close();
       begin(lobby, reply.challenge, reply.attempt, false);

@@ -1,8 +1,7 @@
-import { position, recycleField, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=forfeit-modal-r1";
-import { createLiquidBrush } from "./liquidBrush.js?v=forfeit-modal-r1";
+import { position, recycleField, routeTap, sampleField, smooth, startField } from "./liquidField.js?v=win-bloom-r1";
+import { createLiquidBrush } from "./liquidBrush.js?v=win-bloom-r1";
 
 const DURATION_MS = 450;
-const WIN_LEAD_MS = 180;
 const referenceTime = (ms) => ms * 500 / DURATION_MS;
 
 // Only an accepted, matching local tap can produce motion. Equal snapshots
@@ -209,7 +208,7 @@ export function createLiquidLight(board) {
         }
       }
     }
-    leadUntil = accepted + WIN_LEAD_MS;
+    leadUntil = accepted + DURATION_MS;
     paint();
   }
 
