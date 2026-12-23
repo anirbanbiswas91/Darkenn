@@ -58,13 +58,14 @@ The [reference preview](#luminous-wave-reference) lets you inspect the same moti
    its familiar Before and After demonstration. Enable reduced motion mid-tap and confirm that
    lights settle immediately and subsequent taps skip the wave.
 5. Solve Full Light 3×3 stage 1 with a top-left tap. The timer freezes on the tap and the
-   ink bloom begins 180 ms later. Reduced motion skips this delay. A Half Light clear that
+   ink bloom begins once the 450 ms drain ends. Reduced motion skips this delay. A Half Light clear that
    requires a final unfold should finish after the flap settles without another tap delay.
 6. Play Daily Practice in both styles. Check that a covered lobby never shows lights or trails.
    In [ranked staging](#ranked-daily-challenge), delay server replies. An accepted tap should
    animate immediately and a matching receipt should leave the wave uninterrupted. A corrected
    board or resumed attempt should appear without a second tap effect. The bloom starts at
-   the later of two events, confirmation and 180 ms after the winning tap.
+   the later of two events, confirmation and the end of the winning wave. A delayed reconnect
+   response after confirmation must leave the result open and the timer stopped.
 
 ## Luminous Wave reference
 
@@ -375,11 +376,15 @@ git diff --check
 6. With `preview=off`, clear 12 distinct 3×3 stages and check that 4×4 opens with an unlock message.
    Switch to Half Light and check its own progress. At narrow widths, page through all 60 stages
    with the keyboard and check that the size controls and stage numbers remain visible.
-7. Solve a puzzle and verify:
-   - ink transition
-   - win modal
-   - local stats
-   - Share action
+7. On desktop at high pixel density and at 320 × 568, play Full Light 3×3 stage 3.
+   Tap top right, wait a second, then tap bottom left. Try extra taps during the final drain.
+   - Watch for a single smooth ink wash. The centered dialog should enter about 280 ms
+     into the wash. Watch for three seconds to rule out flashes of the board behind it.
+   - Check 3×3, stage 3/60, two moves and the frozen timer. Verify that focus stays in the
+     dialog, the background stays still and Share references stage 3 and two moves.
+   - Use Next Stage, solve again, dismiss and reset. Check for stale ink, stats or focus.
+     Repeat with a reset during the winning wave. No delayed dialog should open.
+   - Reload with preview disabled. Confirm the clear was saved once and the dialog stays closed.
 8. Confirm the sound toggle works and the ritual menu lists About Darkenn, First Light Tutorial,
    and the account action.
 

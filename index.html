@@ -37,12 +37,12 @@
     <link rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;600;700&display=swap">
   </noscript>
-  <link rel="modulepreload" href="src/main.js?v=forfeit-modal-r1">
-  <link rel="modulepreload" href="src/ui.js?v=forfeit-modal-r1">
-  <link rel="modulepreload" href="src/state.js?v=forfeit-modal-r1">
-  <link rel="modulepreload" href="src/casualCampaign.js?v=forfeit-modal-r1">
-  <link rel="modulepreload" href="src/foldGame.js?v=forfeit-modal-r1">
-  <link rel="stylesheet" href="styles.css?v=forfeit-modal-r1">
+  <link rel="modulepreload" href="src/main.js?v=win-bloom-r1">
+  <link rel="modulepreload" href="src/ui.js?v=win-bloom-r1">
+  <link rel="modulepreload" href="src/state.js?v=win-bloom-r1">
+  <link rel="modulepreload" href="src/casualCampaign.js?v=win-bloom-r1">
+  <link rel="modulepreload" href="src/foldGame.js?v=win-bloom-r1">
+  <link rel="stylesheet" href="styles.css?v=win-bloom-r1">
 </head>
 <body>
   <header class="page-header">
@@ -517,48 +517,7 @@
     </section>
   </div>
 
-  <svg id="ink-overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <!-- Outer bleed: coarse smudges with dry-brush grain; cached as compositor layer -->
-      <filter id="ink-bleed" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.008" numOctaves="3" seed="11" result="warp"/>
-        <feDisplacementMap in="SourceGraphic" in2="warp" scale="240" xChannelSelector="R" yChannelSelector="G" result="shape"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.013 0.016" numOctaves="2" seed="31" result="grain"/>
-        <feColorMatrix in="grain" type="luminanceToAlpha" result="grainL"/>
-        <feComponentTransfer in="grainL" result="grainMask">
-          <feFuncA type="discrete" tableValues="0 0 0 1 1"/>
-        </feComponentTransfer>
-        <feComposite in="shape" in2="grainMask" operator="in" result="punched"/>
-        <feGaussianBlur in="punched" stdDeviation="22"/>
-      </filter>
-      <!-- Mid wash: medium smudges with dry-brush gaps -->
-      <filter id="ink-wash" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.010 0.013" numOctaves="3" seed="7" result="warp"/>
-        <feDisplacementMap in="SourceGraphic" in2="warp" scale="160" xChannelSelector="R" yChannelSelector="G" result="shape"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.021" numOctaves="2" seed="17" result="grain"/>
-        <feColorMatrix in="grain" type="luminanceToAlpha" result="grainL"/>
-        <feComponentTransfer in="grainL" result="grainMask">
-          <feFuncA type="discrete" tableValues="0 1 1 1 1"/>
-        </feComponentTransfer>
-        <feComposite in="shape" in2="grainMask" operator="in" result="punched"/>
-        <feGaussianBlur in="punched" stdDeviation="10"/>
-      </filter>
-      <!-- Dense core: solid centre coverage, ragged edge, no holes -->
-      <filter id="ink-core" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.019" numOctaves="3" seed="3" result="warp"/>
-        <feDisplacementMap in="SourceGraphic" in2="warp" scale="100" xChannelSelector="R" yChannelSelector="G" result="shape"/>
-        <feGaussianBlur in="shape" stdDeviation="6"/>
-      </filter>
-    </defs>
-    <g id="ink-group">
-      <circle class="ink-layer" data-mult="1.28" cx="50%" cy="50%" r="0" fill="#1c2221" opacity="0.34" filter="url(#ink-bleed)"/>
-      <circle class="ink-layer" data-mult="1.10" cx="50%" cy="50%" r="0" fill="#161b1a" opacity="0.55" filter="url(#ink-wash)"/>
-      <circle id="ink-circle" class="ink-layer" data-mult="1.00" cx="50%" cy="50%" r="0" fill="#1c2221" opacity="1" filter="url(#ink-core)"/>
-    </g>
-  </svg>
-
-  <!-- Lightweight CSS-only win bloom for mobile/tablet/touch (no SVG filters). -->
-  <div id="ink-overlay-fast" class="ink-overlay-fast" aria-hidden="true"></div>
+  <div id="ink-overlay" aria-hidden="true"></div>
 
   <!-- Transient status toast (e.g. "Copied to clipboard" after Share). -->
   <div id="toast" class="toast" aria-hidden="true"></div>
@@ -621,6 +580,6 @@
     </section>
   </div>
 
-  <script type="module" src="src/main.js?v=forfeit-modal-r1"></script>
+  <script type="module" src="src/main.js?v=win-bloom-r1"></script>
 </body>
 </html>

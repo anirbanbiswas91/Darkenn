@@ -1,10 +1,10 @@
-import { isBoardSolved } from "./board.js?v=forfeit-modal-r1";
-import { formatTime, formatTimeMs } from "./timer.js?v=forfeit-modal-r1";
-import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=forfeit-modal-r1";
-import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=forfeit-modal-r1";
-import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=forfeit-modal-r1";
-import { createFoldAnimation } from "./foldAnimation.js?v=forfeit-modal-r1";
-import { createLiquidLight } from "./liquidLight.js?v=forfeit-modal-r1";
+import { isBoardSolved } from "./board.js?v=win-bloom-r1";
+import { formatTime, formatTimeMs } from "./timer.js?v=win-bloom-r1";
+import { getFoldSessionPuzzle, isFoldAxisActive } from "./foldGame.js?v=win-bloom-r1";
+import { canFoldSide, foldSide, getFoldView } from "./foldView.js?v=win-bloom-r1";
+import { CAMPAIGN_PAGE_SIZE, canSelectCampaignStage, getCampaignSizeStatus } from "./casualCampaign.js?v=win-bloom-r1";
+import { createFoldAnimation } from "./foldAnimation.js?v=win-bloom-r1";
+import { createLiquidLight } from "./liquidLight.js?v=win-bloom-r1";
 
 const boardElement = document.querySelector("#board");
 const foldAnimation = createFoldAnimation(boardElement);
@@ -957,6 +957,7 @@ export function setStatusText(text) {
 }
 
 export function showWinModal(state) {
+  if (winModalElement.classList.contains("is-visible")) return;
   const foldGame = state.gameMode === "fold" ? state.foldGame : null;
   const campaign = foldGame ?? (state.gameMode === "casual" ? state.casualCampaign : null);
   const rankedDaily = state.gameMode === "daily" ? state.rankedDaily : null;
@@ -1001,7 +1002,11 @@ export function showWinModal(state) {
   winModalElement.classList.add("is-visible");
   winModalElement.setAttribute("aria-hidden", "false");
   syncBackgroundInert();
-  modalNewPuzzleButton.focus();
+  // A short viewport or a long Daily result can put the actions below the fold.
+  winDialogElement.scrollTop = 0;
+  const firstFocus = winDialogElement.scrollHeight > winDialogElement.clientHeight
+    ? winModalCloseButton : modalNewPuzzleButton;
+  firstFocus.focus({ preventScroll: true });
 }
 
 function renderRankedResult(state) {

@@ -89,6 +89,44 @@ test("a lost ranked receipt retries the exact same actions before flushing the q
   assert.deepEqual(result.board, DARK);
 });
 
+test("a late reconnect cannot reopen or complete a confirmed Daily win twice", async () => {
+  for (const status of ["running", "solved"]) {
+    const state = { ...createInitialState(), gameMode: "daily", ruleset: "half-light",
+      authStatus: "signed-in", authUserId: "user-1", profileStatus: "ready" };
+    const attempt = { ...initial, board: toggleStack(DARK, 0, "none") };
+    const solved = { ...attempt, board: DARK, status: "solved", moves: 1, nextSequence: 1, elapsedMs: 1234 };
+    const receipt = Promise.withResolvers();
+    const resume = Promise.withResolvers();
+    const events = [];
+    const controller = createRankedDailyGame({
+      state, render() {}, reset() {}, sound() {}, message: assert.fail,
+      clock: { start() {}, stop(seconds) { events.push(seconds); } },
+      onResult() { events.push("result"); },
+      win() { events.push("win"); },
+      async request(action) {
+        if (action === "status") return { ok: true, challenge, rankedOpen: true };
+        if (action === "start") return { ok: true, challenge, attempt };
+        if (action === "append") return receipt.promise;
+        assert.equal(action, "resume");
+        return resume.promise;
+      },
+    });
+    controller.enter();
+    await controller.refresh();
+    await controller.start();
+    controller.act({ type: "tap", index: 0 });
+    const recovery = controller.reconnect(true);
+    receipt.resolve({ ok: true, challenge, attempt: solved });
+    await new Promise((resolve) => setImmediate(resolve));
+    resume.resolve({ ok: true, challenge, attempt: status === "running" ? attempt : solved });
+    await recovery;
+    assert.equal(state.dailyStatus, "solved");
+    assert.equal(state.rankedDaily.result.elapsedMs, 1234);
+    assert.deepEqual(events, [1.234, "result", "win"]);
+    controller.close();
+  }
+});
+
 test("the ranked lobby resumes a server attempt without revealing it on entry", async () => {
   const state = { ...createInitialState(), gameMode: "daily", ruleset: "half-light",
     authStatus: "signed-in", authUserId: "user-1", profileStatus: "ready" };

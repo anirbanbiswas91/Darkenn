@@ -136,7 +136,7 @@ test("an optimistic tap survives an equivalent acknowledgement without restartin
   const run = setup();
   run.idle();
   const changed = run.tap(12);
-  assert.equal(run.controller.getWinLeadTime(), 180);
+  assert.equal(run.controller.getWinLeadTime(), 450);
   run.tick(60);
   const canvas = run.board.children.at(-1);
   assert.equal(canvas.attributes["aria-hidden"], "true");
@@ -146,10 +146,10 @@ test("an optimistic tap survives an equivalent acknowledgement without restartin
   run.render();
   assert.equal(run.board.children.at(-1), canvas);
   assert.equal(run.frames.size, 1);
-  assert.equal(run.controller.getWinLeadTime(), 120);
+  assert.equal(run.controller.getWinLeadTime(), 390);
   run.tick(165);
   assert.equal(run.drawing.strokes, 4 * 3 + 4 * 2 * 3, "the seam glows join the lines");
-  assert.equal(run.controller.getWinLeadTime(), 0);
+  assert.equal(run.controller.getWinLeadTime(), 225);
   run.tick(226);
   run.idle();
 });
@@ -214,7 +214,7 @@ test("ranked wins wait for confirmation and use only the remaining drain time", 
         moves: 1, nextSequence: 1, elapsedMs: 1234 } });
       await new Promise((resolve) => setImmediate(resolve));
       assert.deepEqual(times, [1.234]);
-      assert.deepEqual(wins, [Math.max(0, 180 - latency)]);
+      assert.deepEqual(wins, [Math.max(0, 450 - latency)]);
       run.tick(450);
       run.idle();
       daily.close();

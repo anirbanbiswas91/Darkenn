@@ -1,22 +1,22 @@
-import { APP_NAME } from "./config.js?v=forfeit-modal-r1";
+import { APP_NAME } from "./config.js?v=win-bloom-r1";
 import {
   isBoardSolved,
   toggleCellAndNeighbours,
-} from "./board.js?v=forfeit-modal-r1";
-import { createAuthIntent } from "./authIntent.js?v=forfeit-modal-r1";
-import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=forfeit-modal-r1";
-import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=forfeit-modal-r1";
-import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=forfeit-modal-r1";
-import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=forfeit-modal-r1";
-import { createLeaderboardService } from "./leaderboardService.js?v=forfeit-modal-r1";
-import { getDemoLeaderboard } from "./demoLeaderboard.js?v=forfeit-modal-r1";
+} from "./board.js?v=win-bloom-r1";
+import { createAuthIntent } from "./authIntent.js?v=win-bloom-r1";
+import { SUPABASE_AUTH_CONFIG, isGoogleIdentityConfigured } from "./authConfig.js?v=win-bloom-r1";
+import { AUTH_PROVIDERS, createAuthSession } from "./authSession.js?v=win-bloom-r1";
+import { createGoogleNoncePair, renderGoogleSignInButton } from "./googleIdentity.js?v=win-bloom-r1";
+import { createPlayerProfileService, validateNickname } from "./playerProfile.js?v=win-bloom-r1";
+import { createLeaderboardService } from "./leaderboardService.js?v=win-bloom-r1";
+import { getDemoLeaderboard } from "./demoLeaderboard.js?v=win-bloom-r1";
 import {
   buildCampaignSharePayload,
   buildRankedDailySharePayload,
   parseRankedDailyLink,
-} from "./share.js?v=forfeit-modal-r1";
-import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=forfeit-modal-r1";
-import { createRankedDailyGame } from "./rankedDailyGame.js?v=forfeit-modal-r1";
+} from "./share.js?v=win-bloom-r1";
+import { createRankedDailyService, FULL_LIGHT, HALF_LIGHT, isRankedRuleset } from "./rankedDaily.js?v=win-bloom-r1";
+import { createRankedDailyGame } from "./rankedDailyGame.js?v=win-bloom-r1";
 import {
   applyFoldTap,
   getAffectedStacks,
@@ -26,18 +26,18 @@ import {
   resetFoldPuzzle,
   selectFoldPuzzle,
   toggleFoldAxis,
-} from "./foldGame.js?v=forfeit-modal-r1";
-import { getSessionHint } from "./foldHints.js?v=forfeit-modal-r1";
+} from "./foldGame.js?v=win-bloom-r1";
+import { getSessionHint } from "./foldHints.js?v=win-bloom-r1";
 import {
   canSelectCampaignStage, discardPrelaunchProgress, getCampaignResumeIndex, getCampaignSizeStatus, getCampaignUnlock,
   loadCampaignSave, recordCampaignClear, saveCampaign,
-} from "./casualCampaign.js?v=forfeit-modal-r1";
-import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=forfeit-modal-r1";
-import { wireFoldGestures } from "./foldInput.js?v=forfeit-modal-r1";
-import { canFoldSide } from "./foldView.js?v=forfeit-modal-r1";
-import { solveBoard } from "./solver.js?v=forfeit-modal-r1";
-import { createInitialState } from "./state.js?v=forfeit-modal-r1";
-import { createTimer } from "./timer.js?v=forfeit-modal-r1";
+} from "./casualCampaign.js?v=win-bloom-r1";
+import { FULL_LIGHT_CAMPAIGN } from "./fullLightCampaign.js?v=win-bloom-r1";
+import { wireFoldGestures } from "./foldInput.js?v=win-bloom-r1";
+import { canFoldSide } from "./foldView.js?v=win-bloom-r1";
+import { solveBoard } from "./solver.js?v=win-bloom-r1";
+import { createInitialState } from "./state.js?v=win-bloom-r1";
+import { createTimer } from "./timer.js?v=win-bloom-r1";
 import {
   bindModalHandlers,
   bindForfeitHandlers,
@@ -58,11 +58,11 @@ import {
   renderTimer,
   showToast,
   showWinModal,
-} from "./ui.js?v=forfeit-modal-r1";
-import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=forfeit-modal-r1";
-import { createOnboarding } from "./onboarding.js?v=forfeit-modal-r1";
-import { createRitualMenu } from "./ritualMenu.js?v=forfeit-modal-r1";
-import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=forfeit-modal-r1";
+} from "./ui.js?v=win-bloom-r1";
+import { playInkTransition, resetInkTransition } from "./inkTransition.js?v=win-bloom-r1";
+import { createOnboarding } from "./onboarding.js?v=win-bloom-r1";
+import { createRitualMenu } from "./ritualMenu.js?v=win-bloom-r1";
+import { playSound, isSoundEnabled, toggleSound, initSounds } from "./sound.js?v=win-bloom-r1";
 
 const state = createInitialState();
 const localFoldPreview = isLocalFoldPreview(window.location);
@@ -621,6 +621,7 @@ function resetCurrentPuzzle() {
 }
 
 function resetLifecycle() {
+  deferredWin = null;
   cancelLiquidLight();
   gameTimer.reset();
   state.moves = 0;
@@ -694,7 +695,7 @@ function scheduleWinReveal(showFn, leadTime) {
     }
     playInkTransition(() => {
       if (ritualMenu.isAboutOpen?.()) {
-        deferredWin = () => playInkTransition(showFn, 0);
+        deferredWin = showFn;
         return;
       }
       showFn();

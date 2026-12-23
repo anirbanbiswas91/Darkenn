@@ -2,29 +2,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { playInkTransition, resetInkTransition } from "../src/inkTransition.js";
 
-function winScreen(t, mobile = false) {
+function winScreen(t) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const classes = new Set();
   const overlay = {
     classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) },
   };
-  const layer = {
-    dataset: {}, setAttribute() {},
-    animate: () => ({ finished: Promise.resolve() }),
-  };
-  const svg = { style: {}, querySelectorAll: () => [layer] };
   const screen = {
     reduced: false,
-    bloom: () => mobile ? classes.has("is-active") : svg.style.visibility === "visible",
+    bloom: () => classes.has("is-active"),
     tick: (ms) => t.mock.timers.tick(ms),
   };
-  globalThis.window = {
-    innerWidth: 1024, innerHeight: 768,
-    matchMedia: (query) => ({ matches: query.includes("reduced-motion") ? screen.reduced : mobile }),
-  };
+  globalThis.window = { matchMedia: () => ({ get matches() { return screen.reduced; } }) };
   globalThis.document = {
-    body: overlay,
-    querySelector: (selector) => selector === "#ink-overlay-fast" ? overlay : svg,
+    querySelector: (selector) => selector === "#ink-overlay" ? overlay : null,
   };
   t.after(() => {
     resetInkTransition();
@@ -34,26 +25,34 @@ function winScreen(t, mobile = false) {
   return screen;
 }
 
-for (const [device, modalDelay] of [["desktop", 500], ["mobile", 576]]) {
-  test(device + " ink overlaps the final drain after its head start", (t) => {
-    const screen = winScreen(t, device === "mobile");
-    const show = t.mock.fn();
-    playInkTransition(show, 180);
-    screen.tick(179);
-    assert.equal(screen.bloom(), false);
-    screen.tick(1);
-    assert.equal(screen.bloom(), true);
-    screen.tick(modalDelay - 1);
-    assert.equal(show.mock.callCount(), 0);
-    screen.tick(1);
-    assert.equal(show.mock.callCount(), 1);
-  });
-}
+test("a solve drains once, then holds one backdrop and one dialog until reset", (t) => {
+  const screen = winScreen(t);
+  const show = t.mock.fn();
+  playInkTransition(show, 450);
+  screen.tick(449);
+  playInkTransition(assert.fail);
+  assert.equal(screen.bloom(), false);
+  screen.tick(1);
+  assert.equal(screen.bloom(), true);
+  screen.tick(279);
+  assert.equal(show.mock.callCount(), 0);
+  screen.tick(1);
+  playInkTransition(assert.fail);
+  screen.tick(2500);
+  assert.equal(show.mock.callCount(), 1);
+  assert.equal(screen.bloom(), true);
+
+  resetInkTransition();
+  assert.equal(screen.bloom(), false);
+  playInkTransition(show);
+  screen.tick(280);
+  assert.equal(show.mock.callCount(), 2);
+});
 
 test("ink uses only the remaining delay and a reset cancels both phases", (t) => {
   const screen = winScreen(t);
   const show = t.mock.fn();
-  playInkTransition(show, 180);
+  playInkTransition(show, 450);
   screen.tick(50);
   resetInkTransition();
   screen.tick(800);
@@ -70,14 +69,16 @@ test("ink uses only the remaining delay and a reset cancels both phases", (t) =>
   assert.equal(screen.bloom(), true);
 });
 
-test("reduced motion skips the delay and bloom, even if enabled during the drain", (t) => {
+test("reduced motion immediately shows the dialog with a static backdrop, even if enabled during the drain", (t) => {
   const screen = winScreen(t);
   const show = t.mock.fn();
-  playInkTransition(show, 180);
+  playInkTransition(show, 450);
   screen.reduced = true;
-  screen.tick(180);
+  screen.tick(450);
   assert.equal(show.mock.callCount(), 1);
-  playInkTransition(show, 180);
+  assert.equal(screen.bloom(), true);
+  resetInkTransition();
+  playInkTransition(show, 450);
   assert.equal(show.mock.callCount(), 2);
-  assert.equal(screen.bloom(), false);
+  assert.equal(screen.bloom(), true);
 });
